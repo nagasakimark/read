@@ -1,3 +1,4 @@
+import {storyArt} from './town.js';
 // Storybook reader: a real two-page book. Cover -> spreads (picture on the left, words on the right) -> "The End".
 // Pages turn with a paper-flip animation. Three readings of each story (blueprint "repeated reading"):
 //   read 1  じぶんで よむ     the child reads; tapping a word says it (counted as help)
@@ -75,7 +76,7 @@ export async function readStory(scene, st, read, onPage) {
     c.restore();
     c.strokeStyle = 'rgba(160,130,80,.25)'; c.lineWidth = 3; c.beginPath(); c.roundRect(x, y, w, h, 26); c.stroke();
     const p = pages[i].pic || '', n = [...p].filter(ch => ch.codePointAt(0) > 0x2000 && ch !== '‍' && ch !== '️').length;
-    picText(c, p, x + w / 2, y + h / 2 + 6, n > 2 ? 110 : n > 1 ? 140 : 170);
+    if(!storyArt(c,st.id,i,x+w/2,y+h-84)) picText(c, p, x + w / 2, y + h / 2 + 6, n > 2 ? 110 : n > 1 ? 140 : 170);
     pageNo(c, i * 2 + 1, true);
   });
   const wordsFace = i => face('R' + i, c => {

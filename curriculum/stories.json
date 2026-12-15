@@ -5303,11 +5303,11 @@
   "topic": "animals",
   "pages": [
    {
-    "text": "It is a wet day. Rain is on the road.",
+    "text": "It is wet. Rain is on the road.",
     "pic": "🌧️"
    },
    {
-    "text": "Meg and her dad get in a boat.",
+    "text": "Meg and Dad get in a boat.",
     "pic": "👧👨⛵"
    },
    {
@@ -5385,21 +5385,21 @@
     "pic": "💡"
    },
    {
-    "text": "A boy has lost a coin.",
-    "pic": "👦🪙"
+    "text": "A man has lost a coin.",
+    "pic": "👨🪙"
    },
    {
-    "text": "The owl can see the coin! Now the boy has it.",
+    "text": "The owl can see the coin! Now the man has it.",
     "pic": "🦉🪙"
    },
    {
     "text": "The owl is his friend now.",
-    "pic": "🦉👦"
+    "pic": "🦉👨"
    }
   ],
   "questions": [
    {
-    "q": "What did the boy lose?",
+    "q": "What did the man lose?",
     "type": "literal",
     "answer": [
      "🪙",
@@ -5443,7 +5443,7 @@
   "topic": "nature",
   "pages": [
    {
-    "text": "Mark and his dad look at the dark sky.",
+    "text": "Mark and his dad look up. It is dark.",
     "pic": "👦👨🌩️"
    },
    {
@@ -5455,15 +5455,15 @@
     "pic": "🚗🏚️"
    },
    {
-    "text": "The horse and the hens go in the barn too.",
-    "pic": "🐴🐔"
+    "text": "The pig and the hens go in the barn too.",
+    "pic": "🐷🐔"
    },
    {
     "text": "The storm is big. Bang! Crash!",
     "pic": "⚡"
    },
    {
-    "text": "In the morning, the sun is out. The farm is good.",
+    "text": "Soon the sun is out. The farm is good.",
     "pic": "☀️🌾"
    }
   ],
@@ -5517,8 +5517,8 @@
     "pic": "👦👧🎡"
    },
    {
-    "text": "There was a man with a big bear.",
-    "pic": "👨🐻"
+    "text": "There was a man with a big dog.",
+    "pic": "👨🐶"
    },
    {
     "text": "My sister got a burger.",
@@ -5533,7 +5533,7 @@
     "pic": "👦🪑🎩"
    },
    {
-    "text": "We went home with the hat. It was a fun fair.",
+    "text": "We went back with the hat. It was a fun fair.",
     "pic": "🏠🎩"
    }
   ],
@@ -5551,8 +5551,8 @@
       "burger"
      ],
      [
-      "🐻",
-      "bear"
+      "🐶",
+      "dog"
      ]
     ]
    },
@@ -5583,7 +5583,7 @@
   "topic": "animals",
   "pages": [
    {
-    "text": "Jenny has a puppy. It is funny and happy.",
+    "text": "Meg has a puppy. It is funny and happy.",
     "pic": "👧🐶"
    },
    {
@@ -5591,19 +5591,19 @@
     "pic": "🐶🏖️"
    },
    {
-    "text": "One day, the puppy ran off.",
+    "text": "The puppy ran off.",
     "pic": "🐶💨"
    },
    {
-    "text": "Jenny was sad. She did not have any fun.",
+    "text": "Meg was sad. She did not have any fun.",
     "pic": "👧😢"
    },
    {
-    "text": "Then the puppy ran back with a teddy.",
-    "pic": "🐶🧸"
+    "text": "Then the puppy ran back with a sock.",
+    "pic": "🐶🧦"
    },
    {
-    "text": "Jenny was happy again. Silly puppy!",
+    "text": "Meg was happy again. Silly puppy!",
     "pic": "👧😄🐶"
    }
   ],
@@ -5612,8 +5612,8 @@
     "q": "What did the puppy bring back?",
     "type": "literal",
     "answer": [
-     "🧸",
-     "teddy"
+     "🧦",
+     "sock"
     ],
     "distractors": [
      [
@@ -5627,7 +5627,7 @@
     ]
    },
    {
-    "q": "How did Jenny feel when the puppy ran off?",
+    "q": "How did Meg feel when the puppy ran off?",
     "type": "literal",
     "answer": [
      "😢",
@@ -5731,7 +5731,7 @@
     "pic": "🐶🪨"
    },
    {
-    "text": "The next day, the bone was not there.",
+    "text": "Then the bone was not there.",
     "pic": "🐶❓"
    },
    {
@@ -5937,7 +5937,7 @@
     "pic": "❄️"
    },
    {
-    "text": "Joe and his friend make a snowman.",
+    "text": "Joe and his friend make a snow man.",
     "pic": "👦👧⛄"
    },
    {
@@ -5945,11 +5945,11 @@
     "pic": "🎩🧣"
    },
    {
-    "text": "The snowman has a big smile.",
+    "text": "The snow man has a big smile.",
     "pic": "⛄😄"
    },
    {
-    "text": "Then the sun comes out. Oh no! The snowman is going.",
+    "text": "The sun is hot. The snow man is sad.",
     "pic": "☀️⛄💧"
    },
    {
@@ -5963,7 +5963,7 @@
     "type": "literal",
     "answer": [
      "⛄",
-     "snowman"
+     "snow man"
     ],
     "distractors": [
      [
@@ -5977,7 +5977,7 @@
     ]
    },
    {
-    "q": "What made the snowman go?",
+    "q": "What made the snow man sad?",
     "type": "literal",
     "answer": [
      "☀️",
@@ -6011,7 +6011,7 @@
     "pic": "📅"
    },
    {
-    "text": "The bird spotted a worm in the dirt.",
+    "text": "The bird can see a worm in the dirt.",
     "pic": "🐦🪱"
    },
    {
@@ -6023,7 +6023,7 @@
     "pic": "🐦🌳"
    },
    {
-    "text": "The worm was safe. What a nice bird!",
+    "text": "The worm was safe. What a kind bird!",
     "pic": "🪱😊"
    }
   ],
@@ -6085,7 +6085,7 @@
     "pic": "🌧️"
    },
    {
-    "text": "Roy looked all around the house.",
+    "text": "Roy looked in the house.",
     "pic": "👦🏠"
    },
    {
@@ -6159,8 +6159,8 @@
     "pic": "🤡🍰😂"
    },
    {
-    "text": "Then a horse ran in a circle.",
-    "pic": "🐴⭕"
+    "text": "Then a dog ran fast.",
+    "pic": "🐶⭕"
    },
    {
     "text": "It was a nice day at the circus.",
@@ -6187,16 +6187,16 @@
     ]
    },
    {
-    "q": "What ran in a circle?",
+    "q": "What ran fast?",
     "type": "literal",
     "answer": [
-     "🐴",
-     "horse"
+     "🐶",
+     "dog"
     ],
     "distractors": [
      [
-      "🐶",
-      "dog"
+      "🐴",
+      "horse"
      ],
      [
       "🐘",
@@ -6287,7 +6287,7 @@
     "pic": "🐰🌷"
    },
    {
-    "text": "One day, a robot came into the garden.",
+    "text": "One day, a robot went in the garden.",
     "pic": "🤖🌷"
    },
    {
@@ -6299,8 +6299,8 @@
     "pic": "🐰🧺"
    },
    {
-    "text": "But the robot had a carrot for the rabbit.",
-    "pic": "🤖🥕"
+    "text": "But the robot had a gift for the rabbit.",
+    "pic": "🤖🎁"
    },
    {
     "text": "Now the robot and the rabbit have fun.",
@@ -6330,8 +6330,8 @@
     "q": "What did the robot have?",
     "type": "literal",
     "answer": [
-     "🥕",
-     "carrot"
+     "🎁",
+     "gift"
     ],
     "distractors": [
      [
@@ -6509,11 +6509,11 @@
     "pic": "👨👧📝"
    },
    {
-    "text": "They had to undo one part and refit it.",
+    "text": "They had to fix one part.",
     "pic": "🔧"
    },
    {
-    "text": "At the end, the kite was done. Meg was not unhappy at all!",
+    "text": "At the end, the kite was up. Meg was not unhappy at all!",
     "pic": "🪁😄"
    }
   ],
@@ -6575,15 +6575,15 @@
     "pic": "👦😄"
    },
    {
-    "text": "Then Ben tripped and fell.",
+    "text": "Then Ben fell.",
     "pic": "👦🤕"
    },
    {
-    "text": "Kim stopped and helped him.",
+    "text": "Kim ran to help him.",
     "pic": "👧🤝👦"
    },
    {
-    "text": "They crossed the line. They are both winners!",
+    "text": "They crossed the line. They both win!",
     "pic": "🏆🏆"
    }
   ],

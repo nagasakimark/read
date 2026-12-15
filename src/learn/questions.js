@@ -100,7 +100,7 @@ export function blendChoose(C, wordId, unit, rng) {
   }
   const { options, answer } = place(rng, { label: w.t, word: wordId }, lures.map(m => ({ label: m.text })));
   return { type: 'choice', act: 'blend-choose', ev: 'apply', skill: 'decode', item: 'word:' + wordId, word: wordId,
-    prompt: { talk: w.g.map(g => 'gpc:' + g), audio: [], after: ['w:' + wordId], pic: w.pic, hidePicUntilAnswer: true }, options, answer, opts: options.length,
+    prompt: { talk: w.g.filter(g=>C.gpcs[g].type!=='silent').map(g => 'gpc:' + g), audio: [], after: ['w:' + wordId], pic: w.pic, hidePicUntilAnswer: true }, options, answer, opts: options.length,
     credits: wcredits(w) };
 }
 
@@ -176,8 +176,8 @@ export function trickyChoose(C, trickyId, unit, rng) {
 
 export function wordChains(C, unit, rng, len = 3, focus = []) {
   const real = C.wordsAt(unit, { names: false, functionWords: false });
-  const adj = {};
-  for (const w of real) adj[w.id] = C.realLures(w.id, unit).filter(m => !['name'].includes(m.real.tier) && m.real.tier !== 'function')
+  const adj = (C.chainCache??={})[unit]??={};
+  for (const w of real) adj[w.id] ??= C.realLures(w.id, unit).filter(m => !['name'].includes(m.real.tier) && m.real.tier !== 'function')
     .map(m => ({ to: m.real.id, pos: m.pos })).filter(e => adj[e.to] !== null);
   const starts = real.filter(w => adj[w.id].length && (!focus.length || w.g.some(g => focus.includes(g))));
   for (let tries = 0; tries < 40 && starts.length; tries++) {
@@ -313,3 +313,16 @@ export function simulateRandom(q, rng) {
   if (q.type === 'sentence') { const tokOk = q.sim.steps.map(n => rng.int(n) === 0); return { ok: tokOk.every(Boolean), tokOk, lat: 3000 }; }
   return { ok: false };
 }
+
+// Sample unseen arrangements after the book, without picture cues or a demonstration.
+export function bookChecks(C,unit,rng){
+  const words=C.wordsAt(unit,{names:false,functionWords:false});
+  const recent=words.filter(w=>w.u>=unit-2);
+  return rng.sample(recent.length>=2?recent:words,2).map(w=>{
+    const q=blendChoose(C,w.id,unit,rng);
+    q.prompt.pic='';
+    q.independent=true;
+    return q;
+  });
+}
+export const understands=answers=>answers.length>0 && answers.filter(Boolean).length>answers.length/2;

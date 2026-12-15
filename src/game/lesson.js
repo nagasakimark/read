@@ -1,3 +1,5 @@
+import {Outing} from './outing.js';
+import {pool,available} from '../learn/outings.js';
 // The lesson runner: turns a planned lesson (steps) into game activities on the canvas.
 // Every interaction is a single tap. Evidence is recorded on the FIRST attempt only; a wrong answer shows the
 // right one (informational feedback) and the child taps it to continue.
@@ -56,6 +58,13 @@ export class LessonScene {
   }
   enter() {
     const { app } = this;
+    if(this.spec.kind==='library'){
+      this.steps=[{type:'story'}];
+      this.home=new Btn({x:14,y:12,w:68,h:56,icon:'home',size:30,onTap:()=>this.leave2()});
+      readStory(this,app.C.stories[this.spec.story],2,f=>{this.stepFrac=f;})
+        .then(()=>{if(!this.dead)app.goHome();}).catch(e=>{if(!this.dead)console.error(e);});
+      return;
+    }
     this.steps = globalThis.__forceSteps || planLesson(app.C, app.state, this.spec, app.rng, Date.now());   // test hook
     this.ctx = { used: new Set(), unit: this.spec.unit, now: Date.now() };
     this.home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => this.leave2() });
@@ -117,7 +126,8 @@ export class LessonScene {
       if (step.type === 'close') break;
       if (this.shouldStop()) break;
       this.ctx.now = Date.now();
-      if (step.type === 'meet') { await this.meet(step); this.instr = null;
+      if (step.type === 'meet') { await this.meet(step);
+        (this.introduced??=new Set()).add(step.gpc); this.instr = null;
         const qs = stepQuestions(app.C, app.state, step, app.rng, this.ctx);   // "we do": hear it, find it, say it
         for (let k = 0; k < qs.length; k++) { this.alive(); this.stepFrac = (k + 1) / (qs.length + 1); if (this.shouldStop()) break; await this.ask(qs[k]); } }
       else if (step.type === 'story') await this.story(step);
@@ -150,16 +160,18 @@ export class LessonScene {
     for (const [li, k] of list.entries()) {
       this.alive(); this.mouth = k.startsWith('gpc:') ? app.C.phonemes[app.C.gpcs[k.slice(4)]?.ph?.[0]]?.mouth || 'open' : null;
       this.talkIdx = li;
-      await app.audio.play([k], opts); if (this.speakId !== my) return;
+      const status=await app.audio.play([k], opts);
+      if(this.speakId!==my)return false;
+      if(status!=='played'){this.speaking=false;this.mouth=null;return false;}
     }
-    this.mouth = null; this.speaking = false; this.talkIdx = -1;
+    this.mouth = null; this.speaking = false; this.talkIdx = -1;return true;
   }
   stopSpeak() { this.speakId = (this.speakId || 0) + 1; this.app.audio.stop(); this.mouth = null; this.speaking = false; }
   tapWait() { return new Promise(r => { this._tapWait = r; }); }
 
   // ------------------------------------------------------------------ record
   record(q, res) {
-    const { app } = this; if (this.noRecord || this.demo) { if (this.noRecord) this.results.push(!!res.ok); return; }
+    const { app } = this; if(q.independent)return; if (this.noRecord || this.demo) { if (this.noRecord) this.results.push(!!res.ok); return; }
     this.combo = res.ok ? (this.combo || 0) + 1 : 0;
     if ([3, 5, 8, 12, 16, 20].includes(this.combo)) { this.comboShow = { n: this.combo, at: this.t }; setTimeout(() => this.sfx('gem'), 250); this.parts.burst(780, 120, 30); } Q.applyResult(app.state, app.C, q, res, Date.now(), M.record); this.results.push(!!res.ok); app.save();
   }
@@ -219,11 +231,27 @@ export class LessonScene {
   }
 
   // ------------------------------------------------------------------ questions
+  async excursion(q){
+    if(this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
+    const {app}=this;
+    const known=new Set(app.C.gpcList.filter(g=>g.unit<this.spec.unit ||
+      app.state.items['gpc:'+g.id]?.rung>0 || g.id===q.gpc || this.introduced?.has(g.id)).map(g=>g.id));
+    const p=pool(app,this.spec.unit,known);
+    const games=['hop','pond','trail','race'].filter(id=>available(p,id));
+    if(!games.length)return;
+    const count=id=>app.state.town?.[id]||0;
+    const id=games.sort((a,b)=>count(a)-count(b))[0];
+    this.outing=id;
+    this.stopSpeak();
+    await new Promise(done=>app.eng.push(new Outing(app,id,p,id==='race'?q.word:q.gpc,done)));
+    this.alive();
+  }
   async ask(q) {
+    await this.excursion(q);
     this.mood = 'idle'; this.cur = q; this.instr = q.act; this.fb = null;
     // the first time a child meets an activity, the monster shows the answer ("watch me"); that try is not counted
     const seen = (this.app.state.seenActs ??= {});
-    this.demo = !this.noRecord && !seen[q.act]; if (this.demo) seen[q.act] = 1;
+    this.demo = !q.independent && !this.noRecord && !seen[q.act]; if (this.demo) seen[q.act] = 1;
     const r = (q.type === 'choice' || q.type === 'chain') ? await this.askChoice(q) : await this.askBuild(q);
     this.cur = null; this.bld = null; this.demo = false; return r;
   }
@@ -249,7 +277,7 @@ export class LessonScene {
   /** Draw the shared prompt area above the answers. */
   makePrompt(q, state) {
     const { app } = this, p = q.prompt || {};
-    const replay = new Btn({ x: 500, y: 92, w: 100, h: 100, shadow: false, customDraw: (c, u) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.playPrompt(q), visible: !!(p.audio && p.audio.length) });
+    const replay = new Btn({ x: 500, y: 92, w: 100, h: 100, shadow: false, customDraw: (c, u) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.playPrompt(q), visible: !!(p.talk?.length || p.audio?.length) });
     const lit = i => this.speaking && this.talkIdx === i;
     this.promptDraw = c => {
       if (q.type === 'choice' || q.type === 'chain') {
@@ -297,12 +325,31 @@ export class LessonScene {
     };
     return replay;
   }
+  async requirePrompt(play){
+    const buttons=this.ui;
+    const enabled=buttons.map(b=>b.enabled);
+    buttons.forEach(b=>b.enabled=false);
+    while(!this.dead){
+      if(await play()){buttons.forEach((b,i)=>b.enabled=enabled[i]);this.ui=buttons;return true;}
+      if(this.dead)return false;
+      await new Promise(retry=>{
+        this.ui=[new Btn({x:440,y:310,w:540,h:100,font:JP,size:28,label:'おとを オンにして もういちど',onTap:()=>{
+          this.ui=[];this.app.audio.muted=false;this.app.audio.unlock();this.app.state.settings.sound=true;retry();
+        }})];
+      });
+    }
+    return false;
+  }
   async playPrompt(q) {
-    const p = q.prompt || {};
-    if (p.talk) { await this.speak(p.talk, { gap: 0.18 }); return; }
-    if (p.audio?.length) await this.speak(p.audio, { gap: p.gap ?? 0.12 });
-    const nm = this.namingOpts;   // then say what each picture is, lighting it up, so no one has to guess the English names
-    if (nm) for (const o of nm) { if (this.dead) return; o.glow = 1; await this.speak(['b:' + o.word]); o.glow = 0; }
+    const p=q.prompt||{};
+    if(p.talk)return this.speak(p.talk,{gap:0.18});
+    if(p.audio?.length && !await this.speak(p.audio,{gap:p.gap??0.12}))return false;
+    for(const o of this.namingOpts||[]){
+      if(this.dead)return false;
+      o.glow=1;const ok=await this.speak(['b:'+o.word]);o.glow=0;
+      if(!ok)return false;
+    }
+    return true;
   }
   hintAudio(q) {
     const right = q.options[q.answer];
@@ -378,7 +425,7 @@ export class LessonScene {
     return new Promise(async resolve => {
       this.resolveAsk = r => { this.ui = []; this.promptDraw = null; resolve(r); };
       opts.forEach(o => { o.enabled = true; });
-      if (q.prompt.talk || q.prompt.audio?.length) await Promise.race([this.playPrompt(q), app.eng.wait(4200)]);
+      if (q.prompt.talk || q.prompt.audio?.length) await this.requirePrompt(()=>this.playPrompt(q));
       ready = true; tStart = performance.now();
     });
   }
@@ -469,7 +516,7 @@ export class LessonScene {
     this.bld = { trayItems, slotItems }; this.ui = [replay, ...slotsUI, ...tiles];
     return new Promise(async resolve => {
       this.finishBuild = r => { this.ui = []; this.promptDraw = null; this.update = LessonScene.prototype.update; resolve(r); };
-      await Promise.race([this.speak(q.prompt.audio), app.eng.wait(3500)]);
+      if(q.prompt.audio?.length)await this.requirePrompt(()=>this.speak(q.prompt.audio));
       tStart = performance.now();
     });
   }
@@ -523,8 +570,13 @@ export class LessonScene {
     this.storiesRead = (this.storiesRead || 0) + 1;
     this.mood = 'idle'; this.promptDraw = null; this.ui = [];
     if (read === 1) {
-      const acc = Math.max(0, 1 - helped / Math.max(1, total));
-      M.recordStory(app.state, this.spec.unit, step.story, 1, { accuracy: acc, now: Date.now() });
+      const checks=Q.bookChecks(C,this.spec.unit,app.rng);
+      let decoded=checks.length>0;
+      for(const q of checks){
+        const result=await this.ask(q);
+        if(!result?.ok)decoded=false;
+      }
+      M.recordStory(app.state,this.spec.unit,step.story,1,{decoded,helpRate:helped/Math.max(1,total)});
     } else if (read === 3) {
       const ok = await this.storyQuestion(st);
       M.recordStory(app.state, this.spec.unit, step.story, 3, { qOk: ok, now: Date.now() });
@@ -540,8 +592,8 @@ export class LessonScene {
   /** Every question about the story, one after another; the reading counts as understood if most are right first time. */
   async storyQuestion(st) {
     const qs = (st.questions || []).slice(0, 3); if (!qs.length) return true;
-    let ok = 0; for (const q of qs) if (await this.storyQ(q)) ok++;
-    return ok >= Math.ceil(qs.length / 2);
+    const answers=[]; for(const q of qs)answers.push(await this.storyQ(q));
+    return Q.understands(answers);
   }
   async storyQ(q) {
     this.instr = 'storyq';
@@ -554,7 +606,7 @@ export class LessonScene {
         if (o.ok) { done = true; u.st = 'right'; this.sfx('good'); this.mood = 'happy'; this.react(true); this.parts.burst(u.x + 120, u.y + 100, 20); await app.eng.wait(700); } else { u.st = 'wrong'; this.sfx('bad'); this.react(false); } } }));
     this.ui = btns;
     this.promptDraw = c => { panel(c, 380, 70, 940, 200, { r: 40 }); drawSegments(c, [{ s: q.q, hot: false }], 880, 170, q.q.length > 22 ? 48 : 60, '#ff5a3c', INK, 840); icon(c, 'listen', 440, 120, 50, { color: '#42b4f5' }); };
-    this.speak(['sent:' + q.q]);
+    await this.requirePrompt(()=>this.speak(['sent:' + q.q]));
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
     this.alive(); this.ui = []; this.promptDraw = null; this.mood = 'idle'; this.cur = null;
     return first === true;

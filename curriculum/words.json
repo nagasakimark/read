@@ -40735,25 +40735,6 @@
   "tier": "common"
  },
  {
-  "id": "gate",
-  "t": "gate",
-  "g": [
-   "g",
-   "a_e",
-   "t",
-   "e_s"
-  ],
-  "u": 23,
-  "ph": [
-   "g",
-   "ai",
-   "t"
-  ],
-  "pic": "🚧",
-  "ja": "もん",
-  "tier": "common"
- },
- {
   "id": "kites",
   "t": "kites",
   "g": [
@@ -40868,26 +40849,6 @@
   "tier": "common",
   "pat": [
    "ed_t$"
-  ]
- },
- {
-  "id": "called",
-  "t": "called",
-  "g": [
-   "c",
-   "all",
-   "ed_d"
-  ],
-  "u": 99,
-  "ph": [
-   "k",
-   "d"
-  ],
-  "pic": "",
-  "ja": "よんだ",
-  "tier": "common",
-  "pat": [
-   "ed_d$"
   ]
  },
  {
@@ -41111,25 +41072,6 @@
   "tier": "common"
  },
  {
-  "id": "hole",
-  "t": "hole",
-  "g": [
-   "h",
-   "o_e",
-   "l",
-   "e_s"
-  ],
-  "u": 24,
-  "ph": [
-   "h",
-   "oa",
-   "l"
-  ],
-  "pic": "🕳️",
-  "ja": "あな",
-  "tier": "common"
- },
- {
   "id": "holes",
   "t": "holes",
   "g": [
@@ -41148,6 +41090,485 @@
   ],
   "pic": "🕳️",
   "ja": "あな",
+  "tier": "common"
+ },
+ {
+  "id": "lee",
+  "t": "Lee",
+  "g": [
+   "l",
+   "ee"
+  ],
+  "u": 17,
+  "ph": [
+   "l",
+   "ee"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "an",
+  "t": "an",
+  "g": [
+   "a",
+   "n"
+  ],
+  "u": 2,
+  "ph": [
+   "a",
+   "n"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "function"
+ },
+ {
+  "id": "burger",
+  "t": "burger",
+  "g": [
+   "b",
+   "ur",
+   "g",
+   "er"
+  ],
+  "u": 21,
+  "ph": [
+   "b",
+   "ur",
+   "g",
+   "ur"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "kate",
+  "t": "Kate",
+  "g": [
+   "k",
+   "a_e",
+   "t",
+   "e_s"
+  ],
+  "u": 23,
+  "ph": [
+   "k",
+   "ai",
+   "t"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "mike",
+  "t": "Mike",
+  "g": [
+   "m",
+   "i_e",
+   "k",
+   "e_s"
+  ],
+  "u": 23,
+  "ph": [
+   "m",
+   "igh",
+   "k"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "strong",
+  "t": "strong",
+  "g": [
+   "s",
+   "t",
+   "r",
+   "o",
+   "ng"
+  ],
+  "u": 10,
+  "ph": [
+   "s",
+   "t",
+   "r",
+   "o",
+   "ng"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common",
+  "pat": [
+   "^st",
+   "^str"
+  ]
+ },
+ {
+  "id": "pine",
+  "t": "pine",
+  "g": [
+   "p",
+   "i_e",
+   "n",
+   "e_s"
+  ],
+  "u": 23,
+  "ph": [
+   "p",
+   "igh",
+   "n"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "gets",
+  "t": "gets",
+  "g": [
+   "g",
+   "e",
+   "t",
+   "s"
+  ],
+  "u": 4,
+  "ph": [
+   "g",
+   "e",
+   "t",
+   "s"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "free",
+  "t": "free",
+  "g": [
+   "f",
+   "r",
+   "ee"
+  ],
+  "u": 17,
+  "ph": [
+   "f",
+   "r",
+   "ee"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common",
+  "pat": [
+   "^fr"
+  ]
+ },
+ {
+  "id": "rex",
+  "t": "Rex",
+  "g": [
+   "r",
+   "e",
+   "x"
+  ],
+  "u": 6,
+  "ph": [
+   "r",
+   "e",
+   "k",
+   "s"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "jay",
+  "t": "Jay",
+  "g": [
+   "j",
+   "ay"
+  ],
+  "u": 25,
+  "ph": [
+   "dj",
+   "ai"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "peas",
+  "t": "peas",
+  "g": [
+   "p",
+   "ea_i",
+   "sz"
+  ],
+  "u": 26,
+  "ph": [
+   "p",
+   "ee",
+   "z"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "branch",
+  "t": "branch",
+  "g": [
+   "b",
+   "r",
+   "a",
+   "n",
+   "ch"
+  ],
+  "u": 8,
+  "ph": [
+   "b",
+   "r",
+   "a",
+   "n",
+   "ch"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common",
+  "pat": [
+   "nch$",
+   "^br"
+  ]
+ },
+ {
+  "id": "felt",
+  "t": "felt",
+  "g": [
+   "f",
+   "e",
+   "l",
+   "t"
+  ],
+  "u": 5,
+  "ph": [
+   "f",
+   "e",
+   "l",
+   "t"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "ned",
+  "t": "Ned",
+  "g": [
+   "n",
+   "e",
+   "d"
+  ],
+  "u": 4,
+  "ph": [
+   "n",
+   "e",
+   "d"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "beep",
+  "t": "beep",
+  "g": [
+   "b",
+   "ee",
+   "p"
+  ],
+  "u": 17,
+  "ph": [
+   "b",
+   "ee",
+   "p"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "but",
+  "t": "but",
+  "g": [
+   "b",
+   "u",
+   "t"
+  ],
+  "u": 5,
+  "ph": [
+   "b",
+   "u",
+   "t"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "function"
+ },
+ {
+  "id": "kim",
+  "t": "Kim",
+  "g": [
+   "k",
+   "i",
+   "m"
+  ],
+  "u": 4,
+  "ph": [
+   "k",
+   "i",
+   "m"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "name"
+ },
+ {
+  "id": "crossed",
+  "t": "crossed",
+  "g": [
+   "c",
+   "r",
+   "o",
+   "ss",
+   "ed_t"
+  ],
+  "u": 16,
+  "ph": [
+   "k",
+   "r",
+   "o",
+   "s",
+   "t"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common",
+  "pat": [
+   "^cr",
+   "ed_t$"
+  ]
+ },
+ {
+  "id": "rushing",
+  "t": "rushing",
+  "g": [
+   "r",
+   "u",
+   "sh",
+   "i",
+   "ng"
+  ],
+  "u": 10,
+  "ph": [
+   "r",
+   "u",
+   "sh",
+   "i",
+   "ng"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common",
+  "pat": [
+   "ing$"
+  ]
+ },
+ {
+  "id": "trains",
+  "t": "trains",
+  "g": [
+   "t",
+   "r",
+   "ai",
+   "n",
+   "sz"
+  ],
+  "u": 18,
+  "ph": [
+   "t",
+   "r",
+   "ai",
+   "n",
+   "z"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common",
+  "pat": [
+   "^tr"
+  ]
+ },
+ {
+  "id": "lit",
+  "t": "lit",
+  "g": [
+   "l",
+   "i",
+   "t"
+  ],
+  "u": 5,
+  "ph": [
+   "l",
+   "i",
+   "t"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "use",
+  "t": "use",
+  "g": [
+   "u_e",
+   "s",
+   "e_s"
+  ],
+  "u": 24,
+  "ph": [
+   "y",
+   "oo",
+   "s"
+  ],
+  "pic": "",
+  "ja": "",
+  "tier": "common"
+ },
+ {
+  "id": "parts",
+  "t": "parts",
+  "g": [
+   "p",
+   "ar",
+   "t",
+   "s"
+  ],
+  "u": 20,
+  "ph": [
+   "p",
+   "ar",
+   "t",
+   "s"
+  ],
+  "pic": "",
+  "ja": "ぶひん",
   "tier": "common"
  }
 ]

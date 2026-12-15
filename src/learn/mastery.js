@@ -12,7 +12,7 @@ export const K = {
   mastered: 4,                                             // rung >= 4 = "mastered" (blueprint)
   hlStart: 12, hlMin: 4, hlMax: 24 * 90,                   // half-life hours (hand-tuned)
   dueBelow: 0.85, gateMinRecall: 0.6,                      // scheduler / gate
-  storyAccuracy: 0.9, maxAttempts: 80,
+  maxAttempts: 80,
 };
 export const CONSTRUCTED = new Set(['spell-tiles', 'word-chain', 'dictation', 'heart-build']);
 
@@ -53,7 +53,8 @@ export function gpcConds(it) {
     rec.length >= K.recogWindow && sum(rec) >= K.recogNeed,
     rcl.length >= K.recallWindow && sum(rcl) >= K.recallNeed,
     app.length >= K.applyWindow && sum(app) >= K.applyNeed && new Set(app.map(x => x.act)).size >= K.applyMinActs,
-    tr.length >= K.transferWindow && sum(tr) >= K.transferNeed,
+    tr.length >= K.transferWindow && sum(tr) >= K.transferNeed &&
+      sum(a.slice(-24)) >= Math.ceil(Math.min(24,a.length)*0.75),
     lat.length >= K.autoWindow && median(lat.map(x => x.lat)) <= K.autoLatencyMs,
     it.r4 != null && a.some(x => x.ok && x.t >= it.r4 + K.retentionHours * HOUR && (x.ev === 'recall' || x.ev === 'apply' || x.ev === 'transfer')),
   ];
@@ -158,10 +159,10 @@ export function gateStatus(C, state, uid, now = Date.now()) {
   }
   if (u.stories.length) {
     const us = unitState(state, uid);
-    const goodReads = u.stories.filter(s => (us.stories[s]?.r1 ?? 0) >= K.storyAccuracy).length;
+    const goodReads = u.stories.filter(s => us.stories[s]?.decoded === true).length;
     const qOk = u.stories.filter(s => us.stories[s]?.q === true).length;
     const needReads = Math.min(2, u.stories.length), needQ = u.mastery.questionsCorrect;
-    if (goodReads < needReads) reasons.push(`stories read at >=90%: ${goodReads}/${needReads}`);
+    if (goodReads < needReads) reasons.push(`independent word checks: ${goodReads}/${needReads}`);
     if (qOk < needQ) reasons.push(`story questions correct: ${qOk}/${needQ}`);
   }
   for (const prior of C.units.filter(x => x.id >= 1 && x.id < uid)) for (const g of prior.newGpcs) {
@@ -235,12 +236,15 @@ export function recentAccuracy(state, n = 20) {
 }
 
 // ------------------------------------------------------------------ stories and lesson completion
-/** read 1 = decode (accuracy = words read without tap-help), read 3 = comprehension question. */
-export function recordStory(state, unitId, sid, read, { accuracy = null, qOk = null, now = Date.now() } = {}) {
+/** read 1 = decode (help usage and separate decoding check), read 3 = comprehension question. */
+export function recordStory(state, unitId, sid, read, { decoded = null, helpRate = null, qOk = null, now = Date.now() } = {}) {
   const us = unitState(state, unitId);
   const s = (us.stories[sid] ??= { reads: {} });
   s.reads[read] = now;
-  if (read === 1 && accuracy != null) s.r1 = Math.max(s.r1 || 0, accuracy);
+  if(read===1){
+    if(helpRate!=null)s.helpRate=helpRate;
+    if(decoded===true)s.decoded=true;
+  }
   if (qOk != null) s.q = s.q === true || qOk === true;
 }
 
@@ -253,7 +257,10 @@ export function completeLesson(C, state, spec, now = Date.now()) {
   // anything not yet secure goes on the review list so later lessons keep practising it. Nobody loops forever.
   const u = C.unitById[spec.unit];
   const pc = us.practiceCount || 0;
-  if (!us.passed && !u.oral && pc >= 2 && u.lessons.every(l => us.lessonsDone[l.id])
+  // Extra practice can defer weak sounds, but cannot bypass the independent checks.
+  const booksReady=()=>u.stories.filter(id=>us.stories[id]?.decoded).length>=Math.min(2,u.stories.length)
+    && (!u.stories.length||u.stories.filter(id=>us.stories[id]?.q).length>=u.mastery.questionsCorrect);
+  if (!us.passed && !u.oral && pc >= 2 && recentAccuracy(state,100)>=0.75 && booksReady() && u.lessons.every(l => us.lessonsDone[l.id])
       && u.newGpcs.every(g => rungOf(state, keys.gpc(g)) >= (pc >= 4 ? 2 : 3))) {
     for (const g of u.newGpcs) if (rungOf(state, keys.gpc(g)) < K.mastered && !state.reteach.includes(keys.gpc(g))) state.reteach.push(keys.gpc(g));
     us.passed = true; us.passedAt = now; us.eased = true;

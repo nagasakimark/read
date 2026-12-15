@@ -21,6 +21,12 @@ export class Curriculum {
     this.gpcList = d.gpcs;
     this.gpcs = Object.fromEntries(d.gpcs.map(g => [g.id, g]));
     this.wordList = d.words;
+    this.bySpelling=new Map();
+    for(const w of d.words){
+      const key=w.t.toLowerCase();
+      if(!this.bySpelling.has(key))this.bySpelling.set(key,[]);
+      this.bySpelling.get(key).push(w);
+    }
     this.words = Object.fromEntries(d.words.map(w => [w.id, w]));
     this.trickyList = d.tricky;
     this.tricky = Object.fromEntries(d.tricky.map(t => [t.id, t]));
@@ -107,7 +113,7 @@ export class Curriculum {
         const ids = w.g.slice(); ids[i] = g.id;
         const text = ids.map(x => this.gpcs[x].g).join('');
         if (text === w.t.toLowerCase()) continue;
-        res.push({ text, ids, pos: i, real: this.wordList.find(x => x.t.toLowerCase() === text && x.u <= unit && x.tier !== 'silly' && x.tier !== 'epen' && x.g.length === ids.length && x.g.every((gid, k) => this.gpcs[gid].g === this.gpcs[ids[k]].g)) || null });
+        res.push({ text, ids, pos: i, real: this.bySpelling.get(text)?.find(x => x.u <= unit && x.tier !== 'silly' && x.tier !== 'epen' && x.g.length === ids.length && x.g.every((gid, k) => this.gpcs[gid].g === this.gpcs[ids[k]].g)) || null });
       }
     });
     return res;

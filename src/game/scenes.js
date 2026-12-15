@@ -1,3 +1,7 @@
+import {town,marker,stops} from './town.js';
+import {Outing} from './outing.js';
+import {pool,available} from '../learn/outings.js';
+import {gameCap} from './minigames.js';
 import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, star } from './engine.js';
 import { background, speaker, title, caption } from './ui.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
@@ -105,6 +109,34 @@ export class StartChoiceScene {
 }
 
 // ------------------------------------------------------------------ home: the path through the units
+class Library {
+  constructor(app){
+    this.app=app;this.page=0;
+    this.books=app.C.storyList.filter(s=>app.state.settings.unlockAll ||
+      app.state.units[s.unit]?.passed || app.state.units[s.unit]?.stories?.[s.id]?.reads?.[1]);
+  }
+  enter(){
+    const {app,page,books}=this;
+    this.ui=[new Btn({x:20,y:16,w:81,h:76,icon:'home',onTap:()=>app.goHome()})];
+    books.slice(page*6,page*6+6).forEach((st,i)=>{
+      this.ui.push(new Btn({x:116+i%3*389,y:132+Math.floor(i/3)*180,w:356,h:145,
+        label:st.title,font:FONT,size:Math.min(32,Math.floor(530/st.title.length)),
+        color:['#298fcb','#9671cd','#1d9e80'][i%3],onTap:()=>{
+          app.eng.go(new LessonScene(app,{kind:'library',unit:st.unit,story:st.id}));
+        }}));
+    });
+    for(const d of [-1,1])if(page+d>=0&&(page+d)*6<books.length)
+      this.ui.push(new Btn({x:d<0?444:826,y:496,w:96,h:74,icon:d<0?'back':'fwd',onTap:()=>{this.page+=d;this.enter();}}));
+  }
+  draw(c){
+    background(c,0,'day');
+    title(c,'ほんだな   •   My books',683,65,42);
+    if(!this.books.length)title(c,'よんだ ほんが ここに ならぶよ！',683,306,36);
+    else title(c,(this.page+1)+' / '+Math.ceil(this.books.length/6),683,531,30);
+    drawUI(c,this.ui);
+  }
+}
+
 export class HomeScene {
   constructor(app) { this.app = app; this.t = 0; this.ui = []; this.parts = new Particles(); this.page = null; }
   enter() {
@@ -148,6 +180,20 @@ export class HomeScene {
     const games = new Btn({ x: 22, y: 468, w: 96, h: 90, icon: 'gamepad', size: 42, color: '#a97cf8', onTap: () => app.eng.go(new GamesScene(app)) });
     const album = new Btn({ x: 174, y: 12, w: 70, h: 72, icon: 'sparkle', size: 38, color: '#ff8fd0', onTap: () => app.eng.go(new StickerScene(app)) });
     this.ui = [play, stars, who, games, help, album, ...(app.teacher ? [gear] : [])];
+    const toggle=new Btn({x:266,y:12,w:153,h:72,font:JP,size:23,label:this.course?'まちへ':'コース',color:'#237bb7',onTap:()=>{this.course=!this.course;this.build();}});
+    this.ui.push(toggle);
+    if(!this.course){
+      this.ui.push(new Btn({x:960,y:12,w:160,h:72,font:JP,size:23,label:'ほんだな',icon:'book',color:'#ec8050',onTap:()=>app.eng.go(new Library(app))}));
+      const p=pool(app,gameCap(app));
+      this.ui.push(...stops.map(([id,ja,en,x,y])=>{
+        const ok=available(p,id);
+        return marker(id,ja,en,x,y,ok,()=>{
+          if(!ok){this.notice=this.t+2;return;}
+          app.eng.go(new Outing(app,id,p));
+        },st.town?.[id]);
+      }));
+      return;
+    }
     const cp = (C.course?.checkpoints || []).find(c => stage.units.includes(c.after));
     if (cp && (st.settings.unlockAll || M.isUnitPassed(st, cp.after))) {
       const r = st.checkpoints?.[cp.id];
@@ -171,6 +217,7 @@ export class HomeScene {
   }
   update(dt) { this.t += dt; this.parts.update(dt); }
   draw(c) {
+    if(!this.course)return town(this,c);
     const { app } = this, st = app.state, stage = this.stages[this.page];
     background(c, this.t, 'day');
     const si = STAGE_INFO[stage.id] || { ja: stage.ja, en: stage.name };
@@ -327,7 +374,12 @@ export class TeacherScene {
       mk(1180, 70, 170, 'Import code', '#2e9cca', async () => { const code = prompt('Paste a progress code:'); if (!code) return; try { app.replaceState(await fromCode(code)); this.msg = 'Progress imported.'; } catch { this.msg = 'That code did not work.'; } }),
       mk(1000, 130, 170, 'Save file', '#4aa3e8', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: 'application/json' })); a.download = `lets-read-${app.rec.id}-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }),
       mk(1180, 130, 170, 'Load file', '#4aa3e8', () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = async () => { try { const s = JSON.parse(await i.files[0].text()); if (s.v !== 1) throw 0; app.replaceState(s); this.msg = 'File loaded.'; } catch { this.msg = 'Could not read that file.'; } }; i.click(); }),
-      mk(1000, 190, 170, st.settings.sound === false ? 'Sound: OFF' : 'Sound: ON', '#58c46a', u => { st.settings.sound = st.settings.sound === false; app.audio.muted = st.settings.sound === false; u.label = st.settings.sound === false ? 'Sound: OFF' : 'Sound: ON'; app.save(); }),
+      mk(1000, 190, 170, st.settings.effects === false ? 'Effects OFF' : 'Effects ON', '#58c46a', u => {
+        st.settings.effects=st.settings.effects===false;
+        app.audio.effectsOff=!st.settings.effects;
+        u.label=app.audio.effectsOff?'Effects OFF':'Effects ON';
+        app.save();
+      }),
       mk(1180, 190, 170, 'Session: ' + (st.settings.sessionMin || 12) + ' min', '#58c46a', u => { const v = [8, 12, 16, 20]; st.settings.sessionMin = v[(v.indexOf(st.settings.sessionMin || 12) + 1) % v.length]; u.label = 'Session: ' + st.settings.sessionMin + ' min'; app.save(); }),
       mk(1000, 250, 170, 'Skip unit ▶', '#f2b63c', () => { const n = M.nextLesson(C, st); if (n) { M.skipUnit(st, n.unit); app.save(true); this.msg = 'Unit ' + n.unit + ' marked as skipped.'; this.enter(); } }),
       mk(1180, 250, 170, 'Reset player', '#ec5d57', async () => { if (confirm('Erase all progress for this player?')) { app.replaceState(M.newState({ color: app.rec.id })); this.msg = 'Progress reset.'; } }),

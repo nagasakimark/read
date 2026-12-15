@@ -1,3 +1,4 @@
+import {picture} from './pictures.js';
 import { W, H, FONT, JP, UIF, text, rr, shade, Btn } from './engine.js';
 import { panel, cardFace, slab, backdrop, icon, INK, INK2 } from './sprites.js';
 
@@ -61,6 +62,7 @@ export { Btn };
 
 /** A picture: emoji text, or a hand-drawn 'draw:xxx' shape (for things emoji cannot show, e.g. a mat). */
 export function picText(c, p, x, y, size) {
+  if(picture(c,p,x,y,size))return;
   if (p === 'draw:mat') {
     const w = size * 0.95, h = size * 0.6; c.save(); c.translate(x, y);
     c.fillStyle = '#d8553f'; rr(c, -w / 2, -h / 2, w, h, size * 0.08); c.fill();

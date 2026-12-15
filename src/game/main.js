@@ -23,7 +23,9 @@ export const app = {
   async chooseProfile() { if (this.rec) await this.store.flush(this.rec); const list = await this.store.list(); eng.go(new ProfileScene(this, list)); },
   select(rec) {
     this.rec = rec; this.state = rec.state; this.colorHex = COLORS.find(c => c.id === rec.color)?.hex || '#58c46a';
-    this.state.settings ??= { sessionMin: 12 }; if (!this.teacher) this.state.settings.unlockAll = false; audio.muted = this.state.settings.sound === false;
+    this.state.settings ??= { sessionMin: 12 }; if (!this.teacher) this.state.settings.unlockAll = false; audio.muted = false;
+    audio.effectsOff=(this.state.settings.effects??this.state.settings.sound)===false;
+    this.state.settings.effects=!audio.effectsOff;
     if (!this.state.seenIntro) eng.go(new IntroScene(this, () => { this.state.seenIntro = true; this.save(true);
       if (!Object.keys(this.state.units).length && !this.state.placed) eng.go(new StartChoiceScene(this)); else this.goHome(); }));
     else this.goHome();

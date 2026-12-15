@@ -19,8 +19,8 @@ function runLesson(state, spec, rng, answer, clock) {
   for (const step of steps) {
     if (step.type === 'story') {
       const st = C.stories[step.story];
-      if (step.read === 1) M.recordStory(state, spec.unit, step.story, 1, { accuracy: answer.storyAccuracy(), now: clock.now });
-      if (step.read === 3) M.recordStory(state, spec.unit, step.story, 3, { qOk: answer.storyQ(st.questions[0]), now: clock.now });
+      if (step.read === 1) M.recordStory(state, spec.unit, step.story, 1, { decoded: Q.bookChecks(C,spec.unit,rng).map(q=>answer.q(q).ok).every(Boolean), now: clock.now });
+      if (step.read === 3) M.recordStory(state, spec.unit, step.story, 3, { qOk: Q.understands(st.questions.slice(0,3).map(q=>answer.storyQ(q))), now: clock.now });
       else M.recordStory(state, spec.unit, step.story, step.read, { now: clock.now });
       continue;
     }
@@ -63,9 +63,9 @@ const check = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if
 
 // ---- 1. random clickers (several seeds, several click strategies) must never master anything
 const strategies = {
-  'random': rng => ({ q: q => Q.simulateRandom(q, rng), storyAccuracy: () => 1, storyQ: sq => rng.int(1 + sq.distractors.length) === 0 }),
-  'always-first-option': rng => ({ q: q => q.type === 'choice' ? { ok: q.answer === 0, lure: q.options[0].gpc, lat: 1200 } : Q.simulateRandom(q, rng), storyAccuracy: () => 1, storyQ: () => false }),
-  'always-last-option': rng => ({ q: q => q.type === 'choice' ? { ok: q.answer === q.options.length - 1, lure: q.options.at(-1).gpc, lat: 1200 } : Q.simulateRandom(q, rng), storyAccuracy: () => 1, storyQ: () => false }),
+  'random': rng => ({ q: q => Q.simulateRandom(q, rng), storyQ: sq => rng.int(1 + sq.distractors.length) === 0 }),
+  'always-first-option': rng => ({ q: q => q.type === 'choice' ? { ok: q.answer === 0, lure: q.options[0].gpc, lat: 1200 } : Q.simulateRandom(q, rng), storyQ: () => false }),
+  'always-last-option': rng => ({ q: q => q.type === 'choice' ? { ok: q.answer === q.options.length - 1, lure: q.options.at(-1).gpc, lat: 1200 } : Q.simulateRandom(q, rng), storyQ: () => false }),
 };
 for (const [name, mk] of Object.entries(strategies)) {
   let maxRung = 0, unitsPassed = 0, runs = 0;
@@ -79,7 +79,7 @@ for (const [name, mk] of Object.entries(strategies)) {
 }
 
 // ---- 2. perfect learner: can finish Units 0-7
-const perfect = rng => ({ q: q => ({ ok: true, lat: 1200 }), storyAccuracy: () => 1, storyQ: () => true });
+const perfect = rng => ({ q: q => ({ ok: true, lat: 1200 }), storyQ: () => true });
 const p = simulate('perfect', perfect, { maxLessons: 450, gapDays: 1 });
 check(p.finished, `perfect learner completes every unit (lessons: ${p.lessons}, questions: ${p.qs}, units passed: [${p.unitsPassed}])`);
 console.log('      lessons per unit:', JSON.stringify(p.perUnit));
@@ -88,13 +88,13 @@ check(p.rungs.every(([, r]) => r >= M.K.mastered), `perfect learner masters ever
 // ---- 3. realistic learner (~85% correct, errors are real confusions): still progresses
 const real = rng => ({ q: q => { const ok = rng.chance(0.85); const res = { ok, lat: 1500 + rng.int(1500) };
   if (!ok && q.type === 'choice') { const w = q.options.map((_, i) => i).filter(i => i !== q.answer); res.lure = q.options[rng.pick(w)].gpc; } return res; },
-  storyAccuracy: () => 0.92, storyQ: () => rng.chance(0.85) });
+  storyQ: () => rng.chance(0.85) });
 const rl = simulate('85%-learner', real, { maxLessons: 650, gapDays: 1, seed: 7 });
 check(rl.finished, `85%-accurate learner completes every unit (lessons: ${rl.lessons}, units passed: [${rl.unitsPassed}])`);
 console.log('      lessons per unit:', JSON.stringify(rl.perUnit));
 
 // ---- 4. weak learner (60%): must NOT race ahead
-const weak = rng => ({ q: q => ({ ok: rng.chance(0.6), lat: 2500 }), storyAccuracy: () => 0.8, storyQ: () => rng.chance(0.5) });
+const weak = rng => ({ q: q => ({ ok: rng.chance(0.6), lat: 2500 }), storyQ: () => rng.chance(0.5) });
 const wk = simulate('60%-learner', weak, { maxLessons: 60, gapDays: 1, seed: 3 });
 console.log(`      60%-learner after 60 lessons: units passed [${wk.unitsPassed}]`);
 check(wk.unitsPassed.filter(u => u >= 1).length <= 2, '60%-accurate learner is not rushed through the curriculum');

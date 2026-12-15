@@ -113,7 +113,7 @@ function planRaw(C, state, lessonSpec, rng, now) {
       const us = M.unitState(state, unit);
       for (const id of u.stories || []) {
         const rec = us.stories[id];
-        if ((rec?.r1 ?? 0) < M.K.storyAccuracy) steps.push({ type: 'story', story: id, read: 1 });
+        if (!rec?.decoded) steps.push({ type: 'story', story: id, read: 1 });
         if (rec?.q !== true) steps.push({ type: 'story', story: id, read: 3 });
       }
     }

@@ -24,3 +24,13 @@ See `docs/BUILD_LOG.md` for status against the blueprint and `tools/recorder.htm
 ## Course plan
 
 `docs/COURSE_PLAN.md` is generated from `curriculum/src/course.mjs` (`node tools/build_course_doc.mjs`). It lists all 39 units and which are authored.
+
+## Nagasaki adventure
+
+Use Play to continue, コース for the course browser and ほんだな to reread books.
+The four map stops open after Unit 1. For a quick preview use a spare profile at
+`/?teacher` and enable Unlock all in the gear menu. The existing gamepad opens
+the older practice activities.
+
+See [Adventure implementation notes](docs/ADVENTURE.md) for renderer origins,
+assessment changes, temporary audio and browser test instructions.
