@@ -49,6 +49,15 @@ with sync_playwright() as pw:
         p.mouse.click(x,y)
         shot(name)
         print(name,p.evaluate('app.eng.scene.id'),flush=True)
+        if name=='pond':
+            p.mouse.click(338,200)
+            p.wait_for_function('app.eng.scene.ready')
+            wrong=p.evaluate('''()=>{const s=app.eng.scene;return s.ui.find(u=>u.g&&u.g!==s.prompt.g).x+110}''')
+            p.mouse.click(wrong,450)
+            j=p.evaluate('''()=>{const s=app.eng.scene;return s.rounds.findIndex(q=>q.g!==s.prompt.g)}''')
+            p.mouse.click(338+230*j,200)
+            p.wait_for_function('app.eng.scene.ready')
+            assert p.evaluate('''()=>{const s=app.eng.scene;return !s.ui.find(u=>u.g===s.prompt.g).bad}''')
         for i in range(32):
             if p.evaluate('app.eng.scene.finished'):break
             if name=='pond':
@@ -60,7 +69,7 @@ with sync_playwright() as pw:
             p.mouse.click(x1,y1)
             p.wait_for_function('!app.eng.scene.move')
             if errors:raise Exception(errors[0])
-        assert p.evaluate('app.eng.scene.finished && app.eng.scene.score===app.eng.scene.rounds.length')
+        assert p.evaluate('app.eng.scene.finished && app.eng.scene.rounds.length-app.eng.scene.score') == int(name=='pond') and p.evaluate('app.eng.scene.finished')
         p.mouse.click(680,400)
         shot('return')
     print(p.evaluate('app.state.town'))

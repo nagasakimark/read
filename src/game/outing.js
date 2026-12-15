@@ -1,7 +1,7 @@
 import {Btn,drawUI,JP,UIF} from './engine.js';
 import {hills,bloom,runner,drawTerrace} from './hills.js';
 import {cat} from './cat.js';
-import {box,oval,label,duck,river,ink,stops} from './town.js';
+import {box,oval,label,duck,river,ink,stops,banks} from './town.js';
 import {picText} from './ui.js';
 import {makeRun} from '../learn/outings.js';
 
@@ -61,7 +61,9 @@ export class Outing {
         const x=338+j*230;
         this.ui.push(new Btn({x:x-87,y:123,w:174,h:169,customDraw:()=>{},onTap:()=>{
           if(this.move||this.finished)return;
-          this.selected=j;this.index=j;this.miss=!!q.miss;this.listen();
+          this.selected=j;this.index=j;this.miss=!!q.miss;
+          for(const u of this.ui)if(u.g)u.bad=this.miss&&u.g!==q.g;
+          this.listen();
         }}));
       });
     }
@@ -79,8 +81,14 @@ export class Outing {
       const btn=new Btn({x:x-112,y:y-61,w:224,h:122,g,onTap:()=>this.choose(btn),customDraw:(c,u)=>{
         const good=u===this.move?.button||this.miss&&g===this.prompt.g;
         const col=good?'#b5f89d':u.bad?'#ffcab9':'#fffbed';
-        box(c,0,10,224,118,38,this.id==='pond'?'#875934':'#435673');
-        box(c,0,5*u.press,224,114,38,col);
+        if(this.id==='hop'){
+          oval(c,112,91,134,51,'#ffffff66');
+          oval(c,112,77,127,59,'#526980');
+          oval(c,112,58+u.press*4,126,60,good||u.bad?col:'#ebe6d2');
+        }else{
+          box(c,0,10,224,118,38,this.id==='pond'?'#875934':'#435673');
+          box(c,0,5*u.press,224,114,38,col);
+        }
         label(c,g.g,112,49,67,ink,'Andika');
         if(good)label(c,'✓',190,26,25,'#168659');
       }});
@@ -172,6 +180,7 @@ export class Outing {
         for(let j=0;j<this.index;j++)bloom(90+j*79,530,31,time,j);
       }else{
         river(c,time,id==='pond'?183:210);
+        banks(c,time,id==='pond',this.still?0:this.travel);
         if(id==='hop'){
           oval(c,683,526,141,35,'#486782');oval(c,683,510,139,30,'#e6dfc4');
           cat(c,683+(x-683)*f,507-283*f-80*arc,1.4,time,!!move);
