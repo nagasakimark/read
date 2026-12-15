@@ -21,7 +21,7 @@ export class AudioSys {
   preload(keys) { keys.forEach(k => this.buffer(k)); }
   stop() { this.token++; if (this.cur) { try { this.cur.stop(); } catch {} this.cur = null; } }
   /** Play keys one after another. Resolves when finished (or when cancelled by stop()). */
-  async play(keys, { gap = 0.12 } = {}) {
+  async play(keys, { gap = 0.12, rate = 1 } = {}) {
     this.stop();
     const my = this.token;
     for (const k of [].concat(keys)) {
@@ -33,7 +33,7 @@ export class AudioSys {
       if(!buf)return 'unavailable';
       await new Promise(res=>{
         const s=this.ctx.createBufferSource();
-        s.buffer=buf;s.connect(this.ctx.destination);this.cur=s;s.onended=res;s.start();
+        s.buffer=buf;s.playbackRate.value=rate;s.connect(this.ctx.destination);this.cur=s;s.onended=res;s.start();
       });
       if(my!==this.token)return 'cancelled';
       await sleep(gap*1000);

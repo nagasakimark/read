@@ -48,7 +48,7 @@ function boat(c,x,y){
 export const stops=[
   ['hop','めがねばし','Megane Hop',210,272],
   ['pond','あひるの いけ','Duck Pond',348,426],
-  ['trail','あじさいの みち','Flower Jump',913,256],
+  ['trail','あじさいダッシュ','Hydrangea Dash',913,256],
   ['race','ペーロン','Peiron Race',1152,423]
 ];
 export function town(scene,c){
@@ -97,42 +97,4 @@ export function storyArt(c,id,i,x,y){
   });
   if(id==='s1a')for(let j=0;j<i*2;j++)duck(c,10+j%2*69,12-46*Math.floor(j/2),.93);
   c.restore();return true;
-}
-
-
-export function banks(c,t,pond,travel){
-  // Leave a clear central lane for the controls. Banks move past the player on each hop.
-  const water=pond?183:210;
-  for(const side of [0,1]){
-    c.save();
-    if(side){c.translate(1366,0);c.scale(-1,1);}
-    for(let j=0;j<7;j++){
-      const h=43+(j*37)%55, x=j*34;
-      box(c,x,water-h,32,h+3,4,['#ffe8c2','#ffc998','#f7b194'][j%3]);
-      box(c,x-3,water-h-6,38,10,3,'#435978');
-      for(let k=0;k<2;k++)box(c,x+6+k*13,water-h+10,8,14,2,'#6697ac');
-    }
-    for(let i=0;i<9;i++){
-      const y=water+((i*59+travel*.35)%510)-30;
-      const width=66+Math.sin(i*5+side)*42;
-      oval(c,0,y+13,width+14,51,'#367589');oval(c,0,y,width+8,48,'#438957');
-      oval(c,0,y-8,width,41,'#8fcb65');
-      if(i%2)bloom(width*.55,y-15,24,t,i);
-      if(pond){
-        oval(c,width+56,y+24,30,11,'#4aad76');
-        if(i%3===0){oval(c,width+56,y+18,12,7,'#ffdaef');oval(c,width+56,y+12,5,8,'#ff90bd');}
-      }
-    }
-    c.restore();
-  }
-  if(!pond){
-    c.save();c.translate(683,202);c.scale(.88,.88);bridge(c,0,0);c.restore();
-  }else{
-    for(const x of [366,1000])for(const d of [-1,1]){
-      const a=x+117*d;
-      box(c,a-10,339,20,185,9,'#784933');box(c,a-7,342,10,177,4,'#b88855');
-      for(let j=0;j<3;j++)box(c,a-13,367+j*8,26,6,3,'#ffd181');
-      for(let j=1;j<=4;j++)box(c,a+d*(10+j*10),503-j*12,7,25+j*12,4,'#6caa49');
-    }
-  }
 }

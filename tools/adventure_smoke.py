@@ -12,14 +12,20 @@ server=ThreadingHTTPServer(('127.0.0.1',0), Handler)
 Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     b=pw.chromium.launch(channel="chrome",args=['--autoplay-policy=no-user-gesture-required'])
-    p=b.new_page(viewport={'width':1366,'height':598},service_workers='block')
+    p=b.new_page(viewport={'width':1366,'height':598},service_workers='allow' if os.getenv('OFFLINE') else 'block')
     errors=[]
-    p.on('pageerror',lambda e: (print(e.stack),errors.append(e.stack)))
+    p.on('pageerror',lambda e: (print(e.message,e.stack),errors.append(e.message)))
     p.on('requestfailed',lambda req:print('failed',req.url))
     p.on("console",lambda m: print(m.text[:350]) if m.type=='error' else None)
     p.set_default_timeout(15000)
     p.goto('http://127.0.0.1:%d/'%server.server_port)
     p.wait_for_function('window.__app && __app.eng.scene.ui.length')
+    if os.getenv('OFFLINE'):
+        p.wait_for_function('!!navigator.serviceWorker.controller',timeout=250000)
+        p.context.set_offline(True)
+        p.reload()
+        p.wait_for_function('window.__app && __app.eng.scene.ui.length')
+        print('Offline cache ready')
     p.mouse.click(683,300)
     p.wait_for_timeout(850)
     p.mouse.click(255,250)
@@ -36,42 +42,71 @@ with sync_playwright() as pw:
     p.wait_for_function("app.eng.scene.book")
     p.mouse.click(46,38)
     p.wait_for_timeout(500)
-    p.evaluate('app.audio.muted=true')
+    def results(name):
+        p.wait_for_function('app.eng.scene.finished',timeout=30000)
+        print(name,p.evaluate('app.eng.scene.score'),flush=True)
+        if errors:raise Exception(errors[0])
+        p.mouse.click(680,409)
+        p.wait_for_timeout(400)
+
     p.mouse.click(210,300)
-    p.wait_for_function('app.eng.scene.failed')
-    p.mouse.click(684,270)
-    assert p.evaluate('app.eng.scene.index===0 && !app.eng.scene.ready')
-    p.mouse.click(1270,45)
+    river=p.frame_locator('iframe')
+    river.locator('#hud').wait_for()
     p.wait_for_function('app.eng.scene.ready')
-    p.mouse.click(50,40)
-    p.wait_for_timeout(500)
-    for name,x,y in [('hop',210,300),('pond',348,450),('trail',913,280),('race',1152,450)]:
+    shot('hop')
+    river.locator('#btnPause').click()
+    river.locator('#btnToMap').click()
+    river.locator('#btnPlay').wait_for()
+    shot('original')
+    river.locator('#readExit').click()
+    p.wait_for_timeout(400)
+    p.mouse.click(348,450)
+    shot('pond')
+    for g in (0,1):
+        picks=p.evaluate('g=>app.eng.scene.rounds.flatMap((q,i)=>q.g===q.choices[g]?[i]:[])',g)
+        for i in picks:
+            p.mouse.click(238+i*296,379)
+            p.wait_for_function('app.eng.scene.ready')
+        assert p.evaluate('app.eng.scene.flock.line.length')==2
+        p.mouse.click([347,1019][g],230)
+        p.wait_for_function('app.eng.scene.finished||!app.eng.scene.flock.pick')
+    results('pond')
+
+    p.mouse.click(913,280)
+    p.wait_for_function('app.eng.scene.ready')
+    shot('trail')
+    for i in range(8):
+        p.wait_for_function('i=>app.eng.scene.index===i&&app.eng.scene.ready',arg=i)
+        if p.evaluate('app.eng.scene.current.g===app.eng.scene.current.choices[0]'):
+            p.keyboard.press('Space')
+        p.wait_for_function('app.eng.scene.dash.route!==null')
+        assert p.evaluate('app.eng.scene.dash.ok')
+    results('trail')
+
+    p.mouse.click(210,300)
+    river.locator('#hud').wait_for()
+    for i in range(10):
+        p.wait_for_function('''i=>{const g=document.querySelector('iframe').contentWindow.__G;
+           return g.accept&&g.rowIdx===i&&g.rows[i].stones.some(s=>s.correct&&s.hit)}''',arg=i)
+        x,y=p.evaluate('''()=>{const f=document.querySelector('iframe').contentWindow,g=f.__G;
+          const h=g.rows[g.rowIdx].stones.find(s=>s.correct).hit,r=f.document.querySelector('canvas').getBoundingClientRect();
+          return [r.x+(h.x0+h.x1)/2*r.width/f.document.querySelector("canvas").offsetWidth,r.y+(h.y0+h.y1)/2*r.height/720]}''')
         p.mouse.click(x,y)
-        shot(name)
-        print(name,p.evaluate('app.eng.scene.id'),flush=True)
-        if name=='pond':
-            p.mouse.click(338,200)
-            p.wait_for_function('app.eng.scene.ready')
-            wrong=p.evaluate('''()=>{const s=app.eng.scene;return s.ui.find(u=>u.g&&u.g!==s.prompt.g).x+110}''')
-            p.mouse.click(wrong,450)
-            j=p.evaluate('''()=>{const s=app.eng.scene;return s.rounds.findIndex(q=>q.g!==s.prompt.g)}''')
-            p.mouse.click(338+230*j,200)
-            p.wait_for_function('app.eng.scene.ready')
-            assert p.evaluate('''()=>{const s=app.eng.scene;return !s.ui.find(u=>u.g===s.prompt.g).bad}''')
-        for i in range(32):
-            if p.evaluate('app.eng.scene.finished'):break
-            if name=='pond':
-                j=p.evaluate('app.eng.scene.rounds.findIndex(q=>!q.saved)')
-                p.mouse.click(338+230*j,200)
-            p.wait_for_function('app.eng.scene.ready || app.eng.scene.failed')
-            assert not p.evaluate('app.eng.scene.failed')
-            x1,y1=p.evaluate("""()=>{const s=app.eng.scene,u=s.ui.find(u=>u.g===s.prompt.g);return [u.x+110,u.y+50]}""")
-            p.mouse.click(x1,y1)
-            p.wait_for_function('!app.eng.scene.move')
-            if errors:raise Exception(errors[0])
-        assert p.evaluate('app.eng.scene.finished && app.eng.scene.rounds.length-app.eng.scene.score') == int(name=='pond') and p.evaluate('app.eng.scene.finished')
-        p.mouse.click(680,400)
-        shot('return')
+    results('hop')
+    p.evaluate('app.audio.muted=true')
+    p.mouse.click(1152,450)
+    p.wait_for_function('app.eng.scene.failed')
+    p.mouse.click(318,509)
+    assert p.evaluate('!app.eng.scene.ready && app.eng.scene.step===0')
+    p.mouse.click(1270,45)
+    shot('race')
+    for i in range(32):
+        if p.evaluate('app.eng.scene.finished'):break
+        p.wait_for_function('app.eng.scene.ready')
+        x,y=p.evaluate('''()=>{const s=app.eng.scene,u=s.ui.find(u=>u.g===s.prompt.g);return [u.x+110,u.y+50]}''')
+        p.mouse.click(x,y)
+        p.wait_for_function('!app.eng.scene.move')
+    results('race')
     print(p.evaluate('app.state.town'))
     # Use the real lesson runner, skip a book without taps, then verify two independent checks.
     p.evaluate('''async()=>{
@@ -106,7 +141,7 @@ with sync_playwright() as pw:
       s.excursion({act:'listen-pick',gpc:'s'});
     }''')
     p.wait_for_function('app.eng.scenes.length===2')
-    p.mouse.click(52,46)
+    river.locator('#readExit').click()
     p.wait_for_function('app.eng.scenes.length===1')
     assert not errors,errors
     print('Lesson resumed')

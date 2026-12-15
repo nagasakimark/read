@@ -337,3 +337,5 @@ export function hills(c,t,scroll=0){
 export function bloom(x,y,r,t,i=0){drawFlower(x,y,r,FLOWER_COLS[i%3],true,t,false)}
 export function runner(x,y,t,air){drawCat(x,y,1.2,null,{phase:t*10,air,vy:-1})}
 export {drawTerrace};
+
+export {drawStar,drawCat};

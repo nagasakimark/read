@@ -1,14 +1,14 @@
+import {Dash} from './dash.js';
+import {Flock} from './flock.js';
+import {hills} from './hills.js';
+import {box,label,ink,stops} from './town.js';
 import {Btn,drawUI,JP,UIF} from './engine.js';
-import {hills,bloom,runner,drawTerrace} from './hills.js';
-import {cat} from './cat.js';
-import {box,oval,label,duck,river,ink,stops,banks} from './town.js';
-import {picText} from './ui.js';
 import {makeRun} from '../learn/outings.js';
 
 export class Outing {
   constructor(app,id,p,focus,done){
-    Object.assign(this,{app,id,done,t:0,index:0,score:0,step:0,token:0,ui:[],swum:[],travel:0});
-    this.rounds=makeRun(app,id,p,focus,done?2:5);
+    Object.assign(this,{app,id,done,t:0,index:0,score:0,step:0,token:0,ui:[]});
+    this.source=p;this.rounds=makeRun(app,id,p,focus,done?2:id==='hop'?10:id==='trail'?8:5);
     this.still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.title=stops.find(s=>s[0]===id)[2];
   }
@@ -16,10 +16,37 @@ export class Outing {
     const {app,id}=this;
     this.home=new Btn({x:18,y:14,w:80,h:70,icon:this.done?'fwd':'home',onTap:()=>this.exit()});
     this.ui=[this.home];
+    const replay=new Btn({x:1220,y:14,w:124,h:66,label:'きく',font:JP,size:24,color:'#388dd9',onTap:()=>{
+      if(this.failed&&app.audio.muted){app.audio.muted=false;app.state.settings.sound=true;}
+      if(this.dash)this.dash.replay();
+      else if(this.flock?.pick&&!this.flock.journey)this.listen();
+      else if(id==='race')this.listen();
+    }});
+    this.replay=replay;
+    this.ui.push(replay);
+    if(id==='hop'){
+      const frame=this.river=document.createElement('iframe');
+      frame.title='Megane Hop';
+      frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#173350';
+      frame.src='./games/hop/index.html';
+      document.body.appendChild(frame);
+      return;
+    }
+    if(id==='pond'){this.flock=new Flock(this);return;}
+    if(id==='trail'){this.dash=new Dash(this);return;}
     if(id==='race'){
+      const review=app.state.rowingReview||[];
+      if(!this.done&&review.length){
+        const word=this.source.words.find(w=>review.includes(w.id));
+        if(word)this.rounds=makeRun(app,id,this.source,word.id,5);
+      }
       const {Scene}=await import('./port.js');
       if(this.dead)return;
-      this.port=Scene;this.canvas=document.createElement('canvas');
+      this.port=Scene;
+      this.steps=this.rounds.reduce((n,q)=>n+q.strokes.length,0);
+      this.length=7*this.steps;
+      Scene.Course.setup(this.length/110);
+      this.canvas=document.createElement('canvas');
       Scene.init(this.canvas);Scene.resize(1);
       this.boats=[['#397ed7','#194492','青'],['#ec4646','#922828','赤'],['#25b175','#167146','緑']].map(([color,dark,kanji],lane)=>
         Scene.Course.pose({color,dark,kanji,lane,leg:1,a:0,phi:0,v:0,extra:0,stumble:0,nice:0,phase:lane,cyc:0,beat:0,boost:0,streak:0,isPlayer:lane===1,name:['あお','きみ','みどり'][lane]}));
@@ -27,69 +54,42 @@ export class Outing {
     }
     this.start();
   }
-  leave(){this.dead=true;this.token++;this.app.audio.stop();this.done?.();}
+  tapBackground(x,y){
+    if(this.finished||y<88)return;
+    this.dash?.jump();this.flock?.tap(x,y);
+  }
+  closeRiver(){this.river?.remove();this.river=null;}
+  leave(){this.dead=true;this.closeRiver();this.dash?.dispose();this.token++;this.app.audio.stop();this.done?.();}
   exit(){if(this.done)this.app.eng.pop();else this.app.goHome();}
   get current(){return this.rounds[this.index];}
   get prompt(){return this.current?.strokes?.[this.step]||this.current;}
   start(){
     if(this.index>=this.rounds.length)return this.finish();
     this.miss=false;this.step=0;this.failed=false;this.move=null;
-    if(this.id==='pond'){this.selected=null;this.ready=false;this.controls();}
-    else {this.controls();this.listen();}
+    this.controls();this.listen();
   }
   async listen(){
     if(this.dead||this.move||this.finished||!this.current)return;
-    const token=++this.token;this.ready=false;this.failed=false;this.clock=0;
+    const token=++this.token;this.ready=false;this.failed=false;
     const status=await this.app.audio.play(this.current.audio);
     if(this.dead||token!==this.token)return;
     this.ready=status==='played';this.failed=!this.ready;
   }
   controls(){
-    this.ui=[this.home];
-    if(this.id==='trail'&&!this.done&&!this.still){
-      const modes=['じっくり','ラン','はやい'];
-      this.speed??=0;
-      this.ui.push(new Btn({x:1100,y:105,w:232,h:62,font:JP,size:23,label:'はやさ  '+modes[this.speed],onTap:u=>{
-        if(this.move)return;
-        this.speed=(this.speed+1)%3;
-        this.clock=0;u.label='はやさ  '+modes[this.speed];
-      }}));
-    }
-    if(this.id==='pond'){
-      this.rounds.forEach((q,j)=>{
-        if(q.saved)return;
-        const x=338+j*230;
-        this.ui.push(new Btn({x:x-87,y:123,w:174,h:169,customDraw:()=>{},onTap:()=>{
-          if(this.move||this.finished)return;
-          this.selected=j;this.index=j;this.miss=!!q.miss;
-          for(const u of this.ui)if(u.g)u.bad=this.miss&&u.g!==q.g;
-          this.listen();
-        }}));
-      });
-    }
-    this.ui.push(new Btn({x:1220,y:14,w:124,h:69,label:'きく',font:JP,size:25,color:'#388dd9',onTap:()=>{
-      if(this.failed&&this.app.audio.muted){
-        this.app.audio.muted=false;this.app.state.settings.sound=true;
-      }
-      if(this.id!=='pond'||this.selected!=null)this.listen();
-    }}));
-    this.prompt.choices.forEach((g,j,list)=>{
-      let x=683+(j-(list.length-1)/2)*335,y=275;
-      if(this.id==='trail'){x=922;y= j?418:250;}
-      if(this.id==='pond'){x=j?1000:366;y=450;}
-      if(this.id==='race'){x=j?965:401;y=509;}
+    this.ui=[this.home,this.replay];
+    this.prompt.choices.forEach((g,j)=>{
+      const x=j?1048:318,y=509;
       const btn=new Btn({x:x-112,y:y-61,w:224,h:122,g,onTap:()=>this.choose(btn),customDraw:(c,u)=>{
         const good=u===this.move?.button||this.miss&&g===this.prompt.g;
         const col=good?'#b5f89d':u.bad?'#ffcab9':'#fffbed';
-        if(this.id==='hop'){
-          oval(c,112,91,134,51,'#ffffff66');
-          oval(c,112,77,127,59,'#526980');
-          oval(c,112,58+u.press*4,126,60,good||u.bad?col:'#ebe6d2');
-        }else{
-          box(c,0,10,224,118,38,this.id==='pond'?'#875934':'#435673');
-          box(c,0,5*u.press,224,114,38,col);
-        }
-        label(c,g.g,112,49,67,ink,'Andika');
+        c.save();c.translate(0,u.press*7);
+        box(c,-40,44,304,27,12,'#743a29');
+        box(c,-40,44,304,8,4,'#f2b573');
+        box(c,0,7,224,112,42,'#743a29');
+        box(c,0,0,224,110,42,'#df894b');
+        box(c,8,7,208,95,34,col);
+        for(const x of [22,202])box(c,x,49,6,8,3,'#a05e42');
+        label(c,g.g,112,47,63,ink,'Andika');c.restore();
         if(good)label(c,'✓',190,26,25,'#168659');
       }});
       this.ui.push(btn);
@@ -106,25 +106,29 @@ export class Outing {
       if(!this.dead&&this.token===token)this.listen();
       return;
     }
-    this.move={at:this.t,button};app.audio.sfx('good');
+    this.move={at:this.t,button};
+    for(const b of this.boats){
+      b.start=b.a;
+      b.target=b.a+(b.isPlayer?7:b.lane===0?6.1:6.5)+(this.miss&&!b.isPlayer?2.6:0);
+    }
+    app.audio.sfx('good');
     const last=q.strokes&&this.step===q.strokes.length-1;
     const keys=['gpc:'+g.id];if(last)keys.push(q.audio);
-    await Promise.all([app.audio.play(keys),app.eng.wait(this.still?180:700)]);
+    await Promise.all([app.audio.play(keys),app.eng.wait(750)]);
     if(this.dead)return;
     this.move=null;
     if(q.strokes&&!last){this.step++;this.controls();this.ready=true;return;}
-    if(!this.miss)this.score++;
-    else if(this.id!=='pond'&&!q.review&&this.rounds.length<7){
-      const again={...q,review:true,miss:false};
-      if(q.strokes)again.strokes=q.strokes.map(s=>({...s,choices:app.rng.shuffle(s.choices)}));
-      else again.choices=app.rng.shuffle(q.choices);
-      this.rounds.push(again);
+    if(!this.miss){
+      this.score++;
+      if(app.state.rowingReview)app.state.rowingReview=app.state.rowingReview.filter(w=>w!==q.word.id);
     }
-    if(this.id==='pond'){
-      q.saved=true;this.swum.push(button.x+112);
-      this.index=this.rounds.findIndex(r=>!r.saved);
-      if(this.index<0)return this.finish();
-    }else this.index++;
+    else {
+      // Leave the finish line fixed. Missed words seed the next race.
+      const review=app.state.rowingReview??=[];
+      if(!review.includes(q.word.id))review.push(q.word.id);
+      if(review.length>12)review.shift();
+    }
+    this.index++;
     this.start();
   }
   finish(){
@@ -138,76 +142,59 @@ export class Outing {
   }
   update(dt){
     this.t+=dt;
-    if(this.move)this.travel+=dt*290;
-    if(this.speed&&this.ready&&!document.hidden){
-      this.clock+=dt/(this.speed===1?6:3.5);
-      this.travel+=dt*110*this.speed;
-      if(this.clock>=1){
-        // Coasting in free run is a navigation choice only. No mastery evidence.
-        this.clock=0;
-        const routes=this.ui.filter(u=>u.g);
-        if(routes[1].bad)this.listen();
-        else this.choose(routes[1]);
-      }
-    }
+    if(this.finished||this.river)return;
+    if(this.dash)return this.dash.update(dt);
+    if(this.flock)return this.flock.update(dt);
     if(!this.port)return;
     for(const b of this.boats){
-      b.v=this.move?(b.isPlayer?(this.miss?4:9):5.5):0;
-      b.a+=dt*b.v;b.phase+=dt*(b.v||1);b.boost=b.v>7?1:0;
+      const f=this.move?Math.min(1,(this.t-this.move.at)/.7):0;
+      const before=b.a;
+      if(this.move)b.a=b.start+(b.target-b.start)*(f*f*(3-2*f));
+      b.v=(b.a-before)/Math.max(dt,.001);
+      b.phase+=dt*(1+b.v*.6);b.boost=b.isPlayer&&b.v>8&&!this.miss?1:0;
       this.port.Course.pose(b);
     }
-    this.port.update(dt,this.boats[1]);
+    this.dt=dt;this.port.update(dt,this.boats[1]);
   }
   draw(c){
-    const {id,t,move}=this, time=this.still?0:t;
-    const f=move?Math.min(1,(t-move.at)/.65):0;
-    const x=move?move.button.x+112:683;
-    const arc=this.still?0:Math.sin(f*Math.PI);
+    const {id,t,move}=this;
+    if(this.river)return;
+    if(!this.finished&&(this.dash||this.flock)){
+      (this.dash||this.flock).draw(c);
+      drawUI(c,this.ui);return;
+    }
     if(this.port){
-      this.port.render(1/60);c.drawImage(this.canvas,0,0,1366,420);
+      this.port.render(this.dt||1/60);c.drawImage(this.canvas,0,0,1366,420);
       box(c,0,419,1366,179,0,ink);
       if(this.current&&!this.finished){
         const slots=this.current.strokes.map(({g},i)=>i<this.step||i===this.step&&move?g.g:'_');
-        label(c,slots.join(' '),683,501,41,'white','Andika');
+        const width=Math.min(330/slots.length,82);
+        slots.forEach((part,i)=>{
+          const x=683+(i-(slots.length-1)/2)*width;
+          box(c,x-width/2+3,462,width-6,78,16,part==='_'?'#395671':'#fcdb79');
+          label(c,part,x,497,part.length>2?24:32,part==='_'?'white':ink,'Andika');
+        });
       }
     }else{
-      hills(c,time,this.still?0:this.travel);
-      if(id==='trail'){
-        drawTerrace(735,1366);
-        bloom(530,300,52,time,1);
-        if(this.speed)box(c,218,95,930*(1-this.clock),12,6,"#197f76");
-        runner(240+450*f,480-(move?.button.y<300?162*f:0)-110*arc,time,!!move);
-        for(let j=0;j<this.index;j++)bloom(90+j*79,530,31,time,j);
-      }else{
-        river(c,time,id==='pond'?183:210);
-        banks(c,time,id==='pond',this.still?0:this.travel);
-        if(id==='hop'){
-          oval(c,683,526,141,35,'#486782');oval(c,683,510,139,30,'#e6dfc4');
-          cat(c,683+(x-683)*f,507-283*f-80*arc,1.4,time,!!move);
-          for(let j=0;j<this.index;j++)duck(c,119+j*75,488,.94,time);
-        }else{
-          this.rounds.forEach((q,j)=>{
-            if(q.saved)return;
-            const selected=this.selected===j, k=selected?f:0, a=338+j*230;
-            if(!k){
-              oval(c,a,174,65,55,selected?'#fff284':'white');
-              picText(c,q.pic,a,173,66);
-            }
-            duck(c,a+(x-a)*k,266+126*k,1.38,time);
-          });
-          this.swum.forEach((a,j)=>duck(c,a+70*(j%2)-30,554,.8,time));
-        }
-      }
+      hills(c,t);
     }
     if(this.finished){
       box(c,375,124,616,366,40,'#fffbed');label(c,'やったね！',683,199,51);
       label(c,this.title+'   '+this.score+' / '+this.rounds.length,683,271,34,ink,UIF);
-      label(c,'ヒントなしで できた かず',683,319,21);
+      const rank=this.boats&&1+this.boats.filter(b=>b.a>this.boats[1].a).length;
+      label(c,rank?'ゴール！  '+rank+' い':this.dash?'★  '+this.dash.stars:'ヒントなしで できた かず',683,319,21);
     }else{
-      const guide={hop:this.current?.edge?this.current.edge+'の おとは？':'きこえた おとに ジャンプ！',trail:'はなの おとを きいて みちを えらぼう',pond:'あひるを おして はじめの おとの もんへ',race:'おとを ならべて こごう！'};
+      const guide={race:'おとを ならべて こごう！'};
       box(c,205,12,954,77,31,'#fffcf1');
+      if(this.boats){
+        box(c,239,91,882,9,4,'#183958');
+        for(const b of this.boats){
+          const x=239+Math.min(1,b.a/this.length)*882,y=95+(b.lane-1)*10;
+          box(c,x-14,y-7,28,14,7,'#fff');box(c,x-12,y-5,24,10,5,b.color);
+        }
+      }
       label(c,this.failed?'おとが でないよ。「きく」で もういちど':guide[id],633,50,28);
-      label(c,(id==='pond'?this.swum.length+1:this.index+1)+' / '+this.rounds.length,1067,49,26,'#217b80',UIF);
+      label(c,(this.index+1)+' / '+this.rounds.length,1067,49,26,'#217b80',UIF);
     }
     drawUI(c,this.ui);
   }

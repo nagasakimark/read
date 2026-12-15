@@ -32,5 +32,7 @@ The four map stops open after Unit 1. For a quick preview use a spare profile at
 `/?teacher` and enable Unlock all in the gear menu. The existing gamepad opens
 the older practice activities.
 
+Megane Hop includes the original river and full game through the free-play pause menu. Hydrangea Dash uses tap or Space to take the upper path. Coast for the lower path. Tap several ducks to lead a flock.
+
 See [Adventure implementation notes](docs/ADVENTURE.md) for renderer origins,
 assessment changes, temporary audio and browser test instructions.
