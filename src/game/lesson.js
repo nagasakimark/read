@@ -82,8 +82,9 @@ export class LessonScene {
     background(c, this.t, 'day');
     this.drawBar(c);
     const hat = hatOf(this.app.state);
-    drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.mood, t: this.t, hat, jump: this.jump || 0 });
-    if (this.fb && this.fb.until > this.t) speech(c, 14, 78, 282, this.fb.ja, this.fb.en, this.fb.ok ? 'ok' : 'bad');
+    drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.introFailed ? 'oops' : this.mood, action: this.speaking ? 'speak' : this.bookDraw ? 'read' : this.demo ? 'point' : null, t: this.t, hat, jump: this.jump || 0 });
+    if (this.introFailed) speech(c,14,78,282,'おとが でないよ。もういちど！','Tap Mikan to try again.','bad');
+    else if (this.fb && this.fb.until > this.t) speech(c, 14, 78, 282, this.fb.ja, this.fb.en, this.fb.ok ? 'ok' : 'bad');
     else if (this.bookTip) speech(c, 14, 78, 282, this.bookTip[0], this.bookTip[1]);
     else if (this.instr && INSTR[this.instr]) speech(c, 14, 78, 282, INSTR[this.instr][0], INSTR[this.instr][1]);
     this.bookDraw?.(c);
@@ -162,7 +163,7 @@ export class LessonScene {
       this.talkIdx = li;
       const status=await app.audio.play([k], opts);
       if(this.speakId!==my)return false;
-      if(status!=='played'){this.speaking=false;this.mouth=null;return false;}
+      if(status!=='played'){this.speaking=false;this.mouth=null;this.talkIdx=-1;return false;}
     }
     this.mouth = null; this.speaking = false; this.talkIdx = -1;return true;
   }
@@ -176,57 +177,88 @@ export class LessonScene {
     if ([3, 5, 8, 12, 16, 20].includes(this.combo)) { this.comboShow = { n: this.combo, at: this.t }; setTimeout(() => this.sfx('gem'), 250); this.parts.burst(780, 120, 30); } Q.applyResult(app.state, app.C, q, res, Date.now(), M.record); this.results.push(!!res.ok); app.save();
   }
 
+  // A tap starts a replay. Only a completed clip unlocks the forward button.
+  introduction(key) {
+    let heard = !key, attempt = 0;
+    this.introFailed = false;
+    const replay = async () => {
+      if (!key || this.dead) return;
+      const id = ++attempt;
+      this.introFailed = false;
+      this.app.audio.muted = false;
+      this.app.audio.unlock();
+      const played = await this.speak(key);
+      if (this.dead || id !== attempt || this.replayIntro !== replay) return;
+      heard ||= played;
+      this.introFailed = !heard;
+    };
+    this.replayIntro = replay;
+    return {
+      replay, ready: () => heard,
+      guide: new Btn({x:42,y:266,w:255,h:300,onTap:replay,enabled:!!key,
+        customDraw:(c,u)=>{
+          if(key) speaker(c,205,245,31,this.speaking,this.t);
+          else text(c,'おとは ないよ',126,280,{size:22,font:JP,color:INK});
+        }}),
+    };
+  }
+
   // ------------------------------------------------------------------ meet a new sound
   async meet(step) {
     const { app } = this, C = app.C, g = C.gpcs[step.gpc]; this.mood = 'happy';
     const bank = (g.bank || g.fbank || []).slice(0, 3); const pos = g.bank ? 'initial' : 'final';
-    let heard = false, done = false;
+    let done = false;
+    const intro = this.introduction(g.type==='silent' ? null : 'gpc:'+g.id);
     const cards = bank.map((b, i) => new Btn({ x: 400 + i * 250, y: 330, w: 230, h: 230, color: '#fff', shadow: false,
       customDraw: (c, u) => {
         const o = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press);
         picText(c, b[1], u.w / 2, 92 + o, 100);
         drawSegments(c, segmentWord(b[0], gLabel(g), pos), u.w / 2, 186 + o, 52, '#ff5a3c', INK, u.w - 24);
-      }, onTap: () => this.speak('b:' + b[0]) }));
+      }, onTap: () => intro.ready() ? this.speak('b:' + b[0]) : intro.replay() }));
     const big = new Btn({ x: 520, y: 80, w: 330, h: 230, color: '#fff', shadow: false,
       customDraw: (c, u) => {
         panel(c, 0, 0, u.w, u.h - 6, { r: 44, fill: '#fff6d6', border: '#ffd86b', lip: '#f1c24a' });
         text(c, gLabel(g), u.w / 2, u.h / 2 + 4, { size: gLabel(g).length > 1 ? 150 : 190, color: '#ff5a3c' });
-      }, onTap: () => { heard = true; return this.speak('gpc:' + g.id); } });
-    const spk = new Btn({ x: 880, y: 140, w: 110, h: 110, shadow: false, customDraw: (c, u) => speaker(c, 55, 55, 52, this.speaking, this.t), onTap: () => { heard = true; this.speak('gpc:' + g.id); } });
-    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if (heard) done = true; } });
-    this.ui = [big, spk, ...cards, next];
+      }, onTap: intro.replay });
+    const spk = new Btn({ x: 880, y: 140, w: 110, h: 110, shadow: false, customDraw: (c, u) => speaker(c, 55, 55, 52, this.speaking, this.t), onTap: intro.replay });
+    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if (intro.ready()) done = true; } });
+    this.ui = [big, ...(g.type==='silent'?[]:[spk]), ...cards, intro.guide, next];
     this.promptDraw = c => {
       if (step.reteach) icon(c, 'replay', 1040, 130, 56, { color: '#ff9f4a', shadow: 3 });
-      next.enabled = heard; next.pop = heard ? 1 + Math.sin(this.t * 6) * 0.04 : 1;
-      if (!heard) icon(c, 'tap', 690, 296 + Math.sin(this.t * 5) * 7, 60, { color: '#ff9f4a', shadow: 3 });
+      next.enabled = intro.ready(); next.pop = intro.ready() ? 1 + Math.sin(this.t * 6) * 0.04 : 1;
+      if (this.introFailed) icon(c, 'tap', 968, 242 + Math.sin(this.t * 5) * 7, 60, { color: '#ff9f4a', shadow: 3 });
     };
-    this.speak('gpc:' + g.id).then(() => { heard = true; });
+    intro.replay();
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
     this.alive(); this.stopSpeak(); this.sfx('pop');
     if (step.reteach) app.state.reteach = app.state.reteach.filter(id => id !== 'gpc:' + step.gpc);
+    this.replayIntro = null;
     // first exposure counts toward the half-life clock, not toward any rung
     M.getItem(app.state, M.keys.gpc(g.id), 'gpc').first ??= Date.now();
     this.promptDraw = null; this.ui = []; this.mood = 'idle';
   }
 
   async heartIntro(id) {
-    const { app } = this, t = app.C.tricky[id]; this.mood = 'happy'; this.instr = 'heart'; let done = false, heard = false;
+    const { app } = this, t = app.C.tricky[id]; this.mood = 'happy'; this.instr = 'heart'; let done = false;
+    const intro = this.introduction('w:'+id);
     const word = new Btn({ x: 400, y: 120, w: 700, h: 210, shadow: false, customDraw: (c, u) => {
       panel(c, 0, 0, u.w, u.h - 6, { r: 40 });
       const letters = t.parts.flatMap(p => p.replace('*', '').split('').map(ch => ({ ch, heart: p.startsWith('*') })));
       c.font = `bold 130px ${FONT}`; const ws = letters.map(l => c.measureText(l.ch).width + 8); const tw = ws.reduce((a, b) => a + b, 0); let x = u.w / 2 - tw / 2;
       letters.forEach((l, i) => { text(c, l.ch, x + ws[i] / 2, 120, { size: 130, color: l.heart ? '#e8365d' : '#23394b' }); if (l.heart) icon(c, 'heart', x + ws[i] / 2, 36, 40, { color: '#ff5a78' }); x += ws[i]; });
-    }, onTap: () => { heard = true; this.speak('w:' + id); } });
+    }, onTap: intro.replay });
     const note = new Btn({ x: 400, y: 350, w: 700, h: 120, shadow: false, customDraw: (c, u) => {
       panel(c, 0, 0, u.w, u.h - 6, { r: 30 });
       text(c, t.noteJa, u.w / 2, 40, { size: 30, color: INK, font: JP, weight: '800' });
       text(c, t.noteEn, u.w / 2, 88, { size: 24, color: INK2, font: UIF, weight: '600' });
-    }, onTap: () => { heard = true; this.speak('w:' + id); } });
-    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { done = true; } });
-    this.ui = [word, note, next];
-    this.promptDraw = null; this.speak('w:' + id);
+    }, onTap: intro.replay });
+    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if(intro.ready())done = true; } });
+    this.ui = [word, note, intro.guide, next];
+    this.promptDraw = () => { next.enabled = intro.ready(); };
+    intro.replay();
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
     this.alive(); this.stopSpeak(); this.ui = []; this.mood = 'idle';
+    this.promptDraw = this.replayIntro = null;
     M.getItem(app.state, M.keys.tricky(id), 'tricky').first ??= Date.now();
   }
 
@@ -251,8 +283,9 @@ export class LessonScene {
     this.mood = 'idle'; this.cur = q; this.instr = q.act; this.fb = null;
     // the first time a child meets an activity, the monster shows the answer ("watch me"); that try is not counted
     const seen = (this.app.state.seenActs ??= {});
-    this.demo = !q.independent && !this.noRecord && !seen[q.act]; if (this.demo) seen[q.act] = 1;
+    this.demo = !q.independent && !this.noRecord && !seen[q.act];
     const r = (q.type === 'choice' || q.type === 'chain') ? await this.askChoice(q) : await this.askBuild(q);
+    if(this.demo && !this.dead){ seen[q.act]=1; this.app.save(); }
     this.cur = null; this.bld = null; this.demo = false; return r;
   }
   /** Where the demo hand points: the right answer card, or the next right tile when building. */
@@ -278,6 +311,10 @@ export class LessonScene {
   makePrompt(q, state) {
     const { app } = this, p = q.prompt || {};
     const replay = new Btn({ x: 500, y: 92, w: 100, h: 100, shadow: false, customDraw: (c, u) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.playPrompt(q), visible: !!(p.talk?.length || p.audio?.length) });
+    // Either numbered speaker replays the pair in order.
+    if (q.act === 'same-different' && p.oral) {
+      Object.assign(replay,{x:608,y:82,w:364,h:181,customDraw:()=>{}});
+    }
     const lit = i => this.speaking && this.talkIdx === i;
     this.promptDraw = c => {
       if (q.type === 'choice' || q.type === 'chain') {
@@ -334,7 +371,7 @@ export class LessonScene {
       if(this.dead)return false;
       await new Promise(retry=>{
         this.ui=[new Btn({x:440,y:310,w:540,h:100,font:JP,size:28,label:'おとを オンにして もういちど',onTap:()=>{
-          this.ui=[];this.app.audio.muted=false;this.app.audio.unlock();this.app.state.settings.sound=true;retry();
+          this.ui=[];this.app.audio.muted=false;this.app.audio.unlock();retry();
         }})];
       });
     }

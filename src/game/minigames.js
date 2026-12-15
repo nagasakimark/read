@@ -1,3 +1,4 @@
+import {pose} from './paint.js';
 // Practice mini games (Teach-Your-Monster-style). Every game is single-tap, fits 1366x598, and is a fun
 // fluency layer on top of the lessons: they use only content the child has already passed and never change mastery.
 import { W, H, FONT, JP, UIF, text, rr, Btn, Particles, drawUI } from './engine.js';
@@ -18,10 +19,10 @@ export function gameCap(app) {
 }
 
 export const GAMES = [
-  { id: 'catch', icon: '🌸', name: 'Sound Catch', ja: 'おとを キャッチ', skill: 'letter sounds', need: C => true },
-  { id: 'ladder', icon: '🐻', name: 'Sound Ladder', ja: 'くまを たすけよう', skill: 'blending / segmenting', need: C => true },
-  { id: 'dragon', icon: '🐲', name: 'Dragon Hunt', ja: 'ドラゴンを たおせ', skill: 'finding spellings in words', need: C => true },
-  { id: 'beast', icon: 'monster', name: 'Hungry Beast', ja: 'おなかぺこぺこ', skill: 'tricky words', need: C => true },
+  { id: 'catch', name: 'Sound Catch', ja: 'おとを キャッチ', skill: 'letter sounds', need: C => true },
+  { id: 'ladder', name: 'Sound Ladder', ja: 'くまを たすけよう', skill: 'blending / segmenting', need: C => true },
+  { id: 'dragon', name: 'Dragon Hunt', ja: 'ドラゴンを たおせ', skill: 'finding spellings in words', need: C => true },
+  { id: 'beast', name: 'Hungry Beast', ja: 'おなかぺこぺこ', skill: 'tricky words', need: C => true },
 ];
 
 function pools(app) {
@@ -54,7 +55,7 @@ export class GamesScene {
         const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press);
         const col = [PAL.Green, PAL.Blue, PAL.Orange, PAL.Purple][i];
         c.fillStyle = ready ? col[1] : '#a8b4bf'; c.beginPath(); c.arc(112, 108 + 7 + off, 72, 0, 7); c.fill(); c.fillStyle = ready ? col[0] : '#c9d3dc'; c.beginPath(); c.arc(112, 108 + off, 72, 0, 7); c.fill();
-        if (g.icon === 'monster') drawMonster(c, 112, 116 + off, 78, { color: '#ffffff', t: this.t, blink: true }); else text(c, g.icon, 112, 112 + off, { size: 84 });
+        pose(c,'friends',2,i,112,107+off,132);
         text(c, g.name, 214, 64 + off, { size: 42, color: ready ? INK : '#8a9aa7', font: UIF, weight: '900', align: 'left' });
         text(c, g.ja, 214, 112 + off, { size: 28, color: ready ? INK2 : '#9aa8b4', font: JP, weight: '900', align: 'left' });
         if (ready) { text(c, g.skill, 214, 152 + off, { size: 20, color: INK2, font: UIF, weight: '600', align: 'left' }); starRow(c, 478, 190 + off, best, 3, 28); }
@@ -168,7 +169,7 @@ export class MiniScene {
       // ladder + bear
       const lx = 200, top = 120, bot = 540; c.strokeStyle = '#a86b32'; c.lineWidth = 12; c.beginPath(); c.moveTo(lx - 60, bot); c.lineTo(lx - 60, top); c.moveTo(lx + 60, bot); c.lineTo(lx + 60, top); c.stroke();
       c.lineWidth = 8; for (let i = 0; i <= n; i++) { const y = bot - (bot - top) * (i / n); c.beginPath(); c.moveTo(lx - 60, y); c.lineTo(lx + 60, y); c.stroke(); }
-      icon(c, 'home', lx, top - 26, 56, { color: '#ff9f4a', shadow: 3 }); text(c, '🐻', lx, bot - (bot - top) * this.climb - 30, { size: 90 });
+      icon(c, 'home', lx, top - 26, 56, { color: '#ff9f4a', shadow: 3 }); pose(c,'friends',2,1,lx,bot-(bot-top)*this.climb-30,122);
       picText(c, w.pic, 860, 175, 120); text(c, 'おとを じゅんばんに タップ！', 860, 300, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } });
     };
     setTimeout(() => !this.dead && this.say(['w:' + w.id]), 350);
@@ -186,7 +187,7 @@ export class MiniScene {
     this.drawGame = c => {
       this.drawMon(c, 168, 412, 212); picText(c, w.pic, 840, 170, 110);
       const hp = this.n - this.ri, dx = 1120 + Math.sin(this.t * 20) * 14 * this.hit;
-      text(c, '🐲', dx, 180, { size: 150 }); progress(c, 1020, 266, 200, 22, hp / this.n, { fill: PAL.Red });
+      pose(c,'friends',2,2,dx,169,186); progress(c, 1020, 266, 200, 22, hp / this.n, { fill: PAL.Red });
       text(c, 'この おとの もじを タップ！', 830, 300, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } });
     };
     setTimeout(() => !this.dead && hear(), 350);
@@ -206,7 +207,7 @@ export class MiniScene {
       } }));
     this.mouthOpen = 0; this.answerBtn = () => this.btns[opts.indexOf(t)];
     this.ui = [new Btn({ x: 700, y: 110, w: 120, h: 120, shadow: false, customDraw: c => speaker(c, 60, 60, 56, false, this.t), onTap: hear }), ...this.btns];
-    this.drawGame = c => { this.drawMon(c, 180, 402, 240, this.mouthOpen || this.mood === 'happy' ? 'happy' : this.mood); text(c, 'きこえた ことばを たべさせよう！', 830, 290, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } }); };
+    this.drawGame = c => { pose(c,'friends',2,3,180,402+6*Math.sin(this.t*3),this.mouthOpen?268:238); text(c, 'きこえた ことばを たべさせよう！', 830, 290, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } }); };
     setTimeout(() => !this.dead && hear(), 350);
   }
 }

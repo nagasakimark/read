@@ -1,4 +1,4 @@
-import {storyArt} from './town.js';
+import {illustration} from './paint.js';
 // Storybook reader: a real two-page book. Cover -> spreads (picture on the left, words on the right) -> "The End".
 // Pages turn with a paper-flip animation. Three readings of each story (blueprint "repeated reading"):
 //   read 1  じぶんで よむ     the child reads; tapping a word says it (counted as help)
@@ -76,7 +76,10 @@ export async function readStory(scene, st, read, onPage) {
     c.restore();
     c.strokeStyle = 'rgba(160,130,80,.25)'; c.lineWidth = 3; c.beginPath(); c.roundRect(x, y, w, h, 26); c.stroke();
     const p = pages[i].pic || '', n = [...p].filter(ch => ch.codePointAt(0) > 0x2000 && ch !== '‍' && ch !== '️').length;
-    if(!storyArt(c,st.id,i,x+w/2,y+h-84)) picText(c, p, x + w / 2, y + h / 2 + 6, n > 2 ? 110 : n > 1 ? 140 : 170);
+    c.save(); c.beginPath(); c.roundRect(x,y,w,h,26); c.clip();
+    const painted=illustration(c,st.id,i,x,y,w,h);
+    c.restore();
+    if(!painted) picText(c, p, x + w / 2, y + h / 2 + 6, n > 2 ? 110 : n > 1 ? 140 : 170);
     pageNo(c, i * 2 + 1, true);
   });
   const wordsFace = i => face('R' + i, c => {
@@ -91,7 +94,10 @@ export async function readStory(scene, st, read, onPage) {
     c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(0, 0, 18, PH);
     c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 4; c.setLineDash([2, 12]); c.lineCap = 'round'; c.beginPath(); c.roundRect(34, 22, PW - 56, PH - 44, 18); c.stroke(); c.setLineDash([]);
     c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(PW / 2 + 9, 190, 112, 0, 7); c.fill();
-    picText(c, pages[0].pic, PW / 2 + 9, 194, [...pages[0].pic].length > 3 ? 104 : 130);
+    c.save(); c.beginPath(); c.arc(259,190,108,0,7); c.clip();
+    const cover=illustration(c,st.id,0,151,82,216,216);
+    c.restore();
+    if(!cover) picText(c, pages[0].pic, PW / 2 + 9, 194, [...pages[0].pic].length > 3 ? 104 : 130);
     c.font = `bold 52px ${FONT}`; let fs = 52; while (c.measureText(st.title).width > PW - 90 && fs > 30) { fs -= 2; c.font = `bold ${fs}px ${FONT}`; }
     text(c, st.title, PW / 2 + 9, 352, { size: fs, color: '#fff', stroke: { w: 10, c: 'rgba(0,0,0,.18)' } });
     text(c, st.title, PW / 2 + 9, 352, { size: fs, color: '#fff' });

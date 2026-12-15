@@ -42,9 +42,9 @@ export class Store {
   /** Debounced save of a profile's state. */
   save(rec) {
     clearTimeout(this.pending.get(rec.id));
-    this.pending.set(rec.id, setTimeout(() => { rec.updated = Date.now(); this.put(rec); }, 400));
+    this.pending.set(rec.id, setTimeout(() => this.flush(rec), 400));
   }
-  flush(rec) { clearTimeout(this.pending.get(rec.id)); rec.updated = Date.now(); return this.put(rec); }
+  flush(rec) { clearTimeout(this.pending.get(rec.id)); this.pending.delete(rec.id); rec.updated = Date.now(); return this.put(rec); }
 }
 
 // ---- progress code (copy/paste) and file export/import

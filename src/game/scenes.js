@@ -1,3 +1,4 @@
+import {pose, illustration} from './paint.js';
 import {town,marker,stops} from './town.js';
 import {Outing} from './outing.js';
 import {pool,available} from '../learn/outings.js';
@@ -24,30 +25,30 @@ export class BootScene {
   constructor(app) { this.app = app; this.t = 0; this.ui = []; }
   enter() {
     this.go = false;
-    this.start = new Btn({ x: W / 2 - 40, y: 478, w: 400, h: 100, label: 'はじめる！  Start', icon: 'play', size: 38, font: JP, color: '#5bd16f', onTap: async () => {
-      if (this.go) return; this.go = true; this.app.audio.unlock(); this.app.audio.sfx('win'); await this.app.start();
+    this.start = new Btn({ x: 168, y: 387, w: 432, h: 86, label: 'はじめる！  Start', icon: 'play', size: 38, font: JP, color: '#5bd16f', onTap: async () => {
+      if (this.go) return; this.go = true; this.app.audio.unlock(); this.app.audio.sfx('win'); try { await this.app.start(); }
+      catch (error) { console.error(error); this.go = false; this.retry = true; }
     } });
     this.ui = [new Btn({ x: 0, y: 0, w: W, h: H, customDraw: () => {}, onTap: () => this.start.onTap() }), this.start];
   }
   update(dt) { this.t += dt; }
   draw(c) {
-    const t = this.t;
-    background(c, t, 'day');
-    // title: each letter bobs a little
-    const str = "Let's Read English!"; c.font = `900 96px ${UIF}`; const tw = c.measureText(str).width; let x = W / 2 - tw / 2;
-    for (const [i, ch] of [...str].entries()) { const w = c.measureText(ch).width, y = 108 + Math.sin(t * 2.4 + i * 0.5) * 5;
-      c.save(); c.shadowColor = 'rgba(160,40,20,.35)'; c.shadowBlur = 0; c.shadowOffsetY = 8; text(c, ch, x + w / 2, y, { size: 96, color: '#fff', font: UIF, weight: '900', stroke: { w: 20, c: '#ef5a3c' } }); c.restore();
-      text(c, ch, x + w / 2, y, { size: 96, color: ['#fff'][0], font: UIF, weight: '900' }); x += w; }
-    title(c, 'えいごの よみかたを たのしく まなぼう', W / 2, 196, 32);
-    drawMonster(c, 330, 400, 300, { color: '#58c46a', mood: 'happy', t, hat: 'crown' });
-    // how it works
-    [['listen', '#42b4f5', 'きく', 'Listen'], ['tap', '#ff9f4a', 'タップ', 'Tap'], ['star', '#ffc83d', 'ごほうび', 'Win stars']].forEach(([ic, col, ja, en], i) => {
-      const cx = 690 + i * 215, y = 262; panel(c, cx - 88, y, 176, 190);
-      c.fillStyle = col; c.beginPath(); c.arc(cx, y + 62, 40, 0, 7); c.fill(); icon(c, ic, cx, y + 62, 48, { color: '#fff' });
-      text(c, ja, cx, y + 130, { size: 28, color: INK, font: JP, weight: '900' }); text(c, en, cx, y + 160, { size: 19, color: INK2, font: UIF, weight: '600' });
-      if (i < 2) icon(c, 'fwd', cx + 108, y + 95, 26, { color: '#fff', shadow: 3 });
-    });
-    this.start.label = this.go ? '…' : 'はじめる！  Start'; this.start.pop = 1 + Math.sin(t * 4) * 0.03;
+    background(c,this.t,'day');
+    c.fillStyle='#ffda89';c.beginPath();c.arc(1015,282,222,0,7);c.fill();
+    c.fillStyle='#759e8544';c.beginPath();c.ellipse(1008,524,193,18,0,0,7);c.fill();
+    pose(c,'guide',3,5,1010,293+2*Math.sin(this.t*2),508);
+    for(const [x,y,r] of [[804,122,42],[765,175,21],[1248,351,33]])
+      starShape(c,x,y,r,true,.18*Math.sin(this.t+x));
+    c.save();
+    c.shadowColor = '#522c2140'; c.shadowOffsetY = 5; c.shadowBlur = 6;
+    for (const [word, y, size, color] of [["Let's Read", 119, 108, '#104e59'], ['English!', 227, 128, '#c94c2c']]) {
+      text(c, word, 384, y, { size, font: UIF, weight: '900', color, stroke: { w: 15, c: '#fff7dc' } });
+    }
+    c.restore();
+    text(c, 'えいごの よみかたを たのしく まなぼう', 384, 326,
+      {size: 26, font: JP, weight: '900', color: '#193f4b', stroke: {w: 8, c: '#fff7df'}});
+    this.start.label = this.go ? '…' : this.retry ? 'もういちど  Retry' : 'はじめる！  Start';
+    this.start.pop = 1 + Math.sin(this.t * 2.4) * .012;
     this.start.draw(c);
   }
 }
@@ -56,27 +57,34 @@ export class BootScene {
 export class ProfileScene {
   constructor(app, profiles) { this.app = app; this.profiles = profiles; this.t = 0; this.ui = []; }
   enter() {
+    this.selecting = false;
     const byId = Object.fromEntries(this.profiles.map(p => [p.id, p]));
     this.ui = COLORS.map((col, i) => {
       const x = 135 + (i % 4) * 300, y = 168 + Math.floor(i / 4) * 205, rec = byId[col.id];
       return new Btn({ x, y, w: 250, h: 190, shadow: false, customDraw: (c, u) => {
         const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press, false);
+        c.fillStyle = col.hex;
+        c.beginPath(); c.roundRect(7, 7 + off, 236, 128, 18); c.fill();
+        pose(c, 'guide', 3, [0,1,4,5,2,0,1,4][i], 125, 74 + off, 134);
+        text(c, col.ja, 80, 159 + off, {size: 23, color: INK, font: JP, weight: '900'});
         if (rec) {
-          drawMonster(c, u.w / 2, 88 + off, 118, { color: col.hex, t: this.t + i, hat: hatOf(rec.state) });
           const n = Object.values(rec.state.items).filter(it => it.kind === 'gpc' && it.rung >= M.K.mastered).length;
-          starShape(c, u.w / 2 - 26, u.h - 40, 30, true); text(c, String(n), u.w / 2 + 6, u.h - 38, { size: 28, color: INK, font: UIF, weight: '900', align: 'left' });
-        } else {
-          c.globalAlpha = 0.5; drawMonster(c, u.w / 2, 90, 100, { color: col.hex, t: this.t, blink: false }); c.globalAlpha = 1;
-          c.fillStyle = '#58c46a'; c.beginPath(); c.arc(u.w - 38, u.h - 52, 24, 0, 7); c.fill(); text(c, '+', u.w - 38, u.h - 52, { size: 38, color: '#fff', font: UIF, weight: '900' });
-        }
-      }, onTap: async () => { const r = rec || await this.app.store.create(col.id); this.app.select(r); } });
+          starShape(c, 162, 158 + off, 28, true);
+          text(c, String(n), 201, 159 + off, {size: 24, color: INK, font: UIF});
+        } else text(c, '+', 190, 158 + off, {size: 34, color: INK, font: UIF});
+      }, onTap: async () => {
+        if(this.selecting)return;
+        this.selecting=true;
+        try { this.app.select(rec || await this.app.store.create(col.id)); }
+        catch { this.selecting=false;this.failed=true; }
+      } });
     });
   }
   update(dt) { this.t += dt; }
   draw(c) {
     background(c, this.t, 'day');
     title(c, 'だれが あそぶ？', W / 2, 52, 48); text(c, 'Who is playing?', W / 2, 98, { size: 24, color: INK2, font: UIF, weight: '800' });
-    title(c, 'すきな いろの モンスターを えらんでね', W / 2, 138, 22, { outline: 'rgba(255,255,255,.0)', weight: '800' });
+    title(c, this.failed?'ほぞん できません。もういちど えらんでね':'じぶんの いろを えらんでね', W / 2, 138, 22, { outline: 'rgba(255,255,255,.0)', weight: '800' });
     drawUI(c, this.ui);
   }
 }
@@ -121,7 +129,24 @@ class Library {
     books.slice(page*6,page*6+6).forEach((st,i)=>{
       this.ui.push(new Btn({x:116+i%3*389,y:132+Math.floor(i/3)*180,w:356,h:145,
         label:st.title,font:FONT,size:Math.min(32,Math.floor(530/st.title.length)),
-        color:['#298fcb','#9671cd','#1d9e80'][i%3],onTap:()=>{
+        customDraw(c,u){
+          c.translate(0,u.press*4);
+          const cover=['#176073','#9e4132','#20685e','#7c4c69','#8a572c','#37527c'][i];
+          slab(c,0,0,356,145,{r:13,face:'#fff5d6',lip:'#553322',depth:5});
+          slab(c,0,0,356,134,{r:12,face:cover,lip:'#532e24',depth:4,sheen:false});
+          c.fillStyle='#0003';c.fillRect(14,0,5,130);
+          c.fillStyle='#ffdf97';for(const y of [16,110])c.fillRect(1,y,15,4);
+          c.save();c.beginPath();c.roundRect(30,13,108,105,9);c.clip();
+          if(!illustration(c,st.id,0,30,13,108,105)){
+            c.fillStyle='#fff1cd';c.fillRect(30,13,108,105);
+            pose(c,'guide',3,(i+page)%6,84,68,104);
+          }
+          c.restore();
+          c.font='bold 27px '+FONT;
+          const size=Math.min(27,27*192/c.measureText(st.title).width);
+          text(c,st.title,246,53,{size,font:FONT,weight:'700',color:'#fffbea'});
+          text(c,'UNIT  '+st.unit,246,93,{size:16,font:UIF,weight:'900',color:'#ffdb98'});
+        },onTap:()=>{
           app.eng.go(new LessonScene(app,{kind:'library',unit:st.unit,story:st.id}));
         }}));
     });

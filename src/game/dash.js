@@ -1,4 +1,5 @@
-import {hills,bloom,drawStar,drawCat} from './hills.js';
+import {pose} from './paint.js';
+import {hills,drawStar} from './hills.js';
 import {box,oval,label,ink} from './town.js';
 import {Btn,JP} from './engine.js';
 
@@ -94,30 +95,6 @@ export class Dash {
     const h=this.h,t=h.t,w=this.x,d=w-this.fork,origin=X-d;
     hills(c,t,h.still?0:w);
     const at=x=>floor(w+x-X);
-    // A second row of trees moves behind the raised coastal railway.
-    // Cableway above the terraced hillside
-    c.save();c.strokeStyle='#435873';c.lineWidth=2;
-    c.beginPath();c.moveTo(0,102);c.quadraticCurveTo(683,183,1366,102);c.stroke();
-    for(let i=0;i<2;i++){
-      const x=((i*812+210-(w*.16)%1624+1624)%1624)-100;
-      const y=102+162*(x/1366)*(1-x/1366);
-      box(c,x-2,y,4,24,2,ink);box(c,x-33,y+19,66,41,12,'#d94f39');
-      box(c,x-29,y+24,58,22,8,'#fff5c3');box(c,x-2,y+23,4,24,2,'#d94f39');
-    }
-    c.restore();
-    for(let j=0;j<6;j++){
-      const x=j*324-(w*.57)%324;
-      box(c,x,305,22,197,9,'#705444');
-      for(const [a,b,r] of [[0,290,62],[-43,304,43],[50,307,39],[12,257,48]]){
-        oval(c,x+a,b,r,r,'#287568');oval(c,x+a-4,b-12,r*.91,r*.88,'#51ab75');
-      }
-    }
-    c.beginPath();c.moveTo(-10,610);
-    for(let x=-10;x<1385;x+=8)c.lineTo(x,at(x)+18);
-    c.lineTo(1385,610);c.fillStyle='#715048';c.fill();
-    for(let x=-(w%70);x<1400;x+=70){
-      for(let y=0;y<4;y++)box(c,x+(y%2)*35,at(x)+44+y*37,65,32,7,y%2?'#9e6750':'#ad7851');
-    }
     const top=x=>at(x)-rise(x-origin);
     for(let x=origin+112;x<origin+850;x+=212){
       box(c,x-10,top(x),20,at(x)-top(x),6,'#763d36');
@@ -139,7 +116,7 @@ export class Dash {
       drawStar(x,(correct?top:at)(x)-46,20,t*3+j,.98);
     }
     const flower=origin-940;
-    if(flower>-100)bloom(flower,at(flower)-135,42,t,h.index%3);
+    if(flower>-100)pose(c,'friends',2,0,flower,at(flower)-135,95);
     let y=at(X),air=false,vy=0;
     if(this.lift!==null&&w>=this.lift){
       const duration=Math.min(405,this.fork+128-this.lift);
@@ -152,11 +129,8 @@ export class Dash {
       const a=(w*.004+i/9)%1;
       oval(c,X-36-a*148,y-8-25*Math.sin(i*5)-12*a,22*a,2.4,'#fffce8aa');
     }
-    drawCat(X,y,1.13,null,{phase:w*.021,air,vy,expr:this.route===null?'run':this.ok?'happy':'oops'});
-    for(let i=0;i<6;i++){
-      const x=i*298-(w*1.19)%298;
-      bloom(x,585+18*Math.sin(i),48,t,i%3);
-    }
+    const frame=air?(vy<.26?6:7):Math.floor(w/35)%6;
+    pose(c,'run',4,frame,X-12,y-43,157);
     box(c,308,15,712,60,30,'#153751ef');
     const msg=this.paused?'タップで つづける':h.failed?'「きく」で もういちど':this.route===null?'上は タップ！　下は そのまま':this.ok?'いいね！':'もういちど きこう';
     label(c,msg,658,44,25,'white');

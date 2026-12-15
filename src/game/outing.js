@@ -165,7 +165,10 @@ export class Outing {
     }
     if(this.port){
       this.port.render(this.dt||1/60);c.drawImage(this.canvas,0,0,1366,420);
-      box(c,0,419,1366,179,0,ink);
+      const deck=c.createLinearGradient(0,419,0,598);
+      deck.addColorStop(0,'#164f56');deck.addColorStop(1,'#092e40');
+      box(c,0,419,1366,179,0,deck);
+      box(c,0,419,1366,8,0,'#975337');box(c,0,419,1366,3,0,'#ffcd83');
       if(this.current&&!this.finished){
         const slots=this.current.strokes.map(({g},i)=>i<this.step||i===this.step&&move?g.g:'_');
         const width=Math.min(330/slots.length,82);
@@ -185,16 +188,16 @@ export class Outing {
       label(c,rank?'ゴール！  '+rank+' い':this.dash?'★  '+this.dash.stars:'ヒントなしで できた かず',683,319,21);
     }else{
       const guide={race:'おとを ならべて こごう！'};
-      box(c,205,12,954,77,31,'#fffcf1');
+      box(c,this.failed?205:412,12,this.failed?954:542,57,26,'#fffcf1');
       if(this.boats){
-        box(c,239,91,882,9,4,'#183958');
+        box(c,239,412,882,9,4,'#183958');
         for(const b of this.boats){
-          const x=239+Math.min(1,b.a/this.length)*882,y=95+(b.lane-1)*10;
+          const x=239+Math.min(1,b.a/this.length)*882,y=416+(b.lane-1)*10;
           box(c,x-14,y-7,28,14,7,'#fff');box(c,x-12,y-5,24,10,5,b.color);
         }
       }
-      label(c,this.failed?'おとが でないよ。「きく」で もういちど':guide[id],633,50,28);
-      label(c,(this.index+1)+' / '+this.rounds.length,1067,49,26,'#217b80',UIF);
+      label(c,this.failed?'おとが でないよ。「きく」で もういちど':guide[id],633,40,25);
+      label(c,(this.index+1)+' / '+this.rounds.length,this.failed?1067:892,41,23,'#217b80',UIF);
     }
     drawUI(c,this.ui);
   }

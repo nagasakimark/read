@@ -1,6 +1,6 @@
-import {hills,bloom} from './hills.js';
+import {pose} from './paint.js';
 import {box,oval,label,duck,ink} from './town.js';
-import {cat} from './cat.js';
+import {drawMonster} from './monster.js';
 import {picText} from './ui.js';
 
 const gates=[347,1019],Y=235;
@@ -98,28 +98,14 @@ export class Flock {
   }
   draw(c){
     const h=this.h,t=h.still?0:h.t;
-    hills(c,t);const choices=h.rounds[0].choices;
-    const grass=c.createLinearGradient(0,130,0,598);
-    grass.addColorStop(0,'#91bd59');grass.addColorStop(.58,'#c8df73');grass.addColorStop(1,'#78bb57');
-    oval(c,683,556,1540,438,grass);
-    for(let i=0;i<75;i++){
-      const x=(i*179)%1366,y=157+(i*101)%430;
-      oval(c,x,y,16,3,'#5a913c32');
-      if(i%3===0)for(let a=0;a<5;a++)oval(c,x+5*Math.cos(a*1.26),y+3*Math.sin(a*1.26),3,2,'#fffce5');
-    }
-    for(let i=0;i<31;i++){
-      const x=45*i;
-      box(c,x,108,9,42,4,'#926243');box(c,x,115,45,8,3,'#ffdfa4');box(c,x,131,45,7,3,'#ecc48e');
-    }
-    for(const x of [4,1361]){
-      box(c,x-24,58,48,223,15,'#935e42');
-      for(let i=0;i<8;i++){
-        const a=x+78*Math.cos(i*2.4),b=78+59*Math.sin(i*2.4);
-        oval(c,a,b,85,58,'#24675a');oval(c,a,b-16,77,57,'#418b59');
-      }
-    }
+    const grass=c.createLinearGradient(0,0,0,598);
+    grass.addColorStop(0,'#9ecb79');grass.addColorStop(.55,'#e0eea7');grass.addColorStop(1,'#aed780');
+    box(c,0,0,1366,598,0,grass);
+    for(const side of [0,1366])for(let i=0;i<5;i++)
+      pose(c,'friends',2,0,side+(side?-1:1)*i*42,580+18*Math.sin(i),95);
+    const choices=h.rounds[0].choices;
     for(let j=0;j<2;j++){
-      const x=gates[j];lake(c,x,Y,t);
+      const x=gates[j];lake(c,x,Y,t);box(c,x-71,Y-113,142,103,38,"#81472c");
       const hint=this.pick?.q.miss&&this.pick.q.g===choices[j];
       box(c,x-67,Y-110,134,94,35,hint?'#ffdc59':'#fffae4');
       label(c,choices[j].g,x,Y-72,59,ink,'Andika');
@@ -133,14 +119,13 @@ export class Flock {
       }
       const dy=b.moving?Math.abs(Math.sin(t*18))*9:4*Math.sin(t*2+b.i);
       oval(c,b.x,b.y+10,48,8,'#21493644');
-      duck(c,b.x,b.y-dy,1.27,t);
+      pose(c,'ducks',4,b.moving?Math.floor(t*10)%4:0,b.x,b.y-dy-12,92,b.x>683);
       if(!b.moving){
-        oval(c,b.x,b.y-82,43,42,this.line.includes(b)?'#fff0a1':'#fffff8');
-        picText(c,b.q.pic,b.x,b.y-82,58);
+        oval(c,b.x,b.y-98,43,42,this.line.includes(b)?'#fff0a1':'#fffff8');
+        picText(c,b.q.pic,b.x,b.y-98,58);
       }
     }
-    cat(c,this.cat.x,this.cat.y,.87,t,this.saved>0);
-    for(const a of [0,1])for(let i=0;i<5;i++)bloom(a?1366-i*44:i*44,580-i%2*20,46,t,i%3);
+    drawMonster(c,this.cat.x,this.cat.y-32,123,{t,mood:this.saved?'happy':'idle'});
     box(c,212,13,942,66,33,'#173e45ed');
     const guide=h.failed?'「きく」で もういちど':!this.pick?'あひるを タップして ことばを きこう':this.line.some(b=>b.returning)?'はじめの おとを よく きいてね':'なかまを えらんで おなじ おとの いけへ！';
     label(c,guide,620,46,27,'white');label(c,this.saved+' / '+this.group.length,1054,46,23,'#fff1ae');

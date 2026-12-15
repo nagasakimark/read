@@ -3,8 +3,8 @@
 import { icon, hasIcon } from './icons.js';
 
 export const PAL = {
-  Green:  ['#5bd16f', '#33a04a'], Blue: ['#42b4f5', '#2386cc'], Yellow: ['#ffc83d', '#dc9a10'], Orange: ['#ff9f4a', '#dd7420'],
-  Red:    ['#ff6b6b', '#d6404a'], Purple: ['#a97cf8', '#7a50d0'], Grey: ['#e6ebf1', '#bcc6d3'], Teal: ['#2fc9b6', '#16978a'],
+  Green:  ['#10806e', '#10504d'], Blue: ['#226788', '#134057'], Yellow: ['#fac95e', '#bc772b'], Orange: ['#d96731', '#943a23'],
+  Red:    ['#c84937', '#892e2d'], Purple: ['#73609b', '#453769'], Grey: ['#e6ebf1', '#bcc6d3'], Teal: ['#198181', '#0d5257'],
 };
 export const INK = '#26384b', INK2 = '#566b7f';
 
@@ -38,14 +38,14 @@ export function slab(c, x, y, w, h, { r = 24, face = '#fff', lip = '#cfd6e0', de
 /** Buttons: colour family from a hex (or name). Returns the y offset of the face for label/icon placement. */
 export function buttonFace(c, hex, x, y, w, h, press = 0, enabled = true) {
   const [face, lip] = enabled ? faceOf(hex) : ['#b9c3cd', '#98a3ae'];
-  return slab(c, x, y, w, h, { r: Math.min(26, h * 0.34), face, lip, depth: Math.max(6, Math.min(10, h * 0.09)), press });
+  return slab(c, x, y, w, h, { r: Math.min(26, h * 0.34), face, lip, border: "#fff2d4", depth: 6, press });
 }
 export function button(c, fam, shape, x, y, w, h) { const [face, lip] = PAL[fam] || PAL.Blue; slab(c, x, y, w, h, { r: Math.min(26, h * 0.34), face, lip, depth: Math.max(6, Math.min(10, h * 0.09)) }); return true; }
 export const nine = () => false;
 export const sprite = () => null;
 
 /** White panel with a soft shadow and a lip, e.g. dialogs and the results card. */
-export function panel(c, x, y, w, h, { r = 30, fill = '#fff', border = '#e4e9f1', lip = '#d0d8e4' } = {}) {
+export function panel(c, x, y, w, h, { r = 30, fill = '#fff9e9', border = '#ffefca', lip = '#bf9467' } = {}) {
   c.save(); c.shadowColor = 'rgba(30,60,110,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 12; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + 6, w, h, r); c.fill(); c.restore();
   slab(c, x, y, w, h + 6, { r, face: fill, lip, depth: 6, border, sheen: false }); return true;
 }
@@ -127,6 +127,17 @@ function sceneryFor(kind) {
 }
 const CL = [[0.0, 70, 1.0, 12], [0.3, 150, 0.7, 8], [0.62, 90, 1.25, 10], [0.88, 190, 0.8, 7]];
 export function backdrop(c, t, kind = 'day') {
+  if(kind==='day'||kind==='warm'){
+    const wash=c.createLinearGradient(0,0,0,598);
+    wash.addColorStop(0,kind==='warm'?'#ffe8cb':'#d8f2ee');
+    wash.addColorStop(.65,'#fff9eb');
+    wash.addColorStop(1,'#fff0d2');
+    c.fillStyle=wash;c.fillRect(0,0,1366,598);
+    c.fillStyle='#d1e8d6';
+    c.beginPath();c.moveTo(0,500);c.quadraticCurveTo(500,620,1366,505);
+    c.lineTo(1366,598);c.lineTo(0,598);c.fill();
+    return;
+  }
   c.drawImage(sceneryFor(kind === 'night' ? 'night' : 'day'), 0, 0, 1366, 598);
   c.fillStyle = kind === 'night' ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.85)';
   for (const [ph, y, s, sp] of CL) {

@@ -686,7 +686,7 @@ const Scene = (() => {
 
   /* ---------------- water & particles ---------------- */
   function drawWater() {
-    const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#6d97c2'); g.addColorStop(0.07, '#3d6fa6'); g.addColorStop(1, '#1d4f86');
+    const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#52bab4'); g.addColorStop(0.07, '#228f9d'); g.addColorStop(1, '#134f71');
     ctx.fillStyle = g; ctx.fillRect(0, HOR, W, H - HOR);
     const rg = ctx.createLinearGradient(0, HOR, 0, HOR + 26); rg.addColorStop(0, 'rgba(80,130,100,0.3)'); rg.addColorStop(1, 'rgba(80,130,100,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, HOR, W, 26);
@@ -785,7 +785,8 @@ const Scene = (() => {
     if (window.PEIRON_FIXDET) DET = window.PEIRON_FIXDET;
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     if (cam.shake > 0) ctx.translate((Math.random() - 0.5) * cam.shake * 6, (Math.random() - 0.5) * cam.shake * 4);
-    drawSky(); drawLand(); drawWater();
+    drawSky(); drawLand();
+    drawWater();
     landPoly(EAST, 1, '#c3c7b8'); landPoly(WEST, -1, '#b9c2b4');
     // shore buildings + landmarks, far to near (drawn after the water so their bases sit on it)
     const far = [];

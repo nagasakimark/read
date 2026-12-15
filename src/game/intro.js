@@ -6,7 +6,7 @@ import { drawMonster } from './monster.js';
 import { panel, cardFace, icon, starShape, PAL, INK, INK2 } from './sprites.js';
 
 const PAGES = [
-  { ja: 'ハロー！ ぼくは よみかたモンスター！', en: "Hi! I'm your reading monster.", cap: ['いっしょに えいごを よめるように なろう！', "Let's learn to read English together!"], art: 'hello' },
+  { ja: 'ハロー！ ぼくは ミカン！', en: "Hi! I'm Mikan!", cap: ['いっしょに えいごを よめるように なろう！', "Let's learn to read English together!"], art: 'hello' },
   { ja: 'まず、よく きいてね', en: 'First, listen.', cap: ['スピーカーを タップすると、もういちど きけるよ', 'Tap the speaker to hear it again.'], art: 'listen' },
   { ja: 'つぎに、こたえを タップ！', en: 'Then tap the answer.', cap: ['まちがえても だいじょうぶ。もういちど やってみよう！', "Mistakes are OK. Just try again!"], art: 'tap' },
   { ja: 'まいにち ちょっとずつ', en: 'A little every day.', cap: ['「あそぶ」で つづきから。ほしと ジェムを あつめよう！', 'Press Play to continue. Collect stars and gems!'], art: 'path' },
@@ -29,7 +29,7 @@ export class IntroScene {
     const pg = PAGES[this.p], t = this.t;
     background(c, t, 'day');
     for (let i = 0; i < PAGES.length; i++) { c.fillStyle = i === this.p ? '#ff9f4a' : 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(W / 2 - 60 + i * 30, 32, i === this.p ? 10 : 7, 0, 7); c.fill(); }
-    drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mood: 'happy', t, hat: 'crown' });
+    drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mood: this.p===4?'happy':'idle', action:['speak','point','point','read'][this.p], t });
     speech(c, 14, 78, 282, pg.ja, pg.en);
     panel(c, 340, 62, 700, 400);
     this.art(c, pg.art, 690, 235, t);

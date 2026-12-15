@@ -1,3 +1,4 @@
+import {loadPaint,art} from './paint.js';
 import { Engine } from './engine.js';
 import { AudioSys } from './audio.js';
 import { Store, COLORS } from './store.js';
@@ -17,6 +18,7 @@ export const app = {
   teacher: new URLSearchParams(location.search).has('teacher'),   // teacher tools only at .../read/?teacher
   C: null, rec: null, state: null, rng: makeRng(Date.now() & 0xffffffff), colorHex: '#58c46a',
   async start() {
+    if (!await artwork || !art.guide) await loadPaint('guide '+scenes);
     const [C] = await Promise.all([loadCurriculum(), this.store.open(), audio.loadManifest(), loadSprites()]);
     this.C = C; await this.chooseProfile();
   },
@@ -34,7 +36,17 @@ export const app = {
   goHome() { eng.go(new HomeScene(this)); },
   save(now) { return now ? this.store.flush(this.rec) : (this.store.save(this.rec), Promise.resolve()); },
 };
-window.__app = app;           // handy for tests and teachers' consoles
+// Story art must never block the first lesson. Pages can use the curriculum picture.
+loadPaint('pages0 pages1 pages2 pages3').catch(() => {});
+const scenes = 'ducks run friends';
+const artwork = loadPaint(scenes).then(() => true, () => false);
+await loadPaint('guide').catch(() => {});
+const savePending = () => {
+  if (app.rec && app.store.pending.has(app.rec.id)) app.save(true);
+};
+window.addEventListener('pagehide',savePending);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)savePending(); });
 eng.go(new BootScene(app));
+window.__app = app;
 eng.start();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

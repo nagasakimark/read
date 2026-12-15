@@ -120,7 +120,7 @@ export class Btn {
     if (this.customDraw) this.customDraw(c, this);
     else {
       const off = buttonFace(c, this.color, 0, 0, this.w, this.h, this.press, this.enabled !== false);
-      const dark = faceOf(this.color)[0] === '#e6ebf1';
+      const dark = ['#e6ebf1','#fac95e'].includes(faceOf(this.color)[0]);
       const ink = dark ? '#26384b' : '#fff', fh = this.h - Math.max(6, Math.min(10, this.h * 0.09));
       const cy = off + fh / 2;
       const hasI = this.icon && hasIcon(this.icon);
