@@ -227,3 +227,42 @@ release('cancelled');
 assert.equal(await oldPage,undefined);
 assert(reader.speaking);
 console.log('PASS unavailable and interrupted page narration');
+
+import {stepQuestions} from '../src/learn/lessonplan.js';
+import {freshPractice} from '../src/game/lesson.js';
+const sampled=new Set(), random=makeRng(68);
+for(const unit of C.units)for(const lesson of unit.lessons){
+  const ctx={unit:lesson.unit,used:new Set(),now:1};
+  for(const step of planLesson(C,newState(),lesson,random,1)){
+    if(['close','concept','story','retrieval'].includes(step.type))continue;
+    for(const item of stepQuestions(C,newState(),step,random,ctx)){
+      if(item.model || item.independent)continue;
+      sampled.add(item.act);
+      for(const [i] of (item.options||[]).entries()){
+        if(i===item.answer)continue;
+        assert.doesNotMatch(correction(item,i).join(' '),/undefined|NaN/,item.act);
+      }
+      if(['chain','dictation','meet','heart'].includes(step.type))continue;
+      const extra=freshPractice(C,[item],step,ctx,random);
+      if(!extra)continue;
+      assert.equal(extra.act,item.act);
+      assert(!extra.independent && !extra.model);
+      if(item.word && C.words[item.word]){
+        assert.notEqual(extra.word,item.word);
+        assert(C.words[extra.word].u<=ctx.unit,extra.word);
+      }
+    }
+  }
+}
+console.log('Checked corrections across',sampled.size,'activities');
+assert.equal(sampled.size,17);
+for(const kind of ['lesson','checkpoint'])for(const result of [{ok:false},{ok:true,assisted:true},{ok:true}]){
+  const scene=Object.create(LessonScene.prototype), turns=[];
+  Object.assign(scene,{app:{C,state:newState(),rng:random},ctx:{unit:6,used:new Set(),now:1},
+    spec:{kind},results:[],alive(){},shouldStop(){return false;},
+    async ask(item){turns.push(item.word);return result;}});
+  await scene.runQuestions({type:'spell',n:1,focus:[]});
+  assert.equal(turns.length,kind==='lesson' && (!result.ok||result.assisted)?2:1);
+  assert.equal(new Set(turns).size,turns.length);
+}
+console.log('PASS bounded last-question recovery');

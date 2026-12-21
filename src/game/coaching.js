@@ -21,6 +21,41 @@ export function nextExample(queue,index){
 export function correction(q, picked) {
   const target = q.options[q.answer];
   const chosen = q.options[picked];
+  if(chosen && picked!==q.answer){
+    const from=chosen.label??chosen.word, to=target.label??target.word;
+    switch(q.act){
+      case 'same-different':
+        return target.same?['ちがう？ ふたつとも おなじだよ。','Listen to both again.']:
+          ['おなじかな？ おとが かわるよ。','Listen for the change.'];
+      case 'syllable':
+        return [chosen.n+'かい だったね。'+target.n+'かい たたこう。','Clap '+target.n+' with me.'];
+      case 'initial-sound':
+      case 'recall-flash': {
+        const part=q.prompt.position==='final'?'さいご':q.prompt.position==='inside'?'なか':'はじめ';
+        return [chosen.word+' と '+target.word+' の '+part+'を きこう。','Compare the two words.'];
+      }
+      case 'read-match':
+      case 'minimal-pair':
+        return [chosen.word+' と '+target.word+' を ききくらべよう。','Yours first, then the answer.'];
+      case 'syllable-chop':
+        return [from+' かな？ '+to+' と わけよう。','Watch where the dot goes.'];
+      case 'word-chain':
+        return [(q.pos+1)+'ばんめの '+from+' を '+to+' に かえよう。','Change just this part.'];
+      case 'word-sum':
+      case 'tricky-choose':
+      case 'blend-choose':
+      case 'pseudo': {
+        let i=0;
+        while(i<from.length && i<to.length && from[i]===to[i])i++;
+        if(i===to.length)return [to+' の あとの '+from.slice(i)+' は いらないよ。','Stop at the end of '+to+'.'];
+        if(i===from.length || from.slice(i)===to.slice(i+1))
+          return [(i+1)+'ばんめに '+to[i]+' を いれよう。','Look at '+to+'.'];
+        if(from.slice(i+1)===to.slice(i))
+          return [(i+1)+'ばんめの '+from[i]+' を とろう。','Look at '+to+'.'];
+        return [(i+1)+'ばんめを みて。'+from[i]+' と '+to[i]+' が ちがうよ。','Look at '+to+'.'];
+      }
+    }
+  }
   switch(q.act) {
     case 'same-different':
       return target.same ? ['ふたつとも おなじ おとだよ。','Both words sound the same.']
@@ -57,8 +92,10 @@ export function correction(q, picked) {
   }
 }
 
-export function buildHint(q,index) {
+export function buildHint(q,index,selected) {
   const part=q.slots[index];
+  if(selected && selected!==part)
+    return [(index+1)+'ばんめは '+selected+' かな？ '+part+' を おこう。','Try '+part+' in gap '+(index+1)+'.'];
   const unit=q.type==='sentence'?'ことば':'パーツ';
   return [(index+1)+'ばんめの '+unit+'は '+part+' だよ。','Put “'+part+'” in gap '+(index+1)+'.'];
 }

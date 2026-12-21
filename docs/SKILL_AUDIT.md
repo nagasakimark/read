@@ -28,7 +28,7 @@ The checks cover authored choices, release-level word exercises, and 80 generate
 | minimal-pair | L4_1 | L4_1 | L4_2 |
 | syllable-chop | L32_1 | L32_1 | L32_2 |
 | word-sum | L34_1 | L34_1 | L34_2 |
-| affix-build | L34_1 | L34_2 | L34_3 |
+| affix-build | L34_1 | L34_1 | L34_2 |
 
 ## Curriculum targets
 

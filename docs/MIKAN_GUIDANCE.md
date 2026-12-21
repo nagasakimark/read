@@ -22,6 +22,8 @@ The welcome tutorial introduces わからない. A first encounter shows where t
 
 The live correction scripts are in [coaching.js](../src/game/coaching.js). The next question is drawn from the same activity block when a different example is available. For new sound and tricky-word blocks, the runner tracks each target and activity. If all answers were modelled, it offers one more turn for that combination. Recall uses a different picture word when available. Recognition moves the correct card and spelling changes the tray. The child can still request help and move on. These immediate turns are practice, not evidence of long-term retention. After a model or miss, dictation offers one different sentence. A word chain continues from the word just built, with at most one extra link if a new word is available. Asking for help again on the extra question never adds another turn. Checkpoints do not add follow-ups.
 
+After a picture mistake, Mikan plays the chosen word before the target. Spelling choices show the first difference. Tile feedback compares the misplaced piece with the piece needed there. A miss or demonstration at the end of a regular practice block can add one solo example using available material. Word selection favors a matching pattern and unused words. When no suitable alternative exists, the block can end. Run `python tools/recovery_smoke.py` to check picture playback, the solo handoff and scoring in Chrome.
+
 ## Evidence and boundaries
 
 - A demonstration or help before the first answer earns no mastery credit. A first miss remains a miss even if the child asks for help and finishes correctly.

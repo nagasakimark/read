@@ -349,6 +349,14 @@ export class LessonScene {
         // A chain's next link already makes a different example. Never reorder it.
         if(queue[i+1])this.tryNext=queue[i+1];
       }
+      // A short practice block may run out of examples after an error.
+      // Only the last original turn can add one more. Keep scheduled models,
+      // ordered chains, dictation and the introduction retry rules separate.
+      if(!intro && i===original-1 && !['chain','dictation'].includes(step.type) &&
+          (result.assisted || !result.ok) && canGuide(q,this.spec,this.noRecord)){
+        const extra=freshPractice(C,queue,step,this.ctx,rng);
+        if(extra)queue.push(extra);
+      }
       if(!intro || i>=original)continue;
       const key=q.act+'|'+q.item;
       // A miss before requesting help already counts as an independent attempt.
@@ -511,6 +519,11 @@ export class LessonScene {
   }
   hintAudio(q, picked) {
     const right = q.options[q.answer];
+    const chosen=q.options[picked];
+    if(chosen && (q.act==='recall-flash'||q.act==='initial-sound'))
+      return this.speak([chosen.audio,right.audio,'gpc:'+(q.gpc||q.ph)],{gap:.35});
+    if(chosen && q.act==='read-match')
+      return this.speak(['w:'+chosen.word,'w:'+right.word],{gap:.45});
     if (q.act === 'recall-flash' || q.act === 'initial-sound')
       return this.speak(['gpc:'+(q.gpc||q.ph),right.audio || 'b:'+right.word],{gap:.35});
     if(q.act==='listen-pick' && q.options[picked]?.gpc)
@@ -618,16 +631,16 @@ export class LessonScene {
     trayItems.forEach(t => { t.cx = t.x; t.cy = t.y; });
     const state = { attempts: 0, locked: false };
     let first = null, done = false, tStart = performance.now();
-    const coachNext = () => {
+    const coachNext = selected => {
       const gap=slotItems.find(s=>s.filled<0);
       if(!gap)return;
       const audio=q.prompt.audio?.length?q.prompt.audio:[sentence?'sent:'+q.text:'w:'+(q.word||q.tricky)];
-      this.guide(buildHint(q,gap.i),()=>this.speak(audio,{rate:.88}));
+      this.guide(buildHint(q,gap.i,selected),()=>this.speak(audio,{rate:.88}));
     };
     const place = async t => {
       if (state.locked || t.placed >= 0) return;
       const s = slotItems.find(s => s.filled < 0); if (!s) return;
-      if(this.bld.guided && t.label!==s.label){ this.sfx('bad');coachNext();return; }
+      if(this.bld.guided && t.label!==s.label){ this.sfx('bad');coachNext(t.label);return; }
       s.filled = t.i; t.placed = s.i; this.sfx('pop');
       if((state.attempts || this.assisted) && !slotItems.every(s=>s.filled>=0))coachNext();
       app.eng.tween(t, { cx: s.x + (s.w - t.w) / 2, cy: s.y }, 180, 'out');
@@ -649,6 +662,7 @@ export class LessonScene {
       slotItems.forEach((s, i) => { if (!oks[i]) { s.st = 'wrong'; trayItems[s.filled].st = 'wrong'; trayItems[s.filled].shake = 1; } });
       await app.eng.wait(700); this.mood = 'idle';
       if(this.dead)return;
+      const misplaced=trayItems[slotItems[oks.indexOf(false)].filled].label;
       this.bld.guided = state.attempts>=2 || this.demo;
       slotItems.forEach((s,i)=>{
         const tile=trayItems[s.filled];
@@ -656,7 +670,7 @@ export class LessonScene {
         tile.placed=-1;s.filled=-1;s.st=tile.st='idle';
         app.eng.tween(tile,{cx:tile.x,cy:tile.y},220,'out');
       });
-      coachNext();
+      coachNext(misplaced);
       state.locked = false;
     };
     const tiles = trayItems.map(t => new Btn({ x: 0, y: 0, w: t.w, h: slotH, shadow: false, t,
@@ -1018,4 +1032,64 @@ export function freshDictation(C,q,ctx,rng){
   const {s}=rng.pick(related.length?related:pool);
   ctx.used.add(s.text);
   return Q.dictation(C,s.text,ctx.unit,rng,s.pic);
+}
+
+
+// Match the activity that just ended. Prefer the same spelling pattern or
+// a shared sound. No new assessment item, next-unit word or repeated prompt.
+export function freshPractice(C,queue,step,ctx,rng){
+  const q=queue.at(-1);
+  if(!q || q.independent || q.type==='chain' || q.type==='sentence')return null;
+  const unit=step.type==='revisit'?Math.max(0,ctx.unit-1):ctx.unit;
+  const used=new Set(queue.map(item=>item.word||item.tricky||item.target));
+  if(q.act==='recall-flash')return introRetry(C,q,unit,rng);
+  if(q.act==='listen-pick'){
+    const id=rng.pick(q.options.filter(o=>o.gpc!==q.gpc && !queue.some(x=>x.gpc===o.gpc)).map(o=>o.gpc));
+    return id?Q.listenPick(C,id,unit,rng):introRetry(C,q,unit,rng);
+  }
+  if(q.act==='minimal-pair'){
+    const pack=C.packs.find(p=>p.id===q.pack);
+    const sets=pack.sets.filter(set=>!set.includes(q.target));
+    if(!sets.length)return null;
+    return Q.minimalPair(C,{...pack,sets},rng);
+  }
+  if(q.skill==='oral'){
+    const make={
+      'same-different':()=>Q.sameDifferent(C,rng,C.packs),
+      'initial-sound':()=>Q.initialSound(C,rng,step.set),
+      syllable:()=>Q.syllableTap(C,rng)
+    }[q.act];
+    if(!make)return null;
+    for(let i=0;i<12;i++){
+      const next=make();
+      if(next.prompt.audio.join()!==q.prompt.audio.join())return next;
+    }
+    return null;
+  }
+  if(q.tricky){
+    const make=q.act==='heart-build'?Q.heartBuild:Q.trickyChoose;
+    const other=rng.shuffle(C.trickyList.filter(w=>w.release<=unit && !used.has(w.id)))
+      .sort((a,b)=>b.release-a.release)[0];
+    return other?make(C,other.id,unit,rng):introRetry(C,q,unit,rng);
+  }
+  const make={'spell-tiles':Q.spellTiles,'blend-choose':Q.blendChoose,
+    'read-match':Q.readMatchPicture,'pseudo':Q.pseudoWord,
+    'affix-build':Q.affixBuild,'word-sum':Q.wordSum,'syllable-chop':Q.syllableChop}[q.act];
+  const source=C.words[q.word];
+  if(!make || !source)return null;
+  const pool=q.act==='pseudo'?C.sillyAt(unit):C.wordsAt(unit,{names:false,functionWords:false});
+  const candidates=pool.filter(w=>!used.has(w.id) &&
+    (q.act!=='read-match'||w.pic && w.pic!==source.pic && w.ja!==source.ja) &&
+    (q.act!=='syllable-chop'||w.syl?.length>1) &&
+    (!['affix-build','word-sum'].includes(q.act)||w.morph));
+  const rank=w=>Number(!ctx.used.has(w.id))*2+Number(w.g.some(g=>source.g.includes(g)))+
+    Number(!!w.pat?.some(p=>source.pat?.includes(p)))*4;
+  const scored=rng.shuffle(candidates).map(w=>({w,score:rank(w)})).sort((a,b)=>b.score-a.score);
+  for(const {w} of scored){
+    const next=make(C,w.id,unit,rng);
+    if(!next)continue;
+    ctx.used.add(w.id);
+    return next;
+  }
+  return null;
 }

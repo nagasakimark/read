@@ -2,7 +2,7 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Milestone 1 complete · 4 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
+**Milestone 1 complete · Milestone 2 in progress · 5 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
@@ -32,10 +32,10 @@
   - [x] Inventory 17 question families, placement, four reading modes and four games in the Mikan guide.
   - [x] Exercise unscored practice, placement and game demonstrations in Chrome.
   - [ ] Verify every interaction has the full sequence, including guided and solo use in story modes.
-- [ ] Add a consistent わからない action. Explain the chosen error, model a correction, then try a different example. Hints and corrected answers must never earn first-try credit.
+- [x] Add a consistent わからない action. Explain the chosen error, model a correction, then try a different example. Hints and corrected answers must never earn first-try credit.
   - [x] Verify requested help in all 17 practice families and link all 162 comprehension questions to evidence passages.
   - [x] Check fresh dictation and ordered chain follow-ups, and protect first-try scoring.
-  - [ ] Check error-specific explanations and fresh examples for remaining activities, including exhausted queues.
+  - [x] Check error-specific explanations and fresh examples for remaining activities, including exhausted queues.
 - [ ] Test missing audio, repeated taps, three mistakes, no response and leaving during feedback for each interaction family. Script all spoken help now.
   - [x] Test missing sound and retry in introductions, repeated placement confirmation and interrupted page narration.
   - [ ] Cover the five failure scenarios across all families and finish spoken scripts.
@@ -106,9 +106,11 @@
 
 ## Next work session
 
-Milestone 1 is closed. No further milestone was advanced in this pass. Start Milestone 2 by checking which interaction families still need worked examples, error-specific explanations and replay. Keep later game transfer and interruption tests under Milestone 6.
+Continue Milestone 2. Walk through all four reading modes from a first demonstration to an independent turn. Check replay, leaving and returning, then complete the interruption and spoken script matrix.
 
 ## Evidence log
+
+- Milestone 2 practice help complete. The course tests exercise corrections across 17 families and check that extra word questions stay within the unit. Chrome verified that selecting cup for cups plays both words in order, preserves the miss, then scores a fresh solo turn separately. If a target has only one example, Mikan can change the card or tile positions. A block ends when no valid follow-up remains. Independent assessments are excluded. Story walkthroughs and failure scenarios remain open.
 
 ### Milestone 1 closeout
 
