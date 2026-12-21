@@ -20,7 +20,11 @@ export const app = {
   async start() {
     if (!await artwork || !art.guide) await loadPaint('guide '+scenes);
     const [C] = await Promise.all([loadCurriculum(), this.store.open(), audio.loadManifest(), loadSprites()]);
-    this.C = C; await this.chooseProfile();
+    this.C = C;
+    const profiles = await this.store.list();
+    if (!this.teacher && profiles.length === 1 && profiles[0].state.seenIntro) {
+      this.select(profiles[0]);
+    } else eng.go(new ProfileScene(this, profiles));
   },
   async chooseProfile() { if (this.rec) await this.store.flush(this.rec); const list = await this.store.list(); eng.go(new ProfileScene(this, list)); },
   select(rec) {

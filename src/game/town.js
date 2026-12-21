@@ -1,4 +1,5 @@
 import {backdrop} from './sprites.js';
+import {unitInfo} from './unitinfo.js';
 import {pose} from './paint.js';
 import {drawMonster,hatOf} from './monster.js';
 import { text, JP, UIF, Btn, drawUI } from './engine.js';
@@ -65,7 +66,8 @@ export function town(scene,c){
   const where=scene.where;
   if(where){
     box(c,510,398,346,47,22,'#fff9e6');
-    label(c,'レッスン  '+where.no+' / '+where.total,683,420,22);
+    const goal=where.kind==='practice'?'もういちど れんしゅう':unitInfo(scene.cur).ja;
+    label(c,goal,683,420,Math.min(23,300/goal.length));
   }
   const visits=app.state.town||{};
   const flock=Math.min(4,(visits.pond||0)+(visits.hop||0));
@@ -74,9 +76,9 @@ export function town(scene,c){
     pose(c,'friends',2,0,1185+i*35,240-i*8,52);
   drawMonster(c,654,298,161,{t,hat:hatOf(app.state)});
   box(c,448,15,470,82,36,'#fff9e8');label(c,'ながさき  おとたんけん',683,42,31);
-  label(c,'NAGASAKI   •   UNIT '+scene.cur,683,75,17,'#34718b',UIF);
+  label(c,where ? 'UNIT '+scene.cur+(where.kind==='practice'?'   •   REVIEW':'   •   LESSON '+where.no+' / '+where.total) : 'おめでとう！',683,75,17,'#34718b',UIF);
   drawUI(c,scene.ui);
-  if(scene.notice>t){box(c,328,120,710,58,22,ink);label(c,'レッスンを すすめると あそべるよ！',683,149,24,'white');}
+  if(scene.notice>t){box(c,328,120,710,58,22,ink);label(c,'ミカンを タップして レッスンを すすめよう！',683,149,24,'white');}
 }
 export function marker(id,ja,en,x,y,open,go,count){
   return new Btn({x:x-119,y:y-100,w:238,h:176,onTap:go,customDraw(c,u){

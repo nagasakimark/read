@@ -1,8 +1,10 @@
 # Let's Read! — a phonics game for children learning English
 
-A free, static, offline-capable HTML5 **canvas game** that takes a child from zero
-letter-sound knowledge to independent reading. Built for Japanese elementary EFL
-learners (school Chromebooks, 1366×598 usable screen) and usable anywhere.
+A free, offline-capable **self-study phonics game** for Japanese children learning English.
+Choose a colour and follow Mikan at your own pace. Tap Mikan in town for the next
+lesson or review. During a new sound or tricky word, tap Mikan to hear it again.
+Progress stays in this browser. A single returning learner goes straight to town
+after Start. Use the people button to switch or add profiles on a shared device.
 
 **The source of truth for what to teach, when, and why is [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md).**
 Research notes behind it are in `docs/research-notes/`. Build status against the

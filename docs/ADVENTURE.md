@@ -12,15 +12,15 @@ The town is the default home. Existing profiles retain passed units, sticker col
 
 ## Progress and audio
 
-A first reading now saves help usage separately. Two picture-free blending choices must be answered correctly on the first attempt for decoding credit. These are a proxy for decoding and cannot measure oral reading accuracy. Comprehension requires a strict majority. Existing passes are preserved. Older in-progress books can need another check. Repeated practice can defer weaker skills only with sufficient recent evidence and the required book checks. The 75% cutoffs are provisional and need classroom testing.
+A first reading now saves help usage separately. Two picture-free blending choices must be answered correctly on the first attempt for decoding credit. These are a proxy for decoding and cannot measure oral reading accuracy. Comprehension requires a strict majority. Existing passes are preserved. Older in-progress books can need another check. Repeated practice can defer weaker skills only with sufficient recent evidence and the required book checks. The 75% cutoffs are provisional and need independent use testing.
 
 The teacher effects switch leaves instructional speech on. A failed listening prompt offers a retry. Home remains available. The files draft0.mp3 through draft62.mp3 are temporary Microsoft Zira synthesis for missing words, edited story pages, questions and a sentence. Replace them during the recording pass. The service worker precaches the new modules along with the existing offline content. Allow the first installation to finish while online.
 
 ## Checks
 
-Run `npm test` from the project root. For browser checks install Python Playwright and Chrome, then run `python tools/adventure_smoke.py`. Set SHOTS to an existing folder to save captures. Set OFFLINE=1 to install the service worker and reload with networking disabled. This test uses a clean browser context and exercises the bookshelf, muted prompt recovery, the four games, story checks and scene return. Physical Chromebook and classroom network tests are still outstanding. See [the updated plan](OVERHAUL.md).
+Run `npm test` from the project root. For browser checks install Python Playwright and Chrome, then run `python tools/adventure_smoke.py`. Set SHOTS to an existing folder to save captures. Set OFFLINE=1 to install the service worker and reload with networking disabled. This test uses a clean browser context and exercises the bookshelf, muted prompt recovery, the four games, story checks and scene return. Physical Chromebook and independent use network tests are still outstanding. See [the updated plan](OVERHAUL.md).
 
-Before rollout, observe whether pupils can find Play, sort an unfamiliar spoken word and repeat a sound without coaching. Compare choices against fresh words away from the games. Revisit timing, prompt clarity and feedback before extending custom illustrations across all units.
+Before rollout, observe whether children can find Play, sort an unfamiliar spoken word and repeat a sound without coaching. Compare choices against fresh words away from the games. Revisit timing, prompt clarity and feedback before extending custom illustrations across all units.
 
 ## First lessons
 
