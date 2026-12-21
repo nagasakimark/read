@@ -3,7 +3,13 @@
 
 **Self-study comes first.** A child should be able to start, practise, recover from mistakes and return another day without an adult explaining the controls. Mikan gives the next step. Games and books are optional. The existing preview tools are for troubleshooting only.
 
-**First milestone** • A child can start a profile, learn a sound, use it to cross the river, read a short book and see a change in the town. A returning child can reach the next recommended lesson from town in one tap. An interrupted lesson can restart. Build this for Units 0–2 before producing art for the remaining course. Keep all 39 units playable throughout.
+## Independent practice
+
+The home screen centres the next lesson and keeps the four outings optional. Tap Mikan’s speaker to repeat a prompt. After a mistake, Mikan compares the two sounds, marks the number of beats, or points out which part of the answer to check. The first attempt remains the evidence for progress. For tile activities, correct parts stay in place. After two misses, the learner follows the hand to complete each remaining gap.
+
+Check whether a child can recover from a missed prompt, distinguish the two sound symbols, and fix a word without help. The written Japanese and English tips still need spoken guidance for children who cannot yet read those instructions. Check later units on small touchscreens. Ordinary lessons resume at the current activity when the lesson plan still matches. A changed plan, a placement test or a practice session starts fresh.
+
+**First milestone** • A child can start a profile, learn a sound, use it to cross the river, read a short book and see a change in the town. A returning child can reach the next recommended lesson from town in one tap. The current activity can repeat after an interruption. Build this for Units 0–2 before producing art for the remaining course. Keep all 39 units playable throughout.
 
 ### Revision • Gameplay and graphics priorities
 

@@ -1,3 +1,4 @@
+import {correction,buildHint} from './coaching.js';
 import {Outing} from './outing.js';
 import {pool,available} from '../learn/outings.js';
 // The lesson runner: turns a planned lesson (steps) into game activities on the canvas.
@@ -48,6 +49,23 @@ const INSTR = {
 const faceOfCol = hex => hex;
 const COLS = ['#ff8a5c', '#4aa3e8', '#58c46a', '#a478e8', '#f2b63c'];
 
+// Measure both rows together. Equal-width sentence gaps avoid giving away word lengths.
+export function buildLayout(q){
+  const sentence=q.type==='sentence';
+  const top=q.prompt.pic?245:202;
+  for(let size=sentence?44:78;size>=14;size-=2){
+    const slotH=Math.min(sentence?80:120,Math.max(52,size+43));
+    const trayItems=q.tray.map(({label},i)=>({label,i,w:Math.max(54,tileW(label,size)),placed:-1,shake:0,st:'idle'}));
+    const widest=Math.max(...trayItems.map(t=>t.w));
+    const slotItems=q.slots.map((label,i)=>({label,i,w:sentence?widest:Math.max(54,tileW(label,size)),filled:-1,st:'idle'}));
+    const row=slotH+12;
+    const slots=flow(slotItems,790,top,960,12,row);
+    const trayTop=Math.max(365,top+slots+20);
+    const tray=flow(trayItems,790,trayTop,960,12,row);
+    if(trayTop+tray-12<=580 || size===14)return {size,slotH,slotItems,trayItems};
+  }
+}
+
 export class LessonScene {
   constructor(app, spec) {
     this.app = app; this.spec = spec; this.ui = []; this.parts = new Particles(); this.t = 0;
@@ -82,7 +100,7 @@ export class LessonScene {
     background(c, this.t, 'day');
     this.drawBar(c);
     const hat = hatOf(this.app.state);
-    drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.introFailed ? 'oops' : this.mood, action: this.speaking ? 'speak' : this.bookDraw ? 'read' : this.demo ? 'point' : null, t: this.t, hat, jump: this.jump || 0 });
+    drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.introFailed ? 'oops' : this.mood, action: this.speaking ? 'speak' : this.bookDraw ? 'read' : this.demo || this.coachReplay ? 'point' : null, t: this.t, hat, jump: this.jump || 0 });
     if (this.introFailed) speech(c,14,78,282,'おとが でないよ。もういちど！','Tap Mikan to try again.','bad');
     else if (this.fb && this.fb.until > this.t) speech(c, 14, 78, 282, this.fb.ja, this.fb.en, this.fb.ok ? 'ok' : 'bad');
     else if (this.bookTip) speech(c, 14, 78, 282, this.bookTip[0], this.bookTip[1]);
@@ -109,8 +127,20 @@ export class LessonScene {
     progress(c, 98, 26, 1000, 26, this.barFrac);
     if (this.stepNo >= n) { /* finished */ }
   }
+  guide([ja,en], replay) {
+    this.fb={ja,en,until:Infinity,ok:false};
+    this.coachReplay=replay;
+    this.mood='idle';
+    replay?.();
+  }
+  coachButton(repeat) {
+    return new Btn({x:45,y:292,w:245,h:256,
+      customDraw:c=>{if(this.coachReplay || repeat)speaker(c,207,217,30,this.speaking,this.t);},
+      onTap:()=>{ if(!this.speaking)(this.coachReplay || repeat)?.(); }});
+  }
   /** The monster reacts out loud: praise on a right answer, a gentle nudge on a wrong one. */
   react(ok) {
+    this.coachReplay=null;
     const PRAISE = [['すごい！', 'Great!'], ['いいね！', 'Nice!'], ['せいかい！', 'Correct!'], ['やったね！', 'Yes!'], ['ばっちり！', 'Perfect!']];
     const NUDGE = [['おしい！ もういちど', 'Almost! Try again.'], ['だいじょうぶ！ もういちど', "It's okay. Try again."]];
     const [ja, en] = ok ? PRAISE[(this.praiseN = ((this.praiseN ?? -1) + 1)) % PRAISE.length] : NUDGE[(this.nudgeN = ((this.nudgeN ?? -1) + 1)) % NUDGE.length];
@@ -122,9 +152,22 @@ export class LessonScene {
   async run() {
     const { app } = this;
     if (this.spec.kind === 'placement') return this.placement();
-    for (let i = 0; i < this.steps.length; i++) {
+    // Only resume ordinary course lessons. A different adaptive plan must
+    // never skip new material just because the old step number matched.
+    const canResume = !globalThis.__forceSteps && !!app.C.lessons[this.spec.id] && !app.teacher;
+    const bookmark = canResume && app.state.bookmark;
+    const plan = JSON.stringify(this.steps);
+    const start = bookmark && bookmark.lesson===this.spec.id && bookmark.plan===plan &&
+      Number.isInteger(bookmark.step) && bookmark.step>0 && bookmark.step<this.steps.length &&
+      this.steps[bookmark.step].type!=='close' ? bookmark.step : 0;
+    this.introduced = new Set(this.steps.slice(0,start).filter(s=>s.type==='meet').map(s=>s.gpc));
+    for (let i = start; i < this.steps.length; i++) {
       this.alive(); this.stepNo = i; this.reached = i; this.stepFrac = 0; const step = this.steps[i]; this.instr = step.type === 'meet' ? 'meet' : null;
-      if (step.type === 'close') break;
+      if (step.type === 'close' || this.stopped) break;
+      if (canResume) {
+        app.state.bookmark={lesson:this.spec.id,plan,step:i};
+        app.save();
+      }
       if (this.shouldStop()) break;
       this.ctx.now = Date.now();
       if (step.type === 'meet') { await this.meet(step);
@@ -286,13 +329,13 @@ export class LessonScene {
     this.demo = !q.independent && !this.noRecord && !seen[q.act];
     const r = (q.type === 'choice' || q.type === 'chain') ? await this.askChoice(q) : await this.askBuild(q);
     if(this.demo && !this.dead){ seen[q.act]=1; this.app.save(); }
-    this.cur = null; this.bld = null; this.demo = false; return r;
+    this.cur = null; this.bld = null; this.demo = false; this.coachReplay=null; this.fb=null; return r;
   }
   /** Where the demo hand points: the right answer card, or the next right tile when building. */
   demoPoint() {
-    if (!this.demo || !this.cur) return null;
+    if ((!this.demo && !this.bld?.guided) || !this.cur) return null;
     if (this.bld) { const { trayItems, slotItems } = this.bld; const e = slotItems.find(x => x.filled < 0); if (!e) return null;
-      const t = trayItems.find(t => t.placed < 0 && t.label === e.label); return t ? { x: t.cx + t.w / 2, y: t.cy + 70 } : null; }
+      const t = trayItems.find(t => t.placed < 0 && t.label === e.label); return t ? { x: t.cx + t.w / 2, y: t.cy + this.bld.slotH*.55 } : null; }
     const o = this.ui.find(u => u.idx === this.cur.answer && u.enabled !== false); if (!o || o.st === 'right') return null;
     return { x: o.x + o.w * 0.78, y: o.y + o.h * 0.72, label: { x: o.x + o.w / 2, y: o.y - 26 } };
   }
@@ -301,8 +344,8 @@ export class LessonScene {
     const b = Math.abs(Math.sin(this.t * 4)) * 16;
     c.fillStyle = 'rgba(255,200,61,.35)'; c.beginPath(); c.arc(p.x, p.y - 20, 34 + b * 0.6, 0, 7); c.fill();
     icon(c, 'tap', p.x + 18, p.y + 16 + b, 66, { color: '#ff9f4a', shadow: 4 });
-    const lbl = 'おてほん  Watch me!'; c.font = `900 20px ${JP}`; const w = c.measureText(lbl).width + 32;
-    const L = p.label || { x: p.x + 18, y: p.y + 80 + b };
+    const lbl = this.bld?.guided || this.coachReplay ? 'ここを タップ！' : 'おてほん  Watch me!'; c.font = `900 20px ${JP}`; const w = c.measureText(lbl).width + 32;
+    const L = p.label || { x: Math.min(1340-w/2,p.x), y: p.y-this.bld.slotH*.55-19 };
     c.fillStyle = '#ff9f4a'; c.beginPath(); c.roundRect(L.x - w / 2, L.y - 18, w, 36, 18); c.fill();
     text(c, lbl, L.x, L.y + 1, { size: 20, color: '#fff', font: JP, weight: '900' });
   }
@@ -317,6 +360,13 @@ export class LessonScene {
     }
     const lit = i => this.speaking && this.talkIdx === i;
     this.promptDraw = c => {
+      if(this.coachReplay && q.act==='syllable'){
+        const beats=q.options[q.answer].n;
+        for(let i=0;i<beats;i++){
+          c.beginPath();c.arc(790+(i-(beats-1)/2)*47,243,14,0,7);
+          c.fillStyle=i===Math.floor(this.t*2)%(beats+1)?'#ea7837':'#20736e';c.fill();
+        }
+      }
       if (q.type === 'choice' || q.type === 'chain') {
         if (p.grapheme) {
           panel(c, 640, 70, 250, 215, { r: 40, fill: '#fff6d6', border: '#ffd86b', lip: '#f1c24a' });
@@ -353,6 +403,19 @@ export class LessonScene {
           drawMonster(c, 790, 170, 130, { color: '#a97cf8', mood: 'think', t: this.t });
           text(c, '?', 880, 96, { size: 70, color: '#fff', font: UIF, weight: '900', stroke: { w: 10, c: '#7a50d0' } });
         } else if (p.oral && q.act === 'same-different') {
+          // Oral practice includes invented sounds. Compare by shape without teaching a spelling.
+          if(this.coachReplay){
+            const same=q.options[q.answer].same;
+            for(let i=0;i<2;i++){
+              const x=690+i*200;
+              c.fillStyle=i&&!same?'#be572c':'#176e69';
+              c.beginPath();
+              if(i&&!same)c.roundRect(x-16,253,32,32,5);
+              else c.arc(x,269,16,0,Math.PI*2);
+              c.fill();
+            }
+            text(c,same?'=':'≠',790,269,{font:UIF,size:40,color:INK});
+          }
           // two numbered speakers, lit strictly by play ORDER so the picture never reveals whether the sounds match
           [0, 1].forEach(i => speaker(c, 690 + i * 200, 150, 58, lit(i), this.t));
           [0, 1].forEach(i => text(c, String(i + 1), 690 + i * 200, 232, { size: 34, color: INK, font: UIF, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } }));
@@ -388,13 +451,17 @@ export class LessonScene {
     }
     return true;
   }
-  hintAudio(q) {
+  hintAudio(q, picked) {
     const right = q.options[q.answer];
-    if (q.act === 'recall-flash' || q.act === 'initial-sound') return this.speak(right.audio || 'b:' + right.word);
+    if (q.act === 'recall-flash' || q.act === 'initial-sound')
+      return this.speak(['gpc:'+(q.gpc||q.ph),right.audio || 'b:'+right.word],{gap:.35});
+    if(q.act==='listen-pick' && q.options[picked]?.gpc)
+      return this.speak(['gpc:'+q.options[picked].gpc,'gpc:'+q.gpc],{gap:.55});
     if (q.act === 'listen-pick') return this.speak('gpc:' + q.gpc);
     if (q.act === 'read-match') return this.speak('w:' + q.word);
     if (q.prompt.talk) return this.speak(['w:' + q.word]);
-    if (q.prompt.audio?.length) return this.speak(q.prompt.audio);
+    if (q.prompt.audio?.length) return this.speak(q.prompt.audio,{gap:q.prompt.gap??.18,rate:.9});
+    if(q.prompt.after?.length)return this.speak(q.prompt.after);
   }
 
   askChoice(q) {
@@ -453,12 +520,12 @@ export class LessonScene {
         } else {
           u.st = 'wrong'; this.sfx('bad'); this.mood = 'oops'; this.react(false); app.eng.tween(u, { shake: 1 }, 1, 'linear'); u.shake = 1; app.eng.tween(u, { shake: 0 }, 450, 'out');
           const right = opts[q.answer]; right.glow = 1;
-          this.hintAudio(q); setTimeout(() => { if (!this.dead) this.mood = 'idle'; }, 900);
+          this.guide(correction(q,u.idx),()=>this.hintAudio(q,u.idx));
         }
       } }));
     this.namingOpts = naming ? q.options.map((o, i) => Object.assign(opts[i], { word: o.word })) : null;
     const replay = this.makePrompt(q, state);
-    this.ui = [replay, ...opts];
+    this.ui = [replay,this.coachButton(replay.visible ? replay.onTap : null), ...opts];
     return new Promise(async resolve => {
       this.resolveAsk = r => { this.ui = []; this.promptDraw = null; resolve(r); };
       opts.forEach(o => { o.enabled = true; });
@@ -470,41 +537,27 @@ export class LessonScene {
   // ------------------------------------------------------------------ constructed responses
   askBuild(q) {
     const { app } = this; const sentence = q.type === 'sentence';
-    let size = sentence ? 44 : 78; const slotH = sentence ? 80 : 120;
-    if (sentence) { const mw = sz => Math.max(...q.tray.map(t => tileW(t.label, sz))); while (size > 28 && q.slots.length * mw(size) + (q.slots.length - 1) * 14 > 960) size -= 2; }
-    const labels = q.slots;
-    if (!sentence) {
-      // shrink tiles until slots + tray fit the 598px-high screen (whole-word tiles are wide)
-      const fits = sz => {
-        const sl = labels.map(l => ({ w: tileW(l, sz), x: 0, y: 0 })), tr = q.tray.map(t => ({ w: tileW(t.label, sz), x: 0, y: 0 }));
-        const sH = flow(sl, 790, 200, 960, 14, slotH + 14);
-        const tTop = Math.max(380, 245 + sH + 40);
-        const tH = flow(tr, 790, tTop, 960, 16, slotH + 18);
-        return tTop + tH <= 600;
-      };
-      while (size > 40 && !fits(size)) size -= 4;
-    }
-    const trayItems = q.tray.map((t, i) => ({ label: t.label, w: tileW(t.label, size), i, placed: -1, cx: 0, cy: 0, x: 0, y: 0, shake: 0, st: 'idle' }));
-    const uniW = sentence ? Math.max(...trayItems.map(t => t.w)) : 0;
-    const slotItems = labels.map((l, i) => ({ label: l, w: sentence ? uniW : tileW(l, size), i, filled: -1, st: 'idle' }));
-    const cx = 790;
-    let top = 250;
-    const layoutSlots = () => { const hh = flow(slotItems, cx, q.prompt.pic ? 245 : 200, 960, 14, slotH + 14); return hh; };
-    const sh = layoutSlots();
-    const trayTop = Math.max(380, 245 + sh + 40);
-    flow(trayItems, cx, trayTop, 960, 16, slotH + 18);
+    const {trayItems,slotItems,slotH,size}=buildLayout(q);
+    const cx=790;
     trayItems.forEach(t => { t.cx = t.x; t.cy = t.y; });
     const state = { attempts: 0, locked: false };
     let first = null, done = false, tStart = performance.now();
-    const target = i => slotItems[i];
+    const coachNext = () => {
+      const gap=slotItems.find(s=>s.filled<0);
+      if(!gap)return;
+      const audio=q.prompt.audio?.length?q.prompt.audio:[sentence?'sent:'+q.text:'w:'+(q.word||q.tricky)];
+      this.guide(buildHint(q,gap.i),()=>this.speak(audio,{rate:.88}));
+    };
     const place = async t => {
       if (state.locked || t.placed >= 0) return;
       const s = slotItems.find(s => s.filled < 0); if (!s) return;
+      if(this.bld.guided && t.label!==s.label){ this.sfx('bad');coachNext();return; }
       s.filled = t.i; t.placed = s.i; this.sfx('pop');
+      if(state.attempts && !slotItems.every(s=>s.filled>=0))coachNext();
       app.eng.tween(t, { cx: s.x + (s.w - t.w) / 2, cy: s.y }, 180, 'out');
       if (slotItems.every(s => s.filled >= 0)) await check();
     };
-    const unplace = t => { if (state.locked || t.placed < 0) return; const s = slotItems[t.placed]; s.filled = -1; t.placed = -1; app.eng.tween(t, { cx: t.x, cy: t.y }, 180, 'out'); };
+    const unplace = t => { if (state.locked || t.placed < 0 || this.bld.guided || t.st==='right') return; const s = slotItems[t.placed]; s.filled = -1; t.placed = -1; if(state.attempts)coachNext(); app.eng.tween(t, { cx: t.x, cy: t.y }, 180, 'out'); };
     const check = async () => {
       state.locked = true; state.attempts++;
       const oks = slotItems.map(s => trayItems[s.filled].label === s.label);
@@ -519,12 +572,15 @@ export class LessonScene {
       this.sfx('bad'); this.mood = 'oops'; this.react(false);
       slotItems.forEach((s, i) => { if (!oks[i]) { s.st = 'wrong'; trayItems[s.filled].st = 'wrong'; trayItems[s.filled].shake = 1; } });
       await app.eng.wait(700); this.mood = 'idle';
-      if (state.attempts >= 3) { // reveal the answer: place the right tiles
-        slotItems.forEach(s => { if (s.filled >= 0) { const t = trayItems[s.filled]; t.placed = -1; s.filled = -1; t.cx = t.x; t.cy = t.y; t.st = 'idle'; } s.st = 'idle'; });
-        for (const s of slotItems) { const t = trayItems.find(t => t.placed < 0 && t.label === s.label); s.filled = t.i; t.placed = s.i; t.st = 'right'; s.st = 'right'; await app.eng.tween(t, { cx: s.x + (s.w - t.w) / 2, cy: s.y }, 220, 'out'); }
-        await this.speak(sentence ? ['sent:' + q.text] : ['w:' + (q.word || q.tricky)]); await app.eng.wait(300); this.finishBuild(first); return;
-      }
-      slotItems.forEach((s, i) => { if (!oks[i]) { const t = trayItems[s.filled]; t.placed = -1; s.filled = -1; s.st = 'idle'; t.st = 'idle'; app.eng.tween(t, { cx: t.x, cy: t.y }, 220, 'out'); } });
+      if(this.dead)return;
+      this.bld.guided = state.attempts>=2 || this.demo;
+      slotItems.forEach((s,i)=>{
+        const tile=trayItems[s.filled];
+        if(oks[i]){tile.st=s.st='right';return;}
+        tile.placed=-1;s.filled=-1;s.st=tile.st='idle';
+        app.eng.tween(tile,{cx:tile.x,cy:tile.y},220,'out');
+      });
+      coachNext();
       state.locked = false;
     };
     const tiles = trayItems.map(t => new Btn({ x: 0, y: 0, w: t.w, h: slotH, shadow: false, t,
@@ -550,7 +606,7 @@ export class LessonScene {
     // hit regions follow tiles
     const sync = () => { tiles.forEach((u, i) => { const t = trayItems[i]; u.x = t.cx; u.y = t.cy; }); };
     this.update = (dt) => { this.t += dt; this.parts.update(dt); for (const t of trayItems) if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 2.2); sync(); };
-    this.bld = { trayItems, slotItems }; this.ui = [replay, ...slotsUI, ...tiles];
+    this.bld = { trayItems, slotItems, slotH }; this.ui = [replay,this.coachButton(replay.onTap), ...slotsUI, ...tiles];
     return new Promise(async resolve => {
       this.finishBuild = r => { this.ui = []; this.promptDraw = null; this.update = LessonScene.prototype.update; resolve(r); };
       if(q.prompt.audio?.length)await this.requirePrompt(()=>this.speak(q.prompt.audio));
@@ -633,15 +689,15 @@ export class LessonScene {
     return Q.understands(answers);
   }
   async storyQ(q) {
-    this.instr = 'storyq';
+    this.instr = 'storyq'; this.fb=null; this.coachReplay=null;
     const { app } = this; const opts = this.app.rng.shuffle([{ pic: q.answer[0], word: q.answer[1], ok: true }, ...q.distractors.map(d => ({ pic: d[0], word: d[1] }))]);
     let first = null, done = false;
     this.cur = { type: 'choice', act: 'story-q', answer: opts.findIndex(o => o.ok) };
     const btns = opts.map((o, i) => new Btn({ x: 520 + i * 270, y: 320, w: 240, h: 230, shadow: false, st: 'idle', idx: i,
       customDraw: (c, u) => { const off = cardFace(c, 0, 0, u.w, u.h, u.st === 'right' ? 'right' : u.st === 'wrong' ? 'wrong' : 'idle', u.press); const ja = o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]); picText(c, o.pic, u.w / 2, off + (ja ? 92 : (u.h - 8) / 2), ja ? 104 : 120); if (ja) text(c, ja, u.w / 2, off + u.h - 44, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' }); },
       onTap: async u => { if (done || u.st === 'wrong') return; if (first === null) first = !!o.ok;
-        if (o.ok) { done = true; u.st = 'right'; this.sfx('good'); this.mood = 'happy'; this.react(true); this.parts.burst(u.x + 120, u.y + 100, 20); await app.eng.wait(700); } else { u.st = 'wrong'; this.sfx('bad'); this.react(false); } } }));
-    this.ui = btns;
+        if (o.ok) { done = true; u.st = 'right'; this.sfx('good'); this.mood = 'happy'; this.react(true); this.parts.burst(u.x + 120, u.y + 100, 20); await app.eng.wait(700); } else { u.st = 'wrong'; this.sfx('bad'); this.guide(['もういちど しつもんを きこう。','Listen for the key word.'],()=>this.speak(['sent:'+q.q],{rate:.85})); } } }));
+    this.ui = [...btns,this.coachButton(()=>this.speak(['sent:'+q.q])),new Btn({x:380,y:70,w:940,h:200,customDraw:()=>{},onTap:()=>this.speak(['sent:'+q.q])})];
     this.promptDraw = c => { panel(c, 380, 70, 940, 200, { r: 40 }); drawSegments(c, [{ s: q.q, hot: false }], 880, 170, q.q.length > 22 ? 48 : 60, '#ff5a3c', INK, 840); icon(c, 'listen', 440, 120, 50, { color: '#42b4f5' }); };
     await this.requirePrompt(()=>this.speak(['sent:' + q.q]));
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
@@ -684,9 +740,9 @@ export class LessonScene {
   // ------------------------------------------------------------------ finish
   async finish() {
     const { app } = this, C = app.C;
-    // a lesson cut short by the clock still counts if most of it was done (otherwise the child redoes it)
-    const complete = !this.stopped || (this.stopped === 'time' && (this.reached ?? 0) / Math.max(1, this.steps.length) >= 0.6);
-    if (complete) this.stopped = null;
+    // Completed answers stay recorded. Time alone cannot complete a lesson.
+    const complete = !this.stopped;
+    if (complete && app.state.bookmark && app.state.bookmark.lesson===this.spec.id) delete app.state.bookmark;
     const isCp = this.spec.kind === 'checkpoint'; let cpRes = null;
     if (isCp && complete) {
       const n = this.results.length, ok = this.results.filter(Boolean).length, cps = (app.state.checkpoints ??= {}), prev = cps[this.spec.cp];

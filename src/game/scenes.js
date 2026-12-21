@@ -196,7 +196,7 @@ export class HomeScene {
     const gl = C.gpcList.filter(g => !['suffix', 'silent'].includes(g.type));
     this.known = gl.filter(g => (st.items['gpc:' + g.id]?.rung || 0) >= M.K.mastered).length; this.knownTotal = gl.length;
     const allDone = !this.next;
-    const returning = Object.keys(st.units).length > 0 || Object.keys(st.items).length > 0;
+    const returning = !!st.bookmark || Object.values(st.units).some(u=>Object.keys(u.lessonsDone||{}).length) || Object.keys(st.items).length > 0;
     const action = allDone ? 'ほんを よむ' : this.next.kind === 'practice' ? 'ふくしゅう' :
       returning ? 'つづける' : 'はじめる';
     const play = new Btn({ x: W / 2 - 190, y: 462, w: 380, h: 100, label: action, icon: allDone ? 'book' : 'play', size: 42, font: JP, color: '#5bd16f', onTap: () => allDone ? app.eng.go(new Library(app)) : this.play() });
@@ -211,7 +211,9 @@ export class HomeScene {
     const toggle=new Btn({x:266,y:12,w:153,h:72,font:JP,size:23,label:this.course?'まちへ':'コース',color:'#237bb7',onTap:()=>{this.course=!this.course;this.build();}});
     this.ui.push(toggle);
     if(!this.course){
-      this.ui.push(new Btn({x:546,y:194,w:236,h:197,customDraw:()=>{},onTap:play.onTap}));
+      Object.assign(play,{x:483,y:465,w:400,h:84,size:34});
+      Object.assign(games,{x:20,y:463,w:80,h:80});
+      this.ui.push(new Btn({x:459,y:110,w:448,h:353,customDraw:()=>{},onTap:play.onTap}));
       this.ui.push(new Btn({x:960,y:12,w:160,h:72,font:JP,size:23,label:'ほんだな',icon:'book',color:'#ec8050',onTap:()=>app.eng.go(new Library(app))}));
       const p=pool(app,gameCap(app));
       this.ui.push(...stops.map(([id,ja,en,x,y])=>{

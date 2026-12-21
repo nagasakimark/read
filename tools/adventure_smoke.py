@@ -51,6 +51,21 @@ with sync_playwright() as pw:
     before=p.evaluate('app.audio.log.length')
     p.mouse.click(890,150)
     p.wait_for_function('n=>app.audio.log.length>=n+2 && !app.eng.scene.speaking',arg=before)
+    def answer(correct):
+        x,y=p.evaluate('''correct=>{
+          const s=app.eng.scene,b=s.ui.find(u=>u.idx!=null && (u.idx===s.cur.answer)===correct);
+          return [b.x+b.w/2,b.y+b.h/2];
+        }''',correct)
+        p.mouse.click(x,y)
+    answer(False)
+    p.wait_for_function('app.eng.scene.coachReplay')
+    shot('coaching')
+    p.wait_for_function('!app.eng.scene.speaking')
+    before=p.evaluate('app.audio.log.length')
+    p.mouse.click(160,410)
+    p.wait_for_function('n=>app.audio.log.length>=n+2 && !app.eng.scene.speaking',arg=before)
+    answer(True)
+    p.wait_for_timeout(950)
     p.mouse.click(45,37)
     p.wait_for_function('app.eng.scene.play_')
     # Remove one sound, then restore it and retry by tapping Mikan.
@@ -79,6 +94,39 @@ with sync_playwright() as pw:
       return pending && !app.store.pending.has(app.rec.id) && stored.state.seenIntro
     }''')
     print('First lesson, replay, sound retry and save passed')
+    # Keep the correct centre tile and let the learner fix the other two.
+    p.evaluate("""async()=>{
+      const {LessonScene}=await import('./src/game/lesson.js');
+      const {spellTiles}=await import('./src/learn/questions.js');
+      const scene=new LessonScene(app,app.C.lessons.L1_1);
+      scene.run=async function(){
+        this.outing='skip';
+        app.state.seenActs['spell-tiles']=1;
+        window.buildResult=await this.ask(spellTiles(app.C,'sat',1,app.rng));
+      };
+      app.eng.go(scene);
+    }""")
+    p.wait_for_function('app.eng.scene.bld && app.eng.scene.ui[0].enabled')
+    def tile(letter):
+        x,y=p.evaluate("""l=>{
+          const t=app.eng.scene.bld.trayItems.find(t=>t.label===l && t.placed<0);
+          return [t.cx+t.w/2,t.cy+30]
+        }""",letter)
+        p.mouse.click(x,y)
+        p.wait_for_timeout(300)
+    for word in ('tas','ts'):
+        for letter in word:tile(letter)
+        p.wait_for_timeout(1150)
+        assert p.evaluate('app.eng.scene.bld.slotItems[1].st==="right"')
+    assert p.evaluate('app.eng.scene.bld.guided')
+    shot('spelling')
+    tile('t')
+    assert p.evaluate('app.eng.scene.bld.slotItems[0].filled===-1')
+    tile('s')
+    tile('t')
+    p.wait_for_function('window.buildResult?.ok===false')
+    p.evaluate('app.goHome()')
+    print('Guided spelling and first-attempt scoring passed')
     shot('home')
     p.mouse.click(68,510)
     shot('games')
@@ -97,7 +145,7 @@ with sync_playwright() as pw:
         p.mouse.click(680,409)
         p.wait_for_timeout(400)
 
-    p.mouse.click(210,300)
+    p.mouse.click(270,222)
     river=p.frame_locator('iframe')
     river.locator('#hud').wait_for()
     p.wait_for_function('app.eng.scene.ready')
@@ -108,7 +156,7 @@ with sync_playwright() as pw:
     shot('original')
     river.locator('#readExit').click()
     p.wait_for_timeout(400)
-    p.mouse.click(348,450)
+    p.mouse.click(270,454)
     shot('pond')
     for g in (0,1):
         picks=p.evaluate('g=>app.eng.scene.rounds.flatMap((q,i)=>q.g===q.choices[g]?[i]:[])',g)
@@ -120,7 +168,7 @@ with sync_playwright() as pw:
         p.wait_for_function('app.eng.scene.finished||!app.eng.scene.flock.pick')
     results('pond')
 
-    p.mouse.click(1022,280)
+    p.mouse.click(1096,222)
     p.wait_for_function('app.eng.scene.ready')
     shot('trail')
     for i in range(8):
@@ -131,7 +179,7 @@ with sync_playwright() as pw:
         assert p.evaluate('app.eng.scene.dash.ok')
     results('trail')
 
-    p.mouse.click(210,300)
+    p.mouse.click(270,222)
     river.locator('#hud').wait_for()
     for i in range(10):
         p.wait_for_function('''i=>{const g=document.querySelector('iframe').contentWindow.__G;
@@ -142,7 +190,7 @@ with sync_playwright() as pw:
         p.mouse.click(x,y)
     results('hop')
     p.evaluate('app.audio.muted=true')
-    p.mouse.click(1152,450)
+    p.mouse.click(1096,454)
     p.wait_for_function('app.eng.scene.failed')
     p.mouse.click(318,509)
     assert p.evaluate('!app.eng.scene.ready && app.eng.scene.step===0')

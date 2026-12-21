@@ -1,6 +1,6 @@
 # Nagasaki adventure
 
-The town is the default home. Existing profiles retain passed units, sticker collections, course access and teacher controls. A missing town record starts empty. The map uses passed content, or all content in teacher preview. Use a spare profile for preview because completing a practice game saves its results.
+The default home puts Mikan and the next activity in the centre, with four optional games on the sides. Existing profiles retain passed units, sticker collections, course access and teacher controls. A missing town record starts empty. The games use passed content, or all content in teacher preview. Use a spare profile for preview because completing a practice game saves its results.
 
 ## Sources and integration
 
@@ -25,3 +25,11 @@ Before rollout, observe whether children can find Play, sort an unfamiliar spoke
 ## First lessons
 
 The two numbered speakers replay both sounds in order. Tap Mikan to repeat a new sound or tricky word. The next button waits for one completed playback except for a silent letter. A failed clip shows a retry prompt. The separate mouth diagram demonstrates articulation. Demonstrations count as seen only after the child completes the interaction. Pending profile updates flush on page hide or when the document becomes hidden.
+
+## Studying alone
+
+Tap Mikan in the centre to start the next lesson. On listening questions, the speaker beside Mikan repeats the prompt. After a mistake, use it to repeat the correction. Matching shapes mean the two sounds are the same. Different shapes mean they differ. In spelling, the green tiles stay put while the learner fixes the gaps. A second miss switches on guided tapping. Correcting an answer never changes its original score.
+
+Use Home to leave a lesson. The app remembers the current activity in an ordinary course lesson, including after a break. Questions in that activity may repeat. A changed lesson plan starts from the beginning. Placement, checkpoints and generated practice do not use this bookmark.
+
+Run `python tools/resume_smoke.py` to check returning after a reload and taking a timed break. Run `python tools/adventure_smoke.py` for a wrong listening answer, replay, two spelling mistakes, guided correction, games and book checks.
