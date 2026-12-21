@@ -48,3 +48,22 @@ assert.ok(!state.units[1].stories.s1a.decoded);
 M.recordStory(state,1,'s1a',1,{decoded:true,helpRate:.9});
 assert.ok(state.units[1].stories.s1a.decoded);
 console.log('PASS activity pools, audio files and independent book checks');
+
+
+// Correcting a paddle clears that hint, but cannot make the word a first try.
+import {Outing} from '../src/game/outing.js';
+const race=Object.create(Outing.prototype);
+const round=makeRun(app,'race',pool(app,6),null,1)[0];
+const stateRace={};
+Object.assign(race,{app:{state:stateRace,eng:{wait:async()=>{}},
+  audio:{play:async()=> 'played',sfx(){}}},token:0,boats:[],index:0,step:0,
+  rounds:[round],score:0,ready:true,controls(){},start(){}});
+await race.choose({g:race.prompt.choices.find(g=>g!==race.prompt.g)});
+assert(race.ready && race.miss && round.miss);
+await race.choose({g:race.prompt.g});
+assert.equal(race.step,1);
+assert(!race.miss && round.miss);
+while(race.index===0)await race.choose({g:race.prompt.g});
+assert.equal(race.score,0);
+assert.deepEqual(stateRace.rowingReview,[round.word.id]);
+console.log('PASS Peiron per-stroke correction and whole-word review');

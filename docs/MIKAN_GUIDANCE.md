@@ -27,7 +27,7 @@ The live correction scripts are in [coaching.js](../src/game/coaching.js). The n
 - A demonstration or help before the first answer earns no mastery credit. A first miss remains a miss even if the child asks for help and finishes correctly.
 - Placement, checkpoints and independent questions do not offer answer demonstrations before a response.
 - Run `npm test` for sequencing and scoring rules. Run `python tools/help_smoke.py` with Playwright and Chrome to exercise one sample per family, including a partly built spelling answer.
-- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Games still need individual walkthroughs.
+- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Game transfer and interruption checks remain open.
 
 
 ## Starting independently
@@ -46,3 +46,16 @@ During the check the child reads a word and chooses a picture. Tap わからな�
 | すらすら よむ | Read aloud. Using narration or tapping a word makes this run practice. Only unaided runs can save a time. |
 
 During comprehension, the first miss brings up the passage without preselecting an answer. For example, “What fell in the oil?” needs two sentences because “It” refers to a coin on the previous page. Update the evidence pages in coaching.js when changing a story or reordering questions.
+
+## Game practice
+
+Mikan offers a free practice turn before each first visit. Tap きく to hear the cue again, スキップ to start playing, or もういちど after success to repeat. After launching the game, the question mark on its town card reopens the guide. The upper left control returns to the lesson or town. Leaving the guide before launch keeps it available next time.
+
+| Game | Worked example |
+| --- | --- |
+| Megane Hop | Hear a sound and tap its matching stone before entering the full river game. |
+| Duck Pond | Tap a duck to hear a word. Match its first sound to a pond. The game also allows several ducks together. |
+| Hydrangea Dash | Jump for the upper sound. Listen to the lower sound and wait without tapping. A tap resets the practice wait. |
+| Peiron | Hear the word and each sound. Tap one oar per sound until the word is complete. |
+
+The tutorial uses the same eligible sounds as the game and gives no points or mastery. Current pools omit silent letters, split spellings, suffixes, endings, schwa and multi-phoneme entries. Race words use two to five eligible parts. Duck Pond also requires two available picture cues per initial sound.

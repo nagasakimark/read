@@ -145,7 +145,36 @@ with sync_playwright() as pw:
         p.mouse.click(680,409)
         p.wait_for_timeout(400)
 
+    def tutorial(game):
+        p.wait_for_function('app.eng.scene.guide')
+        if game=='pond':
+            shot('guide-duck')
+            p.mouse.click(820,330)
+        p.wait_for_function('app.eng.scene.guide.phase==="try"')
+        shot('guide-'+game)
+        if game=='trail':
+            p.mouse.click(620,330)
+        else:
+            i=p.evaluate('()=>{const g=app.eng.scene.guide;return g.choices.indexOf(g.target.g)}')
+            p.mouse.click(630+(1-i)*340,310)
+            assert p.evaluate('app.eng.scene.guide.wrong')
+            p.mouse.click(630+i*340,310)
+            if game=='race':
+                while p.evaluate('app.eng.scene.guide.phase!=="done"'):
+                    p.wait_for_function('["try","failed"].includes(app.eng.scene.guide.phase)')
+                    if p.evaluate('app.eng.scene.guide.phase==="failed"'):
+                        p.mouse.click(470,520)
+                        continue
+                    i=p.evaluate('()=>{const g=app.eng.scene.guide;return g.choices.indexOf(g.target.g)}')
+                    p.mouse.click(630+i*340,310)
+        p.wait_for_function('app.eng.scene.guide.phase==="done"')
+        assert p.evaluate('app.eng.scene.score===0 && !app.eng.scene.index')
+        if game=='race':p.evaluate('app.audio.muted=true')
+        p.mouse.click(1100,515)
+        p.wait_for_function('id=>app.state.gameGuides?.[id]',arg=game)
+        print('PASS tutorial',game)
     p.mouse.click(270,222)
+    tutorial('hop')
     river=p.frame_locator('iframe')
     river.locator('#hud').wait_for()
     p.wait_for_function('app.eng.scene.ready')
@@ -157,6 +186,7 @@ with sync_playwright() as pw:
     river.locator('#readExit').click()
     p.wait_for_timeout(400)
     p.mouse.click(270,454)
+    tutorial('pond')
     shot('pond')
     for g in (0,1):
         picks=p.evaluate('g=>app.eng.scene.rounds.flatMap((q,i)=>q.g===q.choices[g]?[i]:[])',g)
@@ -169,6 +199,7 @@ with sync_playwright() as pw:
     results('pond')
 
     p.mouse.click(1096,222)
+    tutorial('trail')
     p.wait_for_function('app.eng.scene.ready')
     shot('trail')
     for i in range(8):
@@ -189,19 +220,29 @@ with sync_playwright() as pw:
           return [r.x+(h.x0+h.x1)/2*r.width/f.document.querySelector("canvas").offsetWidth,r.y+(h.y0+h.y1)/2*r.height/720]}''')
         p.mouse.click(x,y)
     results('hop')
-    p.evaluate('app.audio.muted=true')
     p.mouse.click(1096,454)
+    p.wait_for_function('app.eng.scene.guide?.phase==="try"')
+    p.evaluate('app.audio.muted=true')
+    p.mouse.click(470,520)
+    p.wait_for_function('app.eng.scene.guide.phase==="failed"')
+    p.mouse.click(470,520)
+    p.wait_for_function('app.eng.scene.guide.phase==="try"')
+    tutorial('race')
     p.wait_for_function('app.eng.scene.failed')
     p.mouse.click(318,509)
     assert p.evaluate('!app.eng.scene.ready && app.eng.scene.step===0')
     p.mouse.click(1270,45)
     shot('race')
+    p.wait_for_function('app.eng.scene.ready')
+    p.evaluate('()=>{const s=app.eng.scene;s.choose(s.ui.find(u=>u.g && u.g!==s.prompt.g))}')
+    p.wait_for_function('app.eng.scene.ready && app.eng.scene.miss')
     for i in range(32):
         if p.evaluate('app.eng.scene.finished'):break
         p.wait_for_function('app.eng.scene.ready')
         x,y=p.evaluate('''()=>{const s=app.eng.scene,u=s.ui.find(u=>u.g===s.prompt.g);return [u.x+110,u.y+50]}''')
         p.mouse.click(x,y)
         p.wait_for_function('!app.eng.scene.move')
+    assert p.evaluate('app.eng.scene.score===4 && app.state.rowingReview.includes(app.eng.scene.rounds[0].word.id)')
     results('race')
     print(p.evaluate('app.state.town'))
     # Use the real lesson runner, skip a book without taps, then verify two independent checks.
@@ -232,9 +273,11 @@ with sync_playwright() as pw:
       delete window.__forceSteps;
       const {LessonScene}=await import('./src/game/lesson.js');
       const s=new LessonScene(app,app.C.lessons.L1_1);
-      s.introduced=new Set(['s','a']);
+      s.run=async function(){
+        this.introduced=new Set(['s','a']);
+        await this.excursion({act:'listen-pick',gpc:'s'});
+      };
       app.eng.go(s);
-      s.excursion({act:'listen-pick',gpc:'s'});
     }''')
     p.wait_for_function('app.eng.scenes.length===2')
     river.locator('#readExit').click()

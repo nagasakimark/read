@@ -1,3 +1,4 @@
+import {GameGuide} from './gameguide.js';
 import {Dash} from './dash.js';
 import {Flock} from './flock.js';
 import {hills} from './hills.js';
@@ -15,6 +16,24 @@ export class Outing {
   async enter(){
     const {app,id}=this;
     this.home=new Btn({x:18,y:14,w:80,h:70,icon:this.done?'fwd':'home',onTap:()=>this.exit()});
+    if(this.showGuide||!app.state.gameGuides?.[id]){
+      this.guide=new GameGuide(this);
+      return;
+    }
+    return this.launch();
+  }
+  async launch(){
+    if(this.dead||this.launched)return;
+    this.launched=true;
+    const {app,id}=this;
+    if(this.guide){
+      app.audio.stop();
+      if(!app.state.gameGuides?.[id]){
+        (app.state.gameGuides??={})[id]=true;
+        app.save(true);
+      }
+      this.guide=null;
+    }
     this.ui=[this.home];
     const replay=new Btn({x:1220,y:14,w:124,h:66,label:'きく',font:JP,size:24,color:'#388dd9',onTap:()=>{
       if(this.failed&&app.audio.muted){app.audio.muted=false;app.state.settings.sound=true;}
@@ -55,12 +74,16 @@ export class Outing {
     this.start();
   }
   tapBackground(x,y){
+    if(this.guide){
+      if(this.id==='trail'&&y>=88)this.guide.pick(this.guide.target.g);
+      return;
+    }
     if(this.finished||y<88)return;
     this.dash?.jump();this.flock?.tap(x,y);
   }
   closeRiver(){this.river?.remove();this.river=null;}
   leave(){this.dead=true;this.closeRiver();this.dash?.dispose();this.token++;this.app.audio.stop();this.done?.();}
-  exit(){if(this.done)this.app.eng.pop();else this.app.goHome();}
+  exit(){if(this.dead)return;if(this.done)this.app.eng.pop();else this.app.goHome();}
   get current(){return this.rounds[this.index];}
   get prompt(){return this.current?.strokes?.[this.step]||this.current;}
   start(){
@@ -117,8 +140,8 @@ export class Outing {
     await Promise.all([app.audio.play(keys),app.eng.wait(750)]);
     if(this.dead)return;
     this.move=null;
-    if(q.strokes&&!last){this.step++;this.controls();this.ready=true;return;}
-    if(!this.miss){
+    if(q.strokes&&!last){this.step++;this.miss=false;this.controls();this.ready=true;return;}
+    if(!q.miss){
       this.score++;
       if(app.state.rowingReview)app.state.rowingReview=app.state.rowingReview.filter(w=>w!==q.word.id);
     }
@@ -132,6 +155,7 @@ export class Outing {
     this.start();
   }
   finish(){
+    if(this.dead||this.finished)return;
     this.finished=true;this.ready=false;this.move=null;
     const {app,id}=this,town=app.state.town??={};
     town[id]=(town[id]||0)+1;
@@ -142,6 +166,7 @@ export class Outing {
   }
   update(dt){
     this.t+=dt;
+    if(this.guide)return this.guide.update();
     if(this.finished||this.river)return;
     if(this.dash)return this.dash.update(dt);
     if(this.flock)return this.flock.update(dt);
@@ -158,6 +183,7 @@ export class Outing {
   }
   draw(c){
     const {id,t,move}=this;
+    if(this.guide)return this.guide.draw(c);
     if(this.river)return;
     if(!this.finished&&(this.dash||this.flock)){
       (this.dash||this.flock).draw(c);

@@ -75,10 +75,18 @@
 
 ## Next work session
 
-1. Walk through each game from the first launch through returning to a lesson. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
+1. Check transfer after games with fresh examples. Test repeated errors, lost audio and interruption in each game. Review later-unit exclusions and whether children understand grouped ducks and both Dash routes.
 2. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
 
 ## Evidence log
+
+### First visits to the four games
+
+- Added skippable demonstrations, replay from town and a return to the waiting lesson. Original Megane Hop files are unchanged. Dash models jumping and waiting. Peiron models a complete spelling. Correcting a stroke no longer reveals the remaining letters.
+- Chrome covered four tutorials and four full games. The lesson-return portion was rerun separately after correcting its setup. The separate `tools/game_return_smoke.py` covers cancelling all four introductions, replay from town, and completing a race during a lesson. A Node test checks that a missed word remains in review after correcting it.
+- These checks verify interaction and scoring. They do not establish learning transfer or cover every combination of failure, difficulty and unit.
+
+
 
 ### Story reading and comprehension
 

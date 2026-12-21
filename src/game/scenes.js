@@ -224,6 +224,14 @@ export class HomeScene {
           app.eng.go(new Outing(app,id,p));
         },st.town?.[id]);
       }));
+      for(const [id,,,x,y] of stops){
+        if(!st.gameGuides?.[id]||!available(p,id))continue;
+        this.ui.push(new Btn({x:x-143,y:y-96,w:64,h:64,icon:'help',size:32,color:'#226793',onTap:()=>{
+          const game=new Outing(app,id,p);
+          game.showGuide=true;
+          app.eng.go(game);
+        }}));
+      }
       return;
     }
     const cp = (C.course?.checkpoints || []).find(c => stage.units.includes(c.after));
