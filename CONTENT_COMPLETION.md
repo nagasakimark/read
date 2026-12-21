@@ -2,7 +2,11 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Current work** Milestone 1 remains open. The [Mikan guidance inventory](docs/MIKAN_GUIDANCE.md) tracks the first practice pass for Milestone 2. Use this file as the checklist. The [course audit](docs/CONTENT_AUDIT.md) tracks structural coverage. [Overhaul notes](docs/OVERHAUL.md) describe earlier design decisions. Keep the app playable across all 39 units throughout.
+**2 of 30 original criteria complete. No milestone is fully closed.** The two completed criteria are the course report and resolution or documented treatment of the original validator warnings. The 30 top-level checkboxes are the original plan. Indented steps show evidence and remaining work without changing that count. They are not a percentage of the app.
+
+**Current priority** Finish the curriculum audit in Milestone 1. The [course audit](docs/CONTENT_AUDIT.md) covers all 39 units. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) covers the practice, placement, reading and game work completed while this audit was still open. [Overhaul notes](docs/OVERHAUL.md) explain earlier decisions.
+
+**Largest content gaps** All 162 comprehension questions are literal, 108 of 135 books have only one question, and 59 lesson plans schedule at least three readings of the same book. Linking questions to passages improved feedback but did not expand the question bank. Recording, illustration and release preparation remain open.
 
 ## Working agreement
 
@@ -14,20 +18,37 @@
 
 - [x] Generate a repeatable report for all units covering planned lessons, sounds, vocabulary, tricky words, reading passes, comprehension, dictation and audio references.
 - [ ] Verify authored and shipped content agree. Identify orphaned or duplicated items, missing cues, misleading Japanese glosses and ambiguous answer choices.
+  - [x] Rebuilt and compared all ten authored and shipped JSON files at 0ba2369.
+  - [x] Checked duplicate IDs across units, lessons, sounds, words, tricky words and stories, plus referenced audio files in `tools/content_audit.mjs`.
+  - [ ] Check unreachable and repeated content, missing learning cues, gloss meanings and ambiguous choices by ID.
 - [x] Resolve each of the 18 baseline warnings or document a specific teaching reason and test the alternative. Keep validation thresholds intact.
 - [ ] Check every new skill gets an introduction, guided example, independent attempt and delayed review. Inspect generated activities as well as lesson definitions.
+  - [x] Exercised 137 introduction blocks and 148 targets in `tools/test_coaching.mjs`. Checked retrieval at release for all 52 tricky words in `tools/test_review.mjs`.
+  - [ ] Trace the entire sequence for every skill through delayed independent use.
 
 ## 2. Make Mikan teach independently
 
 - [ ] Inventory every activity, including placement, story modes and games. Give each a short Japanese explanation, a non-scored demonstration, guided try, independent try and replay.
+  - [x] Inventory 17 question families, placement, four reading modes and four games in the Mikan guide.
+  - [x] Exercise unscored practice, placement and game demonstrations in Chrome.
+  - [ ] Verify every interaction has the full sequence, including guided and solo use in story modes.
 - [ ] Add a consistent わからない action. Explain the chosen error, model a correction, then try a different example. Hints and corrected answers must never earn first-try credit.
+  - [x] Verify requested help in all 17 practice families and link all 162 comprehension questions to evidence passages.
+  - [x] Check fresh dictation and ordered chain follow-ups, and protect first-try scoring.
+  - [ ] Check error-specific explanations and fresh examples for remaining activities, including exhausted queues.
 - [ ] Test missing audio, repeated taps, three mistakes, no response and leaving during feedback for each interaction family. Script all spoken help now.
+  - [x] Test missing sound and retry in introductions, repeated placement confirmation and interrupted page narration.
+  - [ ] Cover the five failure scenarios across all families and finish spoken scripts.
 
 ## 3. Adapt the next session
 
 - [ ] Separate recognition, recall, blending, spelling, transfer and retention in learner evidence. Reproduce a learner who recognises a sound but cannot spell it.
 - [ ] Combine due review, one weak skill, new material, optional play and reading into short visits. Use ten minutes as an initial budget. Resume safely after breaks.
+  - [x] Protect overdue review in crowded warm-ups and test delays of 1, 7 and 28 days.
+  - [ ] Verify the full ten-minute session mix and safe resumption across breaks.
 - [ ] Test placement beyond picture matching. Simulate accurate, struggling, guessing and returning learners. Verify no permanent loops, premature passes or lost work.
+  - [x] Test all ten picture placement outcomes and simulate accurate, struggling and guessing learners.
+  - [ ] Add placement beyond pictures and test returning learners over longer gaps.
 
 ## 4. Complete vocabulary and phonics
 
@@ -39,17 +60,25 @@
 
 - [ ] Review all 135 books for natural language, decodability, plot, continuity and page-level illustration briefs. Track review by book ID.
 - [ ] Expand beyond literal recall into order, cause, inference and evidence as appropriate. Aim for 350–450 usable questions, checking each against the text and plausible alternatives. Update selection and scoring to use the bank.
+  - [x] Link existing questions to replayable passages and exclude guided answers from first-try credit.
+  - [ ] Author and review nonliteral questions, then update selection and scoring. Current bank has 162 literal questions.
 - [ ] Space rereads across sessions. Test that checks reflect the actual book and that illustrations cannot supply answers on their own. Avoid claiming to measure oral fluency from taps.
 
 ## 6. Integrate the four outings
 
 - [ ] Megane Hop uses taught contrasts and keeps separate progress for the original game.
 - [ ] Duck Pond teaches grouping by sound and explains wrong ponds. Hydrangea Dash gives enough listening and decision time at each speed. Peiron teaches word segmentation and retries missed spellings.
+  - [x] Model jumping and waiting in Dash and a whole word in Peiron. Verify a missed stroke queues the word without revealing later letters.
+  - [ ] Verify group feedback in Duck Pond, decision time at each speed and later retrieval of missed words.
 - [ ] For each game, verify first-run guidance, audio recovery, skip, difficulty, completion and return to the lesson. Document later-unit exclusions. Confirm learning with a fresh question outside the game.
+  - [x] Walk through four game tutorials and completions. Test lesson return and document excluded sounds in the Mikan guide.
+  - [ ] Verify audio recovery, difficulty, skip and fresh transfer for each game.
 
 ## 7. Remove self-study dead ends
 
 - [ ] Test first launch, separate profiles, help, hard questions, device sleep, offline restart, interrupted saving, updates and return after several weeks. Confirm recovery on a small touch device.
+  - [x] Exercise initial launch, profile switching, interrupted placement and an offline reload after a simulated cache upgrade.
+  - [ ] Test device sleep, interrupted saves, longer absences and recovery on a small touch device.
 - [ ] Verify a learner can tell what comes next and why something is locked. Offer a route back to a worked example from every repeated failure.
 
 ## 8. Finish rewards and the end of the course
@@ -66,6 +95,8 @@
 ## 10. Release gate for polish
 
 - [ ] Run the full test suite, regenerate the audit, test every activity family online and offline, and play a representative path through each stage. Record failing cases and close each blocker.
+  - [x] Run the automated suite and check the generated course report for drift at 0ba2369.
+  - [ ] Repeat at release with all online and offline routes, representative stage runs and blocker closure.
 - [ ] Observe children using the app independently on two separate days. Check starting, asking for help, correcting a mistake, resuming and applying learning to an unseen example. Record anonymous findings.
 - [ ] Tag the reviewed curriculum, scripts and asset list together. Any later script change reopens the affected recording and regression tests.
 
@@ -75,10 +106,17 @@
 
 ## Next work session
 
-1. Check transfer after games with fresh examples. Test repeated errors, lost audio and interruption in each game. Review later-unit exclusions and whether children understand grouped ducks and both Dash routes.
-2. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
+1. Finish the remaining structural checks in 1.2. Report unreachable items, repeated content and ambiguous choices by ID. Distinguish intentional review from duplication.
+2. Review Japanese meanings and picture cues in context, beginning with Units 0–2. Record reviewed IDs, corrections and unresolved cases.
+3. For 1.4, trace each target from introduction to a later independent question. Flag skills with only modelled practice or no delayed review. Include learners who repeatedly request help.
+4. Update the relevant checklist steps and evidence before moving to the next milestone. Revisit game transfer and interruption checks under Milestone 6.
 
 ## Evidence log
+
+### Checklist reconciliation at 0ba2369
+
+- Rechecked the original 30 criteria against the plan introduced in d9c2051. The report was already checked in that commit. Only the validator warning criterion closed afterward.
+- Ran `npm test` successfully. Rebuilt the curriculum in an isolated directory and compared the parsed JSON for every generated file against the shipped set. All ten matched. Neither check verifies that every item is reachable or that Japanese meanings are appropriate.
 
 ### First visits to the four games
 
