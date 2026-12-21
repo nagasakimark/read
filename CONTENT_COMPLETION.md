@@ -75,10 +75,18 @@
 
 ## Next work session
 
-1. Walk through placement, story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
+1. Walk through story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
 2. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
 
 ## Evidence log
+
+### First launch and placement
+
+- A new reader can start at the beginning or try a picture check. Mikan models one unscored cat example. The nine assessed bands exclude that target and have no answer hints before an attempt.
+- Children can stop without guessing. A missed item still offers correction. Only fully completed bands determine the recommendation. A new reader can decline it. Closing the site before choosing returns to the start choice on the next launch.
+- Tested all ten possible starting recommendations and repeated confirmation taps in Node. Run `python tools/placement_smoke.py` in Chrome for the initial choice, unscored practice, stopping after an error, interrupted preview and confirmed start after reload.
+- Still open is whether a single missed picture ends placement too early for real readers. Check with children before changing that threshold.
+
 
 ### Word chains and dictation
 

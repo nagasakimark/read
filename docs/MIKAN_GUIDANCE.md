@@ -27,4 +27,11 @@ The live correction scripts are in [coaching.js](../src/game/coaching.js). The n
 - A demonstration or help before the first answer earns no mastery credit. A first miss remains a miss even if the child asks for help and finishes correctly.
 - Placement, checkpoints and independent questions do not offer answer demonstrations before a response.
 - Run `npm test` for sequencing and scoring rules. Run `python tools/help_smoke.py` with Playwright and Chrome to exercise one sample per family, including a partly built spelling answer.
-- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Story navigation, games and placement directions need separate walkthroughs.
+- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Story navigation and games need separate walkthroughs.
+
+
+## Starting independently
+
+The first choice recommends the beginning when unsure. Placement opens with the word cat and a pointing hand. Tap Mikan to hear the model again. The practice turn does not count and cat is excluded from the scored targets.
+
+During the check the child reads a word and chooses a picture. Tap わからない to finish without guessing. After a miss the child can tap the correction or finish there. The recommendation uses only completed groups of three. For new profiles, the left button starts from the beginning and the right one accepts the named unit when a higher start was recommended. Leaving the website before confirming returns to the choice screen.

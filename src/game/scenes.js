@@ -105,13 +105,14 @@ export class StartChoiceScene {
     }, onTap: go });
     this.ui = [
       mk(190, 'はじめから', 'Start from the beginning', 'えいごの もじは はじめて', '#58c46a', 'abc', () => app.goHome()),
-      mk(736, 'すこし よめる', 'I can read some English', 'かんたんな テストで レベルを きめるよ', '#42b4f5', 'book', () => app.eng.go(new LessonScene(app, placementSpec()))),
+      mk(736, 'すこし よめる', 'I can read some English', 'えを えらんで ぴったりの ところを さがそう', '#42b4f5', 'book', () => app.eng.go(new LessonScene(app, placementSpec()))),
     ];
   }
   update(dt) { this.t += dt; }
   draw(c) {
     background(c, this.t, 'day');
     title(c, 'どこから はじめる？', W / 2, 60, 46); text(c, 'Where do you want to start?', W / 2, 108, { size: 22, color: INK2, font: UIF, weight: '800' });
+    text(c,'まよったら「はじめから」を えらんでね。',W/2,536,{size:26,color:INK,font:JP,weight:'900'});
     drawUI(c, this.ui);
   }
 }

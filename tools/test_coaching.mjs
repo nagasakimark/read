@@ -153,3 +153,43 @@ for(const step of [{type:'dictation'},{type:'chain',n:2,focus:[]}]){
     if(step.type==='dictation')assert.equal(assisted.length,2);
   }
 }
+
+
+// Placement may recommend a start, but cannot skip units until accepted.
+for(const [bands,start] of [0,4,7,11,15,19,23,25,28,32].entries()){
+  const state=newState();
+  state.pendingStart=true;
+  let saves=0,homes=0;
+  const app={C,state,rng:makeRng(80+bands),save:async()=>saves++,goHome:()=>homes++};
+  const scene=new LessonScene(app,{kind:'placement'});
+  const targets=new Set();
+  Object.assign(scene,{
+    sfx(){},speak(){},parts:{burst(){}},
+    async askChoice(q){
+      assert(this.placementDemo && this.demo);
+      assert.equal(q.word,'cat');
+    },
+    async ask(q){
+      assert(!this.demo && !this.placementDemo);
+      assert.notEqual(q.word,'cat');
+      assert(!targets.has(q.word));
+      targets.add(q.word);
+      return {ok:this.stepNo<bands};
+    }
+  });
+  await scene.placement();
+  assert.equal(targets.size,Math.min(27,3*bands+1));
+  assert(!state.placed && !saves && !Object.keys(state.units).length);
+  if(start){
+    assert.equal(scene.ui.length,2);
+    scene.ui[1].onTap();
+    assert(!state.placed && !Object.keys(state.units).length);
+    homes=0;
+  }
+  await Promise.all([scene.ui[0].onTap(),scene.ui[0].onTap()]);
+  assert.equal(state.placed.start,start);
+  assert.equal(Object.keys(state.units).length,start);
+  assert.equal(saves,1);
+  assert.equal(homes,1);
+}
+console.log('PASS all placement recommendations, uncommitted preview and repeated taps');

@@ -17,11 +17,16 @@ await page.mouse.click(956, 300); await page.waitForTimeout(800);
 const N = +(process.argv[2] || 2); let shots = 0;
 for (let k = 0; k < 200; k++) {
   const r = await page.evaluate(N => { const s = window.__app.eng.scene; if (s.constructor.name !== 'LessonScene') return { done: s.constructor.name };
-    if (!s.cur) { const b = s.ui.find(u => u.label?.includes('はじめる')); return b ? { end: true } : { wait: 1 }; }
+    if (!s.cur) { const b = s.ui.find(u => /はじめる|ユニット/.test(u.label)); return b ? { end: true } : { wait: 1 }; }
     const opts = s.ui.filter(u => u.idx !== undefined); if (!opts.length || opts.some(o => o.st === 'right')) return { wait: 1 };
-    const good = s.stepNo < N; const u = good ? opts.find(o => o.idx === s.cur.answer) : (opts.find(o => o.idx !== s.cur.answer && o.st !== 'wrong') || opts.find(o => o.idx === s.cur.answer));
+    const good = s.placementDemo || s.stepNo < N; const u = good ? opts.find(o => o.idx === s.cur.answer) : (opts.find(o => o.idx !== s.cur.answer && o.st !== 'wrong') || opts.find(o => o.idx === s.cur.answer));
     return { x: u.x + u.w / 2, y: u.y + u.h / 2, step: s.stepNo }; }, N);
-  if (r.end) { await page.waitForTimeout(700); await page.screenshot({ path: '/tmp/shots/place_result.png' }); break; }
+  if (r.end) {
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: '/tmp/shots/place_result.png' });
+    await page.evaluate(() => window.__app.eng.scene.ui[0].onTap());
+    break;
+  }
   if (r.x) { if (!shots++) await page.screenshot({ path: '/tmp/shots/place_q.png' }); await page.mouse.click(r.x, r.y); await page.waitForTimeout(150); } else await page.waitForTimeout(200);
 }
 console.log(await page.evaluate(() => JSON.stringify({ placed: window.__app.state.placed, passed: Object.keys(window.__app.state.units) })));

@@ -220,7 +220,7 @@ export class LessonScene {
 
   // ------------------------------------------------------------------ record
   record(q, res) {
-    const { app } = this; if(q.independent)return; if (this.noRecord || this.demo || this.assisted) { if (this.noRecord) this.results.push(!!res.ok); return; }
+    const { app } = this; if(q.independent || this.placementDemo)return; if (this.noRecord || this.demo || this.assisted) { if (this.noRecord) this.results.push(!!res.ok); return; }
     this.combo = res.ok ? (this.combo || 0) + 1 : 0;
     if ([3, 5, 8, 12, 16, 20].includes(this.combo)) { this.comboShow = { n: this.combo, at: this.t }; setTimeout(() => this.sfx('gem'), 250); this.parts.burst(780, 120, 30); } Q.applyResult(app.state, app.C, q, res, Date.now(), M.record); this.results.push(!!res.ok); app.save();
   }
@@ -564,6 +564,7 @@ export class LessonScene {
         if (naming && o.word && px - u.x < 76 && py - u.y < 80) { this.speak(['b:' + o.word]); return; }   // 🔊 badge: hear the picture's name without answering
         if (!ready || done || u.st === 'wrong') return;
         const ok = u.idx === q.answer;
+        if (this.placementDemo && !ok) return;
         if (!first) { first = { ok, lat: performance.now() - tStart, lure: o.gpc }; this.record(q, first); }
         if (ok) {
           done = true; u.st = 'right'; this.sfx('good'); this.mood = 'happy'; this.react(true); state.revealed = true; state.filled = true;
@@ -579,11 +580,19 @@ export class LessonScene {
           u.st = 'wrong'; this.sfx('bad'); this.mood = 'oops'; this.react(false); app.eng.tween(u, { shake: 1 }, 1, 'linear'); u.shake = 1; app.eng.tween(u, { shake: 0 }, 450, 'out');
           const right = opts[q.answer]; right.glow = 1;
           this.guide(correction(q,u.idx),()=>this.hintAudio(q,u.idx));
+          if(placement)help[0].label='ここまで';
         }
       } }));
     this.namingOpts = naming ? q.options.map((o, i) => Object.assign(opts[i], { word: o.word })) : null;
     const replay = this.makePrompt(q, state);
-    const help=this.helpButton(q,()=>{
+    const placement=this.spec.kind==='placement' && !this.placementDemo;
+    const help=placement ? [new Btn({x:38,y:529,w:251,h:62,label:'わからない',font:JP,size:24,
+      color:'#28698a',onTap:()=>{
+        if(!ready || done || this.cur!==q)return;
+        done=true;
+        this.stopSpeak();
+        this.resolveAsk(first || {ok:false,stopped:true});
+      }})] : this.helpButton(q,()=>{
       if(!ready || done)return false;
       this.assisted=true;
       opts[q.answer].glow=1;
@@ -791,20 +800,46 @@ export class LessonScene {
   async placement() {
     const { app } = this, C = app.C, LEVELS = [3, 6, 10, 14, 18, 22, 24, 27, 31];
     this.noRecord = true; this.steps = LEVELS.map(() => ({ type: 'probe' })); let passed = 0;
+    // Separate worked example. Its word never appears as a scored target.
+    const sample=Q.readMatchPicture(C,'cat',3,app.rng);
+    this.stepNo=0;
+    if(sample){
+      this.placementDemo=true;
+      this.demo=true;
+      this.cur=sample;
+      this.fb={ja:'れんしゅうだよ。ねこの えを タップ！',en:'Practice. Tap the cat.',model:true,until:Infinity};
+      this.coachReplay=()=>this.speak('w:cat');
+      this.coachReplay();
+      await this.askChoice(sample);
+      this.alive();
+      this.placementDemo=false;
+      this.demo=false;
+      this.cur=this.fb=this.coachReplay=null;
+    }
     for (let i = 0; i < LEVELS.length; i++) {
       this.alive(); this.stepNo = i; this.stepFrac = 0; const u = LEVELS[i], prev = LEVELS[i - 1] ?? 0;
-      const pool = app.rng.shuffle(C.wordsAt(u, { names: false, functionWords: false }).filter(w => w.pic && w.u > prev));
+      const pool = app.rng.shuffle(C.wordsAt(u, { names: false, functionWords: false }).filter(w => w.pic && w.u > prev && w.id!==sample?.word));
       let ok = 0, asked = 0;
       for (const w of pool) {
         if (asked >= 3) break; const q = Q.readMatchPicture(C, w.id, u, app.rng); if (!q) continue;
-        asked++; const r = await this.ask(q); this.stepFrac = asked / 3; if (r?.ok) ok++; else break;
+        asked++; const r = await this.ask(q); this.alive(); this.stepFrac = asked / 3; if (r?.ok) ok++; else break;
       }
       if (ok < 3) break; passed = u;
     }
     this.stepNo = this.steps.length;
     const start = passed ? passed + 1 : 0, st = app.state;
-    for (let u = 0; u < start; u++) M.skipUnit(st, u);
-    st.placed = { at: Date.now(), start }; await app.save(true);
+    // Preview the recommendation before changing any unit status.
+    let saving=false;
+    const accept=async()=>{
+      if(saving || this.dead)return;
+      saving=true;
+      for(let u=0;u<start;u++)if(!M.isUnitPassed(st,u))M.skipUnit(st,u);
+      st.placed={at:Date.now(),start};
+      delete st.pendingStart;
+      await app.save(true);
+      if(!this.dead)app.goHome();
+    };
+    this.fb={ja:'ここから いっしょに やってみよう！',en:'Ready to start?',model:true,until:Infinity};
     this.alive(); this.ui = []; this.mood = 'happy'; this.instr = null; this.sfx('win'); this.parts.burst(780, 180, 40);
     const info = unitInfo(start), au = C.unitById[start];
     this.promptDraw = c => {
@@ -814,7 +849,10 @@ export class LessonScene {
       if (au) { text(c, info.ja, 780, 250, { size: 30, color: INK, font: JP, weight: '900' }); text(c, info.en, 780, 288, { size: 20, color: INK2, font: UIF, weight: '800' });
         if (info.ex) text(c, info.ex, 780, 360, { size: 64, color: '#42b4f5' }); }
     };
-    this.ui = [new Btn({ x: 530, y: 470, w: 500, h: 100, label: '▶ はじめる  Start', size: 38, font: JP, color: '#58c46a', onTap: () => { this.dead = true; app.goHome(); } })];
+    this.ui = [new Btn({x:start && st.pendingStart?790:530,y:470,w:start && st.pendingStart?380:500,h:96,
+      label:start && st.pendingStart?'ユニット '+start+' から':'はじめる  Start',size:34,font:JP,color:'#58c46a',onTap:accept})];
+    if(start && st.pendingStart)this.ui.push(new Btn({x:390,y:470,w:370,h:96,
+      label:'はじめから',size:32,font:JP,color:'#28698a',onTap:()=>{if(!saving)app.goHome();}}));
   }
 
   // ------------------------------------------------------------------ finish

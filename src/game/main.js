@@ -32,12 +32,20 @@ export const app = {
     this.state.settings ??= { sessionMin: 12 }; if (!this.teacher) this.state.settings.unlockAll = false; audio.muted = false;
     audio.effectsOff=(this.state.settings.effects??this.state.settings.sound)===false;
     this.state.settings.effects=!audio.effectsOff;
-    if (!this.state.seenIntro) eng.go(new IntroScene(this, () => { this.state.seenIntro = true; this.save(true);
-      if (!Object.keys(this.state.units).length && !this.state.placed) eng.go(new StartChoiceScene(this)); else this.goHome(); }));
-    else this.goHome();
+    const resume=()=>this.state.pendingStart ? eng.go(new StartChoiceScene(this)) : this.goHome();
+    if (!this.state.seenIntro) eng.go(new IntroScene(this, () => {
+      this.state.seenIntro = true;
+      this.state.pendingStart = !Object.keys(this.state.units).length && !this.state.placed;
+      this.save(true);
+      resume();
+    }));
+    else resume();
   },
   replaceState(s) { this.rec.state = s; this.state = s; this.store.flush(this.rec); },
-  goHome() { eng.go(new HomeScene(this)); },
+  goHome() {
+    if(this.state.pendingStart){delete this.state.pendingStart;this.save(true);}
+    eng.go(new HomeScene(this));
+  },
   save(now) { return now ? this.store.flush(this.rec) : (this.store.save(this.rec), Promise.resolve()); },
 };
 // Story art must never block the first lesson. Pages can use the curriculum picture.
