@@ -75,11 +75,17 @@
 
 ## Next work session
 
-1. Check single-example activities beyond sound and tricky-word introductions, especially ordered word chains and dictation. Preserve chain order.
-2. Walk through placement, story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
-3. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
+1. Walk through placement, story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
+2. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
 
 ## Evidence log
+
+### Word chains and dictation
+
+- After help or a missed practice sentence, offer one different sentence. Prefer the latest available unit and a shared word. The automated check found a different eligible sentence for each of the 220 authored sentences.
+- Continue a word chain in order. If the last answer needed help or correction, offer one more single-tile change when a new word is reachable. In a seeded sample, 310 of 370 chains could extend. The rest end without revisiting words. The tests check that each completed board spells its target, including split vowels.
+- Checkpoints keep their original questions. The Chrome walkthrough checks a demonstration followed by an unaided correct answer in each activity. Test retention separately.
+
 
 ### Independent turns and delayed review
 

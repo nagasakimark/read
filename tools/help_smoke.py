@@ -164,5 +164,50 @@ with sync_playwright() as pw:
     p.wait_for_function('window.finished')
     assert not errors and p.evaluate('app.eng.scene.results')==[True,True]
     print('PASS first tricky word gets independent recognition and spelling')
+    # Complete a model, then solve the next sentence or chain link alone.
+    for activity in ['dictation','word-chain']:
+        p.evaluate('''async act=>{
+          const {LessonScene}=await import('./src/game/lesson.js');
+          const scene=new LessonScene(app,{kind:'practice',unit:6});
+          app.state.seenActs??={};
+          delete app.state.seenActs[act];
+          window.finished=false;
+          window.turns=[];
+          scene.run=async function(){
+            this.outing='skip';
+            const ask=this.ask.bind(this);
+            this.ask=async q=>{
+              turns.push([q,this.tryNext===q]);
+              return ask(q);
+            };
+            await this.runQuestions(act==='dictation'?{type:'dictation'}:{type:'chain',n:1,focus:[]});
+            window.finished=true;
+          };
+          app.eng.go(scene);
+        }''',activity)
+        for turn in range(2):
+            p.wait_for_function('n=>turns.length===n && app.eng.scene.cur===turns[n-1][0] && !app.eng.scene.speaking',arg=turn+1)
+            assert p.evaluate('!!app.eng.scene.demoPoint()')==(turn==0)
+            if turn==1:
+                assert p.evaluate('turns[1][1]')
+                shot('next-'+activity)
+            for i in range(p.evaluate('app.eng.scene.bld?.slotItems.length||1')):
+                x,y=p.evaluate('''()=>{
+                  const s=app.eng.scene,b=s.bld;
+                  if(b){
+                    const gap=b.slotItems.find(g=>g.filled<0);
+                    const t=b.trayItems.find(t=>t.placed<0 && t.label===gap.label);
+                    return [t.cx+t.w/2,t.cy+b.slotH/2];
+                  }
+                  const u=s.ui.find(u=>u.idx===s.cur.answer);
+                  return [u.x+u.w/2,u.y+u.h/2];
+                }''')
+                p.mouse.click(x,y)
+                p.wait_for_timeout(250)
+        p.wait_for_function('window.finished')
+        assert not errors and p.evaluate('app.eng.scene.results')==[True]
+        assert p.evaluate('turns[0][0].item!==turns[1][0].item')
+        if activity=='word-chain':assert p.evaluate('turns[0][0].to===turns[1][0].from')
+        print('PASS independent follow-up',activity)
     b.close()
 server.shutdown()

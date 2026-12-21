@@ -91,3 +91,65 @@ for(const unit of C.units)for(const lesson of unit.lessons){
 }
 assert(blocks>0);
 console.log('PASS bounded introduction retries across',blocks,'blocks and',introduced.size,'items');
+
+import {freshDictation} from '../src/game/lesson.js';
+import {wordChains,extendChain} from '../src/learn/questions.js';
+
+let freshCount=0,chains=0,extensions=0;
+for(const s of C.sentences){
+  const q=dictation(C,s.text,s.unit,rng,s.pic);
+  const ctx={unit:s.unit,used:new Set([s.text])};
+  const next=freshDictation(C,q,ctx,rng);
+  assert(next,s.text);
+  assert.notDeepEqual(next.tokens,q.tokens);
+  assert(C.sentences.some(t=>t.text===next.text && t.unit<=s.unit));
+  assert(ctx.used.has(next.text));
+  freshCount++;
+}
+for(const {id:unit} of C.units){
+  if(unit<2)continue;
+  for(let i=0;i<10;i++){
+    const chain=wordChains(C,unit,rng,3);
+    if(!chain.length)continue;
+    chains++;
+    const extra=extendChain(C,chain,unit,rng);
+    if(extra){chain.push(extra);extensions++;}
+    const visited=new Set([chain[0].from]);
+    for(const [index,q] of chain.entries()){
+      if(index)assert.equal(q.from,chain[index-1].to);
+      assert(!visited.has(q.to));
+      visited.add(q.to);
+      const tiles=[...q.start];
+      tiles[q.pos]=q.options[q.answer].label;
+      assert.equal(tiles.join(''),C.words[q.to].t.toLowerCase());
+      assert(q.options.length>=2);
+      assert.equal(new Set(q.options.map(o=>o.label)).size,q.options.length);
+    }
+  }
+}
+assert(chains && extensions);
+console.log('PASS',freshCount,'fresh dictations,',chains,'chains,',extensions,'valid extensions');
+
+async function exerciseStep(step,kind,mode){
+  const scene=Object.create(LessonScene.prototype), turns=[];
+  Object.assign(scene,{app:{C,state:newState(),rng:makeRng(27)},ctx:{unit:6,used:new Set(),now:1},
+    results:[],spec:{kind},alive(){},shouldStop(){return false;},async ask(q){
+      assert.equal(this.tryNext===q,turns.length>0 && kind==='practice' && mode!=='solo');
+      this.tryNext=null;
+      turns.push(q);
+      return {ok:mode!=='miss',assisted:mode==='help'};
+    }});
+  await scene.runQuestions(step);
+  return turns;
+}
+for(const step of [{type:'dictation'},{type:'chain',n:2,focus:[]}]){
+  const solo=await exerciseStep(step,'practice','solo');
+  assert(solo.length);
+  assert.deepEqual(await exerciseStep(step,'checkpoint','miss'),solo);
+  for(const mode of ['help','miss']){
+    const assisted=await exerciseStep(step,'practice',mode);
+    assert.deepEqual(assisted.slice(0,solo.length),solo);
+    assert(assisted.length<=solo.length+1);
+    if(step.type==='dictation')assert.equal(assisted.length,2);
+  }
+}

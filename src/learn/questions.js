@@ -208,11 +208,21 @@ export function wordChains(C, unit, rng, len = 3, focus = []) {
   }
   return [];
 }
+// Only continue from the completed word. Never loop back or jump to a new chain.
+export function extendChain(C, chain, unit, rng) {
+  const from=chain.at(-1).to;
+  const used=new Set([chain[0].from,...chain.map(q=>q.to)]);
+  const edges=C.chainCache?.[unit]?.[from] || [];
+  const edge=rng.pick(edges.filter(e=>!used.has(e.to)));
+  return edge ? chainStep(C,{from,...edge},unit,rng) : null;
+}
 export function chainStep(C, s, unit, rng) {
   const from = C.words[s.from], to = C.words[s.to];
   const newG = C.gpcs[to.g[s.pos]];
-  const lures = gpcLureIds(C, to.g[s.pos], unit, rng, 2).filter(l => C.gpcs[l].g !== C.gpcs[from.g[s.pos]].g);
-  const { options, answer } = place(rng, { label: lab(newG), gpc: newG.id }, lures.slice(0, 2).map(l => ({ label: lab(C.gpcs[l]), gpc: l })));
+  // The silent e is already on the board. Only show the letters in the gap.
+  const lures = gpcLureIds(C, newG.id, unit, rng, 2)
+    .filter(l => ![C.gpcs[from.g[s.pos]].g,newG.g].includes(C.gpcs[l].g));
+  const { options, answer } = place(rng, { label: newG.g, gpc: newG.id }, lures.slice(0, 2).map(l => ({ label: C.gpcs[l].g, gpc: l })));
   return { type: 'chain', act: 'word-chain', ev: 'apply', skill: 'encode', item: 'word:' + s.to, from: s.from, to: s.to, pos: s.pos,
     start: from.g.map(g => C.gpcs[g].g), prompt: { audio: ['w:' + s.to], pic: to.pic, replay: true }, options, answer, opts: options.length,
     sim: { steps: [from.g.length, options.length] }, credits: credits([from.g[s.pos], to.g[s.pos]]) };

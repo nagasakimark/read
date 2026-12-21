@@ -20,7 +20,7 @@ The welcome tutorial introduces わからない. A first encounter shows where t
 | spell-tiles, heart-build and affix-build | Keep correct pieces and model one missing piece at a time. |
 | dictation | Replay the sentence and name the word for the next gap. |
 
-The live correction scripts are in [coaching.js](../src/game/coaching.js). The next question is drawn from the same activity block when a different example is available. For new sound and tricky-word blocks, the runner tracks each target and activity. If all answers were modelled, it offers one more turn for that combination. Recall uses a different picture word when available. Recognition moves the correct card and spelling changes the tray. The child can still request help and move on. These immediate turns are practice, not evidence of long-term retention. Other single-example activities still need review.
+The live correction scripts are in [coaching.js](../src/game/coaching.js). The next question is drawn from the same activity block when a different example is available. For new sound and tricky-word blocks, the runner tracks each target and activity. If all answers were modelled, it offers one more turn for that combination. Recall uses a different picture word when available. Recognition moves the correct card and spelling changes the tray. The child can still request help and move on. These immediate turns are practice, not evidence of long-term retention. After a model or miss, dictation offers one different sentence. A word chain continues from the word just built, with at most one extra link if a new word is available. Asking for help again on the extra question never adds another turn. Checkpoints do not add follow-ups.
 
 ## Evidence and boundaries
 

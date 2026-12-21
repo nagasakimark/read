@@ -339,6 +339,16 @@ export class LessonScene {
       const q=queue[i], before=this.results.length;
       if(i>=original)this.tryNext=q;
       const result=await this.askPlanned(queue,i);
+      if(i<original && (step.type==='chain'||step.type==='dictation') &&
+          (result.assisted || !result.ok) && canGuide(q,this.spec,this.noRecord)){
+        if(i===original-1){
+          const extra=step.type==='chain' ? Q.extendChain(C,queue,this.ctx.unit,rng)
+            : freshDictation(C,q,this.ctx,rng);
+          if(extra)queue.push(extra);
+        }
+        // A chain's next link already makes a different example. Never reorder it.
+        if(queue[i+1])this.tryNext=queue[i+1];
+      }
       if(!intro || i>=original)continue;
       const key=q.act+'|'+q.item;
       // A miss before requesting help already counts as an independent attempt.
@@ -911,4 +921,19 @@ export function introRetry(C,q,unit,rng){
     next.tray.push(next.tray.shift());
   }
   return next;
+}
+
+// Prefer a new sentence from this unit sharing a word with the model.
+export function freshDictation(C,q,ctx,rng){
+  const seen=new Set(q.tokens);
+  const candidates=C.sentences.filter(s=>s.unit<=ctx.unit && !ctx.used.has(s.text))
+    .map(s=>({s,words:tokenize(s.text).map(t=>t.key)}))
+    .filter(({words})=>words.join(' ')!==q.tokens.join(' '));
+  if(!candidates.length)return null;
+  const latest=Math.max(...candidates.map(c=>c.s.unit));
+  const pool=candidates.filter(c=>c.s.unit===latest);
+  const related=pool.filter(c=>c.words.some(w=>seen.has(w)));
+  const {s}=rng.pick(related.length?related:pool);
+  ctx.used.add(s.text);
+  return Q.dictation(C,s.text,ctx.unit,rng,s.pic);
 }
