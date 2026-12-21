@@ -254,7 +254,7 @@ export class LessonScene {
   // ------------------------------------------------------------------ meet a new sound
   async meet(step) {
     const { app } = this, C = app.C, g = C.gpcs[step.gpc]; this.mood = 'happy';
-    const bank = (g.bank || g.fbank || []).slice(0, 3); const pos = g.bank ? 'initial' : 'final';
+    const bank = (g.vbank || g.bank || g.fbank || []).slice(0, 3); const pos = g.vbank ? 'inside' : g.bank ? 'initial' : 'final';
     let done = false;
     const intro = this.introduction(g.type==='silent' ? null : 'gpc:'+g.id);
     const cards = bank.map((b, i) => new Btn({ x: 400 + i * 250, y: 330, w: 230, h: 230, color: '#fff', shadow: false,
@@ -312,7 +312,7 @@ export class LessonScene {
 
   // ------------------------------------------------------------------ questions
   async excursion(q){
-    if(this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
+    if(q.model || this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
     const {app}=this;
     const known=new Set(app.C.gpcList.filter(g=>g.unit<this.spec.unit ||
       app.state.items['gpc:'+g.id]?.rung>0 || g.id===q.gpc || this.introduced?.has(g.id)).map(g=>g.id));
@@ -365,7 +365,7 @@ export class LessonScene {
   }
   async askPlanned(queue,index){
     const r=await this.ask(queue[index]);
-    if((r.assisted || !r.ok) && nextExample(queue,index)){
+    if((r.assisted || !r.ok) && (queue[index].model ? queue[index+1]?.act===queue[index].act && !queue[index+1].model : nextExample(queue,index))){
       this.tryNext=queue[index+1];
     }
     return r;
@@ -376,8 +376,9 @@ export class LessonScene {
     // A requested example and an automatic demonstration are both unscored.
     const seen = (this.app.state.seenActs ??= {});
     this.assisted=false;
-    this.demo = canGuide(q,this.spec,this.noRecord) && !seen[q.act];
-    if(this.tryNext===q){
+    this.demo = canGuide(q,this.spec,this.noRecord) && !!(q.model || !seen[q.act]);
+    if(this.demo && q.tip)this.fb={ja:q.tip,en:'Watch Mikan.',model:true,until:Infinity};
+    if(this.tryNext===q && !this.demo){
       this.fb={ja:'つぎは ひとりで やってみよう！',en:'Your turn!',model:true,until:this.t+1.8};
     }
     this.tryNext=null;
@@ -410,6 +411,7 @@ export class LessonScene {
   makePrompt(q, state) {
     const { app } = this, p = q.prompt || {};
     const replay = new Btn({ x: 500, y: 92, w: 100, h: 100, shadow: false, customDraw: (c, u) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.playPrompt(q), visible: !!(p.talk?.length || p.audio?.length) });
+    if(p.talk?.length)Object.assign(replay,{x:326,y:132});
     // Either numbered speaker replays the pair in order.
     if (q.act === 'same-different' && p.oral) {
       Object.assign(replay,{x:608,y:82,w:364,h:181,customDraw:()=>{}});
@@ -438,12 +440,12 @@ export class LessonScene {
             text(c, p.text, 790, 172, { size: sz, color: INK }); }
         } else if (p.talk) {
           // sound pips: one per sound, lit as each is spoken (by position, never by identity)
-          const n = p.talk.length, x0 = 790 - ((n - 1) * 104) / 2;
-          for (let i = 0; i < n; i++) { const on = lit(i) || state.revealed, x = x0 + i * 104;
+          const n = p.talk.length, x0 = 847 - ((n - 1) * 100) / 2;
+          for (let i = 0; i < n; i++) { const on = lit(i) || state.revealed, x = x0 + i * 100;
             c.fillStyle = on ? '#dc9a10' : '#2386cc'; c.beginPath(); c.arc(x, 192, 46, 0, 7); c.fill(); c.fillStyle = on ? '#ffc83d' : '#42b4f5'; c.beginPath(); c.arc(x, 185, 46, 0, 7); c.fill();
             icon(c, 'speaker', x, 185, 46, { color: '#fff' }); }
-          icon(c, 'listen', 790, 92, 56, { color: '#fff', shadow: 3 });
-          if (p.pic && state.revealed) picText(c, p.pic, 1010, 170, 110);
+          icon(c, 'listen', 847, 92, 56, { color: '#fff', shadow: 3 });
+          if (p.pic && state.revealed) picText(c, p.pic, 1298, 180, 86);
         } else if (q.type === 'chain') {
           const tiles = q.start.map(l => ({ l, w: tileW(l, 70) })); const fill = state.filled;
           let x = 560; const total = tiles.reduce((s, t) => s + t.w + 14, 0) - 14; x = 790 - total / 2;
@@ -825,7 +827,7 @@ export class LessonScene {
       drawSegments(c,[{s:q.q}],890,104,48,INK,INK,800);
       if(!showing)return;
       panel(c,380,168,940,125,{r:28,fill:'#fff6d6'});
-      text(c,clue.lines.length===1?'p. '+clue.page:'pp. '+clue.page+'–'+(clue.page+1),447,230,{size:24,color:INK2});
+      text(c,clue.lines.length===1?'p. '+clue.page:'pp. '+clue.pages.join(', '),447,230,{size:24,color:INK2});
       clue.lines.forEach((line,i)=>drawSegments(c,[{s:line}],902,clue.lines.length===1?228:201+i*52,38,INK,INK,796));
     };
     await this.requirePrompt(()=>this.speak(['sent:' + q.q]));

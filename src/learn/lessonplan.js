@@ -8,7 +8,26 @@ const MAX_NEW = 2;   // blueprint pseudocode: maxNew = 2 (Stage 0-1)
 
 /** Describe a lesson as an ordered list of steps. State is read for review/reteach decisions only. */
 export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
-  return budget(planRaw(C, state, lessonSpec, rng, now), lessonSpec.kind);
+  const steps=planRaw(C,state,lessonSpec,rng,now);
+  const u=C.unitById[lessonSpec.unit];
+  const index=u.lessons.findIndex(l=>l.id===lessonSpec.id);
+  if(index<0)return budget(steps,lessonSpec.kind);
+  // A unit can introduce several listening contrasts. Allocate each to a
+  // different teaching lesson instead of always selecting the first pack.
+  const pack=C.packs.filter(p=>p.unit===u.id)[index];
+  const contrast=steps.find(s=>s.type==='minpair');
+  if(pack && contrast)Object.assign(contrast,{pack:pack.id,intro:true,n:2,keep:true});
+  if(lessonSpec.newPats?.length){
+    const blend=steps.find(s=>s.type==='blend');
+    Object.assign(blend,{type:'patterns',pats:lessonSpec.newPats,n:2*lessonSpec.newPats.length,keep:true});
+  }
+  // Spread the previous unit's targets across later visits. This opportunity
+  // is independent of item scores, so even a fully assisted item comes back.
+  if(u.id>0){
+    const skills=unitSkills(C,C.unitById[u.id-1]).filter((_,i)=>i%u.lessons.length===index);
+    if(skills.length)steps.unshift({type:'revisit',skills,n:skills.length,keep:true});
+  }
+  return budget(steps,lessonSpec.kind);
 }
 
 // Short lessons: a Japanese 7-10 year old manages ~15-20 questions (about 8-10 minutes) comfortably.
@@ -186,11 +205,72 @@ function questionForGpc(C, state, g, unit, rng, ctx) {
   return Q.blendChoose(C, w.id, unit, rng);
 }
 
+/** Explicit targets taught by the unit, including contrast packs. */
+export function unitSkills(C,u){
+  return [
+    ...(u.oral?['oral:samediff','oral:initial','oral:syllable']:[]),
+    ...u.newGpcs.map(M.keys.gpc), ...u.newTricky.map(M.keys.tricky),
+    ...(u.newPatterns||[]).map(p=>'pat:'+p),
+    ...C.packs.filter(p=>p.unit===u.id).map(p=>M.keys.pack(p.id))
+  ];
+}
+
+// Introduce a pattern with a worked word, then use two different words
+// for the independent question and the following unit's review.
+function patternExample(C,pat,unit,rng,index){
+  const make=pat.startsWith('sy:')?Q.syllableChop:pat.startsWith('af:')?Q.wordSum:Q.blendChoose;
+  const words=C.wordList.filter(w=>w.u<=unit && w.pat?.includes(pat) &&
+    ['common','loanword'].includes(w.tier) && (!pat.startsWith('sy:')||w.syl) &&
+    (!pat.startsWith('af:')||w.morph));
+  // Use genuine verb endings, not words such as ring or king.
+  const word=words.filter(w=>pat!=='ing$'||w.u===15)[index];
+  if(!word)throw Error('Missing example '+index+' for '+pat);
+  const q=make(C,word.id,unit,rng);
+  if(!q)throw Error('Missing pattern example '+pat+' '+word.id);
+  if(index===0){
+    q.model=true;
+    const part=pat.startsWith('sy:')?q.options[q.answer].label:pat.startsWith('af:')?
+      q.prompt.text:pat.startsWith('ed_')?'ed':pat.replace(/[^a-z]/g,'');
+    const tips={
+      'af:double':'さいごの もじを ふたつに！',
+      'af:drop-e':'さいごの e を とって ing！',
+      'af:y-i':'さいごの y を i に かえよう！',
+      'ed_t$':'この ed は t の おと。',
+      'ed_d$':'この ed は d の おと。',
+      'ed_id$':'この ed で はくが ひとつ ふえるよ。',
+      'ing$':'さいごの ing を きこう！'
+    };
+    q.tip=tips[pat]||part+' に ちゅうもく！';
+  }
+  return q;
+}
+
+function revisit(C,id,unit,rng){
+  const key=id.slice(id.indexOf(':')+1);
+  if(id.startsWith('gpc:'))return Q.recallFlash(C,key,unit,rng);
+  if(id.startsWith('tr:'))return Q.heartBuild(C,key,unit,rng);
+  if(id.startsWith('pat:'))return patternExample(C,key,unit-1,rng,2);
+  if(id.startsWith('pack:'))return Q.minimalPair(C,C.packs.find(p=>p.id===key),rng);
+  if(key==='initial')return Q.initialSound(C,rng);
+  if(key==='syllable')return Q.syllableTap(C,rng);
+  if(key==='samediff')return Q.sameDifferent(C,rng,C.packs);
+  throw Error('Unknown skill '+id);
+}
+
 /** Build the questions for a question-style step. ctx = { used:Set, unit, now } */
 export function stepQuestions(C, state, step, rng, ctx) {
   const unit = ctx.unit, out = [];
   const push = q => { if (q) out.push(q); };
   switch (step.type) {
+    case 'revisit':
+      for(const id of step.skills)push(revisit(C,id,unit,rng));
+      break;
+    case 'patterns':
+      for(const pat of step.pats)for(let i=0;i<2;i++){
+        const q=patternExample(C,pat,unit,rng,i);
+        ctx.used.add(q.word); push(q);
+      }
+      break;
     case 'retrieval': {
       // Priority: reteach -> GPCs still climbing the ladder (lowest rung first) -> due for review -> everything else seen.
       const seen = Object.values(state.items).filter(i => (i.kind === 'gpc' || i.kind === 'tricky') && i.a.length && !['suffix', 'silent'].includes(C.gpcs[i.id.slice(4)]?.type)
@@ -252,6 +332,15 @@ export function stepQuestions(C, state, step, rng, ctx) {
       push(Q.listenPick(C, g, unit, rng, 3)); push(Q.recallFlash(C, g, unit, rng, 3)); push(Q.listenPick(C, g, unit, rng, 4));
       break;
     }
+  }
+  if(step.type==='meet' && !step.reteach)out[0].model=true;
+  if(step.type==='heart' && step.intro)for(const q of out)if(q.act==='tricky-choose')q.model=true;
+  if(step.type==='minpair' && step.intro){
+    const pack=C.packs.find(p=>p.id===step.pack);
+    out[0].model=true;
+    out[0].tip=pack.ja;
+    const other=pack.sets.filter(set=>!set.includes(out[0].target));
+    if(other.length)out[1]=Q.minimalPair(C,{...pack,sets:other},rng);
   }
   return out;
 }

@@ -13,7 +13,13 @@ import { UNITS } from '../curriculum/src/units.mjs';
 import { STAGES, KINDS, COURSE, CHECKPOINTS, REVIEW_POINTS, THEMES } from '../curriculum/src/course.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const out = (name, data) => fs.writeFileSync(path.join(root, 'curriculum', name), JSON.stringify(data, null, 1) + '\n');
+const out = (name, data) => {
+  const file=path.join(root,'curriculum',name);
+  const json=JSON.stringify(data,null,1)+'\n';
+  if(!process.argv.includes('--check')) return fs.writeFileSync(file,json);
+  if(fs.readFileSync(file,'utf8').replaceAll('\r\n','\n')!==json)
+    throw new Error('Regenerate curriculum/'+name+' from its authored source.');
+};
 const gpcById = Object.fromEntries(GPCS.map(g => [g.id, g]));
 
 // consonant-cluster patterns, e.g. 'n d$' (final) or '^s t' (initial); id = spec without spaces

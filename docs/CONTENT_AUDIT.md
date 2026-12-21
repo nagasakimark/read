@@ -68,23 +68,23 @@ One deterministic sample from each planned exercise step. Checks prompt audio re
 
 | Activity | Sampled questions |
 |---|---:|
-| affix-build | 11 |
-| blend-choose | 332 |
+| affix-build | 9 |
+| blend-choose | 334 |
 | dictation | 232 |
-| heart-build | 125 |
-| initial-sound | 12 |
+| heart-build | 177 |
+| initial-sound | 13 |
 | listen-pick | 192 |
-| minimal-pair | 309 |
-| pseudo | 543 |
-| read-match | 157 |
-| recall-flash | 96 |
-| same-different | 8 |
-| spell-tiles | 406 |
-| syllable | 6 |
-| syllable-chop | 10 |
+| minimal-pair | 281 |
+| pseudo | 482 |
+| read-match | 156 |
+| recall-flash | 192 |
+| same-different | 9 |
+| spell-tiles | 372 |
+| syllable | 7 |
+| syllable-chop | 22 |
 | tricky-choose | 125 |
-| word-chain | 179 |
-| word-sum | 21 |
+| word-chain | 183 |
+| word-sum | 63 |
 
 ## Lessons to reschedule
 

@@ -2,9 +2,9 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**2 of 30 original criteria complete. No milestone is fully closed.** The two completed criteria are the course report and resolution or documented treatment of the original validator warnings. The 30 top-level checkboxes are the original plan. Indented steps show evidence and remaining work without changing that count. They are not a percentage of the app.
+**Milestone 1 complete · 4 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
-**Current priority** Finish the curriculum audit in Milestone 1. The [course audit](docs/CONTENT_AUDIT.md) covers all 39 units. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) covers the practice, placement, reading and game work completed while this audit was still open. [Overhaul notes](docs/OVERHAUL.md) explain earlier decisions.
+**Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
 **Largest content gaps** All 162 comprehension questions are literal, 108 of 135 books have only one question, and 59 lesson plans schedule at least three readings of the same book. Linking questions to passages improved feedback but did not expand the question bank. Recording, illustration and release preparation remain open.
 
@@ -17,14 +17,14 @@
 ## 1. Audit every unit
 
 - [x] Generate a repeatable report for all units covering planned lessons, sounds, vocabulary, tricky words, reading passes, comprehension, dictation and audio references.
-- [ ] Verify authored and shipped content agree. Identify orphaned or duplicated items, missing cues, misleading Japanese glosses and ambiguous answer choices.
+- [x] Verify authored and shipped content agree. Identify orphaned or duplicated items, missing cues, misleading Japanese glosses and ambiguous answer choices.
   - [x] Rebuilt and compared all ten authored and shipped JSON files at 0ba2369.
   - [x] Checked duplicate IDs across units, lessons, sounds, words, tricky words and stories, plus referenced audio files in `tools/content_audit.mjs`.
-  - [ ] Check unreachable and repeated content, missing learning cues, gloss meanings and ambiguous choices by ID.
+  - [x] Check unreachable and repeated content, missing learning cues, gloss meanings and ambiguous choices by ID.
 - [x] Resolve each of the 18 baseline warnings or document a specific teaching reason and test the alternative. Keep validation thresholds intact.
-- [ ] Check every new skill gets an introduction, guided example, independent attempt and delayed review. Inspect generated activities as well as lesson definitions.
+- [x] Check every new skill gets an introduction, guided example, independent attempt and delayed review. Inspect generated activities as well as lesson definitions.
   - [x] Exercised 137 introduction blocks and 148 targets in `tools/test_coaching.mjs`. Checked retrieval at release for all 52 tricky words in `tools/test_review.mjs`.
-  - [ ] Trace the entire sequence for every skill through delayed independent use.
+  - [x] Trace the entire sequence for every skill through delayed independent use.
 
 ## 2. Make Mikan teach independently
 
@@ -106,12 +106,20 @@
 
 ## Next work session
 
-1. Finish the remaining structural checks in 1.2. Report unreachable items, repeated content and ambiguous choices by ID. Distinguish intentional review from duplication.
-2. Review Japanese meanings and picture cues in context, beginning with Units 0–2. Record reviewed IDs, corrections and unresolved cases.
-3. For 1.4, trace each target from introduction to a later independent question. Flag skills with only modelled practice or no delayed review. Include learners who repeatedly request help.
-4. Update the relevant checklist steps and evidence before moving to the next milestone. Revisit game transfer and interruption checks under Milestone 6.
+Milestone 1 is closed. No further milestone was advanced in this pass. Start Milestone 2 by checking which interaction families still need worked examples, error-specific explanations and replay. Keep later game transfer and interruption tests under Milestone 6.
 
 ## Evidence log
+
+### Milestone 1 closeout
+
+- All ten generated files match the authored sources. `npm test` now checks this without overwriting shipped files. `npm run audit` regenerates both reports. Validation has zero errors and eight documented warnings. Earlier results below are historical.
+- All 135 books have scheduled readings. Unit 2 repeated “Tim sat in it.” and now uses “Tim sits.” in one slot. All 220 dictations are distinct. The two pairs of repeated book titles were differentiated at s20d and s27d. Repeated readings of the same book are tracked separately under Milestone 5.
+- The dictionary audit identified `as`, `sunday` and `sue` outside authored text, example banks and listening contrasts. Retained as dictionary entries, not counted as teaching targets. All 30 extra-vowel distractors are used in listening packs. Blank pictures are counted in the course report and are not used as picture targets.
+- Reviewed the Japanese word list and checked captions against question options. Revised 49 glosses across the course, including crew, playful, wheel, paw, multiple verb forms and comparisons. Differentiated cap and hat in s4a. In s36d, Kim both ran and helped, so replaced the competing “ran” answer. Added missing story captions and linked the thin pen in s9b to both the description and the owner.
+- Restored examples for 43 vowel-bank introductions. Fixed highlighting of split spellings and capitalised words. Updated ff, ss, air, ear, e_e and ch_k example banks. Recall choices now filter duplicate words and pictures. Tests check complete authored pools and seeded generated samples. Child recognition of provisional artwork and full pronunciation review remain under Milestone 4.
+- Traced 96 letter-sound targets, 52 tricky words, 54 patterns, 26 listening contrasts and three oral skills. The 231 rows cover all explicit new targets, with the three past-tense endings counted as patterns and silent e taught within split spellings. All 17 question formats also have separate model, solo and later-use checks. The scheduling check uses a subsequent unit, not a guaranteed interval in days.
+- The runner was exercised with and without repeated requests for help. Models award no credit. Chrome checked examples for ff, ee and a-e, the r/l contrast, past-tense endings and consonant doubling, including an independent attempt and the next unit’s review. Run `python tools/milestone1_smoke.py` and `python tools/help_smoke.py` from the repository root with Chrome and Playwright installed.
+- Scored progression is slower in the seeded 85% simulation. It completed all 39 units in 386 lessons. This is a simulation, not a forecast for a child. Retention, pacing and testing on real devices are separate criteria.
 
 ### Checklist reconciliation at 0ba2369
 

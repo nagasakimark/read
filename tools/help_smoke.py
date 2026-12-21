@@ -52,6 +52,7 @@ with sync_playwright() as pw:
         for(const step of planLesson(C,newState(),l,rng,1)){
           if(['close','concept','story','retrieval'].includes(step.type))continue;
           for(const q of stepQuestions(C,newState(),step,rng,ctx)){
+            if(q.model)continue;
             if(q.act==='listen-pick' && l.kind!=='checkpoint' && !q.independent &&
                 !picks.some(x=>JSON.stringify(x.prompt)===JSON.stringify(q.prompt)))picks.push(q);
             if(!samples.has(q.act))samples.set(q.act,[q,l]);

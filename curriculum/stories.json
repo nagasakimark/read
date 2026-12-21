@@ -5439,7 +5439,7 @@
  {
   "id": "s20d",
   "unit": 20,
-  "title": "The Storm",
+  "title": "The Storm at the Farm",
   "topic": "nature",
   "pages": [
    {
@@ -5929,7 +5929,7 @@
  {
   "id": "s27d",
   "unit": 27,
-  "title": "The Snowman",
+  "title": "Joe and the Snowman",
   "topic": "nature",
   "pages": [
    {
@@ -6615,8 +6615,8 @@
     ],
     "distractors": [
      [
-      "🏃",
-      "ran"
+      "🎤",
+      "sang"
      ],
      [
       "😴",

@@ -67,7 +67,15 @@ export function recallFlash(C, id, unit, rng, n = 4, previousWord = null) {
     if (id === 'sz') pool = pool.concat(C.meta.sFinalBank.map(b => ({ b, gpc: 's' })));
     if (id === 'sz') pool = pool.filter(p => p.gpc === 's');
   }
-  const others = rng.sample(pool, n - 1).map(p => ({ pic: p.b[1], word: p.b[0], audio: 'b:' + p.b[0], gpc: p.gpc }));
+  // A picture can occur in several banks. Never let it stand for two answers.
+  const pics=new Set([ans[1]]), words=new Set([ans[0].toLowerCase()]);
+  const others = rng.shuffle(pool).filter(({b:[word,pic],gpc})=>{
+    const key=word.toLowerCase();
+    if(pics.has(pic)||words.has(key))return false;
+    if(pos==='initial' && C.gpcs[gpc].g===g.g)return false;
+    pics.add(pic);words.add(key);
+    return true;
+  }).slice(0,n-1).map(p => ({ pic: p.b[1], word: p.b[0], audio: 'b:' + p.b[0], gpc: p.gpc }));
   const { options, answer } = place(rng, { pic: ans[1], word: ans[0], audio: 'b:' + ans[0], gpc: id }, others);
   // 's' alone is ambiguous (/s/ or /z/): show it inside a plural word so the child recalls how THIS s sounds
   const ctxWord = id === 'sz' ? rng.pick(C.wordList.filter(w => w.g.at(-1) === 'sz' && w.tier !== 'silly' && w.id !== ans[0]).map(w => w.t)) : null;
@@ -125,7 +133,8 @@ export function readMatchPicture(C, wordId, unit, rng) {
   const pictured = C.wordsAt(unit, { names: false, functionWords: false }).filter(x => x.pic && x.id !== wordId && x.pic !== w.pic);
   const sameFirst = rng.shuffle(pictured.filter(x => x.g[0] === w.g[0]));
   const rest = rng.shuffle(pictured.filter(x => x.g[0] !== w.g[0]));
-  const lures = dedupe([...sameFirst, ...rest], x => x.pic).slice(0, 2);   // blueprint: lures share the initial letter
+  const distinct = [...sameFirst,...rest].filter(x=>!w.ja || x.ja!==w.ja);
+  const lures = dedupe(dedupe(distinct,x=>x.pic),x=>x.ja||x.id).slice(0,2);   // blueprint: lures share the initial letter
   if (lures.length < 2) return null;
   const { options, answer } = place(rng, { pic: w.pic, word: wordId }, lures.map(x => ({ pic: x.pic, word: x.id })));
   return { type: 'choice', act: 'read-match', ev: 'apply', skill: 'decode', item: 'word:' + wordId, word: wordId,
@@ -319,6 +328,7 @@ export function syllableTap(C, rng) {
 // ------------------------------------------------------------------ results -> evidence
 /** res: { ok, lat?, lure?, tokOk?: boolean[] }. Applies evidence for every credited item. */
 export function applyResult(state, C, q, res, now, record) {
+  if(q.model)return;
   const base = { ev: q.ev, act: q.act, opts: q.opts, lat: res.lat ?? null, t: now };
   if (q.type === 'sentence') {
     q.tokens.forEach((k, i) => {

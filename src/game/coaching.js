@@ -11,7 +11,7 @@ export function nextExample(queue,index){
   const target=item=>JSON.stringify([item.prompt,item.slots,item.options?.[item.answer]?.word]);
   for(let i=index+1;i<queue.length;i++){
     const candidate=queue[i];
-    if(candidate.act!==q.act || candidate.independent)break;
+    if(candidate.model || candidate.act!==q.act || candidate.independent)break;
     if(target(candidate)===target(q))continue;
     queue.splice(index+1,0,...queue.splice(i,1));
     return true;
@@ -93,8 +93,8 @@ const evidencePages={
 export function storyClue(book,index){
   const page=evidencePages[book.id]?.[index];
   if(!book.pages[page-1])return null;
-  const pages=[page];
+  const pages=book.id==='s9b'?[1,3]:[page];
   // Include the referent or reply when the evidence crosses a page break.
   if(['s19c','s7c','s6c'].includes(book.id))pages.push(page+1);
-  return {page,lines:pages.map(n=>book.pages[n-1].text)};
+  return {page,pages,lines:pages.map(n=>book.pages[n-1].text)};
 }
