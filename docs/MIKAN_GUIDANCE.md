@@ -40,10 +40,12 @@ During the check the child reads a word and chooses a picture. Tap わからな�
 
 ## Reading a book
 
+Each mode opens with a short example the first time. Mikan says “cat”. Tap the word, read along, pick the cat instead of the dog, or say the word before tapping, depending on the mode. Use おてほん to repeat the example. Open the book to leave practice at any time. The example never starts the clock or changes reading evidence. The app does not evaluate pronunciation.
+
 | Reading | What a child can do |
 | --- | --- |
 | じぶんで よむ | Tap a word or replay a page. Each word heard counts once toward the help rate. Separate decoding checks stay independent. |
-| いっしょに よむ | Listen to the current page, replay it, or turn back and hear the previous page. |
+| いっしょに よむ | Listen as pages turn or choose ひとりで よむ on the cover for manual playback only. |
 | よんで こたえる | Tap the question speaker to hear it again. Ask Mikan with わからない to see and hear the passage. Tap the passage to hear it again. |
 | すらすら よむ | Read aloud. Using narration or tapping a word makes this run practice. Only unaided runs can save a time. |
 
@@ -61,3 +63,17 @@ Mikan offers a free practice turn before each first visit. Tap きく to hear th
 | Peiron | Hear the word and each sound. Tap one oar per sound until the word is complete. |
 
 The tutorial uses the same eligible sounds as the game and gives no points or mastery. Current pools omit silent letters, split spellings, suffixes, endings, schwa and multi-phoneme entries. Race words use two to five eligible parts. Duck Pond also requires two available picture cues per initial sound.
+
+
+## Recording and recovery checks
+
+The [Japanese recording sheet](MIKAN_LINES.md) contains 39 pairs of cues. The app uses text and existing English clips until the Japanese voice is recorded. Run `npm test` to check script coverage and curriculum sequencing. Run each Python script from the repository root with Playwright and Chrome installed.
+
+| Interaction | Walkthrough | Failure cases |
+| --- | --- | --- |
+| 17 practice families | `python tools/help_smoke.py` | Repeat with the RECOVERY environment variable set to 1. Simulate unavailable playback, repeated help taps, 30 seconds of waiting, three wrong inputs under guidance and exit during feedback. Check that the model stays unscored. |
+| Placement | `python tools/placement_smoke.py` | Fail the example sound, pause, tap the wrong picture three times, reload during replay and confirm the recommendation only once. |
+| Four reading modes and comprehension | `python tools/story_help_smoke.py` | Repeat the example, fail page audio, retry, wait and leave during narration. Read again without help. Try the wrong picture three times in the sample quiz and the real quiz. |
+| Four game tutorials | `python tools/game_return_smoke.py` | Fail and retry the cue, advance time, repeat a wrong input three times, leave during playback and verify the pending lesson returns. For the running game, tapping during the lower cue is the error. |
+
+Open reading has no wrong-tap score. The audio and navigation checks apply there. In choice activities an already rejected card is ignored and a guided tile must match the next gap. Three incorrect taps therefore need not produce three recorded mistakes. Automated tests simulate elapsed time and unavailable clips. They cannot establish whether a child understands a cue or can use it on every device.

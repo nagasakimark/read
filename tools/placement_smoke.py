@@ -69,6 +69,19 @@ with sync_playwright() as pw:
     shot('start-choice')
     choose()
     shot('placement-model')
+    p.wait_for_function('!app.eng.scene.speaking')
+    assert p.evaluate('''async()=>{
+      const s=app.eng.scene,a=app.audio,play=a.play;
+      s.update(30);
+      a.play=async()=> 'unavailable';
+      const played=await s.coachReplay();
+      a.play=play;
+      return played===false && !s.speaking && !s.results.length;
+    }''')
+    for _ in range(3):answer(False)
+    p.evaluate('()=>{app.eng.scene.coachReplay()}')
+    reload()
+    choose()
     answer(False)
     assert p.evaluate('app.eng.scene.placementDemo && !app.eng.scene.results.length')
     answer()

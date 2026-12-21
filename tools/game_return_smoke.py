@@ -53,6 +53,41 @@ with sync_playwright() as pw:
         app.eng.go(lesson);
       };
     }''')
+    # Hold audio pending while the child leaves each tutorial.
+    for game in ['hop','race','pond','trail']:
+        p.evaluate('id=>startTrip(id)',game)
+        p.wait_for_function('id=>app.eng.scene.id===id && app.eng.scene.guide',arg=game)
+        p.wait_for_function("['duck','try'].includes(app.eng.scene.guide.phase)")
+        assert p.evaluate('''async()=>{
+          const h=app.eng.scene,g=h.guide,a=app.audio,play=a.play;
+          a.play=async()=> 'unavailable';
+          await g.listen();
+          if(g.phase!=='failed')return false;
+          a.play=async()=> 'played';
+          await g.listen();
+          h.t+=30;
+          g.update();
+          if(g.phase!=='try')return false;
+          if(h.id==='trail'){
+            g.pick(g.target.g);
+            h.t+=2;
+            g.update();
+            await Promise.resolve();
+          }
+          for(let i=0;i<3;i++)g.pick(g.choices.find(x=>x!==g.target.g));
+          if(!g.wrong || g.phase!=='try')return false;
+          let release;
+          a.play=()=>new Promise(r=>release=r);
+          const pending=g.listen();
+          a.play=play;
+          h.home.onTap();
+          release('played');
+          await pending;
+          a.play=play;
+          return g.phase==='listen' && h.dead;
+        }'''),game
+        p.wait_for_function('app.eng.scene.cur===pending && !app.eng.scene.speaking')
+        print('PASS guide recovery',game)
     def resumed():
         p.wait_for_function('app.eng.scene.cur===pending && !app.eng.scene.speaking')
         assert p.evaluate('app.eng.scene.results.length===0 && !Object.keys(app.state.items).length')

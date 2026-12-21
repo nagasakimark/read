@@ -62,6 +62,23 @@ with sync_playwright() as pw:
           return [u.x+u.w/2,u.y+u.h/2];
         }''',correct)
         p.mouse.click(x,y)
+    p.evaluate('''()=>{
+      window.originalPlay=app.audio.play;
+      app.audio.play=async()=> 'unavailable';
+      startBook(0);
+    }''')
+    p.wait_for_function("app.eng.scene.ui.some(u=>u.label.startsWith('おとを オン'))")
+    p.evaluate('''()=>{
+      app.audio.play=window.originalPlay;
+      app.eng.scene.ui[0].onTap();
+    }''')
+    ready()
+    p.evaluate('app.eng.scene.update(30)')
+    assert p.evaluate('window.result===null && !app.eng.scene.coachReplay')
+    for _ in range(3):answer(False)
+    p.wait_for_function('!!app.eng.scene.coachReplay')
+    p.evaluate('app.goHome()')
+    assert p.evaluate('window.result===null')
     for route in ['help','miss','solo','checkpoint']:
         p.evaluate('r=>startBook(0,r==="checkpoint"?"checkpoint":"practice")',route)
         ready()
@@ -87,10 +104,34 @@ with sync_playwright() as pw:
         p.wait_for_function('i=>app.eng.scene.book?.page===i && !app.eng.scene.book.flip',arg=index)
     for mode in [1,2,3,4]:
         p.evaluate('m=>startBook(m)',mode)
+        p.wait_for_function("app.eng.scene.book?.practice==='try'")
+        if mode==3:
+            for _ in range(3):p.mouse.click(630,315)
+            assert p.evaluate("app.eng.scene.bookTip[0].includes('いぬ')")
+            shot('book-guide')
+        p.mouse.click(430,315)
+        p.wait_for_function("app.eng.scene.book.practice==='done'")
+        p.mouse.click(450,530)
+        p.wait_for_function("app.eng.scene.book.practice==='try'")
+        p.mouse.click(430,315)
+        assert p.evaluate('!app.eng.scene.book.t0 && !app.eng.scene.results.length')
         tap('book')
         on_page(0)
+        p.wait_for_function('!app.eng.scene.speaking')
+        p.evaluate('''()=>{const s=app.eng.scene,a=app.audio;
+          window.play=a.play;
+          a.play=async()=>{window.failCount++;return 'unavailable'};
+          window.failCount=0;
+          for(let i=0;i<3;i++)s.ui.at(-2).onTap();
+        }''')
+        p.wait_for_function("app.eng.scene.bookTip[1].includes('retry')")
+        assert p.evaluate('failCount')==1
+        p.evaluate('()=>{app.audio.play=window.play}')
         if mode in (1,4):
             p.evaluate('app.eng.scene.ui.at(-2).onTap()')
+        else:
+            p.evaluate('app.eng.scene.ui[0].onTap()')
+        p.wait_for_function('!app.eng.scene.speaking')
         tap('fwd')
         on_page(1)
         tap('back')
@@ -105,6 +146,26 @@ with sync_playwright() as pw:
         tap('check')
         p.wait_for_function('window.result!==null')
         if mode in (1,4):assert p.evaluate('result.helped')==4
+        p.evaluate('m=>startBook(m)',mode)
+        p.wait_for_function('app.eng.scene.book && !app.eng.scene.book.practice')
+        if mode==2:
+            p.mouse.click(150,550)
+        else:
+            tap('book')
+        on_page(0)
+        if mode==2:assert p.evaluate('app.eng.scene.book.solo && !app.eng.scene.speaking')
+        p.evaluate('app.eng.scene.update(30)')
+        assert p.evaluate('app.eng.scene.book.page===0')
+        for i in range(1,5):
+            tap('fwd')
+            on_page(i)
+        tap('check')
+        p.wait_for_function('window.result!==null')
+        assert p.evaluate('result.helped')==0
+        p.evaluate('m=>startBook(m)',mode)
+        p.wait_for_function('app.eng.scene.book?.page===-1')
+        p.mouse.click(450,530)
+        p.evaluate('app.goHome()')
         print('PASS reading mode',mode)
     assert not errors
     b.close()

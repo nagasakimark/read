@@ -84,6 +84,64 @@ with sync_playwright() as pw:
       return [...samples.keys()];
     }''')
     assert len(acts)==17,acts
+    if os.getenv('RECOVERY'):
+        p.evaluate('''()=>{
+          app.audio.play=async()=>window.fail?'unavailable':'played';
+          window.ready=()=>app.eng.scene.ui.some(u=>u.label==='わからない' && u.enabled) && !app.eng.scene.speaking;
+        }''')
+        for act in acts:
+            print('Checking',act)
+            p.evaluate('a=>{window.fail=true;openActivity(a)}',act)
+            p.wait_for_function("ready() || app.eng.scene.ui.some(u=>u.label?.startsWith('おとを オン'))")
+            p.evaluate('''()=>{
+              const s=app.eng.scene;
+              window.fail=false;
+              s.ui.find(u=>u.label?.startsWith('おとを オン'))?.onTap();
+            }''')
+            p.wait_for_function('ready()')
+            assert p.evaluate('''()=>{
+              const s=app.eng.scene;
+              s.update(.1);s.update(30);
+              return !s.assisted && !s.results.length && !!s.cur;
+            }''')
+            p.evaluate('''()=>{
+              const s=app.eng.scene,help=s.ui.find(u=>u.label==='わからない');
+              window.fail=true;
+              for(let i=0;i<3;i++)help.onTap();
+            }''')
+            p.wait_for_function('app.eng.scene.assisted && !app.eng.scene.speaking')
+            assert p.evaluate('''async()=>{
+              const s=app.eng.scene;
+              window.fail=false;
+              for(let i=0;i<3;i++){
+                const b=s.bld;
+                if(b){
+                  const bad=b.trayItems.find(t=>t.label!==b.slotItems[0].label);
+                  if(!bad)throw Error('No wrong tile');
+                  s.ui.find(u=>u.t===bad).onTap();
+                }else{
+                  const wrong=s.ui.filter(u=>u.idx!==undefined && u.idx!==s.cur.answer);
+                  const u=wrong[i%wrong.length];
+                  u.onTap(u,u.x+100,u.y+100);
+                }
+                await new Promise(r=>setTimeout(r,40));
+              }
+              if(s.results.length || !s.demoPoint())return false;
+              app.audio.playBeforeExit=app.audio.play;
+              let finish;
+              app.audio.play=()=>new Promise(r=>finish=r);
+              s.coachReplay();
+              app.goHome();
+              finish?.('cancelled');
+              app.audio.play=app.audio.playBeforeExit;
+              await Promise.resolve();
+              return s.dead && !s.speaking && !s.results.length;
+            }'''),act
+            assert not errors
+        print('PASS 17 recovery scenarios')
+        b.close()
+        server.shutdown()
+        raise SystemExit
     for act in acts:
         print('Testing',act)
         p.evaluate('a=>openActivity(a)',act)

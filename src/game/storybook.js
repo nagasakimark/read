@@ -163,20 +163,62 @@ export async function readStory(scene, st, read, onPage) {
     }
   };
 
+  // A separate example keeps practice out of the book's help count and timer.
+  const guideKey='book-'+read;
+  const seen=app.state.seenActs??={};
+  const tryTip={
+    1:['cat を タップして おとを きこう。','Tap the word to hear it.'],
+    2:['cat を タップして いっしょに よもう。','Tap and read along.'],
+    3:['cat は どっち？ ねこを タップ！','Tap the cat.'],
+    4:['cat と こえに だしてから タップ！','Read aloud, then tap.']
+  }[read];
+  const model=async()=>{
+    if(scene.dead || B.page!==-1 || scene.speaking || B.flip)return;
+    B.practice='listen';
+    scene.bookTip=['おてほんを きいてね。','Listen to Mikan.'];
+    setUI();
+    const ok=await scene.speak('w:cat');
+    if(scene.dead || B.page!==-1 || B.flip)return;
+    B.practice='try';
+    scene.bookTip=ok?tryTip:['おとが でないよ。もういちど きく？','Replay or tap to practice.'];
+    setUI();
+  };
+  const sample=async correct=>{
+    if(B.practice!=='try'||scene.speaking||scene.dead)return;
+    if(!correct){
+      scene.bookTip=['それは いぬだね。ねこを タップ！','That’s a dog. Find the cat.'];
+      scene.sfx('bad');
+      return;
+    }
+    B.practice='done';
+    scene.bookTip=['できたね！ ほんを ひらこう。','Your turn. Open the book.'];
+    seen[guideKey]=1;
+    scene.sfx('good');
+    app.save();
+    setUI();
+  };
+
   // ---- turning pages
   const turn = async to => {
-    if (B.flip) return; scene.bookTip=mode.tip; scene.stopSpeak(); B.hl = -1; scene.sfx('page');
+    if (B.flip || scene.dead) return; scene.bookTip=B.solo?MODES[1].tip:mode.tip; scene.stopSpeak(); B.hl = -1; scene.sfx('page');
     B.flip = { from: B.page, to, dir: to > B.page ? 1 : -1, p: 0 }; setUI();
     await eng.tween(B.flip, { p: 1 }, 640, 'linear');
+    if(scene.dead)return;
     B.page = to; B.flip = null;
     if (to >= 0 && to < pages.length) { B.words = layout(to); onPage?.(to / pages.length); }
     setUI();
   };
   const readPage = async () => {
-    const i = B.page; if (i < 0 || i >= pages.length) return;
-    if(read===1 || read===4)toks[i].forEach((_,j)=>helped.add(i+':'+j));
-    scene.bookTip=mode.tip;
+    const i = B.page; if (scene.speaking || scene.dead || B.flip || i < 0 || i >= pages.length) return;
+
+    scene.bookTip=B.solo?MODES[1].tip:mode.tip;
+    const added=[];
+    if(read===1 || read===4)toks[i].forEach((_,j)=>{
+      const key=i+':'+j;
+      if(!helped.has(key)){helped.add(key);added.push(key);}
+    });
     const played=await scene.readAlong(pages[i].text, toks[i], j => { B.hl = j; });
+    if(played===false && !B.flip && B.page===i)added.forEach(key=>helped.delete(key));
     if(played===false && B.page===i && !B.flip && !scene.dead){
       scene.bookTip=['おとが でないよ。スピーカーを タップ！','Tap the speaker to retry.'];
     }
@@ -198,24 +240,42 @@ export async function readStory(scene, st, read, onPage) {
           if (B.result.best) fl[st.id] = { secs, wpm: B.result.wpm, at: Date.now() };
           if (B.result.best && prev) { scene.sfx('gem'); scene.parts.burst(SPINE + PW / 2, BY + 200, 40); }
         }
-      } else if (read === 2) readPage();
+      } else if (read === 2 && !B.solo) readPage();
     });
   } });
-  const backBtn = new Btn({ x: BX - 16, y: BY + PH - 70, w: 88, h: 84, icon: 'back', size: 38, color: '#42b4f5', onTap: () => { if (!B.flip && B.page > 0 && B.page < pages.length) turn(B.page - 1).then(()=>{if(read===2 && !scene.dead)readPage();}); } });
+  const backBtn = new Btn({ x: BX - 16, y: BY + PH - 70, w: 88, h: 84, icon: 'back', size: 38, color: '#42b4f5', onTap: () => { if (!B.flip && B.page > 0 && B.page < pages.length) turn(B.page - 1).then(()=>{if(read===2 && !B.solo && !scene.dead)readPage();}); } });
   const spk = new Btn({ x: SPINE + PW - 86, y: BY - 22, w: 96, h: 96, shadow: false, customDraw: (c, u) => speaker(c, 48, 48, 42, scene.speaking, scene.t), onTap: () => readPage() });
   const openBtn = new Btn({ x: SPINE + PW / 2 - 150, y: BY + PH - 16, w: 300, h: 90, label: 'ひらく  Open', icon: 'book', size: 34, font: JP, color: '#5bd16f', onTap: () => openBook() });
   const coverTap = new Btn({ x: SPINE, y: BY, w: PW, h: PH, shadow: false, customDraw: () => {}, onTap: () => openBook() });
-  const openBook = async () => { if (started) return; started = true; await turn(0); B.t0 = performance.now(); if (read === 2) readPage(); };
+  const openBook = async () => { if (started || scene.dead) return; started = true; B.practice=null; await turn(0); B.t0 = performance.now(); if (read === 2 && !B.solo) readPage(); };
   const wordBtns = () => B.words.map(it => new Btn({ x: it.x, y: it.y, w: it.w, h: it.h, shadow: false, customDraw: () => {},
-    onTap: () => { if (B.flip) return; if (read === 1 || read === 4) helped.add(B.page + ':' + it.j); B.hl = it.j; scene.speak('w:' + it.t.key).then(() => { if (B.hl === it.j) B.hl = -1; }); } }));
+    onTap: async () => {
+      if(B.flip || scene.dead || scene.speaking)return;
+      const page=B.page;
+      B.hl=it.j;
+      const key=page+':'+it.j, fresh=!helped.has(key);
+      if(read===1 || read===4)helped.add(key);
+      const ok=await scene.speak('w:'+it.t.key);
+      if(scene.dead || B.flip || page!==B.page)return;
+      B.hl=-1;
+      scene.bookTip=ok?(B.solo?MODES[1].tip:mode.tip):['ことばを もういちど タップ！','Tap the word to retry.'];
+      if(!ok && fresh)helped.delete(key);
+    } }));
+  const soloBtn=new Btn({x:34,y:525,w:260,h:62,label:'ひとりで よむ',font:JP,size:23,color:'#28698a',
+    onTap:()=>{if(started)return;B.solo=true;openBook();}});
+  const practiceBtn=new Btn({x:344,y:494,w:410,h:82,label:'おてほん  Mikan',font:JP,size:27,color:'#267bb0',onTap:model});
+  const cat=new Btn({x:360,y:267,w:read===3?176:354,h:130,label:read===3?'🐈':'cat',size:62,color:'#21885d',onTap:()=>sample(true)});
+  const dog=new Btn({x:550,y:267,w:176,h:130,label:'🐕',size:62,color:'#267bb0',onTap:()=>sample(false)});
   function setUI() {
     if (B.flip) { scene.ui = []; return; }
-    if (B.page < 0) { scene.ui = [coverTap, openBtn]; return; }
+    if (B.page < 0) { scene.ui = [coverTap,openBtn,practiceBtn,...(read===2?[soloBtn]:[])];
+      if(B.practice==='try')scene.ui.push(cat,...(read===3?[dog]:[])); return; }
     const atEnd = B.page >= pages.length;
     nextBtn.icon = atEnd ? 'check' : 'fwd'; nextBtn.color = atEnd ? '#ff9f4a' : '#5bd16f';
     scene.ui = atEnd ? [nextBtn] : [...wordBtns(), spk, nextBtn, ...(B.page > 0 ? [backBtn] : [])];
   }
   setUI();
+  if(!seen[guideKey])model();
 
   // the cover: title, and which of the three readings this is
   scene.bookOverlay = c => {
@@ -244,8 +304,19 @@ export async function readStory(scene, st, read, onPage) {
     }
     if (B.page >= 0 || B.flip) { nextBtn.pop = B.page >= pages.length ? 1 + Math.sin(scene.t * 5) * 0.05 : 1; return; }
     const x0 = BX - 10, y0 = BY + 16;
+    if(B.practice){
+      c.fillStyle='#fffaf0';c.beginPath();c.roundRect(320,115,440,345,32);c.fill();
+      text(c,mode.ja,540,164,{size:30,font:JP,color:mode.col});
+      if(B.practice==='listen'){
+        text(c,'🐈  cat',540,300,{size:68,color:INK});
+        return;
+      }
+      text(c,B.practice==='done'?'できたね！':read===3?'cat':'🐈',540,B.practice==='try'?222:295,
+        {size:B.practice==='try'?48:66,font:B.practice==='done'?JP:FONT,color:INK});
+      return;
+    }
     text(c, 'えほん', x0 + 230, y0 + 10, { size: 22, color: INK2, font: JP, weight: '900' });
-    const list = read === 4 ? [1, 2, 3, 4] : [1, 2, 3], gap = list.length === 4 ? 92 : 112, bh = list.length === 4 ? 80 : 96;
+    const list = read === 4 ? [1, 2, 3, 4] : [1, 2, 3], gap = list.length === 4 ? 82 : 110, bh = list.length === 4 ? 74 : 94;
     list.forEach((r, i) => {
       const md = MODES[r], y = y0 + 44 + i * gap, on = r === read, doneR = r < read;
       c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; c.beginPath(); c.roundRect(x0 + 40, y, 400, bh, 26); c.fill();
@@ -255,7 +326,7 @@ export async function readStory(scene, st, read, onPage) {
       text(c, `${r}. ${md.ja}`, x0 + 140, y + bh / 2 - 12, { size: 24, color: on ? INK : INK2, font: JP, weight: '900', align: 'left' });
       text(c, md.en, x0 + 140, y + bh / 2 + 18, { size: 17, color: INK2, font: UIF, weight: '800', align: 'left' });
     });
-    if (read === 4) { const pb = app.state.fluency?.[st.id]; if (pb) text(c, `ベスト  Best: ${pb.secs.toFixed(1)} びょう`, x0 + 240, y0 + 44 + 4 * gap + 12, { size: 18, color: '#7b4fc0', font: JP, weight: '900' }); }
+    if (read === 4) { const pb = app.state.fluency?.[st.id]; if (pb) text(c, `ベスト  Best: ${pb.secs.toFixed(1)} びょう`, x0 + 240, y0 + 44 + 4 * gap - 7, { size: 18, color: '#7b4fc0', font: JP, weight: '900' }); }
     openBtn.pop = 1 + Math.sin(scene.t * 4) * 0.04;
   };
 

@@ -88,11 +88,20 @@ export class LessonScene {
     this.home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => this.leave2() });
     this.run().catch(e => { if (!this.dead) console.error(e); });
   }
-  leave() { this.dead = true; this.app.audio.stop(); }
-  leave2() { this.dead = true; this.app.audio.stop(); this.app.save(true); this.app.goHome(); }
+  leave() { this.dead = true; this.stopSpeak(); }
+  leave2() { this.dead = true; this.stopSpeak(); this.app.save(true); this.app.goHome(); }
   get eng() { return this.app.eng; }
   get fixed() { return [this.home]; }
-  update(dt) { this.t += dt; this.parts.update(dt); }
+  update(dt) {
+    this.t += dt;
+    this.parts.update(dt);
+    const help=this.ui?.find(u=>u.label==='わからない' && u.visible!==false);
+    if(help){
+      if(this.speaking || !help.enabled)help.since=this.t;
+      help.since??=this.t;
+      help.pop=this.t-help.since>15?1+.035*Math.sin(this.t*4):1;
+    }
+  }
   alive() { if (this.dead) throw new Error('dead'); }
 
   // ------------------------------------------------------------------ drawing
@@ -142,7 +151,7 @@ export class LessonScene {
     if(!canGuide(q,this.spec,this.noRecord))return [];
     const button=new Btn({x:38,y:529,w:251,h:62,label:'わからない',font:JP,size:24,
       icon:'help',color:'#28698a',onTap:()=>{
-        if(this.cur!==q || this.speaking || !button.enabled || !show())return;
+        if(this.dead || button.visible===false || this.cur!==q || this.speaking || !button.enabled || !show())return;
         button.visible=false;
       }});
     return [button];
@@ -577,7 +586,7 @@ export class LessonScene {
       },
       onTap: async (u, px, py) => {
         if (naming && o.word && px - u.x < 76 && py - u.y < 80) { this.speak(['b:' + o.word]); return; }   // 🔊 badge: hear the picture's name without answering
-        if (!ready || done || u.st === 'wrong') return;
+        if (this.dead || !ready || done || u.st === 'wrong') return;
         const ok = u.idx === q.answer;
         if (this.placementDemo && !ok) return;
         if (!first) { first = { ok, lat: performance.now() - tStart, lure: o.gpc }; this.record(q, first); }
@@ -638,9 +647,9 @@ export class LessonScene {
       this.guide(buildHint(q,gap.i,selected),()=>this.speak(audio,{rate:.88}));
     };
     const place = async t => {
-      if (state.locked || t.placed >= 0) return;
+      if (this.dead || state.locked || t.placed >= 0) return;
       const s = slotItems.find(s => s.filled < 0); if (!s) return;
-      if(this.bld.guided && t.label!==s.label){ this.sfx('bad');coachNext(t.label);return; }
+      if(this.bld.guided && t.label!==s.label){ if(this.speaking)return; this.sfx('bad');coachNext(t.label);return; }
       s.filled = t.i; t.placed = s.i; this.sfx('pop');
       if((state.attempts || this.assisted) && !slotItems.every(s=>s.filled>=0))coachNext();
       app.eng.tween(t, { cx: s.x + (s.w - t.w) / 2, cy: s.y }, 180, 'out');
@@ -660,7 +669,7 @@ export class LessonScene {
       }
       this.sfx('bad'); this.mood = 'oops'; this.react(false);
       slotItems.forEach((s, i) => { if (!oks[i]) { s.st = 'wrong'; trayItems[s.filled].st = 'wrong'; trayItems[s.filled].shake = 1; } });
-      await app.eng.wait(700); this.mood = 'idle';
+      await app.eng.wait(700); if(this.dead)return; this.mood = 'idle';
       if(this.dead)return;
       const misplaced=trayItems[slotItems[oks.indexOf(false)].filled].label;
       this.bld.guided = state.attempts>=2 || this.demo;
@@ -695,7 +704,7 @@ export class LessonScene {
     };
     // hit regions follow tiles
     const sync = () => { tiles.forEach((u, i) => { const t = trayItems[i]; u.x = t.cx; u.y = t.cy; }); };
-    this.update = (dt) => { this.t += dt; this.parts.update(dt); for (const t of trayItems) if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 2.2); sync(); };
+    this.update = (dt) => { LessonScene.prototype.update.call(this,dt); for (const t of trayItems) if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 2.2); sync(); };
     this.bld = { trayItems, slotItems, slotH };
     const help=this.helpButton(q,()=>{
       if(state.locked)return false;

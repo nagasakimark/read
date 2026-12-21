@@ -266,3 +266,17 @@ for(const kind of ['lesson','checkpoint'])for(const result of [{ok:false},{ok:tr
   assert.equal(new Set(turns).size,turns.length);
 }
 console.log('PASS bounded last-question recovery');
+
+// Keep the deferred recording sheet aligned with activities and book modes.
+const scripts=new Map();
+for(const line of fs.readFileSync('docs/MIKAN_LINES.md','utf8').split(/\r?\n/).slice(6)){
+  if(!line.trim())continue;
+  const [,id,start,help]=line.split('|').map(s=>s.trim());
+  assert(!scripts.has(id),id);
+  for(const cue of [start,help])assert.match(cue,/[ぁ-ん]/u,id);
+  scripts.set(id,[start,help]);
+}
+for(const id of [...sampled,'placement','welcome','start','book-1','book-2','book-3','book-4',
+  'book-solo','storyq','story','meet','heart','syl','morph','hop','race','trail','pond',
+  'retry','pause','model','finish'])assert(scripts.has(id),id);
+console.log('PASS',scripts.size*2,'Japanese recording cues');
