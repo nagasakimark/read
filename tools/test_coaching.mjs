@@ -169,6 +169,10 @@ for(const [bands,start] of [0,4,7,11,15,19,23,25,28,32].entries()){
       assert(this.placementDemo && this.demo);
       assert.equal(q.word,'cat');
     },
+    async askBuild(q){
+      assert(this.placementDemo && this.demo);
+      assert.equal(q.word,'cat');
+    },
     async ask(q){
       assert(!this.demo && !this.placementDemo);
       assert.notEqual(q.word,'cat');
@@ -178,7 +182,7 @@ for(const [bands,start] of [0,4,7,11,15,19,23,25,28,32].entries()){
     }
   });
   await scene.placement();
-  assert.equal(targets.size,Math.min(27,3*bands+1));
+  assert.equal(targets.size,Math.min(27,3*bands+1)+(bands?3:0));   // plus three without pictures
   assert(!state.placed && !saves && !Object.keys(state.units).length);
   if(start){
     assert.equal(scene.ui.length,2);
@@ -276,7 +280,7 @@ for(const line of fs.readFileSync('docs/MIKAN_LINES.md','utf8').split(/\r?\n/).s
   for(const cue of [start,help])assert.match(cue,/[ぁ-ん]/u,id);
   scripts.set(id,[start,help]);
 }
-for(const id of [...sampled,'placement','welcome','start','book-1','book-2','book-3','book-4',
+for(const id of [...sampled,'placement','placement-spell','continue','welcome','start','book-1','book-2','book-3','book-4',
   'book-solo','storyq','story','meet','heart','syl','morph','hop','race','trail','pond',
   'retry','pause','model','finish'])assert(scripts.has(id),id);
 console.log('PASS',scripts.size*2,'Japanese recording cues');

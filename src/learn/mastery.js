@@ -208,6 +208,20 @@ export function unitState(state, uid) {
   return (state.units[uid] ??= { passed: false, lessonsDone: {}, stories: {} });
 }
 
+/** A sound from a unit the learner was placed beyond. It counts as known until an
+ *  answer says otherwise, and warm-ups bring these sounds back to check. */
+export function assumed(C, state, id) {
+  const g = id.startsWith('gpc:') ? C.gpcs[id.slice(4)]?.unit : C.tricky[id.slice(3)]?.release;
+  return !!state.units[g]?.skipped && lastN(state.items[id]?.a || [], x => !x.i && !isSpelling(x), 3).every(x => x.ok);
+}
+/** Items from skipped units that have never been asked about. */
+export function unmetSkipped(C, state, maxUnit) {
+  return C.units.filter(u => u.id < maxUnit && state.units[u.id]?.skipped).flatMap(u => [
+    ...u.newGpcs.filter(g => !['suffix', 'silent'].includes(C.gpcs[g].type)).map(g => ({ id: keys.gpc(g), kind: 'gpc' })),
+    ...u.newTricky.map(t => ({ id: keys.tricky(t), kind: 'tricky' }))
+  ]).filter(x => !state.items[x.id]?.a.length).map(x => ({ ...x, a: [], rung: 0, last: null, hl: K.hlStart }));
+}
+
 /** Blueprint gate_open: new GPCs at rung>=4, story accuracy + questions, no decayed earlier GPC. */
 export function gateStatus(C, state, uid, now = Date.now()) {
   const u = C.unitById[uid];
@@ -235,6 +249,7 @@ export function gateStatus(C, state, uid, now = Date.now()) {
   }
   for (const prior of C.units.filter(x => x.id >= 1 && x.id < uid)) for (const g of prior.newGpcs) {
     const it = state.items[keys.gpc(g)];
+    if (assumed(C, state, keys.gpc(g))) continue;
     if (!it || recallProb(it, now) < K.gateMinRecall) { reasons.push(`review needed: ${g}`); break; }
   }
   return { open: reasons.length === 0, reasons };

@@ -65,6 +65,33 @@ with sync_playwright() as pw:
     def preview():
         p.wait_for_function('app.eng.scene.stepNo===9 && !app.eng.scene.cur')
         assert p.evaluate('!app.state.placed && !Object.keys(app.state.units).length && !Object.keys(app.state.items).length')
+    # The part without pictures: made-up words, and spelling after an example.
+    def asked(act,demo=False):
+        p.wait_for_function('''([act,demo])=>{const s=app.eng.scene;
+          return s.cur?.act===act && !!s.placementDemo===demo && !s.speaking && s.ui[0]?.enabled &&
+            !s.ui.some(u=>u.st==="right") && (!s.bld || s.bld.slotItems.every(x=>x.filled<0));}''',arg=[act,demo])
+        assert not p.evaluate('app.eng.scene.cur.prompt.pic') or demo
+        shot('placement-'+act+('-model' if demo else ''))
+    def build(correct=True):
+        order=p.evaluate('''correct=>{const b=app.eng.scene.bld,used=new Set();
+          const o=b.slotItems.map(s=>{const t=b.trayItems.find(t=>t.label===s.label&&!used.has(t.i));used.add(t.i);return t.i});
+          return correct?o:[o[1],o[0],...o.slice(2)];}''',correct)
+        for i in order:
+            x,y=p.evaluate('i=>{const b=app.eng.scene.bld,t=b.trayItems[i];return [t.cx+t.w/2,t.cy+b.slotH/2]}',i)
+            p.mouse.click(x,y)
+            p.wait_for_timeout(260)
+    def no_pictures(spelling=True):
+        asked('pseudo'); answer()
+        asked('spell-tiles',True); build()
+        asked('spell-tiles'); build(spelling)
+        if not spelling:
+            p.wait_for_function('app.eng.scene.bld?.slotItems.some(s=>s.filled<0) && app.eng.scene.ui.some(u=>u.label==="つぎへ")')
+            p.wait_for_timeout(900)
+            shot('placement-spelling-miss')
+            p.mouse.click(150,555)
+            asked('pseudo'); answer()
+            p.wait_for_function('app.eng.scene.results.length===6')
+        asked('pseudo'); answer()
     p.wait_for_function("app.eng.scene.constructor.name==='StartChoiceScene'")
     shot('start-choice')
     choose()
@@ -91,7 +118,7 @@ with sync_playwright() as pw:
     p.mouse.click(150,555)
     preview()
     print('PASS model and stopping after an error')
-    for accept in [False,True]:
+    for accept in [False,None,True]:
         reload()
         choose()
         answer()
@@ -100,6 +127,17 @@ with sync_playwright() as pw:
             answer()
         probe(3)
         p.mouse.click(150,555)
+        if accept is None:       # knows the pictures, not the sounds
+            for _ in range(2):
+                p.wait_for_function('app.eng.scene.cur && !app.eng.scene.speaking && app.eng.scene.ui[0]?.enabled')
+                if p.evaluate('app.eng.scene.placementDemo'):
+                    asked('spell-tiles',True); build(); asked('spell-tiles')
+                p.mouse.click(150,555); p.wait_for_timeout(500)
+            preview()
+            assert p.evaluate('app.eng.scene.ui.length===1')
+            print('PASS pictures without letter sounds start at the beginning')
+            continue
+        no_pictures(spelling=accept)
         preview()
         assert p.evaluate('app.eng.scene.ui.length===2')
         shot('placement-result')
@@ -111,6 +149,7 @@ with sync_playwright() as pw:
             p.wait_for_function("window.__app.eng.scene.constructor.name==='HomeScene'")
             assert p.evaluate('__app.state.placed.start===4')
     assert not errors
+    print('PASS reading confirmed without pictures, with and without a spelling miss')
     print('PASS interrupted preview, explicit acceptance and saved start')
     b.close()
 server.shutdown()

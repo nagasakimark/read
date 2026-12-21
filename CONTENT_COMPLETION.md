@@ -2,7 +2,7 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Milestones 1 and 2 complete, Milestone 3 in progress · 9 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
+**Milestones 1 to 3 complete · 10 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
@@ -48,9 +48,9 @@
 - [x] Combine due review, one weak skill, new material, optional play and reading into short visits. Use ten minutes as an initial budget. Resume safely after breaks.
   - [x] Protect overdue review in crowded warm-ups and test delays of 1, 7 and 28 days.
   - [x] Verify the full ten-minute session mix and safe resumption across breaks in `tools/test_visits.mjs` and `tools/visit_smoke.py`.
-- [ ] Test placement beyond picture matching. Simulate accurate, struggling, guessing and returning learners. Verify no permanent loops, premature passes or lost work.
+- [x] Test placement beyond picture matching. Simulate accurate, struggling, guessing and returning learners. Verify no permanent loops, premature passes or lost work.
   - [x] Test all ten picture placement outcomes and simulate accurate, struggling and guessing learners.
-  - [ ] Add placement beyond pictures and test returning learners over longer gaps.
+  - [x] Add placement beyond pictures and test returning learners over longer gaps in `tools/test_placement.mjs` and `tools/placement_smoke.py`.
 
 ## 4. Complete vocabulary and phonics
 
@@ -108,9 +108,19 @@
 
 ## Next work session
 
-Read [HANDOVER.md](HANDOVER.md) before making changes. Milestone 3 has not been started in this pass. Begin with the recognition versus spelling regression described there.
+Read [HANDOVER.md](HANDOVER.md) before making changes. Begin with Milestone 4, first box.
 
 ## Evidence log
+
+### Placement and returning learners
+
+- Placement still climbs with pictures. The highest band is then confirmed with up to four questions without pictures: made-up words and one spelling, after an unscored spelling example. Three right confirm it. Two misses try a lower band, in growing steps. Placement asks at most 43 questions.
+- In 300 simulated runs, guessing averaged a start at Unit 0. A child who knows every picture word but no letter sounds averaged Unit 5.4, previously 32. Weak spelling alone did not lower a reader. Exact readers of every band were placed directly after it.
+- **Still too cautious for real readers.** A simulated Unit 18 reader who is right 93% of the time starts at Unit 10 on average, because one missed picture ends the climb. That threshold was left alone, since the plan says to check it with children first. The new confirmation makes it safer to allow one miss per band.
+- **Fixed a block after placement.** The unit gate asked for review of sounds in skipped units, but warm-ups never offered them. A placed child who answered everything correctly was still held for extra practice. Skipped sounds now count as known until an answer says otherwise. At most one unseen sound appears in each warm-up. A sound that proves unknown is practised again.
+- Learners at Units 4, 12, 22 and 30 returned after 21, 60 and 200 days. All kept their place and evidence, started with review and passed the unit within eight lessons of the same child without a break. A child with faded memory did not pass early and recovered.
+- `OFFLINE=1 python tools/resume_smoke.py` times out here with and without these changes. It goes offline while optional audio is still downloading. The new files do load offline. Offline routes stay open under Milestone 10.
+- For Milestone 4: `lead` is listed as a made-up word in Unit 30 but is a real word.
 
 ### Ten-minute visits and resuming
 

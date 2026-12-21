@@ -38,6 +38,12 @@ The first choice recommends the beginning when unsure. Placement opens with the 
 
 During the check the child reads a word and chooses a picture. Tap わからない to finish without guessing. After a miss the child can tap the correction or finish there. The recommendation uses only completed groups of three. For new profiles, the left button starts from the beginning and the right one accepts the named unit when a higher start was recommended. Leaving the website before confirming returns to the choice screen.
 
+When the pictures stop, Mikan models spelling cat once. The child then hears made-up words and spells one real word without pictures. After a spelling miss つぎへ moves on. This part can lower the recommendation but never raise it.
+
+## Ten-minute visits
+
+A lesson pauses between activities when about ten minutes are used. The end screen says つぎは この つづきから！ and the next visit continues from the same place. After a night it opens with a short review. One weak skill comes after the warm-up. Mikan models the first example and the child does the rest alone.
+
 ## Reading a book
 
 Each mode opens with a short example the first time. Mikan says “cat”. Tap the word, read along, pick the cat instead of the dog, or say the word before tapping, depending on the mode. Use おてほん to repeat the example. Open the book to leave practice at any time. The example never starts the clock or changes reading evidence. The app does not evaluate pronunciation.
@@ -67,7 +73,7 @@ The tutorial uses the same eligible sounds as the game and gives no points or ma
 
 ## Recording and recovery checks
 
-The [Japanese recording sheet](MIKAN_LINES.md) contains 39 pairs of cues. The app uses text and existing English clips until the Japanese voice is recorded. Run `npm test` to check script coverage and curriculum sequencing. Run each Python script from the repository root with Playwright and Chrome installed.
+The [Japanese recording sheet](MIKAN_LINES.md) contains 41 pairs of cues. The app uses text and existing English clips until the Japanese voice is recorded. Run `npm test` to check script coverage and curriculum sequencing. Run each Python script from the repository root with Playwright and Chrome installed.
 
 | Interaction | Walkthrough | Failure cases |
 | --- | --- | --- |

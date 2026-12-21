@@ -11,6 +11,7 @@ import { background, flow, tileW, drawTile, speaker, bubble, segmentWord, drawSe
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import { planLesson, stepQuestions, practiceSpec } from '../learn/lessonplan.js';
 import * as M from '../learn/mastery.js';
+import {LEVELS,confirmBand,lowerBand} from '../learn/placement.js';
 import {VISIT,pauseBefore,roomForPlay,resumeVisit,noteStop} from '../learn/visit.js';
 import * as Q from '../learn/questions.js';
 import { tokenize } from '../learn/curriculum.js';
@@ -689,6 +690,7 @@ export class LessonScene {
         app.eng.tween(tile,{cx:tile.x,cy:tile.y},220,'out');
       });
       coachNext(misplaced);
+      if(this.spec.kind==='placement' && !this.placementDemo)help[0].label='つぎへ';
       state.locked = false;
     };
     const tiles = trayItems.map(t => new Btn({ x: 0, y: 0, w: t.w, h: slotH, shadow: false, t,
@@ -715,7 +717,14 @@ export class LessonScene {
     const sync = () => { tiles.forEach((u, i) => { const t = trayItems[i]; u.x = t.cx; u.y = t.cy; }); };
     this.update = (dt) => { LessonScene.prototype.update.call(this,dt); for (const t of trayItems) if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 2.2); sync(); };
     this.bld = { trayItems, slotItems, slotH };
-    const help=this.helpButton(q,()=>{
+    const placement=this.spec.kind==='placement' && !this.placementDemo;
+    const help=placement ? [new Btn({x:38,y:529,w:251,h:62,label:'わからない',font:JP,size:24,
+      color:'#28698a',onTap:()=>{
+        if(state.locked || this.cur!==q)return;
+        state.locked=true;
+        this.stopSpeak();
+        this.finishBuild(first || {ok:false,stopped:true});
+      }})] : this.helpButton(q,()=>{
       if(state.locked)return false;
       this.assisted=this.bld.guided=true;
       // Return misplaced tiles so a needed duplicate cannot be trapped in a later gap.
@@ -871,11 +880,23 @@ export class LessonScene {
   }
 
   // ------------------------------------------------------------------ placement check
+  /** An unscored example, since spelling has not been met yet. */
+  async placementSpelling() {
+    const q = Q.spellTiles(this.app.C,'cat',3,this.app.rng);
+    this.placementDemo = this.demo = true;
+    this.cur = q; this.instr = q.act;
+    this.fb = {ja:'れんしゅうだよ。cat を つくろう！',en:'Practice. Build cat.',model:true,until:Infinity};
+    await this.askBuild(q);
+    this.alive();
+    this.placementDemo = this.demo = false;
+    this.cur = this.bld = this.fb = this.coachReplay = null;
+  }
+
   /** Read-a-word-tap-its-picture probes at rising levels; 3 right in a row passes a level, the first miss stops.
    *  The child starts at the unit after the last level passed (earlier units are marked as skipped). */
   async placement() {
-    const { app } = this, C = app.C, LEVELS = [3, 6, 10, 14, 18, 22, 24, 27, 31];
-    this.noRecord = true; this.steps = LEVELS.map(() => ({ type: 'probe' })); let passed = 0;
+    const { app } = this, C = app.C;
+    this.noRecord = true; this.steps = LEVELS.map(() => ({ type: 'probe' })); let band = -1; const seen = new Set();
     // Separate worked example. Its word never appears as a scored target.
     const sample=Q.readMatchPicture(C,'cat',3,app.rng);
     this.stepNo=0;
@@ -898,10 +919,24 @@ export class LessonScene {
       let ok = 0, asked = 0;
       for (const w of pool) {
         if (asked >= 3) break; const q = Q.readMatchPicture(C, w.id, u, app.rng); if (!q) continue;
-        asked++; const r = await this.ask(q); this.alive(); this.stepFrac = asked / 3; if (r?.ok) ok++; else break;
+        seen.add(w.id); asked++; const r = await this.ask(q); this.alive(); this.stepFrac = asked / 3; if (r?.ok) ok++; else break;
       }
-      if (ok < 3) break; passed = u;
+      if (ok < 3) break; band = i;
     }
+    // Confirm without pictures. A miss looks at a lower band, never a higher one.
+    for (let tries=1, shown=false; band>=0; tries++) {
+      this.alive(); this.stepNo = band; this.stepFrac = 0;
+      let ok = 0, asked = 0;
+      for (const q of confirmBand(C, band, app.rng, seen)) {
+        if (q.act==='spell-tiles' && !shown) { await this.placementSpelling(); shown = true; }
+        const r = await this.ask(q); this.alive(); this.stepFrac = ++asked / 4;
+        if (r?.ok) ok++;
+        if (ok === 3 || asked - ok === 2) break;
+      }
+      if (ok === 3) break;
+      band = lowerBand(band, tries);
+    }
+    const passed = band < 0 ? 0 : LEVELS[band];
     this.stepNo = this.steps.length;
     const start = passed ? passed + 1 : 0, st = app.state;
     // Preview the recommendation before changing any unit status.

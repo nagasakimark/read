@@ -246,6 +246,8 @@ function pickWords(C, state, unit, focus, n, rng, ctx, { req = 2, pictured = fal
 function questionForGpc(C, state, g, unit, rng, ctx) {
   const it = state.items[M.keys.gpc(g)];
   const rung = it ? it.rung : 0;
+  // Check a skipped sound with recall. Start at recognition only if that fails.
+  if (rung < 2 && M.assumed(C, state, M.keys.gpc(g))) return Q.recallFlash(C, g, unit, rng, 4);
   const need = NEEDS[Math.min(rung, 6)];
   if (need === 'recog') return Q.listenPick(C, g, unit, rng, 3);
   if (need === 'recall') return Q.recallFlash(C, g, unit, rng, rung >= 2 ? 4 : 3);
@@ -344,18 +346,22 @@ export function stepQuestions(C, state, step, rng, ctx) {
     case 'retrieval': {
       // Priority: reteach -> GPCs still climbing the ladder (lowest rung first) -> due for review -> everything else seen.
       const seen = Object.values(state.items).filter(i => (i.kind === 'gpc' || i.kind === 'tricky') && i.a.length && !['suffix', 'silent'].includes(C.gpcs[i.id.slice(4)]?.type)
-        && (i.kind === 'tricky' ? (C.tricky[i.id.slice(3)]?.release ?? 99) : (C.gpcs[i.id.slice(4)]?.unit ?? 99)) <= unit);
+        && (i.kind === 'tricky' ? (C.tricky[i.id.slice(3)]?.release ?? 99) : (C.gpcs[i.id.slice(4)]?.unit ?? 99)) <= unit)
+        .concat(rng.shuffle(M.unmetSkipped(C, state, unit)));
       const cur = new Set(C.unitById[unit]?.newGpcs || []);
-      const rank = i => (state.reteach.includes(i.id) ? -3 : i.kind === 'gpc' && i.rung < M.K.mastered ? (cur.has(i.id.slice(4)) ? -2 : -1) : 0);
+      const known = i => i.rung >= M.K.mastered || M.assumed(C, state, i.id);
+      const rank = i => (state.reteach.includes(i.id) ? -3 : i.kind === 'gpc' && !known(i) ? (cur.has(i.id.slice(4)) ? -2 : -1) : 0);
       const sorted = seen.map(i => ({ i, k: rank(i), p: M.recallProb(i, ctx.now), r: i.rung }))
         .sort((a, b) => a.k - b.k || (a.k === -1 ? a.r - b.r : 0) || a.p - b.p || rng.next() - 0.5).map(o => o.i);
       // A weak sound can take two turns. Keep the first priority intact,
       // then bring back one overdue item (two in longer warm-ups) before repeats
       // consume the whole warm-up. Short drills keep their original focus.
       if(step.n>=4 && sorted.length>1){
-        const overdue=sorted.filter(it=>it.rung>=M.K.mastered && M.recallProb(it,ctx.now)<M.K.dueBelow)
+        const overdue=sorted.filter(it=>known(it) && M.recallProb(it,ctx.now)<M.K.dueBelow)
           .sort((a,b)=>M.recallProb(a,ctx.now)-M.recallProb(b,ctx.now));
-        const reserve=overdue.slice(0,step.n>=6?2:1);
+        // At most one of them may be an unseen sound from a skipped unit.
+        const unseen=overdue.find(it=>it.last==null);
+        const reserve=overdue.filter(it=>it.last!=null||it===unseen).slice(0,step.n>=6?2:1);
         let slot=1;
         for(const item of reserve){
           const index=sorted.indexOf(item);
@@ -372,7 +378,7 @@ export function stepQuestions(C, state, step, rng, ctx) {
         if (it.kind === 'gpc') {
           const force = conf.find(c => c.pair[0] === id)?.pair[1];
           if (force && it.rung < 2 && rng.chance(0.35)) push(Q.listenPick(C, id, unit, rng, 3, force));
-          else { push(questionForGpc(C, state, id, unit, rng, ctx)); if (it.rung < M.K.mastered && out.length < step.n) push(questionForGpc(C, state, id, unit, rng, ctx)); }
+          else { push(questionForGpc(C, state, id, unit, rng, ctx)); if (!known(it) && out.length < step.n) push(questionForGpc(C, state, id, unit, rng, ctx)); }
         } else if (ti < 2) push((ti++ % 2) || (M.strandOf(it, 'spell').status === 'weak' && M.strandOf(it, 'recog').status !== 'weak') ? Q.heartBuild(C, id, unit, rng) : Q.trickyChoose(C, id, unit, rng));
       }
       break;
