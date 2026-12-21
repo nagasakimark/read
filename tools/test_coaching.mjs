@@ -4,7 +4,7 @@ import {loadCurriculumNode} from '../src/learn/loader.node.js';
 import {makeRng} from '../src/learn/rng.js';
 import {spellTiles,dictation} from '../src/learn/questions.js';
 import {buildLayout,LessonScene} from '../src/game/lesson.js';
-import {correction,buildHint,canGuide,nextExample} from '../src/game/coaching.js';
+import {correction,buildHint,canGuide,nextExample,storyClue} from '../src/game/coaching.js';
 
 const C=loadCurriculumNode(), rng=makeRng(27);
 let count=0;
@@ -193,3 +193,37 @@ for(const [bands,start] of [0,4,7,11,15,19,23,25,28,32].entries()){
   assert.equal(homes,1);
 }
 console.log('PASS all placement recommendations, uncommitted preview and repeated taps');
+
+
+const audio=JSON.parse(fs.readFileSync('audio/manifest.json'));
+let clues=0;
+for(const book of Object.values(C.stories)){
+  for(const [index,q] of book.questions.entries()){
+    const clue=storyClue(book,index);
+    assert(clue,book.id+' '+q.q);
+    for(const line of clue.lines)assert(audio['sent:'+line],book.id+' '+line);
+    const answer=({s1a:'sam',s15b:'jumping'})[book.id] ||
+      (q.answer[1]==='helped'?'help':q.answer[1].toLowerCase());
+    const words=clue.lines.join(' ').toLowerCase().replace(/[^a-z ]/g,'');
+    assert((' '+words+' ').includes(' '+answer+' '),book.id+' '+q.q+' '+words);
+    clues++;
+  }
+}
+assert(clues>=162);
+console.log('PASS',clues,'story passages with audio and answer evidence');
+
+
+// An interrupted page must not clear a newer page's highlight or speaking state.
+const reader=Object.create(LessonScene.prototype);
+reader.app={audio:{stop(){},play:async()=> 'unavailable'},eng:{wait:async()=>{}}};
+assert.equal(await reader.readAlong('Sam.',[{raw:'Sam.'}],()=>{}),false);
+assert(!reader.speaking);
+let release;
+reader.app.audio.play=()=>new Promise(resolve=>{release=resolve;});
+const oldPage=reader.readAlong('Sam.',[{raw:'Sam.'}],()=>{});
+reader.stopSpeak();
+reader.speaking=true;
+release('cancelled');
+assert.equal(await oldPage,undefined);
+assert(reader.speaking);
+console.log('PASS unavailable and interrupted page narration');

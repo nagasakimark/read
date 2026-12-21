@@ -62,3 +62,39 @@ export function buildHint(q,index) {
   const unit=q.type==='sentence'?'ことば':'パーツ';
   return [(index+1)+'ばんめの '+unit+'は '+part+' だよ。','Put “'+part+'” in gap '+(index+1)+'.'];
 }
+
+// One-based evidence pages in authored question order. A child can reread
+// the source sentence before choosing a picture.
+const evidencePages={
+  s1a:[2], s2a:[4], s2b:[4], s3a:[2], s3b:[4], s3c:[3],
+  s8a:[2], s8b:[4], s8c:[1], s9a:[1], s9b:[3], s9c:[1],
+  s10a:[1], s10b:[1], s10c:[1], s11a:[2], s11b:[1], s11c:[2],
+  s12a:[1], s12b:[2], s12c:[4], s13a:[1], s13b:[2], s13c:[1],
+  s14a:[1], s14b:[1], s14c:[2], s15a:[1], s15b:[1], s15c:[2],
+  s16a:[3], s16b:[2], s16c:[1], s17a:[1], s17b:[1], s17c:[2],
+  s18a:[1], s18b:[1], s18c:[1], s19a:[2], s19b:[1], s19c:[1],
+  s20a:[1], s20b:[1], s20c:[2], s21a:[2], s21b:[2], s21c:[2],
+  s22a:[1], s22b:[2], s22c:[1], s4a:[1], s4b:[1], s4c:[1],
+  s5a:[2], s5b:[2], s5c:[2], s6a:[1], s6b:[1], s6c:[1],
+  s7a:[2], s7b:[1], s7c:[1], s23a:[1], s23b:[1], s23c:[4],
+  s24a:[3], s24b:[1], s24c:[2], s25a:[2], s25b:[1], s25c:[2],
+  s26a:[1], s26b:[2], s26c:[1], s27a:[1], s27b:[1], s27c:[1],
+  s28a:[2], s28b:[1], s28c:[2], s29a:[1], s29b:[1], s29c:[3],
+  s30a:[1], s30b:[2], s30c:[1], s31a:[1], s31b:[1], s31c:[2],
+  s32a:[3], s32b:[1], s32c:[3], s33a:[2], s33b:[1], s33c:[2],
+  s34a:[1], s34b:[1], s34c:[3], s35a:[4], s35b:[1], s35c:[2],
+  s36a:[3], s36b:[1], s36c:[3], s37a:[1], s37b:[2], s37c:[1],
+  s17d:[1,3], s18d:[5,6], s19d:[4,5], s20d:[3,6], s21d:[4,5], s22d:[5,4],
+  s23d:[4,5], s24d:[2,5], s25d:[2,3], s26d:[5,1], s27d:[2,5], s28d:[3,5],
+  s29d:[1,5], s30d:[4,5], s31d:[4,6], s32d:[4,5], s33d:[2,5], s34d:[1,4],
+  s35d:[3,4], s36d:[4,5], s37d:[1,4], s38e:[1,3], s38f:[1,4], s38a:[1,4],
+  s38b:[1,4], s38c:[1,3], s38d:[1,5]
+};
+export function storyClue(book,index){
+  const page=evidencePages[book.id]?.[index];
+  if(!book.pages[page-1])return null;
+  const pages=[page];
+  // Include the referent or reply when the evidence crosses a page break.
+  if(['s19c','s7c','s6c'].includes(book.id))pages.push(page+1);
+  return {page,lines:pages.map(n=>book.pages[n-1].text)};
+}

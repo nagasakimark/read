@@ -27,7 +27,7 @@ The live correction scripts are in [coaching.js](../src/game/coaching.js). The n
 - A demonstration or help before the first answer earns no mastery credit. A first miss remains a miss even if the child asks for help and finishes correctly.
 - Placement, checkpoints and independent questions do not offer answer demonstrations before a response.
 - Run `npm test` for sequencing and scoring rules. Run `python tools/help_smoke.py` with Playwright and Chrome to exercise one sample per family, including a partly built spelling answer.
-- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Story navigation and games need separate walkthroughs.
+- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Games still need individual walkthroughs.
 
 
 ## Starting independently
@@ -35,3 +35,14 @@ The live correction scripts are in [coaching.js](../src/game/coaching.js). The n
 The first choice recommends the beginning when unsure. Placement opens with the word cat and a pointing hand. Tap Mikan to hear the model again. The practice turn does not count and cat is excluded from the scored targets.
 
 During the check the child reads a word and chooses a picture. Tap わからない to finish without guessing. After a miss the child can tap the correction or finish there. The recommendation uses only completed groups of three. For new profiles, the left button starts from the beginning and the right one accepts the named unit when a higher start was recommended. Leaving the website before confirming returns to the choice screen.
+
+## Reading a book
+
+| Reading | What a child can do |
+| --- | --- |
+| じぶんで よむ | Tap a word or replay a page. Each word heard counts once toward the help rate. Separate decoding checks stay independent. |
+| いっしょに よむ | Listen to the current page, replay it, or turn back and hear the previous page. |
+| よんで こたえる | Tap the question speaker to hear it again. Ask Mikan with わからない to see and hear the passage. Tap the passage to hear it again. |
+| すらすら よむ | Read aloud. Using narration or tapping a word makes this run practice. Only unaided runs can save a time. |
+
+During comprehension, the first miss brings up the passage without preselecting an answer. For example, “What fell in the oil?” needs two sentences because “It” refers to a coin on the previous page. Update the evidence pages in coaching.js when changing a story or reordering questions.

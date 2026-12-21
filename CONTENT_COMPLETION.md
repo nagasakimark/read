@@ -75,10 +75,17 @@
 
 ## Next work session
 
-1. Walk through story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
+1. Walk through each game from the first launch through returning to a lesson. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
 2. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
 
 ## Evidence log
+
+### Story reading and comprehension
+
+- Linked 162 questions across 135 books to passages. Mikan shows and replays the passage on request in practice or after a miss. A guided or corrected response cannot earn first-try credit. Checkpoints withhold the passage until after a response.
+- Whole-page narration counts as reading support. Timed reading with support ends as practice and preserves the independent best. Read-along now allows going back. A failed page narration shows retry guidance.
+- Run `python tools/story_help_smoke.py` for four reading modes and comprehension routes in Chrome. Automated checks verify evidence words and audio keys for all questions. They do not establish whether each picture and explanation makes sense to children. Still open are child testing and review of story variety.
+
 
 ### First launch and placement
 

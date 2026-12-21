@@ -1,4 +1,4 @@
-import {correction,buildHint,canGuide,nextExample} from './coaching.js';
+import {correction,buildHint,canGuide,nextExample,storyClue} from './coaching.js';
 import {Outing} from './outing.js';
 import {pool,available} from '../learn/outings.js';
 // The lesson runner: turns a planned lesson (steps) into game activities on the canvas.
@@ -769,28 +769,70 @@ export class LessonScene {
     this.stopSpeak(); const my = this.speakId; this.speaking = true;
     const p = this.app.audio.play(['sent:' + textStr]);
     for (let i = 0; i < tk.length; i++) { if (this.speakId !== my || this.dead) break; setHl(i); await this.app.eng.wait(Math.max(260, 120 + tk[i].raw.length * 85)); }
-    setHl(-1); await p; this.speaking = false;
+    if(this.speakId===my)setHl(-1);
+    const status=await p;
+    if(this.speakId!==my)return;
+    this.speaking=false;
+    return status==='played';
   }
   /** Every question about the story, one after another; the reading counts as understood if most are right first time. */
   async storyQuestion(st) {
     const qs = (st.questions || []).slice(0, 3); if (!qs.length) return true;
-    const answers=[]; for(const q of qs)answers.push(await this.storyQ(q));
+    const answers=[]; for(const [i,q] of qs.entries())answers.push(await this.storyQ(q,storyClue(st,i)));
     return Q.understands(answers);
   }
-  async storyQ(q) {
+  async storyQ(q,clue) {
     this.instr = 'storyq'; this.fb=null; this.coachReplay=null;
     const { app } = this; const opts = this.app.rng.shuffle([{ pic: q.answer[0], word: q.answer[1], ok: true }, ...q.distractors.map(d => ({ pic: d[0], word: d[1] }))]);
     let first = null, done = false;
     this.cur = { type: 'choice', act: 'story-q', answer: opts.findIndex(o => o.ok) };
+    let showing=false;
+    const question=()=>{if(!done && !this.speaking)this.speak(['sent:'+q.q]);};
+    const replay=()=>{if(!done && !this.speaking)this.speak(clue.lines.map(line=>'sent:'+line),{rate:.88});};
+    const showClue=()=>{
+      if(done || !clue)return false;
+      first=false;
+      showing=true;
+      if(help.length)help[0].visible=false;
+      this.stopSpeak();
+      this.fb={ja:'ここを もういちど よもう！',en:'Read this part again.',model:true,until:Infinity};
+      this.coachReplay=replay;
+      replay();
+      return true;
+    };
     const btns = opts.map((o, i) => new Btn({ x: 520 + i * 270, y: 320, w: 240, h: 230, shadow: false, st: 'idle', idx: i,
       customDraw: (c, u) => { const off = cardFace(c, 0, 0, u.w, u.h, u.st === 'right' ? 'right' : u.st === 'wrong' ? 'wrong' : 'idle', u.press); const ja = o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]); picText(c, o.pic, u.w / 2, off + (ja ? 92 : (u.h - 8) / 2), ja ? 104 : 120); if (ja) text(c, ja, u.w / 2, off + u.h - 44, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' }); },
       onTap: async u => { if (done || u.st === 'wrong') return; if (first === null) first = !!o.ok;
-        if (o.ok) { done = true; u.st = 'right'; this.sfx('good'); this.mood = 'happy'; this.react(true); this.parts.burst(u.x + 120, u.y + 100, 20); await app.eng.wait(700); } else { u.st = 'wrong'; this.sfx('bad'); this.guide(['もういちど しつもんを きこう。','Listen for the key word.'],()=>this.speak(['sent:'+q.q],{rate:.85})); } } }));
-    this.ui = [...btns,this.coachButton(()=>this.speak(['sent:'+q.q])),new Btn({x:380,y:70,w:940,h:200,customDraw:()=>{},onTap:()=>this.speak(['sent:'+q.q])})];
-    this.promptDraw = c => { panel(c, 380, 70, 940, 200, { r: 40 }); drawSegments(c, [{ s: q.q, hot: false }], 880, 170, q.q.length > 22 ? 48 : 60, '#ff5a3c', INK, 840); icon(c, 'listen', 440, 120, 50, { color: '#42b4f5' }); };
+        if(o.ok){
+          done=true;
+          this.stopSpeak();
+          u.st='right';
+          this.sfx('good'); this.mood='happy'; this.react(true);
+          this.parts.burst(u.x+120,u.y+100,20);
+        }else{
+          u.st='wrong';
+          this.sfx('bad');
+          if(!showClue())question();
+        }
+      }}));
+    const help=clue?this.helpButton(this.cur,showClue):[];
+    const passage=new Btn({x:380,y:158,w:940,h:128,customDraw:()=>{},onTap:()=>{if(showing)replay();}});
+    this.ui=[...btns,this.coachButton(question),...help,passage,
+      new Btn({x:380,y:54,w:940,h:104,customDraw:()=>{},onTap:question})];
+    this.promptDraw=c=>{
+      panel(c,380,54,940,104,{r:32});
+      speaker(c,435,106,34,this.speaking && !showing,this.t);
+      drawSegments(c,[{s:q.q}],890,104,48,INK,INK,800);
+      if(!showing)return;
+      panel(c,380,168,940,125,{r:28,fill:'#fff6d6'});
+      text(c,clue.lines.length===1?'p. '+clue.page:'pp. '+clue.page+'–'+(clue.page+1),447,230,{size:24,color:INK2});
+      clue.lines.forEach((line,i)=>drawSegments(c,[{s:line}],902,clue.lines.length===1?228:201+i*52,38,INK,INK,796));
+    };
     await this.requirePrompt(()=>this.speak(['sent:' + q.q]));
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
-    this.alive(); this.ui = []; this.promptDraw = null; this.mood = 'idle'; this.cur = null;
+    this.alive(); await app.eng.wait(550); this.alive();
+    this.fb=null; this.coachReplay=null;
+    this.ui = []; this.promptDraw = null; this.mood = 'idle'; this.cur = null;
     return first === true;
   }
 

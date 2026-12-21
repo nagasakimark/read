@@ -165,7 +165,7 @@ export async function readStory(scene, st, read, onPage) {
 
   // ---- turning pages
   const turn = async to => {
-    if (B.flip) return; scene.stopSpeak(); B.hl = -1; scene.sfx('page');
+    if (B.flip) return; scene.bookTip=mode.tip; scene.stopSpeak(); B.hl = -1; scene.sfx('page');
     B.flip = { from: B.page, to, dir: to > B.page ? 1 : -1, p: 0 }; setUI();
     await eng.tween(B.flip, { p: 1 }, 640, 'linear');
     B.page = to; B.flip = null;
@@ -174,7 +174,12 @@ export async function readStory(scene, st, read, onPage) {
   };
   const readPage = async () => {
     const i = B.page; if (i < 0 || i >= pages.length) return;
-    await scene.readAlong(pages[i].text, toks[i], j => { B.hl = j; });
+    if(read===1 || read===4)toks[i].forEach((_,j)=>helped.add(i+':'+j));
+    scene.bookTip=mode.tip;
+    const played=await scene.readAlong(pages[i].text, toks[i], j => { B.hl = j; });
+    if(played===false && B.page===i && !B.flip && !scene.dead){
+      scene.bookTip=['おとが でないよ。スピーカーを タップ！','Tap the speaker to retry.'];
+    }
   };
 
   // ---- buttons
@@ -189,26 +194,26 @@ export async function readStory(scene, st, read, onPage) {
           const secs = (performance.now() - B.t0) / 1000, words = toks.reduce((a, t) => a + t.length, 0);
           const fl = (app.state.fluency ??= {}), prev = fl[st.id];
           const wpm = Math.round(words / secs * 60), tooFast = wpm > 180;   // nobody reads aloud that fast: pages were skipped
-          B.result = { secs, wpm, tooFast, best: !tooFast && (!prev || secs < prev.secs), prev };
+          B.result = { secs, wpm, tooFast, assisted: helped.size>0, best: !helped.size && !tooFast && (!prev || secs < prev.secs), prev };
           if (B.result.best) fl[st.id] = { secs, wpm: B.result.wpm, at: Date.now() };
           if (B.result.best && prev) { scene.sfx('gem'); scene.parts.burst(SPINE + PW / 2, BY + 200, 40); }
         }
       } else if (read === 2) readPage();
     });
   } });
-  const backBtn = new Btn({ x: BX - 16, y: BY + PH - 70, w: 88, h: 84, icon: 'back', size: 38, color: '#42b4f5', onTap: () => { if (!B.flip && B.page > 0 && B.page < pages.length) turn(B.page - 1); } });
+  const backBtn = new Btn({ x: BX - 16, y: BY + PH - 70, w: 88, h: 84, icon: 'back', size: 38, color: '#42b4f5', onTap: () => { if (!B.flip && B.page > 0 && B.page < pages.length) turn(B.page - 1).then(()=>{if(read===2 && !scene.dead)readPage();}); } });
   const spk = new Btn({ x: SPINE + PW - 86, y: BY - 22, w: 96, h: 96, shadow: false, customDraw: (c, u) => speaker(c, 48, 48, 42, scene.speaking, scene.t), onTap: () => readPage() });
   const openBtn = new Btn({ x: SPINE + PW / 2 - 150, y: BY + PH - 16, w: 300, h: 90, label: 'ひらく  Open', icon: 'book', size: 34, font: JP, color: '#5bd16f', onTap: () => openBook() });
   const coverTap = new Btn({ x: SPINE, y: BY, w: PW, h: PH, shadow: false, customDraw: () => {}, onTap: () => openBook() });
   const openBook = async () => { if (started) return; started = true; await turn(0); B.t0 = performance.now(); if (read === 2) readPage(); };
   const wordBtns = () => B.words.map(it => new Btn({ x: it.x, y: it.y, w: it.w, h: it.h, shadow: false, customDraw: () => {},
-    onTap: () => { if (B.flip) return; if (read === 1) helped.add(B.page + ':' + it.j); B.hl = it.j; scene.speak('w:' + it.t.key).then(() => { if (B.hl === it.j) B.hl = -1; }); } }));
+    onTap: () => { if (B.flip) return; if (read === 1 || read === 4) helped.add(B.page + ':' + it.j); B.hl = it.j; scene.speak('w:' + it.t.key).then(() => { if (B.hl === it.j) B.hl = -1; }); } }));
   function setUI() {
     if (B.flip) { scene.ui = []; return; }
     if (B.page < 0) { scene.ui = [coverTap, openBtn]; return; }
     const atEnd = B.page >= pages.length;
     nextBtn.icon = atEnd ? 'check' : 'fwd'; nextBtn.color = atEnd ? '#ff9f4a' : '#5bd16f';
-    scene.ui = atEnd ? [nextBtn] : [...wordBtns(), spk, nextBtn, ...(B.page > 0 && read !== 2 ? [backBtn] : [])];
+    scene.ui = atEnd ? [nextBtn] : [...wordBtns(), spk, nextBtn, ...(B.page > 0 ? [backBtn] : [])];
   }
   setUI();
 
@@ -222,6 +227,12 @@ export async function readStory(scene, st, read, onPage) {
     if (B.result && B.page >= pages.length) {
       const r = B.result, x = SPINE + 40, w = PW - 80;
       c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x, BY + 60, w, 300, 28); c.fill(); c.strokeStyle = '#a97cf8'; c.lineWidth = 5; c.stroke();
+      if(r.assisted){
+        text(c,'いっしょに よめたね！',x+w/2,BY+130,{size:30,color:INK,font:JP,weight:'900'});
+        text(c,'ひとりで よむと タイムが のこるよ。',x+w/2,BY+202,{size:20,color:INK,font:JP,weight:'900'});
+        text(c,'Read on your own to save a time.',x+w/2,BY+240,{size:18,color:INK2,font:UIF,weight:'800'});
+        return;
+      }
       if (r.tooFast) { text(c, 'はやすぎ！ Too fast!', x + w / 2, BY + 130, { size: 32, color: '#e8590c', font: JP, weight: '900' });
         text(c, 'ことばを ぜんぶ こえに だして よんでね', x + w / 2, BY + 200, { size: 20, color: INK, font: JP, weight: '900' });
         text(c, 'Read every word out loud.', x + w / 2, BY + 236, { size: 18, color: INK2, font: UIF, weight: '800' }); return; }
