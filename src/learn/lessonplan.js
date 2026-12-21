@@ -199,6 +199,15 @@ export function stepQuestions(C, state, step, rng, ctx) {
       const rank = i => (state.reteach.includes(i.id) ? -3 : i.kind === 'gpc' && i.rung < M.K.mastered ? (cur.has(i.id.slice(4)) ? -2 : -1) : 0);
       const sorted = seen.map(i => ({ i, k: rank(i), p: M.recallProb(i, ctx.now), r: i.rung }))
         .sort((a, b) => a.k - b.k || (a.k === -1 ? a.r - b.r : 0) || a.p - b.p || rng.next() - 0.5).map(o => o.i);
+      // A weak sound can take two turns. Keep the first priority intact,
+      // then bring back one overdue, previously secure item before repeats
+      // consume the whole warm-up. Short drills keep their original focus.
+      if(step.n>=4 && sorted.length>1){
+        const overdue=sorted.filter(it=>it.rung>=M.K.mastered && M.recallProb(it,ctx.now)<M.K.dueBelow)
+          .sort((a,b)=>M.recallProb(a,ctx.now)-M.recallProb(b,ctx.now));
+        const index=sorted.indexOf(overdue[0]);
+        if(index>1)sorted.splice(1,0,sorted.splice(index,1)[0]);
+      }
       const conf = M.confusionPairs(state);
       let ti = 0;
       for (const it of sorted) {

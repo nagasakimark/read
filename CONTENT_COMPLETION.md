@@ -14,7 +14,7 @@
 
 - [x] Generate a repeatable report for all units covering planned lessons, sounds, vocabulary, tricky words, reading passes, comprehension, dictation and audio references.
 - [ ] Verify authored and shipped content agree. Identify orphaned or duplicated items, missing cues, misleading Japanese glosses and ambiguous answer choices.
-- [ ] Resolve each of the 18 baseline warnings or document a specific teaching reason and test the alternative. Keep validation thresholds intact.
+- [x] Resolve each of the 18 baseline warnings or document a specific teaching reason and test the alternative. Keep validation thresholds intact.
 - [ ] Check every new skill gets an introduction, guided example, independent attempt and delayed review. Inspect generated activities as well as lesson definitions.
 
 ## 2. Make Mikan teach independently
@@ -75,11 +75,20 @@
 
 ## Next work session
 
-1. Fill the thin transfer banks for n, p, c, h, l, ck, j, y and z. Check for accidental real words, supply temporary audio and rerun the simulations.
-2. Add one usable e_e example. Review the two-sentence final page in s38e for pacing and split it only with matching provisional audio.
-3. Trace delayed practice across profiles. Inspect a first-time walkthrough for each of the 17 sampled activity types. Start with the first three units and log correction scripts for Mikan.
+1. Walk through the 17 sampled activity types, beginning with listening and picture choices in Units 0–2. Check what a child sees on the first attempt, after an error and on the next unassisted example.
+2. Record activity-specific gaps and write Mikan’s Japanese correction scripts. Check whether a child can request a demonstration before guessing. Exclude assisted work from first-attempt credit.
+3. Extend review tests to multiple overdue items, confusion pairs and the full sequence of tricky words. Check whether early introductions get enough later practice in different contexts.
 
 ## Evidence log
+
+**Milestone 1, pass 2** • Validation now reports zero errors and eight documented warnings. No thresholds were relaxed. The course has 1,938 word entries. Run `node tools/test_review.mjs` for transfer and return-session regression checks.
+
+- Added nin and mip in Unit 2, cug and heg in Unit 4, lom and leck in Unit 5, and jup, yut and zup in Unit 6. Each has a distinct sound sequence in the course and a tested three-choice transfer exercise.
+- Added eve to practise split e in Unit 24. Shortened the last page of *The Little Kitten* to 12 words, preserving both events. These ten word clips and one page clip use provisional Microsoft Zira audio. Replace all `draft_*.mp3` clips in the recording pass.
+- One remaining warning concerns hard c in Unit 3. Keep cag as the first invented example. Delay cug until Unit 4 introduces short u so the child never has to decode an untaught vowel. Test coverage requires two examples by Unit 4. The other seven warnings are the hand-picked alternatives from pass 1.
+- Previously a warm-up could spend every turn on new or difficult sounds. For four or more turns the highest priority remains first and one overdue mastered item moves up. Simulations cover a sound and a tricky word after 1, 7 and 28 days. This does not yet establish retention in children.
+- Chrome completed the ten new word exercises and played the revised story ending. This checks playback, not pronunciation quality. The full automated suite passed. Simulated perfect and 85% learners completed all 39 units. Guessing did not pass any unit.
+
 
 **Milestone 1, pass 1** • Rebuilding from source reproduced the starting curriculum. After fixes, the audit found introductions for all declared new sounds and tricky words, and all three main reading passes for each book. It samples 2,764 questions across 17 activities. Run `npm run build:curriculum`, then `npm run audit`, then `npm test` from the repository root.
 

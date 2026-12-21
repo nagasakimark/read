@@ -2648,7 +2648,7 @@
 "sent:The king has a ring.": "sent_the_king_has_a_ring.mp3",
 "sent:The king sang.": "sent_the_king_sang.mp3",
 "sent:The kite is free. Kate and Mike smile.": "sent_the_kite_is_free_kate_and_mike_smile.mp3",
-"sent:The kitten was happy to go home. The boy came back to play with Meg.": "sent_the_kitten_was_happy_to_go_home_the_boy_came_back_to_play_with_meg.mp3",
+"sent:The kitten went home. The boy came back to play with Meg.": "draft_kitten_home.mp3",
 "sent:The kitten was wet and cold. It was sad.": "sent_the_kitten_was_wet_and_cold_it_was_sad.mp3",
 "sent:The lady has a pizza.": "sent_the_lady_has_a_pizza.mp3",
 "sent:The lamb has a hurt knee.": "sent_the_lamb_has_a_hurt_knee.mp3",
@@ -5100,5 +5100,15 @@
 "sent:How did Meg feel when the puppy ran off?": "draft59.mp3",
 "sent:What made the snow man sad?": "draft60.mp3",
 "sent:What ran fast?": "draft61.mp3",
-"sent:A big cat is on the bed.": "draft62.mp3"
+"sent:A big cat is on the bed.": "draft62.mp3",
+"w:nin": "draft_nin.mp3",
+"w:mip": "draft_mip.mp3",
+"w:cug": "draft_cug.mp3",
+"w:heg": "draft_heg.mp3",
+"w:lom": "draft_lom.mp3",
+"w:leck": "draft_leck.mp3",
+"w:jup": "draft_jup.mp3",
+"w:yut": "draft_yut.mp3",
+"w:zup": "draft_zup.mp3",
+"w:eve": "draft_eve.mp3"
 }

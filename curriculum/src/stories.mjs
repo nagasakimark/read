@@ -401,7 +401,7 @@ export const STORIES = [
       { text:'They stuck the picture on a tree by the gate.', pic:'🌳📄' },
       { text:'Then a boy came to the garden gate.', pic:'👦🚪' },
       { text:'"That is my kitten!" he said. "Her name is Max."', pic:'👦🐱' },
-      { text:'The kitten was happy to go home. The boy came back to play with Meg.', pic:'👧👦🐱😄' } ],
+      { text:'The kitten went home. The boy came back to play with Meg.', pic:'👧👦🐱😄' } ],
     questions:[ Q('Where did Meg find the kitten?', ['🌷','garden'], ['🏫','school'], ['🏪','shop']), Q('What did Meg give the kitten?', ['🥛','milk'], ['🍰','cake'], ['🐟','fish']) ] },
   { id:'s38f', unit:38, title:'The Rocket Game', topic:'play', pages:[
       { text:'Max and his sister Meg made a rocket from a big box.', pic:'👦👧📦🚀' },
