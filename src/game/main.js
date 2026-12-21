@@ -4,7 +4,7 @@ import { AudioSys } from './audio.js';
 import { Store, COLORS } from './store.js';
 import { loadCurriculum } from '../learn/loader.browser.js';
 import { makeRng } from '../learn/rng.js';
-import { BootScene, ProfileScene, HomeScene, StartChoiceScene } from './scenes.js';
+import { BootScene, HomeScene, StartChoiceScene } from './scenes.js';
 import { IntroScene } from './intro.js';
 import { loadSprites } from './sprites.js';
 
@@ -21,15 +21,14 @@ export const app = {
     if (!await artwork || !art.guide) await loadPaint('guide '+scenes);
     const [C] = await Promise.all([loadCurriculum(), this.store.open(), audio.loadManifest(), loadSprites()]);
     this.C = C;
-    const profiles = await this.store.list();
-    if (!this.teacher && profiles.length === 1 && profiles[0].state.seenIntro) {
-      this.select(profiles[0]);
-    } else eng.go(new ProfileScene(this, profiles));
+    this.select(await this.store.learner());
   },
-  async chooseProfile() { if (this.rec) await this.store.flush(this.rec); const list = await this.store.list(); eng.go(new ProfileScene(this, list)); },
   select(rec) {
     this.rec = rec; this.state = rec.state; this.colorHex = COLORS.find(c => c.id === rec.color)?.hex || '#58c46a';
-    this.state.settings ??= { sessionMin: 10 }; if (!this.teacher) this.state.settings.unlockAll = false; audio.muted = false;
+    this.state.settings ??= { sessionMin: 10 };
+    // Twelve minutes was the old default. Move it to ten once; a later choice stays.
+    if (!this.state.settings.visits) { if (this.state.settings.sessionMin === 12) this.state.settings.sessionMin = 10; this.state.settings.visits = 1; }
+    if (!this.teacher) this.state.settings.unlockAll = false; audio.muted = false;
     audio.effectsOff=(this.state.settings.effects??this.state.settings.sound)===false;
     this.state.settings.effects=!audio.effectsOff;
     const resume=()=>this.state.pendingStart ? eng.go(new StartChoiceScene(this)) : this.goHome();

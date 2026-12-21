@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     p.goto('http://127.0.0.1:%d/'%server.server_port)
     p.wait_for_function('window.__app?.eng.scene?.ui.length')
     p.mouse.click(683,300)
-    p.wait_for_function('__app.eng.scene.profiles !== undefined')
+    p.wait_for_function('__app.state')
     p.evaluate('''async()=>{
       window.app=__app;
       app.audio.play=async()=> 'played';

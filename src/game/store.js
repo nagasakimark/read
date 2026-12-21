@@ -1,5 +1,5 @@
 // Local-only persistence (blueprint: no accounts, no server). IndexedDB with a localStorage fallback.
-// Profiles are chosen by monster colour (no names, no personal data). Progress can be exported as a code/file.
+// One learner per device, with no name or personal data. Progress can be exported as a code/file.
 import { newState } from '../learn/mastery.js';
 
 export const COLORS = [
@@ -37,6 +37,14 @@ export class Store {
   async remove(id) {
     if (this.db) return tx(this.db, 'readwrite', s => s.delete(id));
     delete this.mem[id]; try { localStorage.setItem(DB, JSON.stringify(this.mem)); } catch {}
+  }
+  /** The one learner on this device. Devices from when there was a picker may hold
+   *  several: use the one played last and leave the others stored. */
+  async learner() {
+    const all = await this.list();
+    const played = r => Math.max(0, ...Object.values(r.state?.items || {}).map(i => i.last || 0));
+    all.sort((a, b) => played(b) - played(a) || (b.updated || 0) - (a.updated || 0));
+    return all[0] || this.create('green');
   }
   async create(colorId) { const rec = { id: colorId, color: colorId, state: newState({ color: colorId }), updated: Date.now() }; await this.put(rec); return rec; }
   /** Debounced save of a profile's state. */

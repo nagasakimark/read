@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         p.goto(url)
         p.wait_for_function('window.__app?.eng.scene?.ui.length')
         p.mouse.click(683,300)
-        p.wait_for_function('__app.C && (__app.eng.scene.profiles!==undefined || __app.eng.scene.play_)')
+        p.wait_for_function('__app.state')
         p.evaluate('''async make=>{
           window.app=__app;
           app.audio.play=async()=> 'played';
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
             M.record(rec.state,'gpc:'+g,'gpc',{ok:i<2||g!=='m',ev:'recall',act:'recall-flash',opts:4,t:t+=1000});
           app.select(rec);
         }''',make)
-        p.wait_for_function('app.eng.scene.play_ || app.eng.scene.profiles===undefined')
+        p.wait_for_function('app.state')
     # Stop at each step's door instead of answering questions one by one.
     def play(spec,stop=None,minutes=0):
         p.evaluate('''([spec,stop,minutes])=>{

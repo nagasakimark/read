@@ -182,7 +182,7 @@ for(const [bands,start] of [0,4,7,11,15,19,23,25,28,32].entries()){
     }
   });
   await scene.placement();
-  assert.equal(targets.size,Math.min(27,3*bands+1)+(bands?3:0));   // plus three without pictures
+  assert.equal(targets.size,(bands<9?3*bands+2:27)+(bands?3:0));   // plus three without pictures
   assert(!state.placed && !saves && !Object.keys(state.units).length);
   if(start){
     assert.equal(scene.ui.length,2);

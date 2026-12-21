@@ -78,7 +78,7 @@ export function town(scene,c){
   const step=!where?'COURSE COMPLETE':review?'REVIEW':'LESSON '+where.no+' / '+where.total;
   label(c,where?'UNIT '+scene.cur+'    •    '+step:step,683,445,18,'#567578',UIF);
   drawUI(c,scene.ui);
-  for(const [x,ja] of [[49,'きりかえ'],[129,'ヘルプ'],[209,'シール'],[1317,'きろく']])
+  for(const [x,ja] of [[49,'ヘルプ'],[129,'シール'],[1317,'きろく']])
     label(c,ja,x,98,15,'#365963');
   label(c,'ゲーム',60,561,17,'#365963');
   if(scene.notice>t){

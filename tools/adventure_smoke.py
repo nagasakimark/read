@@ -32,10 +32,8 @@ with sync_playwright() as pw:
         if os.getenv('SHOTS'):p.screenshot(path=os.path.join(os.environ['SHOTS'],name+'.png'))
     shot('title')
     p.mouse.click(683,300)
-    p.wait_for_function('__app.eng.scene.profiles !== undefined',timeout=60000)
+    p.wait_for_function('__app.state',timeout=60000)
     p.wait_for_timeout(400)
-    shot('profiles')
-    p.mouse.click(255,250)
     p.wait_for_function('__app.state')
     shot('intro')
     p.evaluate('window.app=__app')
@@ -289,15 +287,20 @@ with sync_playwright() as pw:
     p.mouse.click(683,300)
     p.wait_for_function('__app.eng.scene.play_')
     shot('returning')
-    p.mouse.click(46,46)
-    p.wait_for_function('__app.eng.scene.profiles?.length===1')
-    p.mouse.click(555,245)
-    p.wait_for_function('__app.rec?.id==="blue"')
+    # Progress from the old profile picker: open the one played last, keep the rest.
+    p.evaluate('''async()=>{
+      const old=await __app.store.create('blue');
+      old.state.seenIntro=true;old.state.settings={sessionMin:12};
+      old.state.items['gpc:s']={id:'gpc:s',kind:'gpc',a:[],rung:0,hl:12,last:Date.now()+1000};
+      await __app.store.put(old);
+    }''')
     p.reload()
     p.wait_for_function('window.__app?.eng.scene?.ui.length')
     p.mouse.click(683,300)
-    p.wait_for_function('__app.eng.scene.profiles?.length===2')
+    p.wait_for_function('__app.rec?.id==="blue" && __app.eng.scene.play_')
+    assert p.evaluate('__app.state.settings.sessionMin')==10
+    assert p.evaluate('(async()=>(await __app.store.list()).length)()')==2
     assert not errors,errors
-    print('Solo return and profile switching passed')
+    print('Solo return without a picker passed')
     b.close()
 server.shutdown()

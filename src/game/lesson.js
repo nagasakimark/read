@@ -614,7 +614,7 @@ export class LessonScene {
           u.st = 'wrong'; this.sfx('bad'); this.mood = 'oops'; this.react(false); app.eng.tween(u, { shake: 1 }, 1, 'linear'); u.shake = 1; app.eng.tween(u, { shake: 0 }, 450, 'out');
           const right = opts[q.answer]; right.glow = 1;
           this.guide(correction(q,u.idx),()=>this.hintAudio(q,u.idx));
-          if(placement)help[0].label='ここまで';
+          if(placement)help[0].label=this.confirming?'つぎへ':'ここまで';
         }
       } }));
     this.namingOpts = naming ? q.options.map((o, i) => Object.assign(opts[i], { word: o.word })) : null;
@@ -625,7 +625,7 @@ export class LessonScene {
         if(!ready || done || this.cur!==q)return;
         done=true;
         this.stopSpeak();
-        this.resolveAsk(first || {ok:false,stopped:true});
+        this.resolveAsk({ok:false,...first,stopped:true});
       }})] : this.helpButton(q,()=>{
       if(!ready || done)return false;
       this.assisted=true;
@@ -892,7 +892,7 @@ export class LessonScene {
     this.cur = this.bld = this.fb = this.coachReplay = null;
   }
 
-  /** Read-a-word-tap-its-picture probes at rising levels; 3 right in a row passes a level, the first miss stops.
+  /** Read-a-word-tap-its-picture probes at rising levels; 3 right pass a level, a second miss stops. One slip is forgiven.
    *  The child starts at the unit after the last level passed (earlier units are marked as skipped). */
   async placement() {
     const { app } = this, C = app.C;
@@ -916,14 +916,15 @@ export class LessonScene {
     for (let i = 0; i < LEVELS.length; i++) {
       this.alive(); this.stepNo = i; this.stepFrac = 0; const u = LEVELS[i], prev = LEVELS[i - 1] ?? 0;
       const pool = app.rng.shuffle(C.wordsAt(u, { names: false, functionWords: false }).filter(w => w.pic && w.u > prev && w.id!==sample?.word));
-      let ok = 0, asked = 0;
+      let ok = 0, asked = 0, stop = false;
       for (const w of pool) {
-        if (asked >= 3) break; const q = Q.readMatchPicture(C, w.id, u, app.rng); if (!q) continue;
-        seen.add(w.id); asked++; const r = await this.ask(q); this.alive(); this.stepFrac = asked / 3; if (r?.ok) ok++; else break;
+        if (ok === 3 || asked - ok === 2) break; const q = Q.readMatchPicture(C, w.id, u, app.rng); if (!q) continue;
+        seen.add(w.id); asked++; const r = await this.ask(q); this.alive(); this.stepFrac = ok / 3; if (r?.ok) ok++; else if (r?.stopped) { stop = true; break; }
       }
-      if (ok < 3) break; band = i;
+      if (ok < 3 || stop) break; band = i;
     }
     // Confirm without pictures. A miss looks at a lower band, never a higher one.
+    this.confirming = true;
     for (let tries=1, shown=false; band>=0; tries++) {
       this.alive(); this.stepNo = band; this.stepFrac = 0;
       let ok = 0, asked = 0;

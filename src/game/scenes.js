@@ -6,7 +6,7 @@ import {gameCap} from './minigames.js';
 import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, star } from './engine.js';
 import { background, speaker, title, caption } from './ui.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
-import { COLORS, toCode, fromCode } from './store.js';
+import { toCode, fromCode } from './store.js';
 import { LessonScene } from './lesson.js';
 import { GamesScene } from './minigames.js';
 import { IntroScene } from './intro.js';
@@ -50,42 +50,6 @@ export class BootScene {
     this.start.label = this.go ? '…' : this.retry ? 'もういちど  Retry' : 'はじめる！  Start';
     this.start.pop = 1 + Math.sin(this.t * 2.4) * .012;
     this.start.draw(c);
-  }
-}
-
-// ------------------------------------------------------------------ who is playing? (monster colour = profile)
-export class ProfileScene {
-  constructor(app, profiles) { this.app = app; this.profiles = profiles; this.t = 0; this.ui = []; }
-  enter() {
-    this.selecting = false;
-    const byId = Object.fromEntries(this.profiles.map(p => [p.id, p]));
-    this.ui = COLORS.map((col, i) => {
-      const x = 135 + (i % 4) * 300, y = 168 + Math.floor(i / 4) * 205, rec = byId[col.id];
-      return new Btn({ x, y, w: 250, h: 190, shadow: false, customDraw: (c, u) => {
-        const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press, false);
-        c.fillStyle = col.hex;
-        c.beginPath(); c.roundRect(7, 7 + off, 236, 128, 18); c.fill();
-        pose(c, 'guide', 3, [0,1,4,5,2,0,1,4][i], 125, 74 + off, 134);
-        text(c, col.ja, 80, 159 + off, {size: 23, color: INK, font: JP, weight: '900'});
-        if (rec) {
-          const n = Object.values(rec.state.items).filter(it => it.kind === 'gpc' && it.rung >= M.K.mastered).length;
-          starShape(c, 162, 158 + off, 28, true);
-          text(c, String(n), 201, 159 + off, {size: 24, color: INK, font: UIF});
-        } else text(c, '+', 190, 158 + off, {size: 34, color: INK, font: UIF});
-      }, onTap: async () => {
-        if(this.selecting)return;
-        this.selecting=true;
-        try { this.app.select(rec || await this.app.store.create(col.id)); }
-        catch { this.selecting=false;this.failed=true; }
-      } });
-    });
-  }
-  update(dt) { this.t += dt; }
-  draw(c) {
-    background(c, this.t, 'day');
-    title(c, 'だれが あそぶ？', W / 2, 52, 48); text(c, 'Who is playing?', W / 2, 98, { size: 24, color: INK2, font: UIF, weight: '800' });
-    title(c, this.failed?'ほぞん できません。もういちど えらんでね':'じぶんの いろを えらんでね', W / 2, 138, 22, { outline: 'rgba(255,255,255,.0)', weight: '800' });
-    drawUI(c, this.ui);
   }
 }
 
@@ -204,12 +168,11 @@ export class HomeScene {
     this.play_ = play;
     const stars = new Btn({ x: W - 84, y: 12, w: 70, h: 72, icon: 'star', size: 38, color: '#ffc83d', onTap: () => app.eng.go(new MasteryScene(app)) });
     const gear = new Btn({ x: W - 164, y: 12, w: 70, h: 72, icon: 'gear', size: 36, color: '#8398ad', onTap: () => app.eng.go(new TeacherScene(app)) });
-    const who = new Btn({ x: 14, y: 12, w: 70, h: 72, icon: 'people', size: 36, color: '#a97cf8', onTap: () => app.chooseProfile() });
-    const help = new Btn({ x: 94, y: 12, w: 70, h: 72, icon: 'help', size: 38, color: '#42b4f5', onTap: () => app.eng.go(new IntroScene(app, () => app.goHome())) });
+    const help = new Btn({ x: 14, y: 12, w: 70, h: 72, icon: 'help', size: 38, color: '#42b4f5', onTap: () => app.eng.go(new IntroScene(app, () => app.goHome())) });
     const games = new Btn({ x: 22, y: 468, w: 96, h: 90, icon: 'gamepad', size: 42, color: '#a97cf8', onTap: () => app.eng.go(new GamesScene(app)) });
-    const album = new Btn({ x: 174, y: 12, w: 70, h: 72, icon: 'sparkle', size: 38, color: '#ff8fd0', onTap: () => app.eng.go(new StickerScene(app)) });
-    this.ui = [play, stars, who, games, help, album, ...(app.teacher ? [gear] : [])];
-    const toggle=new Btn({x:266,y:12,w:153,h:72,font:JP,size:23,label:this.course?'まちへ':'コース',color:'#237bb7',onTap:()=>{this.course=!this.course;this.build();}});
+    const album = new Btn({ x: 94, y: 12, w: 70, h: 72, icon: 'sparkle', size: 38, color: '#ff8fd0', onTap: () => app.eng.go(new StickerScene(app)) });
+    this.ui = [play, stars, games, help, album, ...(app.teacher ? [gear] : [])];
+    const toggle=new Btn({x:186,y:12,w:153,h:72,font:JP,size:23,label:this.course?'まちへ':'コース',color:'#237bb7',onTap:()=>{this.course=!this.course;this.build();}});
     this.ui.push(toggle);
     if(!this.course){
       Object.assign(play,{x:483,y:465,w:400,h:84,size:34});
@@ -422,7 +385,7 @@ export class TeacherScene {
       }),
       mk(1180, 190, 170, 'Session: ' + (st.settings.sessionMin || 10) + ' min', '#58c46a', u => { const v = [8, 10, 12, 16, 20]; st.settings.sessionMin = v[(v.indexOf(st.settings.sessionMin || 10) + 1) % v.length]; u.label = 'Session: ' + st.settings.sessionMin + ' min'; app.save(); }),
       mk(1000, 250, 170, 'Skip unit ▶', '#f2b63c', () => { const n = M.nextLesson(C, st); if (n) { M.skipUnit(st, n.unit); app.save(true); this.msg = 'Unit ' + n.unit + ' marked as skipped.'; this.enter(); } }),
-      mk(1180, 250, 170, 'Reset player', '#ec5d57', async () => { if (confirm('Erase all progress for this player?')) { app.replaceState(M.newState({ color: app.rec.id })); this.msg = 'Progress reset.'; } }),
+      mk(1180, 250, 170, 'Reset progress', '#ec5d57', async () => { if (confirm('Erase all progress on this device?')) { app.replaceState(M.newState({ color: app.rec.id })); this.msg = 'Progress reset.'; } }),
       mk(1000, 310, 170, 'Class mode', '#a478e8', () => app.eng.go(new ClassScene(app))),
       mk(1000, 370, 170, 'More sounds', '#42b4f5', () => { this.gp = ((this.gp || 0) + 1) % Math.ceil(C.gpcList.filter(g => !['suffix', 'silent'].includes(g.type)).length / 36); }),
       mk(1180, 370, 170, st.settings.unlockAll ? 'Unlock all: ON' : 'Unlock all: OFF', '#e8a23a', u => { st.settings.unlockAll = !st.settings.unlockAll; u.label = st.settings.unlockAll ? 'Unlock all: ON' : 'Unlock all: OFF'; app.save(); }),
@@ -456,7 +419,7 @@ export class TeacherScene {
     const conf = M.confusionPairs(st, 2).slice(0, 5);
     text(c, 'Frequent mix-ups (teach-first, tried-instead): ' + (conf.length ? conf.map(x => `${x.pair[0]}→${x.pair[1]} ×${x.n}`).join('   ') : 'none yet'), 40, 566, { size: 15, color: INK2, align: 'left', weight: '700', font: UIF });
     text(c, `Player: ${app.rec.id} · sessions ${st.stats.sessions} · minutes ${Math.round(st.stats.secondsPlayed / 60)} · rungs: 1 hear · 2 recall · 3 read/spell · 4 new words (mastered) · 5 fast · 6 kept`, 40, 592 - 12 + 12, { size: 0 });
-    text(c, `Player ${app.rec.id} · sessions ${st.stats.sessions} · ${Math.round(st.stats.secondsPlayed / 60)} min played`, 1000, 456, { size: 18, color: INK2, align: 'left', weight: '600', font: UIF });
+    text(c, `Sessions ${st.stats.sessions} · ${Math.round(st.stats.secondsPlayed / 60)} min played`, 1000, 456, { size: 18, color: INK2, align: 'left', weight: '600', font: UIF });
     text(c, 'Rungs: 1 hear · 2 recall · 3 read & spell · 4 new words (mastered) · 5 fast · 6 kept', 1000, 486, { size: 15, color: INK2, align: 'left', weight: '600', font: UIF });
     if (this.msg) text(c, this.msg, 1000, 530, { size: 17, color: '#b3401e', align: 'left' });
     drawUI(c, this.ui);

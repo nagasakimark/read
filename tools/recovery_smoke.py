@@ -32,10 +32,9 @@ with sync_playwright() as pw:
         if os.getenv('SHOTS'):p.screenshot(path=os.path.join(os.environ['SHOTS'],name+'.png'))
 
     p.mouse.click(683,300)
-    p.wait_for_function('__app.eng.scene.profiles !== undefined',timeout=60000)
+    p.wait_for_function('__app.state',timeout=60000)
     p.wait_for_timeout(400)
 
-    p.mouse.click(255,250)
     p.wait_for_function('__app.state')
 
     p.evaluate('window.app=__app')

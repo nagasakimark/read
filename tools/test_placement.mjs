@@ -56,10 +56,11 @@ assert(share(guess,x=>x.start>0)<.02);
 assert(share(pictures,x=>x.start>0)<.35);
 assert(nospell.every(x=>x.start===15),'spelling alone lowered a reader');
 assert(share(careful,x=>x.start>LEVELS[4]+1)<.05);
+assert(share(careful,x=>x.start===19)>.6,'careful reader placed low');
 const longest=Math.max(...[...pictures,...guess,...nospell,...careful].map(x=>x.asked));
-assert(longest<=27+16,'placement took '+longest);
+assert(longest<=36+16,'placement took '+longest);
 const mean=r=>(r.reduce((t,x)=>t+x.start,0)/r.length).toFixed(1);
-console.log('PASS placement. Mean start: guessing',mean(guess),'· pictures only',mean(pictures),'(32 before) · Unit 18 reader at 93%',mean(careful),'· longest',longest,'questions');
+console.log('PASS placement. Mean start: guessing',mean(guess),'· pictures only',mean(pictures),'(32 before) · Unit 18 reader at 93%',mean(careful),'(10.1 when one slip ended the climb)','· longest',longest,'questions');
 
 // Continue from a state. Returns the lessons needed and what the units took.
 function study(state,{seed=1,accuracy=1,lessons=400,until=99,now=start,skill}={}){
