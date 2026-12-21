@@ -31,17 +31,34 @@ export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
     if(skills.length)steps.unshift({type:'revisit',skills,n:skills.length,keep:true});
   }
   addWeak(C,state,lessonSpec,steps);
+  addBook(C,state,lessonSpec,steps,now);
   return budget(steps,lessonSpec.kind);
 }
 
 // One weak skill per visit, after the warm-up and before anything new.
-function addWeak(C,state,spec,steps){
-  if(spec.kind==='oral')return;
+export function weakStep(C,state,spec){
+  if(['oral','checkpoint'].includes(spec.kind))return null;
   const skill=M.weakSkills(C,state,spec.unit).find(w=>!spec.newGpcs?.includes(w.id.slice(4)) &&
     !spec.newTricky?.includes(w.id.slice(3)) && canDrill(C,w,spec.unit));
-  if(!skill)return;
+  return skill?{type:'weak',id:skill.id,strand:skill.strand,n:3,keep:true}:null;
+}
+function addWeak(C,state,spec,steps){
+  const step=weakStep(C,state,spec);
+  if(!step)return;
   const at=steps.findLastIndex(s=>['revisit','retrieval'].includes(s.type))+1;
-  steps.splice(at,0,{type:'weak',id:skill.id,strand:skill.strand,n:3,keep:true});
+  steps.splice(at,0,step);
+}
+// Teaching lessons have no book of their own. Finish with an earlier one, the
+// longest unread first, so rereading is spread over weeks and not one afternoon.
+function addBook(C,state,spec,steps,now){
+  if(spec.kind!=='teach')return;
+  const books=[];
+  for(let u=Math.max(1,spec.unit-4);u<spec.unit;u++)for(const id of C.unitById[u].stories){
+    const last=Math.max(0,...Object.values(state.units[u]?.stories?.[id]?.reads||{}));
+    if(now-last>=M.K.delayHours*M.HOUR)books.push({id,u,last});
+  }
+  books.sort((a,b)=>a.last-b.last || b.u-a.u);
+  if(books.length)steps.splice(steps.length-1,0,{type:'story',story:books[0].id,read:2,unit:books[0].u});
 }
 
 // Practise the strand that is weak, on words the learner can already read.

@@ -2,7 +2,7 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Milestones 1 and 2 complete, Milestone 3 in progress · 8 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
+**Milestones 1 and 2 complete, Milestone 3 in progress · 9 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
@@ -45,9 +45,9 @@
 - [x] Separate recognition, recall, blending, spelling, transfer and retention in learner evidence. Reproduce a learner who recognises a sound but cannot spell it.
   - [x] Test each strand weak on its own, helped completions, a later solo answer and saves without the new fields in `tools/test_evidence.mjs`.
   - [x] Play the weak-spelling block with real taps in `tools/evidence_smoke.py`.
-- [ ] Combine due review, one weak skill, new material, optional play and reading into short visits. Use ten minutes as an initial budget. Resume safely after breaks.
+- [x] Combine due review, one weak skill, new material, optional play and reading into short visits. Use ten minutes as an initial budget. Resume safely after breaks.
   - [x] Protect overdue review in crowded warm-ups and test delays of 1, 7 and 28 days.
-  - [ ] Verify the full ten-minute session mix and safe resumption across breaks.
+  - [x] Verify the full ten-minute session mix and safe resumption across breaks in `tools/test_visits.mjs` and `tools/visit_smoke.py`.
 - [ ] Test placement beyond picture matching. Simulate accurate, struggling, guessing and returning learners. Verify no permanent loops, premature passes or lost work.
   - [x] Test all ten picture placement outcomes and simulate accurate, struggling and guessing learners.
   - [ ] Add placement beyond pictures and test returning learners over longer gaps.
@@ -111,6 +111,16 @@
 Read [HANDOVER.md](HANDOVER.md) before making changes. Milestone 3 has not been started in this pass. Begin with the recognition versus spelling regression described there.
 
 ## Evidence log
+
+### Ten-minute visits and resuming
+
+- `src/learn/visit.js` holds the pause and resume rules. The game and the simulation share it. New profiles start with ten minutes. Existing profiles keep their saved session length, since a teacher may have chosen it.
+- Order within a lesson is review, one weak skill, new material, building and reading words, then a book. Teaching lessons had no book. They now finish by rereading the earlier book left longest, never one read the same day.
+- A visit pauses between activities once the next one would pass the budget, unless the lesson is nearly done. Long activities can run three minutes over. The optional game is skipped late in a visit.
+- **Fixed two dead ends.** A lesson only resumed when a newly generated plan was identical, so many consolidation lessons started over. Practice lessons never resumed, and their books come last, so a slow reader could run out of time before reaching them on every visit. The saved plan is now reused.
+- Returning after a night adds a warm-up before the remaining steps. After two weeks the lesson starts again and earlier answers stay. A plan that no longer matches the course starts again. An activity that stops a child on two visits is passed over, while the unit gate still applies.
+- Simulated visits for the whole course at the estimated pace had a median of 9.1 minutes, with 4% over eleven. A child 1.6 times slower had a median of 9.8 and paused in 54% of visits. Seconds per activity are estimates and must be replaced with times from real children.
+- Chrome covered leaving and returning in teaching, consolidation and practice lessons on the same day and the next, a month away, and the ten-minute stop. Device sleep and interrupted writes stay open under Milestone 7.
 
 ### Separate learner evidence
 

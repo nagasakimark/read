@@ -7,7 +7,7 @@
     "build:curriculum": "node tools/build_curriculum.mjs && node tools/validate.mjs",
     "audit": "node tools/content_audit.mjs && node tools/skill_audit.mjs",
     "validate": "node tools/validate.mjs",
-    "test": "node tools/build_curriculum.mjs --check && node tools/skill_audit.mjs --check && node tools/validate.mjs && node tools/test_validator.mjs && node tools/content_audit.mjs --check && node tools/test_outings.mjs && node tools/test_motion.mjs && node tools/test_introductions.mjs && node tools/test_coaching.mjs && node tools/test_review.mjs && node tools/test_evidence.mjs && node tools/guessbot.mjs",
+    "test": "node tools/build_curriculum.mjs --check && node tools/skill_audit.mjs --check && node tools/validate.mjs && node tools/test_validator.mjs && node tools/content_audit.mjs --check && node tools/test_outings.mjs && node tools/test_motion.mjs && node tools/test_introductions.mjs && node tools/test_coaching.mjs && node tools/test_review.mjs && node tools/test_evidence.mjs && node tools/test_visits.mjs && node tools/guessbot.mjs",
     "audio": "python3 tools/make_audio.py",
     "serve": "npx serve ."
   }

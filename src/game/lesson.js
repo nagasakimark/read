@@ -11,6 +11,7 @@ import { background, flow, tileW, drawTile, speaker, bubble, segmentWord, drawSe
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import { planLesson, stepQuestions, practiceSpec } from '../learn/lessonplan.js';
 import * as M from '../learn/mastery.js';
+import {VISIT,pauseBefore,roomForPlay,resumeVisit,noteStop} from '../learn/visit.js';
 import * as Q from '../learn/questions.js';
 import { tokenize } from '../learn/curriculum.js';
 import { gLabel, unitInfo } from './unitinfo.js';
@@ -170,23 +171,27 @@ export class LessonScene {
   async run() {
     const { app } = this;
     if (this.spec.kind === 'placement') return this.placement();
-    // Only resume ordinary course lessons. A different adaptive plan must
-    // never skip new material just because the old step number matched.
-    const canResume = !globalThis.__forceSteps && !!app.C.lessons[this.spec.id] && !app.teacher;
-    const bookmark = canResume && app.state.bookmark;
-    const plan = JSON.stringify(this.steps);
-    const start = bookmark && bookmark.lesson===this.spec.id && bookmark.plan===plan &&
-      Number.isInteger(bookmark.step) && bookmark.step>0 && bookmark.step<this.steps.length &&
-      this.steps[bookmark.step].type!=='close' ? bookmark.step : 0;
+    // Carry on with the saved steps. Practice lessons resume too: their books
+    // come last, so starting over each time could keep them out of reach.
+    const canResume = !globalThis.__forceSteps && !app.teacher &&
+      (!!app.C.lessons[this.spec.id] || this.spec.kind==='practice');
+    const saved = canResume ? resumeVisit(app.C,app.state,this.spec) : null;
+    if (saved) this.steps = saved.steps;
+    const start = saved?.start || 0, plan = JSON.stringify(this.steps);
     this.introduced = new Set(this.steps.slice(0,start).filter(s=>s.type==='meet').map(s=>s.gpc));
     for (let i = start; i < this.steps.length; i++) {
       this.alive(); this.stepNo = i; this.reached = i; this.stepFrac = 0; const step = this.steps[i]; this.instr = step.type === 'meet' ? 'meet' : null;
       if (step.type === 'close' || this.stopped) break;
       if (canResume) {
-        app.state.bookmark={lesson:this.spec.id,plan,step:i};
+        const old=app.state.bookmark;
+        app.state.bookmark={lesson:this.spec.id,plan,step:i,at:Date.now(),
+          ...((saved || i>start) && old?.stopped ? {stopped:old.stopped} : {})};
         app.save();
       }
+      this.inStep=false;
       if (this.shouldStop()) break;
+      if (canResume && i>start && pauseBefore(app.C,this.steps,i,this.minutes(),this.budget())) { this.stopped='time'; break; }
+      this.inStep=true;
       this.ctx.now = Date.now();
       if (step.type === 'meet') { await this.meet(step);
         (this.introduced??=new Set()).add(step.gpc); this.instr = null;
@@ -199,16 +204,18 @@ export class LessonScene {
         await this.runQuestions(step);
       }
     }
-    this.stepFrac = 0; this.stepNo = this.steps.length;
+    this.stepFrac = 0; if (!this.stopped) this.stepNo = this.steps.length;   // a paused lesson keeps its place on the bar
     await this.finish();
   }
+  minutes() { return (Date.now()-this.startedAt)/60000; }
+  budget() { return this.app.state.settings.sessionMin || VISIT.minutes; }
   /** Fatigue / session-length stop rule (blueprint). Evidence already recorded; the lesson is simply not marked done. */
   shouldStop() {
     if (this.stopped) return true;
     const last = this.results.slice(-6);
     if (this.spec.kind === 'checkpoint') { if ((Date.now() - this.startedAt) / 60000 > 25) this.stopped = 'time'; return !!this.stopped; }
     if (last.length >= 6 && last.filter(r => !r).length >= 4) this.stopped = 'tired';
-    else if ((Date.now() - this.startedAt) / 60000 > (this.app.state.settings.sessionMin || 12) + 3) this.stopped = 'time';
+    else if (this.minutes() > this.budget() + VISIT.overrun) this.stopped = 'time';
     return !!this.stopped;
   }
   sfx(n) { this.app.audio.sfx(n); }
@@ -322,7 +329,7 @@ export class LessonScene {
   // ------------------------------------------------------------------ questions
   async excursion(q){
     // Never break up the short block on a weak skill.
-    if(q.model || this.steps?.[this.stepNo]?.type==='weak' || this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
+    if(q.model || !roomForPlay(this.minutes(),this.budget()) || this.steps?.[this.stepNo]?.type==='weak' || this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
     const {app}=this;
     const known=new Set(app.C.gpcList.filter(g=>g.unit<this.spec.unit ||
       app.state.items['gpc:'+g.id]?.rung>0 || g.id===q.gpc || this.introduced?.has(g.id)).map(g=>g.id));
@@ -773,7 +780,7 @@ export class LessonScene {
   }
 
   async story(step) {
-    const { app } = this, C = app.C, st = C.stories[step.story], read = step.read;
+    const { app } = this, C = app.C, st = C.stories[step.story], read = step.read, unit = step.unit ?? this.spec.unit;
     this.mood = 'happy';
     const { helped, total } = await readStory(this, st, read, f => { this.stepFrac = f * (read === 3 ? 0.8 : 1); });
     this.storiesRead = (this.storiesRead || 0) + 1;
@@ -789,7 +796,7 @@ export class LessonScene {
     } else if (read === 3) {
       const ok = await this.storyQuestion(st);
       M.recordStory(app.state, this.spec.unit, step.story, 3, { qOk: ok, now: Date.now() });
-    } else M.recordStory(app.state, this.spec.unit, step.story, read, { now: Date.now() });
+    } else M.recordStory(app.state, unit, step.story, read, { now: Date.now() });
     app.save();
   }
   async readAlong(textStr, tk, setHl) {
@@ -929,7 +936,9 @@ export class LessonScene {
     const { app } = this, C = app.C;
     // Completed answers stay recorded. Time alone cannot complete a lesson.
     const complete = !this.stopped;
-    if (complete && app.state.bookmark && app.state.bookmark.lesson===this.spec.id) delete app.state.bookmark;
+    const mark = app.state.bookmark?.lesson===this.spec.id ? app.state.bookmark : null;
+    if (mark && complete) delete app.state.bookmark;
+    else if (mark) { mark.at=Date.now(); if (this.inStep) noteStop(mark,this.steps); }
     const isCp = this.spec.kind === 'checkpoint'; let cpRes = null;
     if (isCp && complete) {
       const n = this.results.length, ok = this.results.filter(Boolean).length, cps = (app.state.checkpoints ??= {}), prev = cps[this.spec.cp];
@@ -990,6 +999,7 @@ export class LessonScene {
           for (let k = 0; k < total; k++) { c.fillStyle = k < doneN ? '#58c46a' : '#d5dde4'; c.beginPath(); c.arc(780 + (k - (total - 1) / 2) * 34, 330, 11, 0, 7); c.fill(); }
           if (unitDone) { const nu = C.unitById[au.id + 1]; text(c, '🎊 ユニット クリア！ Unit complete!', 780, 378, { size: 30, color: '#b36b00', font: JP, weight: '900' });
             if (nu) text(c, `つぎは：${unitInfo(nu.id).ja}`, 780, 418, { size: 22, color: INK2, font: JP, weight: '900' }); }
+          else if (this.stopped && app.state.bookmark) text(c, 'つぎは この つづきから！  To be continued', 780, 378, { size: 28, color: '#2d4a5e', font: JP, weight: '900' });
           else if (newSounds.length) text(c, 'きょうの おと： ' + newSounds.join('  '), 780, 378, { size: 28, color: '#2d4a5e', font: JP, weight: '900' });
           else text(c, `あと ${Math.max(0, total - doneN)} レッスンで ユニット クリア`, 780, 378, { size: 22, color: INK2, font: JP, weight: '900' });
         }

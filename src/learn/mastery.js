@@ -74,7 +74,7 @@ export function noteWeakPractice(state, id, strand) {
 
 export function newState(profile = {}) {
   return { v: 1, profile, created: Date.now(), items: {}, units: {}, confusions: {}, reteach: [],
-    settings: { sessionMin: 12 }, stats: { sessions: 0, secondsPlayed: 0 } };
+    settings: { sessionMin: 10 }, stats: { sessions: 0, secondsPlayed: 0 } };
 }
 
 // Keep the most recent attempts PER evidence type, so a flood of application attempts (every word
