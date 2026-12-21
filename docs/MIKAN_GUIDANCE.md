@@ -1,0 +1,30 @@
+# Learning with Mikan
+
+## Practice
+
+The welcome tutorial introduces わからない. A first encounter shows where to tap. On later questions the child can ask before guessing. Mikan gives a Japanese cue, points to the answer or next tile and offers replay. The Japanese prompts are on screen. Audio recording is still pending.
+
+| Activity | What Mikan models |
+| --- | --- |
+| same-different | Compare two sounds and show whether they match. |
+| syllable | Clap the number of beats. |
+| initial-sound and recall-flash | Identify the target word and the part to listen for. |
+| listen-pick | Replay the sound. After a wrong choice, contrast the chosen sound with the target. |
+| minimal-pair | Listen for the change between similar words. |
+| blend-choose and pseudo | Follow the sounds in order. |
+| read-match | Find the picture for the printed word. |
+| word-chain | Identify the position and replacement. Keep the chain in order. |
+| tricky-choose | Draw attention to unexpected letters. |
+| syllable-chop | Split the word into beats. |
+| word-sum | Join the parts from the left. |
+| spell-tiles, heart-build and affix-build | Keep correct pieces and model one missing piece at a time. |
+| dictation | Replay the sentence and name the word for the next gap. |
+
+The live correction scripts are in [coaching.js](../src/game/coaching.js). The next question is drawn from the same activity block when a different example is available. A lesson ending with a single example can still end without a fresh attempt. Check these cases during the course audit.
+
+## Evidence and boundaries
+
+- A demonstration or help before the first answer earns no mastery credit. A first miss remains a miss even if the child asks for help and finishes correctly.
+- Placement, checkpoints and independent questions do not offer answer demonstrations before a response.
+- Run `npm test` for sequencing and scoring rules. Run `python tools/help_smoke.py` with Playwright and Chrome to exercise one sample per family, including a partly built spelling answer.
+- Still to check with children and devices are comprehension of the cues, long pauses, interruptions, repeated errors, and the transition back to independent reading. Story navigation, games and placement directions need separate walkthroughs.

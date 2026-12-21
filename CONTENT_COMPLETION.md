@@ -2,7 +2,7 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Current work** Milestone 1 is in progress. Use this file as the checklist. The [course audit](docs/CONTENT_AUDIT.md) tracks structural coverage. [Overhaul notes](docs/OVERHAUL.md) describe earlier design decisions. Keep the app playable across all 39 units throughout.
+**Current work** Milestone 1 remains open. The [Mikan guidance inventory](docs/MIKAN_GUIDANCE.md) tracks the first practice pass for Milestone 2. Use this file as the checklist. The [course audit](docs/CONTENT_AUDIT.md) tracks structural coverage. [Overhaul notes](docs/OVERHAUL.md) describe earlier design decisions. Keep the app playable across all 39 units throughout.
 
 ## Working agreement
 
@@ -75,11 +75,17 @@
 
 ## Next work session
 
-1. Walk through the 17 sampled activity types, beginning with listening and picture choices in Units 0–2. Check what a child sees on the first attempt, after an error and on the next unassisted example.
-2. Record activity-specific gaps and write Mikan’s Japanese correction scripts. Check whether a child can request a demonstration before guessing. Exclude assisted work from first-attempt credit.
+1. Identify new skills whose only example is guided. Ensure each gets a different independent try and later review, including ordered word chains.
+2. Walk through placement, story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
 3. Extend review tests to multiple overdue items, confusion pairs and the full sequence of tricky words. Check whether early introductions get enough later practice in different contexts.
 
 ## Evidence log
+
+### Mikan practice guidance
+
+- Added requested help and unscored demonstrations to practice. Checked one example from each of 17 families in Chrome. The spelling test starts with a misplaced tile. A second listening check confirmed a fresh unaided answer earns credit after help.
+- Added tests for assessment exclusions, duplicate prompts, activity boundaries and follow-up ordering. Fresh examples depend on the existing lesson queue.
+
 
 **Milestone 1, pass 2** • Validation now reports zero errors and eight documented warnings. No thresholds were relaxed. The course has 1,938 word entries. Run `node tools/test_review.mjs` for transfer and return-session regression checks.
 

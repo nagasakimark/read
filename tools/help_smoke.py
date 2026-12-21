@@ -1,0 +1,129 @@
+"""Run from repository root with Python Playwright and Chrome."""
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import os
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *_): pass
+
+ThreadingHTTPServer.request_queue_size=128
+server=ThreadingHTTPServer(('127.0.0.1',0), Handler)
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    b=pw.chromium.launch(channel="chrome",args=['--autoplay-policy=no-user-gesture-required'])
+    p=b.new_page(viewport={'width':1366,'height':598},service_workers='allow' if os.getenv('OFFLINE') else 'block')
+    errors=[]
+    p.on('pageerror',lambda e: (print(e.message,e.stack),errors.append(e.message)))
+    p.on('requestfailed',lambda req:print('failed',req.url))
+    p.on("console",lambda m: print(m.text[:350]) if m.type=='error' else None)
+    p.set_default_timeout(15000)
+    p.goto('http://127.0.0.1:%d/'%server.server_port)
+    p.wait_for_function('window.__app?.eng.scene?.ui.length')
+    if os.getenv('OFFLINE'):
+        p.wait_for_function('!!navigator.serviceWorker.controller',timeout=250000)
+        p.context.set_offline(True)
+        p.reload()
+        p.wait_for_function('window.__app?.eng.scene?.ui.length')
+        print('Offline cache ready')
+    def shot(name):
+        p.wait_for_timeout(500)
+        if errors:raise Exception(errors[0])
+        if os.getenv('SHOTS'):p.screenshot(path=os.path.join(os.environ['SHOTS'],name+'.png'))
+
+    p.mouse.click(683,300)
+    p.wait_for_function('__app.eng.scene.profiles !== undefined',timeout=60000)
+    p.wait_for_timeout(400)
+
+    p.mouse.click(255,250)
+    p.wait_for_function('__app.state')
+
+    p.evaluate('window.app=__app')
+
+    # Walk through one real example from each activity family, with normal playback.
+    acts=p.evaluate('''async()=>{
+      const {LessonScene}=await import('./src/game/lesson.js');
+      const {planLesson,stepQuestions}=await import('./src/learn/lessonplan.js');
+      const {makeRng}=await import('./src/learn/rng.js');
+      const {newState}=await import('./src/learn/mastery.js');
+      const C=app.C, rng=makeRng(42), samples=new Map(), picks=[];
+      for(const unit of C.units)for(const l of unit.lessons){
+        const ctx={unit:l.unit,used:new Set(),now:1};
+        for(const step of planLesson(C,newState(),l,rng,1)){
+          if(['close','concept','story','retrieval'].includes(step.type))continue;
+          for(const q of stepQuestions(C,newState(),step,rng,ctx)){
+            if(q.act==='listen-pick' && l.kind!=='checkpoint' && !q.independent &&
+                !picks.some(x=>JSON.stringify(x.prompt)===JSON.stringify(q.prompt)))picks.push(q);
+            if(!samples.has(q.act))samples.set(q.act,[q,l]);
+          }
+        }
+      }
+      window.openActivity=(act,follow=false)=>{
+        const [q,l]=samples.get(act);
+        const scene=new LessonScene(app,l);
+        app.state.seenActs??={};
+        app.state.seenActs[act]=1;
+        window.finished=false;
+        scene.run=async function(){
+          this.outing='skip';
+          if(follow){
+            const queue=[picks[0],structuredClone(picks[0]),picks[1]];
+            await this.askPlanned(queue,0);
+            if(queue[1]!==picks[1] || this.results.length)throw Error('Expected a fresh example');
+            window.fresh=queue[1];
+            await this.askPlanned(queue,1);
+            window.finished=this.results.length===1 && this.results[0];
+            return;
+          }
+          const result=await this.ask(q);
+          window.finished=result.assisted && !this.results.length;
+        };
+        app.eng.go(scene);
+      };
+      return [...samples.keys()];
+    }''')
+    assert len(acts)==17,acts
+    for act in acts:
+        print('Testing',act)
+        p.evaluate('a=>openActivity(a)',act)
+        p.wait_for_function('app.eng.scene.ui.some(u=>u.label==="わからない" && u.enabled) && !app.eng.scene.speaking')
+        if act=='spell-tiles':
+            p.evaluate('''()=>{const s=app.eng.scene,b=s.bld;
+              const t=b.trayItems.find(t=>t.label!==b.slotItems[0].label);
+              s.ui.find(u=>u.t===t).onTap();
+            }''')
+            p.wait_for_timeout(300)
+        p.mouse.click(155,556)
+        p.wait_for_function('app.eng.scene.assisted && !app.eng.scene.speaking')
+        if act in ('listen-pick','spell-tiles','initial-sound','same-different','dictation','word-sum'):shot('guide-'+act)
+        count=p.evaluate('app.eng.scene.bld?.slotItems.length||1')
+        for i in range(count):
+            x,y=p.evaluate('''()=>{
+              const s=app.eng.scene;
+              if(s.bld){const point=s.demoPoint();return [point.x,point.y]}
+              const u=s.ui.find(u=>u.idx===s.cur.answer);
+              return [u.x+u.w/2,u.y+u.h/2];
+            }''')
+            p.mouse.click(x,y)
+            p.wait_for_timeout(250)
+        p.wait_for_function('window.finished')
+        assert not errors and p.evaluate('Object.keys(app.state.items).length===0')
+    print('PASS 17 guided activities without mastery credit')
+    p.evaluate("openActivity('listen-pick',true)")
+    p.wait_for_function('app.eng.scene.cur && !app.eng.scene.speaking')
+    p.mouse.click(155,556)
+    p.wait_for_function('app.eng.scene.assisted')
+    for guided in [True,False]:
+        p.wait_for_function('app.eng.scene.cur && !app.eng.scene.speaking')
+        assert p.evaluate('!!app.eng.scene.demoPoint()')==guided
+        x,y=p.evaluate('''()=>{
+          const s=app.eng.scene,u=s.ui.find(u=>u.idx===s.cur.answer);
+          return [u.x+u.w/2,u.y+u.h/2];
+        }''')
+        p.mouse.click(x,y)
+        if guided:p.wait_for_function('window.fresh && app.eng.scene.cur===window.fresh')
+    p.wait_for_function('window.finished')
+    assert not errors and p.evaluate('Object.keys(app.state.items).length>0')
+    print('PASS fresh independent listening attempt earns credit')
+    b.close()
+server.shutdown()

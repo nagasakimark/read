@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import {loadCurriculumNode} from '../src/learn/loader.node.js';
 import {makeRng} from '../src/learn/rng.js';
 import {spellTiles,dictation} from '../src/learn/questions.js';
-import {buildLayout} from '../src/game/lesson.js';
-import {correction,buildHint} from '../src/game/coaching.js';
+import {buildLayout,LessonScene} from '../src/game/lesson.js';
+import {correction,buildHint,canGuide,nextExample} from '../src/game/coaching.js';
 
 const C=loadCurriculumNode(), rng=makeRng(27);
 let count=0;
@@ -20,4 +20,25 @@ function check(q){
 for(const w of C.wordList)if(w.g?.length)check(spellTiles(C,w.id,w.unit,rng));
 for(const s of JSON.parse(fs.readFileSync('curriculum/sentences.json')))check(dictation(C,s.text,s.unit,rng,s.pic));
 assert.match(correction({act:'listen-pick',options:[{label:'s'},{label:'m'}],answer:0},1)[0],/m.*s/);
+const practice={kind:'lesson'};
+const q={act:'listen-pick',type:'choice',prompt:{audio:['s']}};
+const fresh={...q,prompt:{audio:['m']}};
+const duplicate=structuredClone(q);
+assert.equal(canGuide(q,practice,false),true);
+for(const kind of ['placement','checkpoint'])assert.equal(canGuide(q,{kind},false),false);
+assert.equal(canGuide({...q,independent:true},practice,false),false);
+assert.equal(canGuide(q,practice,true),false);
+for(const barrier of [{...fresh,act:'pseudo'},{...fresh,independent:true}]){
+  assert.equal(nextExample([q,duplicate,barrier,fresh],0),false);
+}
+assert.equal(nextExample([{...q,type:'chain'},fresh],0),false);
+for(const result of [{assisted:true,ok:true},{ok:false},{ok:true}]){
+  const scene=Object.create(LessonScene.prototype);
+  scene.ask=async()=>result;
+  const queue=[q,duplicate,fresh];
+  await scene.askPlanned(queue,0);
+  const retry=result.assisted||!result.ok;
+  assert.deepEqual(queue,retry?[q,fresh,duplicate]:[q,duplicate,fresh]);
+  assert.equal(scene.tryNext,retry?fresh:undefined);
+}
 console.log('PASS coaching and '+count+' tile layouts');

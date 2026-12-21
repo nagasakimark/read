@@ -1,4 +1,23 @@
-// Corrections are shown only after the first response has been recorded.
+// In practice a learner can ask for a model before answering.
+export function canGuide(q,spec,noRecord){
+  return !q.independent && !noRecord && !['placement','checkpoint'].includes(spec.kind);
+}
+
+// Move an already planned example forward. Preserve the length of the lesson,
+// the sequence of word chains and the order of different activity types.
+export function nextExample(queue,index){
+  const q=queue[index];
+  if(q.type==='chain'||q.independent)return false;
+  const target=item=>JSON.stringify([item.prompt,item.slots,item.options?.[item.answer]?.word]);
+  for(let i=index+1;i<queue.length;i++){
+    const candidate=queue[i];
+    if(candidate.act!==q.act || candidate.independent)break;
+    if(target(candidate)===target(q))continue;
+    queue.splice(index+1,0,...queue.splice(i,1));
+    return true;
+  }
+  return false;
+}
 export function correction(q, picked) {
   const target = q.options[q.answer];
   const chosen = q.options[picked];
@@ -9,6 +28,7 @@ export function correction(q, picked) {
     case 'syllable':
       return [target.n+'かい てを たたこう。','Clap '+target.n+' '+(target.n===1?'beat.':'beats.')];
     case 'listen-pick':
+      if(!chosen)return [target.label+' の おとを きこう。','Listen to this sound.'];
       return [chosen.label+' と '+target.label+' を ききくらべよう。','First yours, then the target.'];
     case 'initial-sound':
     case 'recall-flash': {
@@ -24,6 +44,10 @@ export function correction(q, picked) {
       return ['おとの まとまりで わけよう。','One part per beat.'];
     case 'word-sum':
       return ['ひだりから つなげよう。','Join the parts in order.'];
+    case 'minimal-pair':
+      return ['にている おとを ききくらべよう。','Listen for the sound that changes.'];
+    case 'pseudo':
+      return ['ひとつずつ おとを たどろう。','Read each sound in order.'];
     case 'tricky-choose':
       return ['とくべつな もじに ちゅうもく！','Look for the tricky letters.'];
     case 'blend-choose':
