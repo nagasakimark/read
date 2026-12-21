@@ -53,4 +53,14 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden)savePendin
 eng.go(new BootScene(app));
 window.__app = app;
 eng.start();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const workers=navigator.serviceWorker;
+  const previous=workers.controller;
+  const preload=()=>workers.controller?.postMessage('cache-audio');
+  workers.addEventListener('controllerchange',()=>{
+    // Never interrupt a lesson. An active learner gets the new app next launch.
+    if(previous && eng.scene instanceof BootScene) location.reload();
+    else preload();
+  });
+  workers.register('sw.js',{updateViaCache:'none'}).then(preload).catch(()=>{});
+}
