@@ -75,11 +75,17 @@
 
 ## Next work session
 
-1. Identify new skills whose only example is guided. Ensure each gets a different independent try and later review, including ordered word chains.
+1. Check single-example activities beyond sound and tricky-word introductions, especially ordered word chains and dictation. Preserve chain order.
 2. Walk through placement, story modes and each game. Check Japanese directions, replay and recovery without giving away assessed answers. Test repeated mistakes, silence and interrupted feedback.
-3. Extend review tests to multiple overdue items, confusion pairs and the full sequence of tricky words. Check whether early introductions get enough later practice in different contexts.
+3. Trace early targets through later reading and spelling in different contexts. Check what happens when a child repeatedly requests help across sessions.
 
 ## Evidence log
+
+### Independent turns and delayed review
+
+- Exercised 137 introduction blocks covering 148 distinct sound and tricky-word targets. The runner offers one extra turn per activity and target when every attempt was guided. A first miss still counts and asking again cannot create an endless loop.
+- Warm-ups of six or more questions now prioritize up to two overdue mastered items alongside the first priority. Four or five questions still reserve one. Tested a crowded warm-up, a known sound confusion and retrieval at release for all 52 tricky words. These checks cover scheduling, not retention.
+
 
 ### Mikan practice guidance
 

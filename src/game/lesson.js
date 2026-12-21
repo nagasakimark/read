@@ -181,17 +181,13 @@ export class LessonScene {
       this.ctx.now = Date.now();
       if (step.type === 'meet') { await this.meet(step);
         (this.introduced??=new Set()).add(step.gpc); this.instr = null;
-        const qs = stepQuestions(app.C, app.state, step, app.rng, this.ctx);   // "we do": hear it, find it, say it
-        for (let k = 0; k < qs.length; k++) { this.alive(); this.stepFrac = (k + 1) / (qs.length + 1); if (this.shouldStop()) break; await this.askPlanned(qs,k); } }
+        await this.runQuestions(step);
+      }
       else if (step.type === 'story') await this.story(step);
       else if (step.type === 'concept') await this.concept(step);
       else {
         if (step.type === 'heart' && step.intro) for (const w of step.words) await this.heartIntro(w);
-        const qs = stepQuestions(app.C, app.state, step, app.rng, this.ctx);
-        for (let k = 0; k < qs.length; k++) {
-          this.alive(); this.stepFrac = k / qs.length; if (this.shouldStop()) break;
-          await this.askPlanned(qs,k);
-        }
+        await this.runQuestions(step);
       }
     }
     this.stepFrac = 0; this.stepNo = this.steps.length;
@@ -330,11 +326,39 @@ export class LessonScene {
     await new Promise(done=>app.eng.push(new Outing(app,id,p,id==='race'?q.word:q.gpc,done)));
     this.alive();
   }
+  async runQuestions(step){
+    const {C,state,rng}=this.app;
+    const queue=stepQuestions(C,state,step,rng,this.ctx);
+    const intro=step.type==='meet'||(step.type==='heart' && step.intro);
+    const pending=new Map(), attempted=new Set();
+    const original=queue.length;
+    for(let i=0;i<queue.length;i++){
+      this.alive();
+      this.stepFrac=(i+(step.type==='meet'?1:0))/(queue.length+(step.type==='meet'?1:0));
+      if(this.shouldStop())break;
+      const q=queue[i], before=this.results.length;
+      if(i>=original)this.tryNext=q;
+      const result=await this.askPlanned(queue,i);
+      if(!intro || i>=original)continue;
+      const key=q.act+'|'+q.item;
+      // A miss before requesting help already counts as an independent attempt.
+      if(!result.assisted || this.results.length>before)attempted.add(key);
+      else pending.set(key,q);
+      if(i===original-1){
+        for(const [id,model] of pending){
+          if(attempted.has(id))continue;
+          const retry=introRetry(C,model,this.ctx.unit,rng);
+          if(retry)queue.push(retry);
+        }
+      }
+    }
+  }
   async askPlanned(queue,index){
     const r=await this.ask(queue[index]);
     if((r.assisted || !r.ok) && nextExample(queue,index)){
       this.tryNext=queue[index+1];
     }
+    return r;
   }
   async ask(q) {
     await this.excursion(q);
@@ -863,4 +887,28 @@ export class LessonScene {
     if (this.sticker) app.eng.tween(this.sticker, { k: 1 }, 600, 'back', 700).then(() => { this.sfx('gem'); this.parts.burst(500, 150, 16); });
     for (const o of gemObjs) { this.sfx('gem'); await Promise.all([app.eng.tween(o, { y: o.ty, s: 1 }, 600, 'back'), app.eng.wait(250)]); this.parts.burst(o.x + 40, o.ty, 14); }
   }
+}
+
+// Give a modelled introduction one new turn, never an open-ended retry loop.
+export function introRetry(C,q,unit,rng){
+  let next;
+  switch(q.act){
+    case 'recall-flash':
+      next=Q.recallFlash(C,q.gpc,unit,rng,3,q.options[q.answer].word);
+      break;
+    case 'listen-pick': next=Q.listenPick(C,q.gpc,unit,rng,4);break;
+    case 'tricky-choose': next=Q.trickyChoose(C,q.tricky,unit,rng);break;
+    case 'heart-build': next=Q.heartBuild(C,q.tricky,unit,rng);break;
+    default:return null;
+  }
+  if(!next)return null;
+  if(next.options && next.answer===q.answer && next.options.length>1){
+    const i=next.answer,j=(i+1+rng.int(next.options.length-1))%next.options.length;
+    [next.options[i],next.options[j]]=[next.options[j],next.options[i]];
+    next.answer=j;
+  }
+  if(next.tray && next.tray.every((t,i)=>t.label===q.tray[i].label)){
+    next.tray.push(next.tray.shift());
+  }
+  return next;
 }

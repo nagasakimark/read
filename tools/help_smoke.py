@@ -125,5 +125,44 @@ with sync_playwright() as pw:
     p.wait_for_function('window.finished')
     assert not errors and p.evaluate('Object.keys(app.state.items).length>0')
     print('PASS fresh independent listening attempt earns credit')
+    # A first encounter can model both recognition and spelling of the same word.
+    p.evaluate('''async()=>{
+      const {LessonScene}=await import('./src/game/lesson.js');
+      const {planLesson}=await import('./src/learn/lessonplan.js');
+      const {newState}=await import('./src/learn/mastery.js');
+      const l=app.C.units.flatMap(u=>u.lessons).find(l=>l.newTricky?.length);
+      const step=planLesson(app.C,newState(),l,app.rng,1).find(s=>s.type==='heart'&&s.intro);
+      delete app.state.seenActs['tricky-choose'];
+      delete app.state.seenActs['heart-build'];
+      window.finished=false;
+      const scene=new LessonScene(app,l);
+      scene.run=async function(){
+        this.outing='skip';
+        await this.runQuestions({...step,words:step.words.slice(0,1)});
+        window.finished=true;
+      };
+      app.eng.go(scene);
+    }''')
+    for turn in range(4):
+        act=['tricky-choose','heart-build'][turn%2]
+        p.wait_for_function('act=>app.eng.scene.cur?.act===act && !app.eng.scene.speaking',arg=act)
+        assert p.evaluate('!!app.eng.scene.demoPoint()')==(turn<2)
+        if turn==2:shot('independent-word')
+        for i in range(p.evaluate('app.eng.scene.bld?.slotItems.length||1')):
+            x,y=p.evaluate('''()=>{
+              const s=app.eng.scene,b=s.bld;
+              if(b){
+                const gap=b.slotItems.find(g=>g.filled<0);
+                const t=b.trayItems.find(t=>t.placed<0 && t.label===gap.label);
+                return [t.cx+t.w/2,t.cy+b.slotH/2];
+              }
+              const u=s.ui.find(u=>u.idx===s.cur.answer);
+              return [u.x+u.w/2,u.y+u.h/2];
+            }''')
+            p.mouse.click(x,y)
+            p.wait_for_timeout(250)
+    p.wait_for_function('window.finished')
+    assert not errors and p.evaluate('app.eng.scene.results')==[True,True]
+    print('PASS first tricky word gets independent recognition and spelling')
     b.close()
 server.shutdown()

@@ -42,3 +42,52 @@ for(const result of [{assisted:true,ok:true},{ok:false},{ok:true}]){
   assert.equal(scene.tryNext,retry?fresh:undefined);
 }
 console.log('PASS coaching and '+count+' tile layouts');
+
+import {planLesson} from '../src/learn/lessonplan.js';
+import {newState} from '../src/learn/mastery.js';
+
+const introduced=new Set();
+let blocks=0;
+for(const unit of C.units)for(const lesson of unit.lessons){
+  for(const step of planLesson(C,newState(),lesson,rng,1)){
+    if(step.type!=='meet' && !(step.type==='heart' && step.intro))continue;
+    blocks++;
+    for(const mode of ['guided','solo','missThenHelp','firstDemo']){
+      const scene=Object.create(LessonScene.prototype);
+      const seen=new Map(), retries=new Set();
+      Object.assign(scene,{app:{C,state:newState(),rng},ctx:{unit:lesson.unit,used:new Set(),now:1},
+        results:[],alive(){},shouldStop(){return false;},async ask(item){
+          const key=item.act+'|'+item.item;
+          introduced.add(item.item);
+          if(this.tryNext===item){
+            assert(!retries.has(key));
+            retries.add(key);
+            const old=seen.get(key);
+            if(item.options){
+              assert(item.options.length>1,key);
+              assert.notEqual(item.answer,old.answer,key);
+              const target=item.options[item.answer];
+              if(item.gpc)assert.equal(target.gpc,item.gpc);
+              else assert.equal(target.label,C.tricky[item.tricky].t);
+              if(item.act==='recall-flash'){
+                const g=C.gpcs[item.gpc], bank=g.vbank||g.bank||g.fbank;
+                if(new Set(bank.map(b=>b[0])).size>1)assert.notEqual(target.word,old.options[old.answer].word);
+              }
+            }else{
+              assert.deepEqual(item.slots,old.slots);
+              assert.notDeepEqual(item.tray,old.tray);
+            }
+          }
+          this.tryNext=null;
+          const assisted=mode==='firstDemo'?!seen.has(key):mode!=='solo';
+          seen.set(key,item);
+          if(!assisted || mode==='missThenHelp')this.results.push(!assisted);
+          return {ok:mode!=='missThenHelp',assisted};
+        }});
+      await scene.runQuestions(step);
+      assert.equal(retries.size,mode==='guided'?seen.size:mode==='firstDemo'?seen.size-(step.type==='meet'?1:0):0);
+    }
+  }
+}
+assert(blocks>0);
+console.log('PASS bounded introduction retries across',blocks,'blocks and',introduced.size,'items');

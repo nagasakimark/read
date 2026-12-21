@@ -53,3 +53,46 @@ for(const id of additions){
 assert(C.sillyAt(4).filter(w=>w.g.includes('c')).length>=2);
 assert(C.wordsWithGpc('e_e',24).filter(w=>w.tier!=='name').length>=3);
 console.log('PASS transfer bank and split-e coverage');
+
+
+function overdue(state,id,days,rung=4){
+  const item=getItem(state,id,id.startsWith('tr:')?'tricky':'gpc');
+  item.rung=rung;
+  item.last=now-days*day;
+  item.a.push({at:item.last,ok:true});
+}
+function review(state,unit,n=6){
+  return stepQuestions(C,state,{type:'retrieval',n},makeRng(7),{now,unit,used:new Set()});
+}
+for(const word of C.trickyList){
+  const state=newState(), id='tr:'+word.id;
+  overdue(state,id,28);
+  assert.equal(review(state,word.release-1).length,0,id);
+  const [q]=review(state,word.release);
+  assert.equal(q?.item,id,id);
+  assert.equal(q.options[q.answer].label,word.t);
+  assert.equal(new Set(q.options.map(o=>o.label.toLowerCase())).size,q.options.length,id);
+  assert(q.credits.some(c=>c.id===id));
+}
+console.log('PASS release and retrieval for',C.trickyList.length,'tricky words');
+
+const busy=newState();
+for(const g of C.unitById[6].newGpcs)overdue(busy,'gpc:'+g,0,0);
+busy.reteach=['gpc:j'];
+busy.confusions['j>s']=5;
+overdue(busy,'tr:the',28);
+overdue(busy,'tr:to',7);
+overdue(busy,'tr:i',1);
+const warm=review(busy,6);
+assert.equal(warm.length,6);
+assert.equal(warm[0].item,'gpc:j');
+assert.deepEqual(warm.filter(q=>q.tricky).map(q=>q.tricky),['the','to']);
+console.log('PASS multiple overdue words alongside a weak sound');
+
+const contrast=stepQuestions(C,busy,{type:'retrieval',n:4},{...makeRng(7),chance:()=>true},
+  {now,unit:6,used:new Set()});
+assert.equal(contrast[0].act,'listen-pick');
+assert.equal(contrast[0].options[contrast[0].answer].gpc,'j');
+assert(contrast[0].options.some(o=>o.gpc==='s'));
+assert.equal(contrast.length,4);
+console.log('PASS targeted confusion contrast');

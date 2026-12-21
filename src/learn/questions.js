@@ -49,11 +49,12 @@ export function listenPick(C, id, unit, rng, n = 3, force = null) {
     prompt: { audio: ['gpc:' + id], replay: true }, options, answer, opts: options.length, credits: credits([id]) };
 }
 
-export function recallFlash(C, id, unit, rng, n = 4) {
+export function recallFlash(C, id, unit, rng, n = 4, previousWord = null) {
   const g = C.gpcs[id];
   const pos = g.vbank ? 'inside' : g.bank ? 'initial' : 'final';
   const bank = g.vbank || g.bank || g.fbank;
-  const ans = rng.pick(bank);
+  const alternatives = previousWord ? bank.filter(([word]) => word !== previousWord) : bank;
+  const ans = rng.pick(alternatives.length ? alternatives : bank);
   let pool = [];
   if (pos === 'inside') {   // vowel sounds: pictured words that contain the sound vs words with other vowel sounds
     pool = C.gpcList.filter(x => (x.vbank || (VOWELS.has(x.id) && x.bank)) && x.id !== id && x.ph.join() !== g.ph.join() && x.unit <= Math.max(unit, 4))
