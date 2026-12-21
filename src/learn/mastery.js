@@ -13,10 +13,64 @@ export const K = {
   hlStart: 12, hlMin: 4, hlMax: 24 * 90,                   // half-life hours (hand-tuned)
   dueBelow: 0.85, gateMinRecall: 0.6,                      // scheduler / gate
   maxAttempts: 80,
+  strandWindow: 4, strandMin: 3, delayMin: 2, delayHours: 18,  // separate strands; 18 h = "the next day"
 };
 export const CONSTRUCTED = new Set(['spell-tiles', 'word-chain', 'dictation', 'heart-build']);
 
 export const keys = { gpc: id => 'gpc:' + id, tricky: id => 'tr:' + id, pack: id => 'pack:' + id, oral: id => 'oral:' + id };
+
+// ------------------------------------------------------------------ separate strands
+// Reading, spelling and remembering develop at different rates. The rungs pool
+// word-level answers, so also read each strand from the activity that produced it.
+// Nothing here is stored as a total: older saves already name the activity.
+export const STRANDS = ['recog', 'recall', 'blend', 'spell', 'transfer', 'retention'];
+const STRAND_OF = {
+  'listen-pick':'recog', 'tricky-choose':'recog', 'recall-flash':'recall',
+  'blend-choose':'blend', 'read-match':'blend', 'syllable-chop':'blend',
+  'dictation':'blend',      // arranges whole written words
+  'spell-tiles':'spell', 'word-chain':'spell', 'heart-build':'spell',
+  'word-sum':'spell', 'affix-build':'spell', 'pseudo':'transfer'
+};
+export const strandOfAct = act => STRAND_OF[act] || null;
+const isSpelling = x => STRAND_OF[x.act] === 'spell';
+// x.i marks an answer that says nothing about this sound, such as a misspelt
+// word whose tile for it was right. x.d marks the first answer on a later day.
+const inStrand = (x, name) => !x.i && (name === 'retention' ? !!x.d && !isSpelling(x) : STRAND_OF[x.act] === name);
+
+/** Recent evidence for one strand: 'new' (too little to say), 'weak', 'growing' or 'strong'. */
+export function strandOf(it, name) {
+  const recent = it ? lastN(it.a, x => inStrand(x, name), K.strandWindow) : [];
+  const n = recent.length, ok = sum(recent), rate = n ? ok / n : 0;
+  const need = name === 'retention' ? K.delayMin : K.strandMin;
+  return { n, ok, rate, last: recent[0]?.t ?? null,
+    status: n < need ? 'new' : rate <= 0.5 ? 'weak' : rate >= 0.75 ? 'strong' : 'growing' };
+}
+
+/** Weak skills the learner has met, the one to practise next first. Each item
+ *  offers its most basic weak strand: hearing a sound comes before spelling it. */
+export function weakSkills(C, state, maxUnit) {
+  const recent = state.recentWeak || [], out = [];
+  const patUnit = (C.patternUnit ??= Object.fromEntries(C.units.flatMap(u => (u.newPatterns || []).map(p => ['pat:' + p, u.id]))));
+  for (const it of Object.values(state.items)) {
+    const id = it.id.slice(it.id.indexOf(':') + 1), g = C.gpcs[id];
+    const unit = it.kind === 'gpc' ? (['suffix', 'silent'].includes(g?.type) ? 99 : g?.unit)
+      : it.kind === 'tricky' ? C.tricky[id]?.release : it.kind === 'pat' ? patUnit[it.id] : 99;
+    if ((unit ?? 99) > maxUnit) continue;
+    for (const strand of STRANDS) {
+      const s = strandOf(it, strand);
+      if (s.status !== 'weak') continue;
+      out.push({ id: it.id, kind: it.kind, strand, ...s });
+      break;
+    }
+  }
+  const again = w => recent.includes(w.id + '|' + w.strand) ? 1 : 0;
+  return out.sort((a, b) => again(a) - again(b) || a.rate - b.rate || a.last - b.last);
+}
+/** Take turns: the last few practised skills wait while others are weak. */
+export function noteWeakPractice(state, id, strand) {
+  const key = id + '|' + strand;
+  state.recentWeak = [...(state.recentWeak || []).filter(k => k !== key), key].slice(-3);
+}
 
 export function newState(profile = {}) {
   return { v: 1, profile, created: Date.now(), items: {}, units: {}, confusions: {}, reteach: [],
@@ -27,8 +81,10 @@ export function newState(profile = {}) {
 // credits every GPC in it) can never push recognition/recall evidence out of its window.
 const KEEP = { recog: 12, recall: 14, apply: 24, transfer: 12 };
 function trimAttempts(it) {
+  // Whatever else is trimmed, keep each strand's own recent window.
+  const own = new Set(STRANDS.flatMap(name => lastN(it.a, x => inStrand(x, name), K.strandWindow)));
   const seen = {}, keep = new Array(it.a.length).fill(true);
-  for (let i = it.a.length - 1; i >= 0; i--) { const ev = it.a[i].ev; seen[ev] = (seen[ev] || 0) + 1; if (seen[ev] > (KEEP[ev] ?? K.maxAttempts)) keep[i] = false; }
+  for (let i = it.a.length - 1; i >= 0; i--) { const ev = it.a[i].ev; seen[ev] = (seen[ev] || 0) + 1; if (seen[ev] > (KEEP[ev] ?? K.maxAttempts) && !own.has(it.a[i])) keep[i] = false; }
   if (keep.some(x => !x)) it.a = it.a.filter((_, i) => keep[i]);
 }
 
@@ -46,15 +102,22 @@ export function gpcConds(it) {
   const a = it.a;
   const rec = lastN(a, x => x.ev === 'recog' && x.o >= K.recogMinOptions, K.recogWindow);
   const rcl = lastN(a, x => x.ev === 'recall', K.recallWindow);
-  const app = lastN(a, x => x.ev === 'apply', K.applyWindow);
+  // Reading may run ahead of spelling (blueprint, mastery table). Either the mixed
+  // window or reading alone can satisfy these rungs, at the same thresholds.
+  // Weak spelling stays visible in its own strand and gets its own practice.
+  const reading = a.filter(x => !isSpelling(x));
+  const applied = list => {
+    const app = lastN(list, x => x.ev === 'apply', K.applyWindow);
+    return app.length >= K.applyWindow && sum(app) >= K.applyNeed && new Set(app.map(x => x.act)).size >= K.applyMinActs;
+  };
+  const steady = list => sum(list.slice(-24)) >= Math.ceil(Math.min(24, list.length) * 0.75);
   const tr = lastN(a, x => x.ev === 'transfer', K.transferWindow);
   const lat = lastN(a, x => x.ev === 'recall' && x.ok && x.lat != null, K.autoWindow);
   return [
     rec.length >= K.recogWindow && sum(rec) >= K.recogNeed,
     rcl.length >= K.recallWindow && sum(rcl) >= K.recallNeed,
-    app.length >= K.applyWindow && sum(app) >= K.applyNeed && new Set(app.map(x => x.act)).size >= K.applyMinActs,
-    tr.length >= K.transferWindow && sum(tr) >= K.transferNeed &&
-      sum(a.slice(-24)) >= Math.ceil(Math.min(24,a.length)*0.75),
+    applied(a) || applied(reading),
+    tr.length >= K.transferWindow && sum(tr) >= K.transferNeed && (steady(a) || steady(reading)),
     lat.length >= K.autoWindow && median(lat.map(x => x.lat)) <= K.autoLatencyMs,
     it.r4 != null && a.some(x => x.ok && x.t >= it.r4 + K.retentionHours * HOUR && (x.ev === 'recall' || x.ev === 'apply' || x.ev === 'transfer')),
   ];
@@ -76,8 +139,8 @@ export function computeRung(it) {
     return 4;
   }
   if (it.kind === 'pat') {   // consonant-cluster pattern: accuracy over word-level evidence (DR)
-    const l8 = lastN(a, () => true, 8);
-    if (l8.length >= 8 && sum(l8) >= 7 && new Set(l8.map(x => x.act)).size >= 2) return 4;
+    const secure = list => { const l8 = list.slice(-8); return l8.length >= 8 && sum(l8) >= 7 && new Set(l8.map(x => x.act)).size >= 2; };
+    if (secure(a) || secure(a.filter(x => !isSpelling(x)))) return 4;
     return sum(lastN(a, () => true, 5)) >= 3 ? 2 : (a.length ? 1 : 0);
   }
   // pack / oral items: accuracy over the last 10 (reported to teachers; not a hard gate)
@@ -91,7 +154,9 @@ export function record(state, id, kind, r) {
   const t = r.t ?? Date.now();
   const it = getItem(state, id, kind);
   it.first ??= t;
-  it.a.push({ t, ok: r.ok ? 1 : 0, ev: r.ev, act: r.act, o: r.opts || 0, lat: r.lat ?? null });
+  const later = it.last != null && t - it.last >= K.delayHours * HOUR;
+  it.a.push({ t, ok: r.ok ? 1 : 0, ev: r.ev, act: r.act, o: r.opts || 0, lat: r.lat ?? null,
+    ...(later ? { d: 1 } : {}), ...(r.indirect ? { i: 1 } : {}) });
   trimAttempts(it);
   // blueprint: weight = 1 for constructed, (1 - 1/options) for choices (discount guessing)
   const w = CONSTRUCTED.has(r.act) ? 1 : (r.opts > 1 ? 1 - 1 / r.opts : 0.5);
@@ -117,13 +182,16 @@ export function record(state, id, kind, r) {
   if (it.rung >= K.mastered && it.r4 == null) { it.r4 = t; it.rung = Math.max(it.rung, computeRung(it)); }
   if (it.rung < K.mastered) it.r4 = null;                    // forgotten: restart the retention clock
   // blueprint: 2 errors this session or a failed delayed review -> RETEACH micro-lesson
-  if (!r.ok && kind !== 'oral' && kind !== 'pack') {
-    const recentErr = lastN(it.a, () => true, 4).filter(x => !x.ok).length;
+  // Reteaching replays the sound itself. Misspelling a known sound is handled by
+  // the weak-skill step instead, or it would crowd new sounds out of every warm-up.
+  const direct = x => !isSpelling(x) && !x.i;
+  if (!r.ok && kind !== 'oral' && kind !== 'pack' && direct(it.a.at(-1))) {
+    const recentErr = lastN(it.a, direct, 4).filter(x => !x.ok).length;
     const delayedFail = prev >= K.mastered && it.rung < K.mastered;
     if ((recentErr >= 2 || delayedFail) && !state.reteach.includes(id)) state.reteach.push(id);
   }
   // a reteach flag is lifted once the learner answers the item correctly three times running
-  if (r.ok && state.reteach.includes(id) && lastN(it.a, () => true, 3).length === 3 && lastN(it.a, () => true, 3).every(x => x.ok))
+  if (r.ok && state.reteach.includes(id) && lastN(it.a, direct, 3).length === 3 && lastN(it.a, direct, 3).every(x => x.ok))
     state.reteach = state.reteach.filter(x => x !== id);
   return it;
 }
@@ -231,8 +299,10 @@ export function confusionPairs(state, min = 3) {
 
 /** Overall recent accuracy (for 1:8 vs 1:4 new:known ratio). */
 export function recentAccuracy(state, n = 20) {
-  const all = Object.values(state.items).flatMap(i => i.a).sort((x, y) => x.t - y.t).slice(-n);
-  return all.length ? sum(all) / all.length : 1;
+  const all = Object.values(state.items).flatMap(i => i.a).sort((x, y) => x.t - y.t);
+  const rate = list => list.length ? sum(list) / list.length : 1;
+  // A learner who reads well but cannot spell yet is still reading well.
+  return Math.max(rate(all.slice(-n)), rate(all.filter(x => !isSpelling(x)).slice(-n)));
 }
 
 // ------------------------------------------------------------------ stories and lesson completion

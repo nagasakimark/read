@@ -25,6 +25,7 @@ const SILENT_IDS = new Set(['e_s']);   // the silent e of a split digraph earns 
 const lab = g => (g.type === 'split' ? g.g + '_e' : g.g);   // how a GPC is shown on a card
 const credits = (ids, kind = 'gpc') => dedupe(ids).filter(id => !SILENT_IDS.has(id)).map(id => ({ id: kind === 'gpc' ? keys.gpc(id) : id, kind }));
 const wcredits = w => [...credits(w.g), ...(w.pat || []).map(p => ({ id: 'pat:' + p, kind: 'pat' }))];
+const lure = m => ({ label: m.text, ...(m.pos != null ? { pos: m.pos } : {}) });   // pos = the part that differs from the answer
 const place = (rng, correct, others) => { const opts = rng.shuffle([{ ...correct, _ok: true }, ...others]); return { options: opts, answer: opts.findIndex(o => o._ok) }; };
 
 // ------------------------------------------------------------------ GPC recognition / recall
@@ -122,7 +123,7 @@ export function blendChoose(C, wordId, unit, rng) {
     for (const x of rng.shuffle(near)) if (lures.length < 2) lures.push({ text: x.t.toLowerCase() });
     if (lures.length < 2) for (const x of rng.shuffle(C.wordsAt(unit, { names: false, functionWords: false }).filter(x => x.id !== wordId && Math.abs(x.t.length - w.t.length) <= 1))) if (lures.length < 2 && !lures.some(l => l.text === x.t.toLowerCase())) lures.push({ text: x.t.toLowerCase() });
   }
-  const { options, answer } = place(rng, { label: w.t, word: wordId }, lures.map(m => ({ label: m.text })));
+  const { options, answer } = place(rng, { label: w.t, word: wordId }, lures.map(lure));
   return { type: 'choice', act: 'blend-choose', ev: 'apply', skill: 'decode', item: 'word:' + wordId, word: wordId,
     prompt: { talk: w.g.filter(g=>C.gpcs[g].type!=='silent').map(g => 'gpc:' + g), audio: [], after: ['w:' + wordId], pic: w.pic, hidePicUntilAnswer: true }, options, answer, opts: options.length,
     credits: wcredits(w) };
@@ -153,7 +154,7 @@ export function pseudoWord(C, wordId, unit, rng) {
     for (const x of rng.shuffle(near)) if (lures.length < 2) lures.push({ text: x.t.toLowerCase() });
     if (lures.length < 2) for (const x of rng.shuffle(C.wordsAt(unit, { names: false, functionWords: false }).filter(x => x.id !== wordId && Math.abs(x.t.length - w.t.length) <= 1))) if (lures.length < 2 && !lures.some(l => l.text === x.t.toLowerCase())) lures.push({ text: x.t.toLowerCase() });
   }
-  const { options, answer } = place(rng, { label: w.t, word: wordId }, lures.map(m => ({ label: m.text })));
+  const { options, answer } = place(rng, { label: w.t, word: wordId }, lures.map(lure));
   return { type: 'choice', act: 'pseudo', ev: 'transfer', skill: 'decode', item: 'word:' + wordId, word: wordId,
     prompt: { audio: ['w:' + wordId], replay: true, monster: true }, options, answer, opts: options.length, credits: wcredits(w) };
 }
@@ -326,7 +327,7 @@ export function syllableTap(C, rng) {
 }
 
 // ------------------------------------------------------------------ results -> evidence
-/** res: { ok, lat?, lure?, tokOk?: boolean[] }. Applies evidence for every credited item. */
+/** res: { ok, lat?, lure?, pick?, tokOk?: boolean[], partOk?: boolean[] }. Applies evidence for every credited item. */
 export function applyResult(state, C, q, res, now, record) {
   if(q.model)return;
   const base = { ev: q.ev, act: q.act, opts: q.opts, lat: res.lat ?? null, t: now };
@@ -339,7 +340,21 @@ export function applyResult(state, C, q, res, now, record) {
     });
     return;
   }
-  for (const cr of q.credits) record(state, cr.id, cr.kind, { ...base, ok: !!res.ok, lure: res.lure });
+  const missed = missedParts(C, q, res);
+  for (const cr of q.credits) {
+    const g = cr.kind === 'gpc' ? cr.id.slice(4) : null;
+    const indirect = !!g && (['word-sum', 'affix-build', 'syllable-chop'].includes(q.act) ||
+      (q.type === 'chain' && g !== C.words[q.to].g[q.pos]) || (!!missed && !missed.has(g)));
+    record(state, cr.id, cr.kind, { ...base, ok: !!res.ok, lure: res.lure, indirect });
+  }
+}
+/** Which sounds a wrong word was wrong about, or null when that cannot be told. */
+function missedParts(C, q, res) {
+  if (res.ok || !q.word) return null;
+  const g = C.words[q.word].g;
+  if (q.act === 'spell-tiles' && res.partOk) return new Set(g.filter((_, i) => !res.partOk[i]));
+  const pos = q.options?.[res.pick]?.pos;
+  return pos != null ? new Set([g[pos]]) : null;
 }
 
 /** Random-answer simulation for choice-type questions: returns a first-try result. */

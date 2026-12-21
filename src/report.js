@@ -15,12 +15,13 @@ function summarise(name, st) {
   const seen = gl.filter(g => st.items['gpc:' + g.id]?.a?.length);
   const known = gl.filter(g => (st.items['gpc:' + g.id]?.rung || 0) >= M.K.mastered);
   const weak = seen.filter(g => (st.items['gpc:' + g.id]?.rung || 0) < M.K.mastered);
+  const spelling = seen.filter(g => M.strandOf(st.items['gpc:' + g.id], 'spell').status === 'weak');
   const next = M.nextLesson(C, st);
   const unit = next?.unit ?? C.units.length;
   const stories = Object.values(st.units || {}).reduce((a, u) => a + Object.keys(u.stories || {}).length, 0);
   const acc = (() => { const all = Object.values(st.items).flatMap(i => i.a || []); return all.length ? Math.round(100 * all.reduce((s, a) => s + a.ok, 0) / all.length) : null; })();
   const last = Math.max(0, ...Object.values(st.items).map(i => i.last || 0));
-  return { name, st, gl, known, weak, unit, next, stories, acc, last, minutes: Math.round((st.stats?.secondsPlayed || 0) / 60), conf: M.confusionPairs(st, 2).slice(0, 4) };
+  return { name, st, gl, known, weak, spelling, unit, next, stories, acc, last, minutes: Math.round((st.stats?.secondsPlayed || 0) / 60), conf: M.confusionPairs(st, 2).slice(0, 4) };
 }
 
 function render(rows) {
@@ -55,6 +56,7 @@ function render(rows) {
     <p>よめる おと · Sounds secure: <b>${r.known.length}</b> / ${r.gl.length} &nbsp; · &nbsp; えほん · Stories read: <b>${r.stories}</b> &nbsp; · &nbsp; Time: <b>${r.minutes} min</b> &nbsp; · &nbsp; Accuracy: <b>${r.acc ?? '–'}%</b></p>
     <p>Secure: ${r.known.map(g => `<span class="pill">${esc(gLabel(g))}</span>`).join('') || '–'}</p>
     <p>Practising: ${r.weak.map(g => `<span class="pill bad">${esc(gLabel(g))}</span>`).join('') || '–'}</p>
+    ${r.spelling.length ? `<p>つづりを れんしゅう中 · Spelling needs practice: ${r.spelling.map(g => `<span class="pill bad">${esc(gLabel(g))}</span>`).join('')}</p>` : ''}
     ${r.conf.length ? `<p class="muted">Mix-ups: ${r.conf.map(c => esc(c.pair.join('→')) + ' ×' + c.n).join(', ')}</p>` : ''}
   </div>`).join('')}`;
 }

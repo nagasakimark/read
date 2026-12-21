@@ -2,7 +2,7 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Milestones 1 and 2 complete · 7 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
+**Milestones 1 and 2 complete, Milestone 3 in progress · 8 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
@@ -42,7 +42,9 @@
 
 ## 3. Adapt the next session
 
-- [ ] Separate recognition, recall, blending, spelling, transfer and retention in learner evidence. Reproduce a learner who recognises a sound but cannot spell it.
+- [x] Separate recognition, recall, blending, spelling, transfer and retention in learner evidence. Reproduce a learner who recognises a sound but cannot spell it.
+  - [x] Test each strand weak on its own, helped completions, a later solo answer and saves without the new fields in `tools/test_evidence.mjs`.
+  - [x] Play the weak-spelling block with real taps in `tools/evidence_smoke.py`.
 - [ ] Combine due review, one weak skill, new material, optional play and reading into short visits. Use ten minutes as an initial budget. Resume safely after breaks.
   - [x] Protect overdue review in crowded warm-ups and test delays of 1, 7 and 28 days.
   - [ ] Verify the full ten-minute session mix and safe resumption across breaks.
@@ -109,6 +111,16 @@
 Read [HANDOVER.md](HANDOVER.md) before making changes. Milestone 3 has not been started in this pass. Begin with the recognition versus spelling regression described there.
 
 ## Evidence log
+
+### Separate learner evidence
+
+- Before this change every word-level activity shared one window. A simulated child who recognised, blended and read at 97% but spelled at 10% needed about 13 lessons per unit and was still in Unit 5 after 60. Misspellings also put mastered sounds on the reteach list, which filled the warm-up and starved new sounds of recall turns.
+- `strandOf` in `src/learn/mastery.js` reads six strands from the activity recorded with each answer. Older saves already hold the activity, so spelling and reading history separates without migration. Only retention starts empty, since it needs the new marker for the first answer on a later day.
+- A wrong tile blames the sounds that were misplaced. A wrong word card blames the part that differed. Dictation arranges whole words, so it counts as reading, not spelling.
+- Each plan has at most one weak skill, placed after the warm-up. Mikan models the first example and the child does the rest. The last three practised skills wait while others are weak.
+- Thresholds are unchanged. The blueprint says not to hold reading back on spelling, so rungs 3 and 4 and spelling patterns accept either the mixed window or reading alone. The same simulated child now finishes Units 0 to 6 in 62 lessons with 27 of the sounds still flagged for spelling. **A mastered sound therefore no longer implies secure spelling.** The class report lists spelling separately.
+- Random, always-first and always-last guessers still never reach rung 4 or pass a unit. The perfect learner is unchanged at 294 lessons. The seeded 85% learner took 400 lessons, previously 386.
+- These are simulations. Whether three examples per visit is enough to improve a child's spelling is unknown.
 
 ### Milestone 2 closeout
 

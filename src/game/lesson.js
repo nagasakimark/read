@@ -321,7 +321,8 @@ export class LessonScene {
 
   // ------------------------------------------------------------------ questions
   async excursion(q){
-    if(q.model || this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
+    // Never break up the short block on a weak skill.
+    if(q.model || this.steps?.[this.stepNo]?.type==='weak' || this.spec.kind==="checkpoint" || this.outing || this.noRecord || q.independent || !['listen-pick','blend-choose','spell-tiles'].includes(q.act))return;
     const {app}=this;
     const known=new Set(app.C.gpcList.filter(g=>g.unit<this.spec.unit ||
       app.state.items['gpc:'+g.id]?.rung>0 || g.id===q.gpc || this.introduced?.has(g.id)).map(g=>g.id));
@@ -337,6 +338,7 @@ export class LessonScene {
   }
   async runQuestions(step){
     const {C,state,rng}=this.app;
+    if(step.type==='weak')M.noteWeakPractice(state,step.id,step.strand);
     const queue=stepQuestions(C,state,step,rng,this.ctx);
     const intro=step.type==='meet'||(step.type==='heart' && step.intro);
     const pending=new Map(), attempted=new Set();
@@ -589,7 +591,7 @@ export class LessonScene {
         if (this.dead || !ready || done || u.st === 'wrong') return;
         const ok = u.idx === q.answer;
         if (this.placementDemo && !ok) return;
-        if (!first) { first = { ok, lat: performance.now() - tStart, lure: o.gpc }; this.record(q, first); }
+        if (!first) { first = { ok, lat: performance.now() - tStart, lure: o.gpc, pick: u.idx }; this.record(q, first); }
         if (ok) {
           done = true; u.st = 'right'; this.sfx('good'); this.mood = 'happy'; this.react(true); state.revealed = true; state.filled = true;
           this.parts.burst(u.x + u.w / 2, u.y + u.h / 2, first.ok && first.lat != null ? 16 : 8);
@@ -660,7 +662,7 @@ export class LessonScene {
       state.locked = true; state.attempts++;
       const oks = slotItems.map(s => trayItems[s.filled].label === s.label);
       const allOk = oks.every(Boolean);
-      if (!first) { first = { ok: allOk, lat: null, tokOk: sentence ? oks : undefined }; this.record(q, first); }
+      if (!first) { first = { ok: allOk, lat: null, tokOk: sentence ? oks : undefined, partOk: sentence ? undefined : oks }; this.record(q, first); }
       if (allOk) {
         slotItems.forEach(s => { s.st = 'right'; trayItems[s.filled].st = 'right'; }); this.sfx('good'); this.mood = 'happy'; this.react(true);
         this.parts.burst(cx, 260, 18);

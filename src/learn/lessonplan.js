@@ -11,7 +11,10 @@ export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
   const steps=planRaw(C,state,lessonSpec,rng,now);
   const u=C.unitById[lessonSpec.unit];
   const index=u.lessons.findIndex(l=>l.id===lessonSpec.id);
-  if(index<0)return budget(steps,lessonSpec.kind);
+  if(index<0){
+    if(lessonSpec.kind==='practice')addWeak(C,state,lessonSpec,steps);
+    return budget(steps,lessonSpec.kind);
+  }
   // A unit can introduce several listening contrasts. Allocate each to a
   // different teaching lesson instead of always selecting the first pack.
   const pack=C.packs.filter(p=>p.unit===u.id)[index];
@@ -27,7 +30,54 @@ export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
     const skills=unitSkills(C,C.unitById[u.id-1]).filter((_,i)=>i%u.lessons.length===index);
     if(skills.length)steps.unshift({type:'revisit',skills,n:skills.length,keep:true});
   }
+  addWeak(C,state,lessonSpec,steps);
   return budget(steps,lessonSpec.kind);
+}
+
+// One weak skill per visit, after the warm-up and before anything new.
+function addWeak(C,state,spec,steps){
+  if(spec.kind==='oral')return;
+  const skill=M.weakSkills(C,state,spec.unit).find(w=>!spec.newGpcs?.includes(w.id.slice(4)) &&
+    !spec.newTricky?.includes(w.id.slice(3)) && canDrill(C,w,spec.unit));
+  if(!skill)return;
+  const at=steps.findLastIndex(s=>['revisit','retrieval'].includes(s.type))+1;
+  steps.splice(at,0,{type:'weak',id:skill.id,strand:skill.strand,n:3,keep:true});
+}
+
+// Practise the strand that is weak, on words the learner can already read.
+const drillWords=(C,id,strand,unit)=>{
+  const key=id.slice(id.indexOf(':')+1), pat=id.startsWith('pat:');
+  const pool=strand==='transfer'?C.sillyAt(unit):C.wordsAt(unit,{names:false,functionWords:false});
+  return pool.filter(w=>pat?w.pat?.includes(key):w.g.includes(key));
+};
+function drill(C,id,strand,word,unit,rng){
+  const key=id.slice(id.indexOf(':')+1);
+  if(id.startsWith('tr:'))return strand==='spell'?Q.heartBuild(C,key,unit,rng):Q.trickyChoose(C,key,unit,rng);
+  if(strand==='recog')return Q.listenPick(C,key,unit,rng);
+  if(strand==='recall'||(strand==='retention'&&id.startsWith('gpc:')))return Q.recallFlash(C,key,unit,rng);
+  if(strand==='transfer')return Q.pseudoWord(C,word.id,unit,rng);
+  if(strand==='spell')return key.startsWith('af:')&&Q.wordSum(C,word.id,unit,rng)||Q.spellTiles(C,word.id,unit,rng);
+  return key.startsWith('sy:')&&word.syl?Q.syllableChop(C,word.id,unit,rng):Q.blendChoose(C,word.id,unit,rng);
+}
+const byWord=(id,strand)=>!id.startsWith('tr:') && (['blend','spell','transfer'].includes(strand)||id.startsWith('pat:'));
+const canDrill=(C,{id,strand},unit)=>!byWord(id,strand)||drillWords(C,id,strand,unit).length>=2;
+function weakQuestions(C,step,unit,rng,ctx){
+  const {id,strand,n}=step, out=[];
+  if(byWord(id,strand)){
+    const fresh=w=>ctx.used.has(w.id)?1:0;
+    const words=rng.shuffle(drillWords(C,id,strand,unit)).sort((a,b)=>fresh(a)-fresh(b)||a.g.length-b.g.length);
+    for(const w of words){
+      if(out.length===n)break;
+      const q=drill(C,id,strand,w,unit,rng);
+      if(q){ctx.used.add(w.id);out.push(q);}
+    }
+  }else for(let i=0;i<n;i++){
+    const q=drill(C,id,strand,null,unit,rng);
+    if(q)out.push(q);
+  }
+  // Mikan shows the first one. The rest are the learner's own.
+  if(out.length>1)out[0].model=true;
+  return out;
 }
 
 // Short lessons: a Japanese 7-10 year old manages ~15-20 questions (about 8-10 minutes) comfortably.
@@ -195,9 +245,11 @@ function questionForGpc(C, state, g, unit, rng, ctx) {
   const fresh = words.filter(w => !ctx.used.has(w.id));
   const w = rng.pick(fresh.length ? fresh : words); ctx.used.add(w.id);
   ctx.rot = (ctx.rot || 0) + 1;
-  const kinds = ['blend', 'spell', 'readmatch'];
-  for (let k = 0; k < 3; k++) {
-    const kind = kinds[(ctx.rot + k) % 3];
+  // Practise whichever side of reading and spelling is behind.
+  const side = s => M.strandOf(it, s).status === 'weak';
+  const kinds = side('spell') && !side('blend') ? ['spell'] : side('blend') && !side('spell') ? ['blend', 'readmatch'] : ['blend', 'spell', 'readmatch'];
+  for (let k = 0; k < kinds.length; k++) {
+    const kind = kinds[(ctx.rot + k) % kinds.length];
     const q = kind === 'blend' ? Q.blendChoose(C, w.id, unit, rng) : kind === 'spell' ? Q.spellTiles(C, w.id, unit, rng)
       : (w.pic ? Q.readMatchPicture(C, w.id, unit, rng) : null);
     if (q) return q;
@@ -265,6 +317,7 @@ export function stepQuestions(C, state, step, rng, ctx) {
     case 'revisit':
       for(const id of step.skills)push(revisit(C,id,unit,rng));
       break;
+    case 'weak': return weakQuestions(C,step,unit,rng,ctx);
     case 'patterns':
       for(const pat of step.pats)for(let i=0;i<2;i++){
         const q=patternExample(C,pat,unit,rng,i);
@@ -303,7 +356,7 @@ export function stepQuestions(C, state, step, rng, ctx) {
           const force = conf.find(c => c.pair[0] === id)?.pair[1];
           if (force && it.rung < 2 && rng.chance(0.35)) push(Q.listenPick(C, id, unit, rng, 3, force));
           else { push(questionForGpc(C, state, id, unit, rng, ctx)); if (it.rung < M.K.mastered && out.length < step.n) push(questionForGpc(C, state, id, unit, rng, ctx)); }
-        } else if (ti < 2) push((ti++ % 2) ? Q.heartBuild(C, id, unit, rng) : Q.trickyChoose(C, id, unit, rng));
+        } else if (ti < 2) push((ti++ % 2) || (M.strandOf(it, 'spell').status === 'weak' && M.strandOf(it, 'recog').status !== 'weak') ? Q.heartBuild(C, id, unit, rng) : Q.trickyChoose(C, id, unit, rng));
       }
       break;
     }
