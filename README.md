@@ -6,6 +6,8 @@ lesson or review. During a new sound or tricky word, tap Mikan to hear it again.
 Progress stays in this browser. A single returning learner goes straight to town
 after Start. Use the people button to switch or add profiles on a shared device.
 
+Follow the [content completion plan](CONTENT_COMPLETION.md) for the self-study release.
+
 **The source of truth for what to teach, when, and why is [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md).**
 Research notes behind it are in `docs/research-notes/`. Build status against the
 blueprint is tracked in [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).

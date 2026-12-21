@@ -15,8 +15,8 @@ export const GPC_LURES = {
 };
 const SYLL_WORDS = [ // [word, emoji, syllables] -- Stage 0 syllable awareness (pictures only; not decoded)
   ['cat','🐱',1],['dog','🐶',1],['sun','☀️',1],['fish','🐟',1],['bus','🚌',1],['pig','🐷',1],['egg','🥚',1],['hat','🎩',1],
-  ['apple','🍎',2],['tiger','🐯',2],['panda','🐼',2],['rabbit','🐰',2],['monkey','🐵',2],['pizza','🍕',2],['robot','🤖',2],['zebra','🦓',2],
-  ['banana','🍌',3],['elephant','🐘',3],['octopus','🐙',3],['umbrella','☂️',3],['tomato','🍅',3],['gorilla','🦍',3],['kangaroo','🦘',3],['dinosaur','🦖',3],
+  ['apple','🍎',2],['tiger','🐯',2],['panda','🐼',2],['rabbit','🐰',2],['lemon','🍋',2],['pizza','🍕',2],['robot','🤖',2],['zebra','🦓',2],
+  ['banana','🍌',3],['elephant','🐘',3],['octopus','🐙',3],['umbrella','☂️',3],['tomato','🍅',3],['gorilla','🦍',3],['kangaroo','🦘',3],['astronaut','🧑‍🚀',3],
 ];
 export const SYLL_BANK = SYLL_WORDS;
 
@@ -86,6 +86,14 @@ export function minimalPair(C, pack, rng) {
 }
 
 // ------------------------------------------------------------------ blending / reading
+// For words without single-tile substitutions, contrast a shared onset or ending.
+// Always check availability at the learner's current unit.
+export const BLEND_ALTERNATIVES = {
+  air:['ear','hair','fair'], ear:['air','near','hear'],
+  apple:['ankle','uncle','bubble'], uncle:['ankle','under','apple'],
+  ankle:['uncle','apple','ant'], eagle:['each','apple','table'],
+  action:['fraction','fiction','section']
+};
 export function blendChoose(C, wordId, unit, rng) {
   const w = C.words[wordId];
   const muts = rng.shuffle(C.mutations(wordId, unit));
@@ -93,6 +101,13 @@ export function blendChoose(C, wordId, unit, rng) {
   const lures = [];
   const takePos = (list) => { for (const m of list) if (lures.length < 2 && !lures.some(l => l.text === m.text) && !lures.some(l => l.pos === m.pos && list.some(z => z.pos !== m.pos && !lures.some(q => q.text === z.text)))) lures.push(m); };
   takePos(real); takePos(fake); for (const m of muts) if (lures.length < 2 && !lures.some(l => l.text === m.text)) lures.push(m);
+  if (lures.length < 2 && BLEND_ALTERNATIVES[wordId]) {
+    for(const id of rng.shuffle([...BLEND_ALTERNATIVES[wordId]])){
+      const other=C.words[id];
+      if(other && other.u<=unit && !lures.some(l=>l.text===other.t)) lures.push({text:other.t});
+      if(lures.length===2)break;
+    }
+  }
   if (lures.length < 2) {   // a word with no one-sound neighbours (apple, uncle...): borrow similar-looking known words as distractors
     const near = C.wordsAt(unit, { names: false, functionWords: false }).filter(x => x.id !== wordId && Math.abs(x.t.length - w.t.length) <= 1 && x.t[0] === w.t[0] && !lures.some(l => l.text === x.t.toLowerCase()));
     for (const x of rng.shuffle(near)) if (lures.length < 2) lures.push({ text: x.t.toLowerCase() });
