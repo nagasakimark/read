@@ -132,12 +132,12 @@ export const GPCS = [
   ['kn','kn',['n'],31,'initial',[['knee','🦵'],['knock','🚪'],['knot','🪢']]],
   ['wr','wr',['r'],31,'initial',[['write','✍️'],['wrap','🎁'],['wrist','⌚']]],
   ['mb','mb',['m'],31,'digraph-final',null,[['lamb','🐑'],['comb','🪮'],['thumb','👍'],['climb','🧗']]],
-  ['ve','ve',['v'],31,'digraph-final',null,[['give','🎁'],['olive','🫒'],['live','❤️']]],
+  ['ve','ve',['v'],31,'digraph-final',null,[['olive','🫒'],['glove','🧤'],['give','🎁']]],
 
   // ---- Stage 6: syllable endings and weak vowels. 'ending' = word-final syllable spelling (never a lure position); 'schwa' = the weak vowel.
   ['le','le',['schwa','l'],33,'ending',null,[['apple','🍎'],['candle','🕯️'],['bubble','🫧'],['turtle','🐢']]],
   ['schwa','a',['schwa'],33,'schwa',null,null,[['banana','🍌'],['sofa','🛋️'],['zebra','🦓'],['pizza','🍕']]],
-  ['a_open','a',['ai'],33,'vowel-open',null,null,[['table','🍽️'],['baby','👶'],['paper','📄'],['lady','👩']]],
+  ['a_open','a',['ai'],33,'vowel-open',null,null,[['baby','👶'],['paper','📄'],['lady','👩']]],
   ['tion','tion',['sh','schwa','n'],37,'ending',null,[['station','🚉'],['nation','🏳️'],['lotion','🧴']]],
   ['sion','sion',['zh','schwa','n'],37,'ending',null,[['vision','👓'],['television','📺'],['division','➗']]],
   ['ture','ture',['ch','ur'],37,'ending',null,[['picture','🖼️'],['nature','🌿'],['creature','🦎']]],

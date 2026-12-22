@@ -110,14 +110,14 @@ export function gpcConds(it) {
     const app = lastN(list, x => x.ev === 'apply', K.applyWindow);
     return app.length >= K.applyWindow && sum(app) >= K.applyNeed && new Set(app.map(x => x.act)).size >= K.applyMinActs;
   };
-  const steady = list => sum(list.slice(-24)) >= Math.ceil(Math.min(24, list.length) * 0.75);
+  const steady = (list, need = 0.75) => sum(list.slice(-24)) >= Math.ceil(Math.min(24, list.length) * need);
   const tr = lastN(a, x => x.ev === 'transfer', K.transferWindow);
   const lat = lastN(a, x => x.ev === 'recall' && x.ok && x.lat != null, K.autoWindow);
   return [
     rec.length >= K.recogWindow && sum(rec) >= K.recogNeed,
     rcl.length >= K.recallWindow && sum(rcl) >= K.recallNeed,
     applied(a) || applied(reading),
-    tr.length >= K.transferWindow && sum(tr) >= K.transferNeed && (steady(a) || steady(reading)),
+    tr.length >= K.transferWindow && sum(tr) >= K.transferNeed && (steady(a) || (reading.length >= 20 && steady(reading, 0.85))),   // without spelling to rule out luck, ask for more
     lat.length >= K.autoWindow && median(lat.map(x => x.lat)) <= K.autoLatencyMs,
     it.r4 != null && a.some(x => x.ok && x.t >= it.r4 + K.retentionHours * HOUR && (x.ev === 'recall' || x.ev === 'apply' || x.ev === 'transfer')),
   ];
@@ -164,6 +164,7 @@ export function record(state, id, kind, r) {
   else it.hl = Math.max(K.hlMin, it.hl / 2);
   it.last = t;
   if (!r.ok && r.lure) { const ck = `${id.replace(/^\w+:/, '')}>${r.lure}`; state.confusions[ck] = (state.confusions[ck] || 0) + 1; }
+  if (r.ok && state.gameReview?.includes(id) && !it.a.at(-1).i) state.gameReview = state.gameReview.filter(x => x !== id);
   const prev = it.rung;
   // Rungs are STICKY once earned (a rolling window of 5-10 answers would otherwise make a conjunction of
   // five windows almost impossible for a real, imperfect child), but forgetting is detected: two errors in
@@ -185,7 +186,7 @@ export function record(state, id, kind, r) {
   // Reteaching replays the sound itself. Misspelling a known sound is handled by
   // the weak-skill step instead, or it would crowd new sounds out of every warm-up.
   const direct = x => !isSpelling(x) && !x.i;
-  if (!r.ok && kind !== 'oral' && kind !== 'pack' && direct(it.a.at(-1))) {
+  if (!r.ok && !['oral', 'pack', 'comp'].includes(kind) && direct(it.a.at(-1))) {
     const recentErr = lastN(it.a, direct, 4).filter(x => !x.ok).length;
     const delayedFail = prev >= K.mastered && it.rung < K.mastered;
     if ((recentErr >= 2 || delayedFail) && !state.reteach.includes(id)) state.reteach.push(id);
@@ -331,6 +332,13 @@ export function recordStory(state, unitId, sid, read, { decoded = null, helpRate
     if(decoded===true)s.decoded=true;
   }
   if (qOk != null) s.q = s.q === true || qOk === true;
+}
+
+/** Remember how each question about a book went, and each kind of question overall. */
+export function recordQuestion(state, unitId, sid, index, type, ok, now = Date.now()) {
+  const s = (unitState(state, unitId).stories[sid] ??= { reads: {} });
+  (s.qs ??= {})[index] = ok ? 1 : 0;
+  record(state, 'comp:' + type, 'comp', { ok, ev: 'recog', act: 'story-q', opts: 3, t: now });
 }
 
 export function completeLesson(C, state, spec, now = Date.now()) {

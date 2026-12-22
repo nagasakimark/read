@@ -1,6 +1,8 @@
 // Curriculum model: pure logic, no DOM. Works in the browser (JSON via fetch) and in Node (tools/*).
 // Blueprint: "The educational curriculum should be independent of the game engine and user interface."
 
+import { isUnsafe } from './safety.js';
+
 export const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'ee', 'oo', 'ai', 'oa', 'igh', 'ow_au', 'oi', 'oo_s', 'ar', 'or', 'ur', 'er', 'air', 'ear', 'y_i', 'y_ai',
   // Stage 5: split digraphs (a_e = the letter a plus a later silent e) and alternative vowel spellings
   'a_e', 'i_e', 'o_e', 'u_e', 'e_e', 'ay', 'ea_i', 'e_open', 'ey', 'ow_ou', 'o_open', 'oe', 'ie', 'i_open', 'ew', 'ue', 'u_e_oo', 'ir', 'wor', 'ou', 'oy', 'aw', 'au', 'ea_e', 'ie_i', 'a_open']);
@@ -112,7 +114,7 @@ export class Curriculum {
         if (!this._allowedAt(g, i, len, prev)) continue;
         const ids = w.g.slice(); ids[i] = g.id;
         const text = ids.map(x => this.gpcs[x].g).join('');
-        if (text === w.t.toLowerCase()) continue;
+        if (text === w.t.toLowerCase() || isUnsafe(text)) continue;
         res.push({ text, ids, pos: i, real: this.bySpelling.get(text)?.find(x => x.u <= unit && x.tier !== 'silly' && x.tier !== 'epen' && x.g.length === ids.length && x.g.every((gid, k) => this.gpcs[gid].g === this.gpcs[ids[k]].g)) || null });
       }
     });

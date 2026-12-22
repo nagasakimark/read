@@ -93,8 +93,17 @@ with sync_playwright() as pw:
             p.mouse.click(830,95)
             ready()
         answer(True)
+        # The next two ask why, and which sentence tells you.
+        for n in (1,2):
+            p.wait_for_function('n=>app.eng.scene.results.length===n',arg=n)
+            ready()
+            shot('story-%s-%d'%(route,n))
+            answer(True)
         p.wait_for_function('window.result!==null')
-        assert p.evaluate('window.result')==(route in ['solo','checkpoint'])
+        solo=route in ['solo','checkpoint']
+        assert p.evaluate('window.result')          # one miss in three can still show understanding
+        assert p.evaluate('app.state.units[19].stories.s19c.qs[0]')==(1 if solo else 0)
+        assert p.evaluate('app.eng.scene.results')==[solo,True,True]
         print('PASS comprehension',route)
     def tap(icon):
         p.wait_for_function('i=>app.eng.scene.ui.some(u=>u.icon===i)',arg=icon)

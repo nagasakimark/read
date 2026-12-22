@@ -27,6 +27,7 @@
   "questions": [
    {
     "q": "Who sat?",
+    "ja": "すわったのは だれ？",
     "type": "literal",
     "answer": [
      "👦",
@@ -41,6 +42,44 @@
       "🐶",
       "dog"
      ]
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "How many times did Sam sit at the end?",
+    "ja": "さいごに なんかい すわった？",
+    "type": "infer",
+    "answer": [
+     "3️⃣",
+     "three",
+     "3かい"
+    ],
+    "distractors": [
+     [
+      "1️⃣",
+      "one",
+      "1かい"
+     ],
+     [
+      "2️⃣",
+      "two",
+      "2かい"
+     ]
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -76,6 +115,7 @@
   "questions": [
    {
     "q": "What do they do?",
+    "ja": "みんなは なにを する？",
     "type": "literal",
     "answer": [
      "😴",
@@ -90,6 +130,46 @@
       "🍳",
       "pan"
      ]
+    ]
+   },
+   {
+    "q": "Who naps?",
+    "ja": "おひるねを したのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👨‍👩‍👦",
+     "all three",
+     "3にん みんな"
+    ],
+    "distractors": [
+     [
+      "🧒",
+      "Tim",
+      "ティムだけ"
+     ],
+     [
+      "👧",
+      "Pam",
+      "パムだけ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -125,6 +205,7 @@
   "questions": [
    {
     "q": "What do I do at the end?",
+    "ja": "さいごに なにを する？",
     "type": "literal",
     "answer": [
      "😴",
@@ -139,6 +220,44 @@
       "📌",
       "pin"
      ]
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "What do I do three times?",
+    "ja": "3かい したことは なに？",
+    "type": "infer",
+    "answer": [
+     "🥤",
+     "sip",
+     "のむ"
+    ],
+    "distractors": [
+     [
+      "🪑",
+      "sit",
+      "すわる"
+     ],
+     [
+      "😴",
+      "nap",
+      "ひるね"
+     ]
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -164,13 +283,14 @@
     "pic": "🐱🧢"
    },
    {
-    "text": "Tom pat the cat.",
+    "text": "Tom can pat the cat.",
     "pic": "🧒🐱"
    }
   ],
   "questions": [
    {
     "q": "Who sat in the cap?",
+    "ja": "ぼうしの なかに すわったのは？",
     "type": "literal",
     "answer": [
      "🐱",
@@ -185,6 +305,44 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Why does the cat sit in the cap?",
+    "ja": "ねこは どこに すわりたかった？",
+    "type": "cause",
+    "answer": [
+     "🧢",
+     "in the cap",
+     "ぼうしの なか"
+    ],
+    "distractors": [
+     [
+      "🛏️",
+      "on a bed",
+      "ベッドの うえ"
+     ],
+     [
+      "🎁",
+      "in a box",
+      "はこの なか"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -221,6 +379,7 @@
   "questions": [
    {
     "q": "What did the dog get on?",
+    "ja": "いぬは なにに のった？",
     "type": "literal",
     "answer": [
      "🛏️",
@@ -235,6 +394,45 @@
       "🍲",
       "pot"
      ]
+    ]
+   },
+   {
+    "q": "Who is on the cot at the end?",
+    "ja": "さいごに ベッドに いるのは？",
+    "type": "infer",
+    "answer": [
+     "🧒🐶",
+     "Tom and dog",
+     "トムと いぬ"
+    ],
+    "distractors": [
+     [
+      "🐷",
+      "pig",
+      "ぶただけ"
+     ],
+     [
+      "🐷🐶",
+      "pig and dog",
+      "ぶたと いぬ"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -267,6 +465,7 @@
   "questions": [
    {
     "q": "What did Sam not pat?",
+    "ja": "サムが なでなかったのは？",
     "type": "literal",
     "answer": [
      "🐷",
@@ -281,6 +480,46 @@
       "🐶",
       "dog"
      ]
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「さわらなかった」と わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "How many pets does Sam pat?",
+    "ja": "サムは なんびき なでた？",
+    "type": "infer",
+    "answer": [
+     "2️⃣",
+     "two",
+     "2ひき"
+    ],
+    "distractors": [
+     [
+      "3️⃣",
+      "three",
+      "3びき"
+     ],
+     [
+      "1️⃣",
+      "one",
+      "1ぴき"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3
     ]
    }
   ]
@@ -311,6 +550,7 @@
   "questions": [
    {
     "q": "What is in the dish?",
+    "ja": "おさらに いるのは？",
     "type": "literal",
     "answer": [
      "🐟",
@@ -325,6 +565,57 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「さかなの いる ばしょ」が わかる ぶんは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Who has a wish?",
+    "ja": "ねがいごとを したのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👦",
+     "Josh",
+     "ジョシュ"
+    ],
+    "distractors": [
+     [
+      "🐟",
+      "the fish",
+      "さかな"
+     ],
+     [
+      "👧",
+      "Beth",
+      "ベス"
+     ]
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -359,6 +650,7 @@
   "questions": [
    {
     "q": "What did Chuck sit on?",
+    "ja": "チャックは なにに のった？",
     "type": "literal",
     "answer": [
      "🚢",
@@ -373,6 +665,44 @@
       "🧢",
       "cap"
      ]
+    ]
+   },
+   {
+    "q": "What is Chuck?",
+    "ja": "チャックは どんな どうぶつ？",
+    "type": "infer",
+    "answer": [
+     "🐥",
+     "chick",
+     "ひよこ"
+    ],
+    "distractors": [
+     [
+      "🐟",
+      "fish",
+      "さかな"
+     ],
+     [
+      "🐶",
+      "dog",
+      "いぬ"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -403,6 +733,7 @@
   "questions": [
    {
     "q": "Where is Josh?",
+    "ja": "ジョシュは どこに いる？",
     "type": "literal",
     "answer": [
      "🏪",
@@ -417,6 +748,45 @@
       "🏦",
       "bank"
      ]
+    ]
+   },
+   {
+    "q": "How many things did Josh get?",
+    "ja": "ジョシュは いくつ かった？",
+    "type": "infer",
+    "answer": [
+     "2️⃣",
+     "two",
+     "2つ"
+    ],
+    "distractors": [
+     [
+      "1️⃣",
+      "one",
+      "1つ"
+     ],
+     [
+      "5️⃣",
+      "five",
+      "5つ"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -447,6 +817,7 @@
   "questions": [
    {
     "q": "Where is Beth?",
+    "ja": "ベスは どこに いる？",
     "type": "literal",
     "answer": [
      "🛁",
@@ -461,6 +832,44 @@
       "🏪",
       "shop"
      ]
+    ]
+   },
+   {
+    "q": "Is the bath hot or cold?",
+    "ja": "おふろの おゆは？",
+    "type": "infer",
+    "answer": [
+     "♨️",
+     "hot",
+     "あつい"
+    ],
+    "distractors": [
+     [
+      "🧊",
+      "cold",
+      "つめたい"
+     ],
+     [
+      "🚫",
+      "no bath",
+      "おゆが ない"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「おゆの ようす」が わかる ぶんは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     2
     ]
    }
   ]
@@ -495,6 +904,7 @@
   "questions": [
    {
     "q": "Who has the thin pen?",
+    "ja": "ほそい ペンは だれの？",
     "type": "literal",
     "answer": [
      "👧",
@@ -509,6 +919,47 @@
       "🐥",
       "Chuck"
      ]
+    ]
+   },
+   {
+    "q": "What pen does Josh have?",
+    "ja": "ジョシュの ペンは どんな ペン？",
+    "type": "infer",
+    "answer": [
+     "🖍️",
+     "thick",
+     "ふとい ペン"
+    ],
+    "distractors": [
+     [
+      "🖊️",
+      "thin",
+      "ほそい ペン"
+     ],
+     [
+      "🚫",
+      "no pen",
+      "ペンは ない"
+     ]
+    ],
+    "pages": [
+     2,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -539,6 +990,7 @@
   "questions": [
    {
     "q": "What sat on the path?",
+    "ja": "みちに すわったのは？",
     "type": "literal",
     "answer": [
      "🦋",
@@ -553,6 +1005,45 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Who sat on the path?",
+    "ja": "みちに すわったのは？",
+    "type": "infer",
+    "answer": [
+     "👧🦋",
+     "both",
+     "ベスと ガの りょうほう"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Beth",
+      "ベスだけ"
+     ],
+     [
+      "🐱",
+      "cat",
+      "ねこ"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ガの からだ」が わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -582,7 +1073,8 @@
   ],
   "questions": [
    {
-    "q": "What has the king?",
+    "q": "What does the king have?",
+    "ja": "おうさまが もっているのは？",
     "type": "literal",
     "answer": [
      "💍",
@@ -597,6 +1089,45 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「もう うたった」と わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What does the king like to do?",
+    "ja": "おうさまが することは？",
+    "type": "infer",
+    "answer": [
+     "🎤",
+     "sing",
+     "うたう"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "swim",
+      "およぐ"
+     ],
+     [
+      "🍳",
+      "cook",
+      "りょうりする"
+     ]
+    ],
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -627,6 +1158,7 @@
   "questions": [
    {
     "q": "Where is Beth?",
+    "ja": "ベスは どこに いる？",
     "type": "literal",
     "answer": [
      "🏦",
@@ -641,6 +1173,45 @@
       "🛁",
       "bath"
      ]
+    ]
+   },
+   {
+    "q": "Why does Beth go to the bank?",
+    "ja": "ベスが ぎんこうに いったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "💵",
+     "cash",
+     "おかねを とりに"
+    ],
+    "distractors": [
+     [
+      "🍟",
+      "chips",
+      "ポテトを たべに"
+     ],
+     [
+      "🛁",
+      "a bath",
+      "おふろに はいりに"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -671,6 +1242,7 @@
   "questions": [
    {
     "q": "What did Chuck sit in?",
+    "ja": "チャックは なにに すわった？",
     "type": "literal",
     "answer": [
      "🚰",
@@ -685,6 +1257,44 @@
       "🍽️",
       "dish"
      ]
+    ]
+   },
+   {
+    "q": "What color is Chuck?",
+    "ja": "チャックは なにいろ？",
+    "type": "infer",
+    "answer": [
+     "🎀",
+     "pink",
+     "ピンク"
+    ],
+    "distractors": [
+     [
+      "⚫",
+      "black",
+      "くろ"
+     ],
+     [
+      "🔴",
+      "red",
+      "あか"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -721,6 +1331,7 @@
   "questions": [
    {
     "q": "What did they set up?",
+    "ja": "ふたりは なにを たてた？",
     "type": "literal",
     "answer": [
      "⛺",
@@ -735,6 +1346,46 @@
       "🚌",
       "bus"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "Do they like camp?",
+    "ja": "ふたりは キャンプを どう おもった？",
+    "type": "feeling",
+    "answer": [
+     "😄",
+     "fun",
+     "たのしい"
+    ],
+    "distractors": [
+     [
+      "😢",
+      "sad",
+      "かなしい"
+     ],
+     [
+      "😠",
+      "mad",
+      "いやだ"
+     ]
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -771,6 +1422,7 @@
   "questions": [
    {
     "q": "What did the hen sit on?",
+    "ja": "にわとりは どこに すわった？",
     "type": "literal",
     "answer": [
      "🪺",
@@ -785,6 +1437,70 @@
       "🛏️",
       "bed"
      ]
+    ]
+   },
+   {
+    "q": "Who is with the hen?",
+    "ja": "にわとりと いっしょに いるのは？",
+    "type": "infer",
+    "answer": [
+     "🧒",
+     "Ken",
+     "ケン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグ"
+     ],
+     [
+      "🐶",
+      "dog",
+      "いぬ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Why does the hen sit on the nest?",
+    "ja": "にわとりが すに いるのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "😌",
+     "to rest",
+     "やすむため"
+    ],
+    "distractors": [
+     [
+      "🏃",
+      "to run",
+      "はしるため"
+     ],
+     [
+      "🎤",
+      "to sing",
+      "うたうため"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -803,8 +1519,8 @@
   ],
   "pages": [
    {
-    "text": "Meg has a desk.",
-    "pic": "👧🪑"
+    "text": "Meg sat at the desk.",
+    "pic": "👧"
    },
    {
     "text": "Meg has some milk.",
@@ -812,16 +1528,17 @@
    },
    {
     "text": "Meg and Josh munch.",
-    "pic": "👧🧒🍱"
+    "pic": "👧👦😋"
    },
    {
     "text": "It is the best lunch!",
-    "pic": "🍱🏅"
+    "pic": "🍱"
    }
   ],
   "questions": [
    {
-    "q": "What has Meg?",
+    "q": "What does Meg have?",
+    "ja": "メグが もっているのは？",
     "type": "literal",
     "answer": [
      "🥛",
@@ -836,6 +1553,44 @@
       "🐔",
       "hen"
      ]
+    ]
+   },
+   {
+    "q": "Who has lunch?",
+    "ja": "おひるを たべたのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧👦",
+     "Meg and Josh",
+     "メグと ジョシュ"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグだけ"
+     ],
+     [
+      "👦",
+      "Josh",
+      "ジョシュだけ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -875,6 +1630,7 @@
   "questions": [
    {
     "q": "What can Dan do?",
+    "ja": "ダンが できることは？",
     "type": "literal",
     "answer": [
      "🏊",
@@ -889,6 +1645,46 @@
       "😴",
       "nap"
      ]
+    ]
+   },
+   {
+    "q": "Why did Dan get a snack?",
+    "ja": "ダンが おやつを たべたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🏊",
+     "he swam a lot",
+     "たくさん およいだから"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "he had a nap",
+      "ねていたから"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -925,6 +1721,7 @@
   "questions": [
    {
     "q": "What can Ken do?",
+    "ja": "ケンが できることは？",
     "type": "literal",
     "answer": [
      "🪢",
@@ -939,6 +1736,46 @@
       "🏊",
       "swim"
      ]
+    ]
+   },
+   {
+    "q": "Who can skip and spin?",
+    "ja": "りょうほう できるのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧",
+     "Meg",
+     "メグ"
+    ],
+    "distractors": [
+     [
+      "🧒",
+      "Ken",
+      "ケン"
+     ],
+     [
+      "🚫",
+      "no one",
+      "だれも いない"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「たのしい」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -974,6 +1811,7 @@
   "questions": [
    {
     "q": "What did Tom get?",
+    "ja": "トムは なにを もってきた？",
     "type": "literal",
     "answer": [
      "🧹",
@@ -988,6 +1826,46 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Why did Tom get a mop?",
+    "ja": "トムが モップを とったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🥛",
+     "a spill",
+     "ミルクが こぼれたから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ],
+     [
+      "🐶",
+      "a dog",
+      "いぬが きたから"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1013,20 +1891,21 @@
    },
    {
     "text": "The cat was glad.",
-    "pic": "🐈‍⬛😊"
+    "pic": "😺"
    },
    {
     "text": "It can flip and flop.",
     "pic": "🐈‍⬛🤸"
    },
    {
-    "text": "Then it can slip.",
-    "pic": "🐈‍⬛"
+    "text": "Slip! It fell off the block.",
+    "pic": "🐈‍⬛💥"
    }
   ],
   "questions": [
    {
     "q": "What sat on a block?",
+    "ja": "ブロックに すわったのは？",
     "type": "literal",
     "answer": [
      "🐈‍⬛",
@@ -1041,6 +1920,47 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What did the cat fall off?",
+    "ja": "ねこは なにから おちた？",
+    "type": "infer",
+    "answer": [
+     "🧱",
+     "block",
+     "ブロック"
+    ],
+    "distractors": [
+     [
+      "🛏️",
+      "bed",
+      "ベッド"
+     ],
+     [
+      "🌳",
+      "tree",
+      "き"
+     ]
+    ],
+    "pages": [
+     1,
+     4
     ]
    }
   ]
@@ -1077,6 +1997,7 @@
   "questions": [
    {
     "q": "What did Bob get?",
+    "ja": "ボブは なにを てに いれた？",
     "type": "literal",
     "answer": [
      "🍑",
@@ -1091,6 +2012,46 @@
       "🛷",
       "sled"
      ]
+    ]
+   },
+   {
+    "q": "Why is Bob glad?",
+    "ja": "ボブが うれしいのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "🍑🥛",
+     "plum and milk",
+     "ももと ミルクが あるから"
+    ],
+    "distractors": [
+     [
+      "🎁",
+      "a gift",
+      "プレゼントが あるから"
+     ],
+     [
+      "🏆",
+      "a win",
+      "かったから"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -1127,6 +2088,7 @@
   "questions": [
    {
     "q": "Who sat on the rock?",
+    "ja": "いわに すわったのは？",
     "type": "literal",
     "answer": [
      "🐌",
@@ -1141,6 +2103,44 @@
       "🐔",
       "hen"
      ]
+    ]
+   },
+   {
+    "q": "What can the slug not do?",
+    "ja": "ナメクジが できないことは？",
+    "type": "infer",
+    "answer": [
+     "👏",
+     "clap",
+     "てを たたく"
+    ],
+    "distractors": [
+     [
+      "🍌",
+      "slip",
+      "すべる"
+     ],
+     [
+      "🪨",
+      "sit",
+      "すわる"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「きもち」が わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1180,6 +2180,7 @@
   "questions": [
    {
     "q": "What sat on the rock?",
+    "ja": "いわに すわったのは？",
     "type": "literal",
     "answer": [
      "🐸",
@@ -1194,6 +2195,47 @@
       "🐔",
       "hen"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "Are the frog and crab friends?",
+    "ja": "かえると かには どうなった？",
+    "type": "feeling",
+    "answer": [
+     "😄",
+     "they had fun",
+     "いっしょに あそんだ"
+    ],
+    "distractors": [
+     [
+      "😠",
+      "they were mad",
+      "けんかした"
+     ],
+     [
+      "😴",
+      "they had a nap",
+      "ねた"
+     ]
+    ],
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -1229,7 +2271,8 @@
   ],
   "questions": [
    {
-    "q": "What has Tom?",
+    "q": "What does Tom have?",
+    "ja": "トムが もっているのは？",
     "type": "literal",
     "answer": [
      "🚚",
@@ -1244,6 +2287,44 @@
       "🚐",
       "van"
      ]
+    ]
+   },
+   {
+    "q": "What does the truck bring?",
+    "ja": "トラックが はこんだ ものは？",
+    "type": "infer",
+    "answer": [
+     "🧳",
+     "a trunk",
+     "トランク"
+    ],
+    "distractors": [
+     [
+      "🐟",
+      "fish",
+      "さかな"
+     ],
+     [
+      "🌳",
+      "a tree",
+      "き"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1280,6 +2361,7 @@
   "questions": [
    {
     "q": "What can Meg do?",
+    "ja": "メグが できることは？",
     "type": "literal",
     "answer": [
      "🥁",
@@ -1294,6 +2376,44 @@
       "🏃",
       "run"
      ]
+    ]
+   },
+   {
+    "q": "Who had the drum first?",
+    "ja": "たいこは だれから もらった？",
+    "type": "infer",
+    "answer": [
+     "🧒",
+     "Dan",
+     "ダン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグ"
+     ],
+     [
+      "👦",
+      "Sam",
+      "サム"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「たいこを くれた ひと」が わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1330,6 +2450,7 @@
   "questions": [
    {
     "q": "What did Dan get?",
+    "ja": "ダンは なにを てに いれた？",
     "type": "literal",
     "answer": [
      "🧵",
@@ -1344,6 +2465,47 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What does Dan do with the string?",
+    "ja": "ダンは ひもで なにを した？",
+    "type": "cause",
+    "answer": [
+     "🎸",
+     "strum",
+     "かきならした"
+    ],
+    "distractors": [
+     [
+      "🎣",
+      "fish",
+      "つりを した"
+     ],
+     [
+      "🎁",
+      "a gift",
+      "プレゼントに した"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -1379,6 +2541,7 @@
   "questions": [
    {
     "q": "What is Tom doing?",
+    "ja": "トムは なにを している？",
     "type": "literal",
     "answer": [
      "🤸",
@@ -1393,6 +2556,47 @@
       "🏊",
       "swim"
      ]
+    ]
+   },
+   {
+    "q": "Why is Tom wet?",
+    "ja": "トムが ぬれたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "💦",
+     "he splashed",
+     "みずを バシャバシャ したから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ],
+     [
+      "🥛",
+      "milk",
+      "ミルクを こぼしたから"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1428,6 +2632,7 @@
   "questions": [
    {
     "q": "What did Meg get?",
+    "ja": "メグは なにを とった？",
     "type": "literal",
     "answer": [
      "🦐",
@@ -1442,6 +2647,48 @@
       "🐸",
       "frog"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What is for lunch?",
+    "ja": "おひるごはんは なに？",
+    "type": "infer",
+    "answer": [
+     "🦐",
+     "shrimp",
+     "えび"
+    ],
+    "distractors": [
+     [
+      "🍟",
+      "chips",
+      "ポテト"
+     ],
+     [
+      "🥚",
+      "egg",
+      "たまご"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
     ]
    }
   ]
@@ -1478,6 +2725,7 @@
   "questions": [
    {
     "q": "Where did they rest?",
+    "ja": "どこで やすんだ？",
     "type": "literal",
     "answer": [
      "⛺",
@@ -1492,6 +2740,46 @@
       "🚌",
       "bus"
      ]
+    ]
+   },
+   {
+    "q": "When did they see the red sunset?",
+    "ja": "あかい そらを みたのは いつごろ？",
+    "type": "infer",
+    "answer": [
+     "🌇",
+     "end of the day",
+     "ゆうがた"
+    ],
+    "distractors": [
+     [
+      "🌅",
+      "morning",
+      "あさ"
+     ],
+     [
+      "🏫",
+      "at school",
+      "がっこうの じかん"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -1531,6 +2819,7 @@
   "questions": [
    {
     "q": "What did Meg get?",
+    "ja": "メグは なにを つかまえた？",
     "type": "literal",
     "answer": [
      "🐟",
@@ -1545,6 +2834,45 @@
       "🦀",
       "crab"
      ]
+    ]
+   },
+   {
+    "q": "Why did Meg yell?",
+    "ja": "メグが さけんだのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🐟💦",
+     "it kicked",
+     "ナマズが あばれたから"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "sleepy",
+      "ねむかったから"
+     ],
+     [
+      "🏆",
+      "a win",
+      "ゆうしょう したから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     5
     ]
    }
   ]
@@ -1580,6 +2908,7 @@
   "questions": [
    {
     "q": "What did Ken fill?",
+    "ja": "ケンは なにに つめた？",
     "type": "literal",
     "answer": [
      "🎒",
@@ -1594,6 +2923,47 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Why was Dan glad?",
+    "ja": "ダンが うれしかったのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "🎒",
+     "he got the backpack",
+     "リュックを もらったから"
+    ],
+    "distractors": [
+     [
+      "🌞",
+      "sun",
+      "はれたから"
+     ],
+     [
+      "🐶",
+      "a dog",
+      "いぬが きたから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -1628,6 +2998,7 @@
   "questions": [
    {
     "q": "Where did the bee sit?",
+    "ja": "はちは どこに すわった？",
     "type": "literal",
     "answer": [
      "🌳",
@@ -1642,6 +3013,47 @@
       "🪵",
       "log"
      ]
+    ]
+   },
+   {
+    "q": "What did the seed grow into?",
+    "ja": "たねは なにに なった？",
+    "type": "infer",
+    "answer": [
+     "🌳",
+     "a tree",
+     "き"
+    ],
+    "distractors": [
+     [
+      "🐝",
+      "a bee",
+      "はち"
+     ],
+     [
+      "🐟",
+      "a fish",
+      "さかな"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -1676,6 +3088,7 @@
   "questions": [
    {
     "q": "Where is Sam?",
+    "ja": "サムは どこに いる？",
     "type": "literal",
     "answer": [
      "🦒",
@@ -1690,6 +3103,44 @@
       "🚌",
       "bus"
      ]
+    ]
+   },
+   {
+    "q": "When is Sam at the zoo at the end?",
+    "ja": "さいごは いつごろ？",
+    "type": "infer",
+    "answer": [
+     "🌙",
+     "night",
+     "よる"
+    ],
+    "distractors": [
+     [
+      "🌅",
+      "morning",
+      "あさ"
+     ],
+     [
+      "🕛",
+      "lunch time",
+      "おひる"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1706,24 +3157,25 @@
   "pages": [
    {
     "text": "Meg got some food.",
-    "pic": "👧🍱"
+    "pic": "👧🍲"
    },
    {
     "text": "She got a spoon.",
     "pic": "👧🥄"
    },
    {
-    "text": "The food was cool.",
-    "pic": "🍱😎"
+    "text": "The food was too hot.",
+    "pic": "🍲🔥"
    },
    {
-    "text": "Meg and Tom feed the sheep.",
-    "pic": "👧🧒🐑"
+    "text": "Soon it was cool. Yum!",
+    "pic": "👧😋"
    }
   ],
   "questions": [
    {
     "q": "What did Meg get?",
+    "ja": "メグは なにを もってきた？",
     "type": "literal",
     "answer": [
      "🥄",
@@ -1738,6 +3190,47 @@
       "🍴",
       "fork"
      ]
+    ]
+   },
+   {
+    "q": "Why did Meg wait?",
+    "ja": "メグが すぐに たべなかったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🔥",
+     "too hot",
+     "あつすぎたから"
+    ],
+    "distractors": [
+     [
+      "🧂",
+      "not good",
+      "おいしくないから"
+     ],
+     [
+      "🥄",
+      "no spoon",
+      "スプーンが ないから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -1772,6 +3265,7 @@
   "questions": [
    {
     "q": "What sat in the rain?",
+    "ja": "あめの なかに いたのは？",
     "type": "literal",
     "answer": [
      "🚂",
@@ -1786,6 +3280,45 @@
       "🚐",
       "van"
      ]
+    ]
+   },
+   {
+    "q": "Why did Sam and Meg run?",
+    "ja": "ふたりが はしったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🚂",
+     "it can not wait",
+     "でんしゃが まってくれないから"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "a dog",
+      "いぬが きたから"
+     ],
+     [
+      "🎁",
+      "a gift",
+      "プレゼントが あるから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1820,6 +3353,7 @@
   "questions": [
    {
     "q": "What got on the boat?",
+    "ja": "ふねに のったのは？",
     "type": "literal",
     "answer": [
      "🐐",
@@ -1834,6 +3368,44 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Is the goat cold?",
+    "ja": "やぎが きていた ものは？",
+    "type": "infer",
+    "answer": [
+     "🧥",
+     "a coat",
+     "コート"
+    ],
+    "distractors": [
+     [
+      "🎩",
+      "a hat",
+      "ぼうし"
+     ],
+     [
+      "🧦",
+      "socks",
+      "くつした"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「きもち」が わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -1868,6 +3440,7 @@
   "questions": [
    {
     "q": "What sat on the road?",
+    "ja": "みちに いたのは？",
     "type": "literal",
     "answer": [
      "🐌",
@@ -1882,6 +3455,45 @@
       "🐜",
       "ant"
      ]
+    ]
+   },
+   {
+    "q": "Why is the snail glad?",
+    "ja": "かたつむりが うれしいのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "🌧️",
+     "rain",
+     "あめが すきだから"
+    ],
+    "distractors": [
+     [
+      "🏃",
+      "it can run",
+      "はしれるから"
+     ],
+     [
+      "🌞",
+      "sun",
+      "はれたから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -1917,6 +3529,7 @@
   "questions": [
    {
     "q": "What does Dan have?",
+    "ja": "ダンが もっているのは？",
     "type": "literal",
     "answer": [
      "💡",
@@ -1931,6 +3544,45 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why does Dan have a light?",
+    "ja": "ダンが あかりを もっているのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🌃",
+     "it is night",
+     "よるだから"
+    ],
+    "distractors": [
+     [
+      "🎂",
+      "a party",
+      "たんじょうびだから"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「あかりの ようす」が わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -1966,6 +3618,7 @@
   "questions": [
    {
     "q": "What sat down?",
+    "ja": "すわりこんだのは？",
     "type": "literal",
     "answer": [
      "🐄",
@@ -1980,6 +3633,46 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Why did the clown run to the cow?",
+    "ja": "ピエロが うしの ところへ いったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🤝",
+     "to help",
+     "たすけるため"
+    ],
+    "distractors": [
+     [
+      "🥛",
+      "to get milk",
+      "ミルクを もらうため"
+     ],
+     [
+      "🎉",
+      "to play",
+      "あそぶため"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2015,6 +3708,7 @@
   "questions": [
    {
     "q": "What fell in the oil?",
+    "ja": "あぶらに おちたのは？",
     "type": "literal",
     "answer": [
      "🪙",
@@ -2029,6 +3723,46 @@
       "🧢",
       "cap"
      ]
+    ]
+   },
+   {
+    "q": "Who gets the coin?",
+    "ja": "コインを とるのは だれ？",
+    "type": "infer",
+    "answer": [
+     "🧒",
+     "Dan",
+     "ダン"
+    ],
+    "distractors": [
+     [
+      "👦",
+      "Tom",
+      "トム"
+     ],
+     [
+      "🤡",
+      "clown",
+      "ピエロ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -2064,6 +3798,7 @@
   "questions": [
    {
     "q": "Where did they go?",
+    "ja": "ふたりは どこへ いった？",
     "type": "literal",
     "answer": [
      "🏞️",
@@ -2078,6 +3813,45 @@
       "🚌",
       "bus"
      ]
+    ]
+   },
+   {
+    "q": "Why can they see a star?",
+    "ja": "ほしが みえるのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🌑",
+     "it is dark",
+     "くらいから"
+    ],
+    "distractors": [
+     [
+      "🏔️",
+      "on a hill",
+      "やまの うえだから"
+     ],
+     [
+      "🌞",
+      "it is sunny",
+      "はれだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ほしまでの とおさ」が わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2098,21 +3872,22 @@
     "pic": "👧🚜"
    },
    {
-    "text": "She took a look at the barn.",
-    "pic": "👧🏚️"
+    "text": "A cow looked at the corn.",
+    "pic": "🐄🌽"
    },
    {
-    "text": "The corn is good.",
-    "pic": "🌽"
+    "text": "Meg took some corn to the cow.",
+    "pic": "👧🌽"
    },
    {
-    "text": "Meg has a good book.",
-    "pic": "👧📖"
+    "text": "The corn was good!",
+    "pic": "🐄😋"
    }
   ],
   "questions": [
    {
     "q": "Where is Meg?",
+    "ja": "メグは どこに いる？",
     "type": "literal",
     "answer": [
      "🚜",
@@ -2127,6 +3902,46 @@
       "⛺",
       "tent"
      ]
+    ]
+   },
+   {
+    "q": "How did the cow get the corn?",
+    "ja": "うしは どうやって コーンを たべた？",
+    "type": "infer",
+    "answer": [
+     "👧",
+     "Meg took it",
+     "メグが もってきた"
+    ],
+    "distractors": [
+     [
+      "🐄",
+      "it ran",
+      "じぶんで とりに いった"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめで おちてきた"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -2151,17 +3966,18 @@
     "pic": "🌧️"
    },
    {
-    "text": "Sam and Meg sort the corn.",
-    "pic": "👦👧🌽"
+    "text": "Sam and Meg run to the barn.",
+    "pic": "👦👧🏃"
    },
    {
     "text": "It is a short storm.",
-    "pic": "⛈️"
+    "pic": "🌤️"
    }
   ],
   "questions": [
    {
     "q": "What is hard?",
+    "ja": "つよく ふっているのは？",
     "type": "literal",
     "answer": [
      "🌧️",
@@ -2176,6 +3992,46 @@
       "🌙",
       "moon"
      ]
+    ]
+   },
+   {
+    "q": "Why did they run to the barn?",
+    "ja": "なやへ はしったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "⛈️",
+     "the storm",
+     "あらしだから"
+    ],
+    "distractors": [
+     [
+      "🐄",
+      "the cow",
+      "うしが いるから"
+     ],
+     [
+      "😴",
+      "a nap",
+      "ねむいから"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「すぐに おわった」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2211,7 +4067,8 @@
   ],
   "questions": [
    {
-    "q": "What has her sister?",
+    "q": "What does her sister have?",
+    "ja": "おねえさんが もっているのは？",
     "type": "literal",
     "answer": [
      "✉️",
@@ -2226,6 +4083,73 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Who sent the letter?",
+    "ja": "てがみを かいたのは だれ？",
+    "type": "infer",
+    "answer": [
+     "🧒",
+     "Dan",
+     "ダン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグ"
+     ],
+     [
+      "👩",
+      "her sister",
+      "おねえさん"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Why is her sister glad?",
+    "ja": "おねえさんが うれしいのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "✉️",
+     "a letter",
+     "てがみが きたから"
+    ],
+    "distractors": [
+     [
+      "🍰",
+      "a cake",
+      "ケーキが あるから"
+     ],
+     [
+      "🌞",
+      "sun",
+      "はれたから"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -2262,6 +4186,7 @@
   "questions": [
    {
     "q": "Where did Dan sit?",
+    "ja": "ダンは どこに すわった？",
     "type": "literal",
     "answer": [
      "🪑",
@@ -2276,6 +4201,46 @@
       "🪵",
       "log"
      ]
+    ]
+   },
+   {
+    "q": "Where is the bee?",
+    "ja": "はちは どこに いる？",
+    "type": "infer",
+    "answer": [
+     "👂",
+     "near his ear",
+     "みみの ちかく"
+    ],
+    "distractors": [
+     [
+      "🌳",
+      "in a tree",
+      "きの うえ"
+     ],
+     [
+      "🏠",
+      "in the house",
+      "いえの なか"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -2312,6 +4277,7 @@
   "questions": [
    {
     "q": "What got hurt?",
+    "ja": "けがを したのは？",
     "type": "literal",
     "answer": [
      "🐱",
@@ -2326,6 +4292,45 @@
       "🐔",
       "hen"
      ]
+    ]
+   },
+   {
+    "q": "Why does Meg hug the cat?",
+    "ja": "メグが ねこを だっこしたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🤕",
+     "it got hurt",
+     "けがを したから"
+    ],
+    "distractors": [
+     [
+      "🎂",
+      "a party",
+      "たんじょうびだから"
+     ],
+     [
+      "😠",
+      "it was bad",
+      "いたずらしたから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2360,6 +4365,7 @@
   "questions": [
    {
     "q": "Who is happy?",
+    "ja": "うれしいのは だれ？",
     "type": "literal",
     "answer": [
      "🐰",
@@ -2374,6 +4380,44 @@
       "🐔",
       "hen"
      ]
+    ]
+   },
+   {
+    "q": "What is the bunny like?",
+    "ja": "どんな うさぎ？",
+    "type": "infer",
+    "answer": [
+     "😄",
+     "not shy",
+     "はずかしがらない"
+    ],
+    "distractors": [
+     [
+      "😳",
+      "shy",
+      "はずかしがりや"
+     ],
+     [
+      "😠",
+      "mad",
+      "おこりんぼう"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「てんき」が わかる ぶんは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     2
     ]
    }
   ]
@@ -2390,24 +4434,25 @@
   "pages": [
    {
     "text": "Look at the sky.",
-    "pic": "👀🌌"
+    "pic": "🌌"
    },
    {
-    "text": "A jet can fly in the sky.",
-    "pic": "✈️"
-   },
-   {
-    "text": "It is not rainy.",
+    "text": "It is sunny.",
     "pic": "☀️"
    },
    {
-    "text": "The sky is red.",
-    "pic": "🌇"
+    "text": "A jet can fly up high.",
+    "pic": "✈️"
+   },
+   {
+    "text": "At night the sky is dark.",
+    "pic": "🌃"
    }
   ],
   "questions": [
    {
     "q": "What can fly?",
+    "ja": "そらを とべるのは？",
     "type": "literal",
     "answer": [
      "✈️",
@@ -2422,6 +4467,44 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "When is the sky dark?",
+    "ja": "そらが くらいのは いつ？",
+    "type": "infer",
+    "answer": [
+     "🌃",
+     "at night",
+     "よる"
+    ],
+    "distractors": [
+     [
+      "🕛",
+      "at lunch",
+      "おひる"
+     ],
+     [
+      "🌅",
+      "morning",
+      "あさ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2456,6 +4539,7 @@
   "questions": [
    {
     "q": "Who is silly?",
+    "ja": "ふざけんぼうは だれ？",
     "type": "literal",
     "answer": [
      "🐶",
@@ -2470,6 +4554,47 @@
       "🐔",
       "hen"
      ]
+    ]
+   },
+   {
+    "q": "Why does Meg try to dry the puppy?",
+    "ja": "メグが こいぬを ふくのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🟤",
+     "it is muddy",
+     "どろだらけだから"
+    ],
+    "distractors": [
+     [
+      "🎀",
+      "to look good",
+      "おしゃれのため"
+     ],
+     [
+      "🥶",
+      "snow",
+      "ゆきが ふったから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -2507,6 +4632,7 @@
   "questions": [
    {
     "q": "What did the hen get?",
+    "ja": "にわとりは なにを もらった？",
     "type": "literal",
     "answer": [
      "🎩",
@@ -2521,6 +4647,47 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Why did Ken get the hen?",
+    "ja": "ケンが にわとりを つかまえられたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🏃",
+     "it ran to Ken",
+     "ケンの ほうへ はしってきた"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "it had a nap",
+      "ねていた"
+     ],
+     [
+      "🎩",
+      "the hat",
+      "ぼうしが あつかった"
+     ]
+    ],
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -2558,6 +4725,7 @@
   "questions": [
    {
     "q": "What can Meg do?",
+    "ja": "メグが できることは？",
     "type": "literal",
     "answer": [
      "🏃",
@@ -2572,6 +4740,47 @@
       "🤗",
       "hug"
      ]
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ケンを おうえんする」 ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What are Meg and Ken doing?",
+    "ja": "ふたりは なにを している？",
+    "type": "infer",
+    "answer": [
+     "🏃",
+     "a race",
+     "かけっこ"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "a nap",
+      "ひるね"
+     ],
+     [
+      "🍳",
+      "lunch",
+      "ごはん"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3,
+     4
     ]
    }
   ]
@@ -2605,6 +4814,7 @@
   "questions": [
    {
     "q": "What got hot?",
+    "ja": "あつく なったのは なに？",
     "type": "literal",
     "answer": [
      "☀️",
@@ -2619,6 +4829,45 @@
       "🐀",
       "rat"
      ]
+    ]
+   },
+   {
+    "q": "Why did Ken get a cup?",
+    "ja": "ケンが コップを とったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🥵",
+     "it is hot",
+     "あついから"
+    ],
+    "distractors": [
+     [
+      "🥶",
+      "it is cold",
+      "さむいから"
+     ],
+     [
+      "😴",
+      "bed",
+      "ねむいから"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -2656,6 +4905,7 @@
   "questions": [
    {
     "q": "Where did the bug fall?",
+    "ja": "むしは どこに おちた？",
     "type": "literal",
     "answer": [
      "🟤",
@@ -2670,6 +4920,46 @@
       "🛏️",
       "bed"
      ]
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Is Bob kind to the bug?",
+    "ja": "ボブは むしに どうした？",
+    "type": "feeling",
+    "answer": [
+     "👋",
+     "let it go",
+     "にがして あげた"
+    ],
+    "distractors": [
+     [
+      "🏠",
+      "kept it",
+      "つれて かえった"
+     ],
+     [
+      "🚫",
+      "ran off",
+      "にげだした"
+     ]
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2707,6 +4997,7 @@
   "questions": [
    {
     "q": "What is in the bag?",
+    "ja": "かばんの なかに あるのは？",
     "type": "literal",
     "answer": [
      "🦆",
@@ -2721,6 +5012,46 @@
       "🚌",
       "bus"
      ]
+    ]
+   },
+   {
+    "q": "How many things are in the bag?",
+    "ja": "かばんに いくつ はいっていた？",
+    "type": "infer",
+    "answer": [
+     "3️⃣",
+     "three",
+     "3つ"
+    ],
+    "distractors": [
+     [
+      "2️⃣",
+      "two",
+      "2つ"
+     ],
+     [
+      "5️⃣",
+      "five",
+      "5つ"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2759,6 +5090,7 @@
   "questions": [
    {
     "q": "Where is Bill?",
+    "ja": "ビルは どこに いる？",
     "type": "literal",
     "answer": [
      "🛏️",
@@ -2773,6 +5105,72 @@
       "🪨",
       "rock"
      ]
+    ]
+   },
+   {
+    "q": "How is Bill at the end?",
+    "ja": "ビルの きもちは？",
+    "type": "feeling",
+    "answer": [
+     "🙂",
+     "not sad",
+     "かなしくない"
+    ],
+    "distractors": [
+     [
+      "😢",
+      "sad",
+      "かなしい"
+     ],
+     [
+      "😠",
+      "mad",
+      "おこっている"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Why is Bill in bed?",
+    "ja": "ビルが ベッドに いるのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🤒",
+     "sick",
+     "びょうきだから"
+    ],
+    "distractors": [
+     [
+      "🌙",
+      "night",
+      "よるだから"
+     ],
+     [
+      "🥱",
+      "up late",
+      "ねぼうしたから"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -2812,6 +5210,7 @@
   "questions": [
    {
     "q": "Where did the fox sit?",
+    "ja": "きつねは どこに すわった？",
     "type": "literal",
     "answer": [
      "📦",
@@ -2826,6 +5225,45 @@
       "🛏️",
       "bed"
      ]
+    ]
+   },
+   {
+    "q": "Why did the fox run?",
+    "ja": "きつねが にげたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🧑",
+     "Jack",
+     "ジャックが きたから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめが ふったから"
+     ],
+     [
+      "🐶",
+      "a dog",
+      "いぬが きたから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「つかまえられない」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2866,6 +5304,7 @@
   "questions": [
    {
     "q": "What is Zip?",
+    "ja": "ジップは なに？",
     "type": "literal",
     "answer": [
      "🐛",
@@ -2880,6 +5319,44 @@
       "🦊",
       "fox"
      ]
+    ]
+   },
+   {
+    "q": "What can Zip do?",
+    "ja": "ジップが できることは どれ？",
+    "type": "infer",
+    "answer": [
+     "🐝",
+     "buzz",
+     "ブンブン いう"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "swim",
+      "およぐ"
+     ],
+     [
+      "🎤",
+      "sing",
+      "うたう"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -2919,6 +5396,7 @@
   "questions": [
    {
     "q": "What did they sit in?",
+    "ja": "ふたりは なにに のった？",
     "type": "literal",
     "answer": [
      "🚐",
@@ -2933,6 +5411,45 @@
       "📦",
       "box"
      ]
+    ]
+   },
+   {
+    "q": "How do they feel?",
+    "ja": "ふたりは どんな きもち？",
+    "type": "infer",
+    "answer": [
+     "😄",
+     "glad",
+     "わくわく している"
+    ],
+    "distractors": [
+     [
+      "😢",
+      "sad",
+      "かなしい"
+     ],
+     [
+      "😴",
+      "sleepy",
+      "ねむい"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -2966,6 +5483,7 @@
   "questions": [
    {
     "q": "Who has pigs?",
+    "ja": "ぶたを かっているのは？",
     "type": "literal",
     "answer": [
      "🧒",
@@ -2980,6 +5498,44 @@
       "🧑",
       "Bob"
      ]
+    ]
+   },
+   {
+    "q": "Who has a farm bird?",
+    "ja": "とりを かっているのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧",
+     "Meg",
+     "メグ"
+    ],
+    "distractors": [
+     [
+      "🧒",
+      "Ken",
+      "ケン"
+     ],
+     [
+      "🧑",
+      "Bob",
+      "ボブ"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ぼくは どうぶつが すき」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -3013,6 +5569,7 @@
   "questions": [
    {
     "q": "Where are the bugs?",
+    "ja": "むしは どこに いる？",
     "type": "literal",
     "answer": [
      "🟤",
@@ -3027,6 +5584,58 @@
       "👜",
       "bag"
      ]
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ほっている」と わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What do the bugs do in the mud?",
+    "ja": "むしは どろの なかで なにを する？",
+    "type": "infer",
+    "answer": [
+     "🐇",
+     "hop and dig",
+     "はねたり ほったり"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "nap",
+      "ねる"
+     ],
+     [
+      "🍽️",
+      "eat",
+      "たべる"
+     ]
+    ],
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -3058,6 +5667,7 @@
   "questions": [
    {
     "q": "What does Pam like?",
+    "ja": "パムが すきなのは？",
     "type": "literal",
     "answer": [
      "🍓",
@@ -3072,6 +5682,47 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why does Tim hug Pam?",
+    "ja": "ティムが パムを ハグしたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🫙",
+     "the jam",
+     "ジャムを くれたから"
+    ],
+    "distractors": [
+     [
+      "🤕",
+      "hurt",
+      "けがを したから"
+     ],
+     [
+      "👋",
+      "bye",
+      "おわかれだから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -3105,6 +5756,7 @@
   "questions": [
    {
     "q": "What can Sam bake?",
+    "ja": "サムは なにを やく？",
     "type": "literal",
     "answer": [
      "🍰",
@@ -3119,6 +5771,44 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Who made the cake?",
+    "ja": "ケーキを つくったのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👦",
+     "Sam",
+     "サム"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグ"
+     ],
+     [
+      "🧔",
+      "Dad",
+      "おとうさん"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「おおきさ」が わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -3152,6 +5842,7 @@
   "questions": [
    {
     "q": "Where is the snake?",
+    "ja": "へびは どこに いる？",
     "type": "literal",
     "answer": [
      "🏞️",
@@ -3166,6 +5857,48 @@
       "🛏️",
       "cot"
      ]
+    ]
+   },
+   {
+    "q": "Why did Tom run?",
+    "ja": "トムが はしったのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "🐍",
+     "the snake",
+     "へびが いたから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ],
+     [
+      "🏆",
+      "a race",
+      "きょうそうだから"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -3203,6 +5936,7 @@
   "questions": [
    {
     "q": "What can Dan ride?",
+    "ja": "ダンが のれるのは？",
     "type": "literal",
     "answer": [
      "🚲",
@@ -3217,6 +5951,44 @@
       "🛏️",
       "cot"
      ]
+    ]
+   },
+   {
+    "q": "How many kids ride?",
+    "ja": "なんにんで じてんしゃに のる？",
+    "type": "infer",
+    "answer": [
+     "5️⃣",
+     "five",
+     "5にん"
+    ],
+    "distractors": [
+     [
+      "2️⃣",
+      "two",
+      "2にん"
+     ],
+     [
+      "3️⃣",
+      "three",
+      "3にん"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     5
     ]
    }
   ]
@@ -3251,6 +6023,7 @@
   "questions": [
    {
     "q": "What did Pete hide?",
+    "ja": "ピートが かくしたのは？",
     "type": "literal",
     "answer": [
      "📝",
@@ -3265,6 +6038,46 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Where is the note now?",
+    "ja": "メモは いま どこに ある？",
+    "type": "infer",
+    "answer": [
+     "🍦",
+     "in a cone",
+     "コーンの なか"
+    ],
+    "distractors": [
+     [
+      "🛏️",
+      "in bed",
+      "ベッドの なか"
+     ],
+     [
+      "🪨",
+      "by a stone",
+      "いしの そば"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -3299,6 +6112,7 @@
   "questions": [
    {
     "q": "Who is cute?",
+    "ja": "かわいいのは だれ？",
     "type": "literal",
     "answer": [
      "🫏",
@@ -3314,6 +6128,45 @@
       "hen"
      ]
     ]
+   },
+   {
+    "q": "How does the mule hum?",
+    "ja": "ラバは なにで きょくを ならす？",
+    "type": "infer",
+    "answer": [
+     "🧪",
+     "with a tube",
+     "くだで"
+    ],
+    "distractors": [
+     [
+      "🥁",
+      "with a drum",
+      "たいこで"
+     ],
+     [
+      "🎸",
+      "with a string",
+      "ひもで"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
+    ]
    }
   ]
  },
@@ -3327,39 +6180,82 @@
   ],
   "pages": [
    {
-    "text": "Tom can poke a hole in the cone.",
+    "text": "Tom has a cone and a hole in it.",
     "pic": "🧒🍦"
    },
    {
-    "text": "Meg got a joke.",
-    "pic": "👧😄"
-   },
-   {
-    "text": "Those kids vote and like the joke.",
-    "pic": "🧒🧒🙋"
+    "text": "The cone is his hat! What a joke!",
+    "pic": "🧒🎉"
    },
    {
     "text": "These kids like the joke.",
-    "pic": "😄"
+    "pic": "🧒👧😄"
+   },
+   {
+    "text": "Those kids like the joke too.",
+    "pic": "👦👧😆"
    }
   ],
   "questions": [
    {
-    "q": "Who got a joke?",
+    "q": "What is his hat?",
+    "ja": "トムの ぼうしは なに？",
     "type": "literal",
     "answer": [
-     "👧",
-     "Meg"
+     "🍦",
+     "cone"
     ],
     "distractors": [
      [
-      "🧒",
-      "Tom"
+      "🧢",
+      "cap"
      ],
      [
-      "🐶",
-      "dog"
+      "🥤",
+      "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why do the kids laugh?",
+    "ja": "みんなが わらったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🍦",
+     "the cone hat",
+     "コーンが ぼうしだから"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "a dog",
+      "いぬが きたから"
+     ],
+     [
+      "💧",
+      "he got wet",
+      "ぬれたから"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -3393,6 +6289,7 @@
   "questions": [
    {
     "q": "What can Meg do?",
+    "ja": "メグは なにを する？",
     "type": "literal",
     "answer": [
      "🎮",
@@ -3407,6 +6304,45 @@
       "🍽️",
       "eat"
      ]
+    ]
+   },
+   {
+    "q": "Who plays?",
+    "ja": "あそんだのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧🧒",
+     "Meg and Dan",
+     "メグと ダン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグだけ"
+     ],
+     [
+      "🧒",
+      "Dan",
+      "ダンだけ"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「どんな ひか」が わかる ぶんは？",
+    "type": "line",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -3440,6 +6376,7 @@
   "questions": [
    {
     "q": "What is gray?",
+    "ja": "はいいろの ものは？",
     "type": "literal",
     "answer": [
      "🏺",
@@ -3455,6 +6392,45 @@
       "pig"
      ]
     ]
+   },
+   {
+    "q": "What did Sam make from the clay?",
+    "ja": "ねんどで なにを つくった？",
+    "type": "infer",
+    "answer": [
+     "🍱",
+     "a tray",
+     "おぼん"
+    ],
+    "distractors": [
+     [
+      "🥤",
+      "a cup",
+      "コップ"
+     ],
+     [
+      "🐷",
+      "a pig",
+      "ぶた"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     3,
+     4
+    ],
+    "pages": [
+     1
+    ]
    }
   ]
  },
@@ -3468,7 +6444,7 @@
   ],
   "pages": [
    {
-    "text": "The hay is on the way.",
+    "text": "It is hay day at the farm.",
     "pic": "🌾🚜"
    },
    {
@@ -3481,12 +6457,13 @@
    },
    {
     "text": "We can stay and play.",
-    "pic": "👋🐷"
+    "pic": "🧒👧😄"
    }
   ],
   "questions": [
    {
     "q": "Who can stay in the hay?",
+    "ja": "ほしくさに いられるのは？",
     "type": "literal",
     "answer": [
      "🐷",
@@ -3501,6 +6478,44 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Who can play in the hay?",
+    "ja": "ほしくさで あそべるのは？",
+    "type": "infer",
+    "answer": [
+     "🐔",
+     "the hen",
+     "にわとり"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "the dog",
+      "いぬ"
+     ],
+     [
+      "🐱",
+      "the cat",
+      "ねこ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -3535,6 +6550,7 @@
   "questions": [
    {
     "q": "What do we eat?",
+    "ja": "なにを たべる？",
     "type": "literal",
     "answer": [
      "🍑",
@@ -3550,6 +6566,44 @@
       "cup"
      ]
     ]
+   },
+   {
+    "q": "Who eats meat?",
+    "ja": "おにくを たべるのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧",
+     "she",
+     "おんなのこ"
+    ],
+    "distractors": [
+     [
+      "👦",
+      "he",
+      "おとこのこ"
+     ],
+     [
+      "🐶",
+      "the dog",
+      "いぬ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ばしょ」が わかる ぶんは？",
+    "type": "line",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
+    ]
    }
   ]
  },
@@ -3564,24 +6618,25 @@
   "pages": [
    {
     "text": "I see the sea.",
-    "pic": "👀🌊"
+    "pic": "🌊"
    },
    {
     "text": "The seal can swim in the sea.",
     "pic": "🦭🌊"
    },
    {
-    "text": "The team can read by the sea.",
-    "pic": "📖🌊"
+    "text": "We can eat by the sea.",
+    "pic": "🧺🌊"
    },
    {
-    "text": "It is a dream.",
-    "pic": "💭"
+    "text": "It is a dream!",
+    "pic": "😊"
    }
   ],
   "questions": [
    {
     "q": "What can swim in the sea?",
+    "ja": "うみで およげるのは？",
     "type": "literal",
     "answer": [
      "🦭",
@@ -3596,6 +6651,46 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Do I like the sea?",
+    "ja": "うみを どう おもっている？",
+    "type": "feeling",
+    "answer": [
+     "😍",
+     "a dream",
+     "ゆめみたいに すてき"
+    ],
+    "distractors": [
+     [
+      "😠",
+      "bad",
+      "きらい"
+     ],
+     [
+      "😴",
+      "sleepy",
+      "たいくつ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -3616,20 +6711,21 @@
    },
    {
     "text": "The key can fit the gate.",
-    "pic": "🔑🚪"
+    "pic": "🔑🚧"
    },
    {
-    "text": "A donkey is in the valley.",
-    "pic": "🫏🏞️"
+    "text": "A donkey is by the gate.",
+    "pic": "🫏🚧"
    },
    {
-    "text": "The donkey can see the key.",
+    "text": "Now the donkey has the key!",
     "pic": "🫏🔑"
    }
   ],
   "questions": [
    {
     "q": "What does Meg have?",
+    "ja": "メグが もっているのは？",
     "type": "literal",
     "answer": [
      "🔑",
@@ -3644,6 +6740,46 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Can Meg open the gate now?",
+    "ja": "メグは いま もんを あけられる？",
+    "type": "infer",
+    "answer": [
+     "🫏",
+     "no, the donkey has the key",
+     "かぎを ろばに とられた"
+    ],
+    "distractors": [
+     [
+      "🔑",
+      "yes, she has the key",
+      "かぎを もっている"
+     ],
+     [
+      "🚪",
+      "no gate",
+      "もんが ない"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -3671,13 +6807,14 @@
     "pic": "🧒❄️"
    },
    {
-    "text": "No, I can not go in the snow.",
-    "pic": "🚫"
+    "text": "It is so cold! They go home.",
+    "pic": "🥶🏠"
    }
   ],
   "questions": [
    {
     "q": "What is cold?",
+    "ja": "つめたいのは なに？",
     "type": "literal",
     "answer": [
      "⛄",
@@ -3692,6 +6829,46 @@
       "🍰",
       "cake"
      ]
+    ]
+   },
+   {
+    "q": "Why do they go home?",
+    "ja": "おうちへ かえったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🥶",
+     "it is cold",
+     "さむいから"
+    ],
+    "distractors": [
+     [
+      "🌙",
+      "it is night",
+      "よるだから"
+     ],
+     [
+      "🍽️",
+      "lunch",
+      "ごはんだから"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -3720,13 +6897,14 @@
     "pic": "🧒🌈"
    },
    {
-    "text": "The kind child said hi.",
+    "text": "The child said hi to it.",
     "pic": "👋"
    }
   ],
   "questions": [
    {
     "q": "What is in the sky?",
+    "ja": "そらに あるのは？",
     "type": "literal",
     "answer": [
      "🌈",
@@ -3741,6 +6919,44 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Who said hi to the rainbow?",
+    "ja": "にじに 「ハイ」と いったのは？",
+    "type": "infer",
+    "answer": [
+     "🧒",
+     "the child",
+     "こども"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "the dog",
+      "いぬ"
+     ],
+     [
+      "👩",
+      "Mom",
+      "おかあさん"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「いろ」が わかる ぶんは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     2
     ]
    }
   ]
@@ -3775,6 +6991,7 @@
   "questions": [
    {
     "q": "What did Joe have?",
+    "ja": "ジョーが もっていたのは？",
     "type": "literal",
     "answer": [
      "🥧",
@@ -3789,6 +7006,48 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why did Joe cry?",
+    "ja": "ジョーが ないたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🔥",
+     "the pie was hot",
+     "パイが あつかったから"
+    ],
+    "distractors": [
+     [
+      "🥧",
+      "no pie",
+      "パイが ないから"
+     ],
+     [
+      "🤕",
+      "he fell",
+      "ころんだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -3823,6 +7082,7 @@
   "questions": [
    {
     "q": "What is blue?",
+    "ja": "あおいのは なに？",
     "type": "literal",
     "answer": [
      "🐦",
@@ -3837,6 +7097,44 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Who sees the bird?",
+    "ja": "とりを みたのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧",
+     "the girl",
+     "おんなのこ"
+    ],
+    "distractors": [
+     [
+      "👦",
+      "the boy",
+      "おとこのこ"
+     ],
+     [
+      "🐱",
+      "the cat",
+      "ねこ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -3871,6 +7169,7 @@
   "questions": [
    {
     "q": "What is new?",
+    "ja": "あたらしいのは なに？",
     "type": "literal",
     "answer": [
      "👕",
@@ -3886,6 +7185,44 @@
       "cup"
      ]
     ]
+   },
+   {
+    "q": "What does Meg have?",
+    "ja": "メグの あたらしい ものは？",
+    "type": "infer",
+    "answer": [
+     "👗",
+     "a skirt",
+     "スカート"
+    ],
+    "distractors": [
+     [
+      "👕",
+      "a shirt",
+      "シャツ"
+     ],
+     [
+      "🧢",
+      "a cap",
+      "ぼうし"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「シャツの いろ」が わかる ぶんは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     2
+    ]
    }
   ]
  },
@@ -3900,39 +7237,78 @@
   ],
   "pages": [
    {
-    "text": "We work in the world.",
-    "pic": "🌍"
+    "text": "The girl has word work.",
+    "pic": "👧📝"
    },
    {
-    "text": "A worm can work in the dirt.",
-    "pic": "🪱"
+    "text": "The first word is bird.",
+    "pic": "🥇🐦"
    },
    {
-    "text": "The first word is new.",
-    "pic": "📝"
+    "text": "The third word is worm.",
+    "pic": "🥉🪱"
    },
    {
-    "text": "The girl can read a word.",
-    "pic": "👧📖"
+    "text": "Her work is good!",
+    "pic": "👧👍"
    }
   ],
   "questions": [
    {
-    "q": "What can work in the dirt?",
+    "q": "What is the first word?",
+    "ja": "1ばんめの ことばは？",
     "type": "literal",
     "answer": [
-     "🪱",
-     "worm"
+     "🐦",
+     "bird"
     ],
     "distractors": [
      [
-      "🐷",
-      "pig"
+      "🪱",
+      "worm"
      ],
      [
-      "🐱",
-      "cat"
+      "🐷",
+      "pig"
      ]
+    ]
+   },
+   {
+    "q": "What is the third word?",
+    "ja": "3ばんめの ことばは？",
+    "type": "infer",
+    "answer": [
+     "🪱",
+     "worm",
+     "みみず"
+    ],
+    "distractors": [
+     [
+      "🐦",
+      "bird",
+      "とり"
+     ],
+     [
+      "👧",
+      "girl",
+      "おんなのこ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「じょうずに できた」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -3966,6 +7342,7 @@
   "questions": [
    {
     "q": "Where is the mouse?",
+    "ja": "ねずみは どこに いる？",
     "type": "literal",
     "answer": [
      "🏠",
@@ -3980,6 +7357,47 @@
       "🛏️",
       "cot"
      ]
+    ]
+   },
+   {
+    "q": "Where is the mouse at the end?",
+    "ja": "ねずみは さいごに どこに いる？",
+    "type": "infer",
+    "answer": [
+     "🌱",
+     "on the ground",
+     "じめんの うえ"
+    ],
+    "distractors": [
+     [
+      "🏠",
+      "in the house",
+      "いえの なか"
+     ],
+     [
+      "🌳",
+      "in a tree",
+      "きの うえ"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4014,6 +7432,7 @@
   "questions": [
    {
     "q": "What does the boy have?",
+    "ja": "おとこのこが もっているのは？",
     "type": "literal",
     "answer": [
      "🧸",
@@ -4028,6 +7447,44 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What can the boy do?",
+    "ja": "おとこのこが できることは？",
+    "type": "infer",
+    "answer": [
+     "✏️",
+     "draw",
+     "えを かく"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "swim",
+      "およぐ"
+     ],
+     [
+      "🍳",
+      "cook",
+      "りょうりする"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「きもち」が わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -4047,21 +7504,22 @@
     "pic": "🌅"
    },
    {
-    "text": "A hawk can crawl.",
+    "text": "A hawk sat on the lawn.",
     "pic": "🦅"
    },
    {
     "text": "Paul saw the hawk.",
-    "pic": "🧒🦅"
+    "pic": "👦🦅"
    },
    {
-    "text": "Paul can yawn.",
-    "pic": "🥱"
+    "text": "Then the hawk flew off.",
+    "pic": "🦅☁️"
    }
   ],
   "questions": [
    {
     "q": "Who saw the hawk?",
+    "ja": "タカを みたのは だれ？",
     "type": "literal",
     "answer": [
      "🧒",
@@ -4077,6 +7535,45 @@
       "dog"
      ]
     ]
+   },
+   {
+    "q": "When did Paul see the hawk?",
+    "ja": "ポールが タカを みたのは いつ？",
+    "type": "infer",
+    "answer": [
+     "🌅",
+     "at dawn",
+     "よあけ"
+    ],
+    "distractors": [
+     [
+      "🌃",
+      "at night",
+      "よる"
+     ],
+     [
+      "🕛",
+      "at lunch",
+      "おひる"
+     ]
+    ],
+    "pages": [
+     1,
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
+    ]
    }
   ]
  },
@@ -4090,25 +7587,26 @@
   ],
   "pages": [
    {
-    "text": "We have bread on the plate.",
-    "pic": "🍞"
+    "text": "Dad has bread on the plate.",
+    "pic": "🧔🍞"
    },
    {
     "text": "The weather is cold.",
-    "pic": "🌦️"
+    "pic": "🥶"
    },
    {
-    "text": "Dad is ready.",
-    "pic": "👨"
+    "text": "The bread is hot.",
+    "pic": "🍞♨️"
    },
    {
-    "text": "The bread is not heavy.",
-    "pic": "🍞"
+    "text": "Dad is ready to eat!",
+    "pic": "🧔😋"
    }
   ],
   "questions": [
    {
     "q": "What is on the plate?",
+    "ja": "おさらの うえに あるのは？",
     "type": "literal",
     "answer": [
      "🍞",
@@ -4123,6 +7621,45 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why is hot bread good now?",
+    "ja": "あつい パンが うれしいのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🥶",
+     "it is cold",
+     "さむい ひだから"
+    ],
+    "distractors": [
+     [
+      "🌞",
+      "it is hot",
+      "あつい ひだから"
+     ],
+     [
+      "🎂",
+      "a party",
+      "たんじょうびだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -4156,6 +7693,7 @@
   "questions": [
    {
     "q": "What is in the city?",
+    "ja": "まちに あるのは？",
     "type": "literal",
     "answer": [
      "🎪",
@@ -4171,6 +7709,44 @@
       "cot"
      ]
     ]
+   },
+   {
+    "q": "What can we do at the circus?",
+    "ja": "サーカスで できることは？",
+    "type": "infer",
+    "answer": [
+     "💃",
+     "dance",
+     "おどる"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "swim",
+      "およぐ"
+     ],
+     [
+      "😴",
+      "sleep",
+      "ねる"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「まちの おおきさ」が わかる ぶんは？",
+    "type": "line",
+    "line": 1,
+    "others": [
+     2,
+     3
+    ],
+    "pages": [
+     1
+    ]
    }
   ]
  },
@@ -4185,25 +7761,26 @@
   ],
   "pages": [
    {
-    "text": "A gem is in the cage.",
+    "text": "A huge gem is on the stage.",
     "pic": "💎"
    },
    {
-    "text": "The huge giraffe is at school.",
-    "pic": "🦒🏫"
-   },
-   {
     "text": "Chris can see the gem.",
-    "pic": "🧒💎"
+    "pic": "👦💎"
    },
    {
-    "text": "The chorus can sing at school.",
-    "pic": "🎶"
+    "text": "A giraffe is on the stage too.",
+    "pic": "🦒"
+   },
+   {
+    "text": "Now the giraffe has the gem on!",
+    "pic": "🦒💎"
    }
   ],
   "questions": [
    {
-    "q": "What is in the cage?",
+    "q": "What can Chris see?",
+    "ja": "クリスに みえるのは？",
     "type": "literal",
     "answer": [
      "💎",
@@ -4218,6 +7795,46 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Who has the gem at the end?",
+    "ja": "さいごに ほうせきを つけているのは？",
+    "type": "infer",
+    "answer": [
+     "🦒",
+     "the giraffe",
+     "キリン"
+    ],
+    "distractors": [
+     [
+      "👦",
+      "Chris",
+      "クリス"
+     ],
+     [
+      "🐱",
+      "a cat",
+      "ねこ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4234,24 +7851,25 @@
   "pages": [
    {
     "text": "Phil has a phone.",
-    "pic": "🧒📱"
+    "pic": "👦📱"
    },
    {
     "text": "He can take a photo.",
-    "pic": "📷"
+    "pic": "👦📷"
    },
    {
-    "text": "When it is white, it is a whale.",
-    "pic": "🐋"
+    "text": "What is it? It is white.",
+    "pic": "❓🤍"
    },
    {
-    "text": "The photo is fun.",
-    "pic": "📷"
+    "text": "It is a whale! What a photo!",
+    "pic": "🐋📷"
    }
   ],
   "questions": [
    {
     "q": "What does Phil have?",
+    "ja": "フィルが もっているのは？",
     "type": "literal",
     "answer": [
      "📱",
@@ -4266,6 +7884,47 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What is in the photo?",
+    "ja": "しゃしんに うつったのは？",
+    "type": "infer",
+    "answer": [
+     "🐋",
+     "a whale",
+     "くじら"
+    ],
+    "distractors": [
+     [
+      "⛄",
+      "a snowman",
+      "ゆきだるま"
+     ],
+     [
+      "🐶",
+      "a dog",
+      "いぬ"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4285,21 +7944,22 @@
     "pic": "🧙🌉"
    },
    {
-    "text": "We can catch the witch.",
-    "pic": "🥎"
+    "text": "The judge ran to the bridge.",
+    "pic": "👩‍⚖️🏃"
    },
    {
-    "text": "The judge has a badge.",
-    "pic": "👩‍⚖️🏅"
+    "text": "The witch can dodge!",
+    "pic": "🧙💨"
    },
    {
-    "text": "The witch can not catch us.",
-    "pic": "🧙"
+    "text": "The judge can not catch the witch.",
+    "pic": "👩‍⚖️😅"
    }
   ],
   "questions": [
    {
     "q": "Where is the witch?",
+    "ja": "まじょは どこに いる？",
     "type": "literal",
     "answer": [
      "🌉",
@@ -4315,13 +7975,54 @@
       "cot"
      ]
     ]
+   },
+   {
+    "q": "Why can the judge not catch the witch?",
+    "ja": "まじょが つかまらないのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "💨",
+     "she can dodge",
+     "よけるのが じょうずだから"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "the judge is asleep",
+      "ねているから"
+     ],
+     [
+      "🌉",
+      "no bridge",
+      "はしが ないから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     3,
+     4
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
+    ]
    }
   ]
  },
  {
   "id": "s31c",
   "unit": 31,
-  "title": "Write and Climb",
+  "title": "Climb to the Lamb",
   "topic": "school",
   "focus": [
    "kn",
@@ -4330,25 +8031,26 @@
   ],
   "pages": [
    {
-    "text": "I can write with my thumb.",
-    "pic": "✍️👍"
+    "text": "A lamb has a hurt knee.",
+    "pic": "🐑🩹"
    },
    {
-    "text": "The lamb has a hurt knee.",
-    "pic": "🐑🦵"
+    "text": "We climb up to the lamb.",
+    "pic": "🧗🐑"
    },
    {
-    "text": "We climb and we knock.",
-    "pic": "🧗🚪"
+    "text": "I wrap the knee.",
+    "pic": "🩹"
    },
    {
-    "text": "I can give a wrap.",
-    "pic": "🎁"
+    "text": "Now the lamb can climb!",
+    "pic": "🐑⛰️"
    }
   ],
   "questions": [
    {
-    "q": "What has a sore knee?",
+    "q": "What has a hurt knee?",
+    "ja": "ひざを けがしたのは？",
     "type": "literal",
     "answer": [
      "🐑",
@@ -4363,6 +8065,48 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Why can the lamb climb now?",
+    "ja": "こひつじが のぼれるように なったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🩹",
+     "I wrap the knee",
+     "ひざを てあてしたから"
+    ],
+    "distractors": [
+     [
+      "🍽️",
+      "it ate",
+      "ごはんを たべたから"
+     ],
+     [
+      "😴",
+      "it had a nap",
+      "ねたから"
+     ]
+    ],
+    "pages": [
+     1,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4397,6 +8141,7 @@
   "questions": [
    {
     "q": "What is in the basket?",
+    "ja": "かごの なかに あるのは？",
     "type": "literal",
     "answer": [
      "🧁",
@@ -4411,6 +8156,44 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Where is the rabbit?",
+    "ja": "うさぎが すわったのは どこ？",
+    "type": "infer",
+    "answer": [
+     "🧻",
+     "on the napkin",
+     "ナプキンの うえ"
+    ],
+    "distractors": [
+     [
+      "🧺",
+      "in the basket",
+      "かごの なか"
+     ],
+     [
+      "🌳",
+      "in a tree",
+      "きの うえ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -4445,6 +8228,7 @@
   "questions": [
    {
     "q": "Who is in the garden?",
+    "ja": "にわに いるのは？",
     "type": "literal",
     "answer": [
      "🤖",
@@ -4459,6 +8243,44 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "What can the robot do?",
+    "ja": "ロボットが できることは？",
+    "type": "infer",
+    "answer": [
+     "📮",
+     "open a mailbox",
+     "ポストを あける"
+    ],
+    "distractors": [
+     [
+      "🍳",
+      "cook",
+      "りょうりする"
+     ],
+     [
+      "🎤",
+      "sing",
+      "うたう"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ロボットの ふく」が わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -4486,13 +8308,14 @@
     "pic": "⛄🪣🧤"
    },
    {
-    "text": "A goldfish sat on the bucket.",
+    "text": "A goldfish is in the bucket!",
     "pic": "🐠🪣"
    }
   ],
   "questions": [
    {
     "q": "What does the snowman have?",
+    "ja": "ゆきだるまが もっているのは？",
     "type": "literal",
     "answer": [
      "🪣",
@@ -4507,6 +8330,46 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What is funny in the bucket?",
+    "ja": "バケツの なかに いたのは？",
+    "type": "infer",
+    "answer": [
+     "🐠",
+     "a goldfish",
+     "きんぎょ"
+    ],
+    "distractors": [
+     [
+      "🐸",
+      "a frog",
+      "かえる"
+     ],
+     [
+      "🧤",
+      "a mitten",
+      "てぶくろ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4540,6 +8403,7 @@
   "questions": [
    {
     "q": "What is purple?",
+    "ja": "むらさきなのは だれ？",
     "type": "literal",
     "answer": [
      "🐢",
@@ -4554,6 +8418,45 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "What is the turtle going to eat?",
+    "ja": "かめの テーブルに あるのは？",
+    "type": "infer",
+    "answer": [
+     "🍎",
+     "an apple",
+     "りんご"
+    ],
+    "distractors": [
+     [
+      "🍌",
+      "a banana",
+      "バナナ"
+     ],
+     [
+      "🍕",
+      "a pizza",
+      "ピザ"
+     ]
+    ],
+    "pages": [
+     1,
+     3
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「ひとりぼっちじゃない」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -4588,6 +8491,7 @@
   "questions": [
    {
     "q": "Who can see a bubble?",
+    "ja": "あわを みているのは？",
     "type": "literal",
     "answer": [
      "👶",
@@ -4602,6 +8506,46 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "What did the baby do at the end?",
+    "ja": "あかちゃんは さいごに どうした？",
+    "type": "infer",
+    "answer": [
+     "😴",
+     "it slept",
+     "ねむった"
+    ],
+    "distractors": [
+     [
+      "😢",
+      "it cried",
+      "ないた"
+     ],
+     [
+      "😆",
+      "it had a giggle",
+      "わらった"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4636,6 +8580,7 @@
   "questions": [
    {
     "q": "What does the panda have?",
+    "ja": "パンダが もっているのは？",
     "type": "literal",
     "answer": [
      "🍌",
@@ -4650,6 +8595,44 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "What will they do next?",
+    "ja": "このあと なにを する？",
+    "type": "infer",
+    "answer": [
+     "🍽️",
+     "eat",
+     "たべる"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "sleep",
+      "ねる"
+     ],
+     [
+      "🏃",
+      "run",
+      "はしる"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -4684,6 +8667,7 @@
   "questions": [
    {
     "q": "Who is faster?",
+    "ja": "はやいのは どっち？",
     "type": "literal",
     "answer": [
      "🐰",
@@ -4698,6 +8682,47 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "Who will win a race?",
+    "ja": "かけっこを したら どちらが かちそう？",
+    "type": "infer",
+    "answer": [
+     "🐰",
+     "the rabbit",
+     "うさぎ"
+    ],
+    "distractors": [
+     [
+      "🐢",
+      "the turtle",
+      "かめ"
+     ],
+     [
+      "🐶",
+      "the dog",
+      "いぬ"
+     ]
+    ],
+    "pages": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「かめが ゆっくり」と わかる ぶんは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -4733,6 +8758,7 @@
   "questions": [
    {
     "q": "Who is helpful?",
+    "ja": "おてつだいを するのは？",
     "type": "literal",
     "answer": [
      "🧒",
@@ -4748,54 +8774,135 @@
       "dog"
      ]
     ]
+   },
+   {
+    "q": "How does Dan help?",
+    "ja": "ダンは どんな おてつだいを する？",
+    "type": "infer",
+    "answer": [
+     "📦",
+     "fill the boxes",
+     "はこに つめる"
+    ],
+    "distractors": [
+     [
+      "🍽️",
+      "get the dishes",
+      "おさらを はこぶ"
+     ],
+     [
+      "🧹",
+      "mop",
+      "そうじ"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
+    ]
    }
   ]
  },
  {
   "id": "s34c",
   "unit": 34,
-  "title": "The Tallest Tree",
+  "title": "The Oldest Tree",
   "topic": "nature",
   "pats": [
    "af:er",
    "af:est",
-   "af:less"
+   "af:ful"
   ],
   "pages": [
    {
-    "text": "The tree is big.",
+    "text": "This tree is old and helpful.",
     "pic": "🌳"
    },
    {
-    "text": "This tree is taller.",
+    "text": "That tree is older and stronger.",
     "pic": "🌲"
    },
    {
-    "text": "This tree is the tallest.",
-    "pic": "🌲"
+    "text": "The tree by the lake is the oldest and strongest!",
+    "pic": "🌲🏞️"
    },
    {
-    "text": "It is not hopeless to climb it.",
-    "pic": "🧗"
+    "text": "The kids are playful by it.",
+    "pic": "🧒👧🏞️"
    }
   ],
   "questions": [
    {
-    "q": "Which tree is the tallest?",
+    "q": "Where is the oldest tree?",
+    "ja": "いちばん ふるい きは どこ？",
     "type": "literal",
     "answer": [
-     "🌲",
-     "this tree"
+     "🏞️",
+     "lake"
+    ],
+    "distractors": [
+     [
+      "🏫",
+      "school"
+     ],
+     [
+      "🛏️",
+      "bed"
+     ]
+    ]
+   },
+   {
+    "q": "Which tree is the strongest?",
+    "ja": "いちばん つよい きは どれ？",
+    "type": "infer",
+    "answer": [
+     "🏞️",
+     "by the lake",
+     "みずうみの きの ほう"
     ],
     "distractors": [
      [
       "🌳",
-      "the tree"
+      "this tree",
+      "この き"
      ],
      [
-      "🌴",
-      "a palm"
+      "🌲",
+      "that tree",
+      "あの き"
      ]
+    ],
+    "pages": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4829,6 +8936,7 @@
   "questions": [
    {
     "q": "Who is unhappy?",
+    "ja": "ごきげんななめなのは？",
     "type": "literal",
     "answer": [
      "🐱",
@@ -4844,6 +8952,45 @@
       "dog"
      ]
     ]
+   },
+   {
+    "q": "Why is the cat unhappy?",
+    "ja": "ねこが ごきげんななめなのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "📦",
+     "it was in the box",
+     "はこの なかに いたから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "it was wet",
+      "ぬれたから"
+     ],
+     [
+      "🐶",
+      "a dog came",
+      "いぬが きたから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     1
+    ]
    }
   ]
  },
@@ -4853,29 +9000,31 @@
   "title": "Replay the Game",
   "topic": "games",
   "pats": [
-   "af:re"
+   "af:re",
+   "af:un"
   ],
   "pages": [
    {
     "text": "Tom can replay the game.",
-    "pic": "🎮"
+    "pic": "🧒🎮"
    },
    {
-    "text": "He can rewrite the note.",
-    "pic": "📝"
+    "text": "Tom is unhappy. He did not win.",
+    "pic": "🧒😢"
    },
    {
-    "text": "He can restart the game.",
-    "pic": "🔄"
+    "text": "He can restart it and replay it.",
+    "pic": "🎮🔄"
    },
    {
-    "text": "Tom can reread it.",
-    "pic": "📖"
+    "text": "He can win! Tom is not unhappy now.",
+    "pic": "🧒🏆"
    }
   ],
   "questions": [
    {
     "q": "What can Tom replay?",
+    "ja": "トムは なにを もういちど する？",
     "type": "literal",
     "answer": [
      "🎮",
@@ -4890,6 +9039,45 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why does Tom replay the game?",
+    "ja": "トムが もういちど あそぶのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "😢",
+     "he did not win",
+     "まけたから"
+    ],
+    "distractors": [
+     [
+      "🏆",
+      "he did win",
+      "かったから"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
     ]
    }
   ]
@@ -4906,24 +9094,25 @@
   "pages": [
    {
     "text": "I dislike the rain.",
-    "pic": "🌧️"
+    "pic": "😒🌧️"
    },
    {
-    "text": "Dan can unwrap the cupcake.",
-    "pic": "🧁"
+    "text": "Dan can unpack the picnic.",
+    "pic": "🧒🧺"
    },
    {
-    "text": "I like the cupcake.",
-    "pic": "😋"
+    "text": "He can unwrap a cupcake.",
+    "pic": "🧒🧁"
    },
    {
-    "text": "I can not distrust the cupcake.",
-    "pic": "🧁"
+    "text": "Now I am not unhappy!",
+    "pic": "😊"
    }
   ],
   "questions": [
    {
     "q": "What can Dan unwrap?",
+    "ja": "ダンは なにの つつみを あける？",
     "type": "literal",
     "answer": [
      "🧁",
@@ -4938,6 +9127,47 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Why am I happy at the end?",
+    "ja": "さいごに うれしく なったのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "🧁",
+     "a cupcake",
+     "カップケーキが あるから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "the rain",
+      "あめが すきだから"
+     ],
+     [
+      "🎮",
+      "a game",
+      "ゲームを したから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -4971,6 +9201,7 @@
   "questions": [
    {
     "q": "Who is digging?",
+    "ja": "ほっているのは だれ？",
     "type": "literal",
     "answer": [
      "🐶",
@@ -4985,6 +9216,44 @@
       "🐷",
       "pig"
      ]
+    ]
+   },
+   {
+    "q": "What do the kids do?",
+    "ja": "こどもたちは なにを している？",
+    "type": "infer",
+    "answer": [
+     "👏",
+     "clap",
+     "てを たたいている"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "swim",
+      "およいでいる"
+     ],
+     [
+      "😴",
+      "sleep",
+      "ねている"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「いぬが していること」が わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -5018,6 +9287,7 @@
   "questions": [
    {
     "q": "What is Meg baking?",
+    "ja": "メグは なにを やいている？",
     "type": "literal",
     "answer": [
      "🍰",
@@ -5032,6 +9302,45 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Where do they take the cake?",
+    "ja": "ケーキを どこへ もっていく？",
+    "type": "infer",
+    "answer": [
+     "🏞️",
+     "the lake",
+     "みずうみ"
+    ],
+    "distractors": [
+     [
+      "🏫",
+      "school",
+      "がっこう"
+     ],
+     [
+      "🏥",
+      "the hospital",
+      "びょういん"
+     ]
+    ],
+    "pages": [
+     2,
+     4
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     1
     ]
    }
   ]
@@ -5065,6 +9374,7 @@
   "questions": [
    {
     "q": "Who is the happiest?",
+    "ja": "いちばん うれしいのは？",
     "type": "literal",
     "answer": [
      "🧒",
@@ -5079,6 +9389,45 @@
       "🐶",
       "dog"
      ]
+    ]
+   },
+   {
+    "q": "Who is happier than Dan?",
+    "ja": "ダンより うれしいのは だれ？",
+    "type": "infer",
+    "answer": [
+     "👧",
+     "Meg",
+     "メグ"
+    ],
+    "distractors": [
+     [
+      "🐱",
+      "a cat",
+      "ねこ"
+     ],
+     [
+      "🚫",
+      "no one",
+      "だれも いない"
+     ]
+    ],
+    "pages": [
+     1,
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「いちばん」が わかる ぶんは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     3
     ]
    }
   ]
@@ -5113,6 +9462,7 @@
   "questions": [
    {
     "q": "Where are we?",
+    "ja": "みんなは どこに いる？",
     "type": "literal",
     "answer": [
      "🚉",
@@ -5127,6 +9477,44 @@
       "🛏️",
       "cot"
      ]
+    ]
+   },
+   {
+    "q": "What is in the picture?",
+    "ja": "えに かいて あるのは？",
+    "type": "infer",
+    "answer": [
+     "🚂",
+     "a train",
+     "でんしゃ"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "a dog",
+      "いぬ"
+     ],
+     [
+      "🏖️",
+      "a beach",
+      "うみ"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「えきの おおきさ」が わかる ぶんは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     1,
+     3
+    ],
+    "pages": [
+     2
     ]
    }
   ]
@@ -5160,6 +9548,7 @@
   "questions": [
    {
     "q": "What is in the park?",
+    "ja": "こうえんに いるのは？",
     "type": "literal",
     "answer": [
      "🦎",
@@ -5175,6 +9564,44 @@
       "cat"
      ]
     ]
+   },
+   {
+    "q": "What color is the creature?",
+    "ja": "いきものは なにいろ？",
+    "type": "infer",
+    "answer": [
+     "🔴",
+     "red",
+     "あか"
+    ],
+    "distractors": [
+     [
+      "🟢",
+      "green",
+      "みどり"
+     ],
+     [
+      "⚫",
+      "black",
+      "くろ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     4
+    ]
    }
   ]
  },
@@ -5185,33 +9612,34 @@
   "topic": "travel",
   "focus": [
    "tion",
-   "sion"
+   "ture"
   ],
   "pages": [
    {
     "text": "We go on vacation.",
-    "pic": "🏖️"
+    "pic": "🧳"
    },
    {
-    "text": "We see a nation.",
-    "pic": "🏳️"
+    "text": "We get on a train at the station.",
+    "pic": "🚉🚂"
    },
    {
-    "text": "We can see television.",
-    "pic": "📺"
+    "text": "We see a lot of nature.",
+    "pic": "🌿⛰️"
    },
    {
-    "text": "We take a picture of the vision.",
-    "pic": "📷"
+    "text": "We take a picture of nature.",
+    "pic": "📸"
    }
   ],
   "questions": [
    {
-    "q": "Where do we go?",
+    "q": "Where do we get on a train?",
+    "ja": "どこで でんしゃに のる？",
     "type": "literal",
     "answer": [
-     "🏖️",
-     "vacation"
+     "🚉",
+     "station"
     ],
     "distractors": [
      [
@@ -5220,8 +9648,48 @@
      ],
      [
       "🛏️",
-      "cot"
+      "bed"
      ]
+    ]
+   },
+   {
+    "q": "How do they go?",
+    "ja": "なにに のって いく？",
+    "type": "infer",
+    "answer": [
+     "🚂",
+     "by train",
+     "でんしゃ"
+    ],
+    "distractors": [
+     [
+      "✈️",
+      "by jet",
+      "ひこうき"
+     ],
+     [
+      "🚗",
+      "by car",
+      "くるま"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -5260,6 +9728,7 @@
   "questions": [
    {
     "q": "Where did Lee and Sam go?",
+    "ja": "リーと サムは どこへ いった？",
     "type": "literal",
     "answer": [
      "🦒",
@@ -5278,6 +9747,7 @@
    },
    {
     "q": "What sat in the pool?",
+    "ja": "プールに いたのは？",
     "type": "literal",
     "answer": [
      "🐑",
@@ -5292,6 +9762,46 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Who will Sam see again?",
+    "ja": "サムは だれに 「またね」と いった？",
+    "type": "infer",
+    "answer": [
+     "🐑",
+     "the sheep",
+     "ひつじ"
+    ],
+    "distractors": [
+     [
+      "🧒",
+      "Lee",
+      "リー"
+     ],
+     [
+      "🦒",
+      "a giraffe",
+      "キリン"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     3
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -5330,6 +9840,7 @@
   "questions": [
    {
     "q": "Who got in the boat?",
+    "ja": "ふねに のったのは？",
     "type": "literal",
     "answer": [
      "🐐",
@@ -5348,6 +9859,7 @@
    },
    {
     "q": "How did the goat feel at the end?",
+    "ja": "やぎの さいごの きもちは？",
     "type": "literal",
     "answer": [
      "😊",
@@ -5362,6 +9874,46 @@
       "😠",
       "mad"
      ]
+    ]
+   },
+   {
+    "q": "Why was the goat sad?",
+    "ja": "やぎが かなしかったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🌧️",
+     "it was wet",
+     "ぬれて いたから"
+    ],
+    "distractors": [
+     [
+      "🍽️",
+      "no food",
+      "ごはんが ないから"
+     ],
+     [
+      "🐶",
+      "a dog",
+      "いぬが いたから"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     2,
+     3
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -5400,6 +9952,7 @@
   "questions": [
    {
     "q": "What did the man lose?",
+    "ja": "おとこの ひとが なくしたのは？",
     "type": "literal",
     "answer": [
      "🪙",
@@ -5418,6 +9971,7 @@
    },
    {
     "q": "Who saw the coin?",
+    "ja": "コインを みつけたのは？",
     "type": "literal",
     "answer": [
      "🦉",
@@ -5432,6 +9986,47 @@
       "🐄",
       "cow"
      ]
+    ]
+   },
+   {
+    "q": "Why is the owl his friend?",
+    "ja": "ふくろうが ともだちに なったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🪙",
+     "it saw the coin",
+     "コインを みつけて くれたから"
+    ],
+    "distractors": [
+     [
+      "🎤",
+      "it can sing",
+      "うたが じょうずだから"
+     ],
+     [
+      "🍽️",
+      "it gave food",
+      "ごはんを くれたから"
+     ]
+    ],
+    "pages": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -5470,6 +10065,7 @@
   "questions": [
    {
     "q": "Where did the car go?",
+    "ja": "くるまは どこへ？",
     "type": "literal",
     "answer": [
      "🏚️",
@@ -5488,6 +10084,7 @@
    },
    {
     "q": "What is in the sky at the end?",
+    "ja": "さいごに そらに あるのは？",
     "type": "literal",
     "answer": [
      "☀️",
@@ -5502,6 +10099,47 @@
       "🌙",
       "moon"
      ]
+    ]
+   },
+   {
+    "q": "Why did they park the car in the barn?",
+    "ja": "くるまを なやに いれたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "⛈️",
+     "a storm",
+     "あらしが くるから"
+    ],
+    "distractors": [
+     [
+      "🔧",
+      "to fix it",
+      "なおすため"
+     ],
+     [
+      "🌙",
+      "night",
+      "よるだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -5540,6 +10178,7 @@
   "questions": [
    {
     "q": "What did my sister lose?",
+    "ja": "おねえさんが なくしたのは？",
     "type": "literal",
     "answer": [
      "🎩",
@@ -5558,6 +10197,7 @@
    },
    {
     "q": "Where was the hat?",
+    "ja": "ぼうしは どこに あった？",
     "type": "literal",
     "answer": [
      "🪑",
@@ -5572,6 +10212,47 @@
       "🛏️",
       "bed"
      ]
+    ]
+   },
+   {
+    "q": "Why did my brother look under a chair?",
+    "ja": "おにいさんが いすの したを みたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "👒",
+     "to find a hat",
+     "ぼうしを さがすため"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "to see a dog",
+      "いぬを みるため"
+     ],
+     [
+      "🍔",
+      "to get a burger",
+      "ハンバーガーを とるため"
+     ]
+    ],
+    "pages": [
+     4,
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -5610,6 +10291,7 @@
   "questions": [
    {
     "q": "What did the puppy bring back?",
+    "ja": "こいぬが もってきたのは？",
     "type": "literal",
     "answer": [
      "🧦",
@@ -5628,6 +10310,7 @@
    },
    {
     "q": "How did Meg feel when the puppy ran off?",
+    "ja": "こいぬが いなくなった とき、メグの きもちは？",
     "type": "literal",
     "answer": [
      "😢",
@@ -5642,6 +10325,47 @@
       "😠",
       "mad"
      ]
+    ]
+   },
+   {
+    "q": "Why was Meg happy again?",
+    "ja": "メグが また うれしく なったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🐶",
+     "it came back",
+     "こいぬが かえってきたから"
+    ],
+    "distractors": [
+     [
+      "🎁",
+      "a gift",
+      "プレゼントを もらったから"
+     ],
+     [
+      "🌞",
+      "sun",
+      "はれたから"
+     ]
+    ],
+    "pages": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     2,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -5680,6 +10404,7 @@
   "questions": [
    {
     "q": "Where did the kite get stuck?",
+    "ja": "たこは どこに ひっかかった？",
     "type": "literal",
     "answer": [
      "🌲",
@@ -5698,6 +10423,7 @@
    },
    {
     "q": "What did Mike use?",
+    "ja": "マイクが つかったのは？",
     "type": "literal",
     "answer": [
      "🪵",
@@ -5712,6 +10438,48 @@
       "🧹",
       "broom"
      ]
+    ]
+   },
+   {
+    "q": "Why did Mike get a stick?",
+    "ja": "マイクが ぼうを とってきたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🌲",
+     "to free the kite",
+     "たこを とるため"
+    ],
+    "distractors": [
+     [
+      "🔥",
+      "to make a fire",
+      "ひを つけるため"
+     ],
+     [
+      "🐶",
+      "for the dog",
+      "いぬと あそぶため"
+     ]
+    ],
+    "pages": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -5750,6 +10518,7 @@
   "questions": [
    {
     "q": "Where did Rex hide the bone?",
+    "ja": "レックスは ほねを どこに かくした？",
     "type": "literal",
     "answer": [
      "🪨",
@@ -5768,6 +10537,7 @@
    },
    {
     "q": "What did Rex use to find it?",
+    "ja": "レックスは なにで さがした？",
     "type": "literal",
     "answer": [
      "👃",
@@ -5782,6 +10552,47 @@
       "🐾",
       "feet"
      ]
+    ]
+   },
+   {
+    "q": "Why was Rex sad?",
+    "ja": "レックスが かなしかったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🦴",
+     "no bone",
+     "ほねが なかったから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ],
+     [
+      "🤒",
+      "sick",
+      "びょうきだから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     3
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -5820,6 +10631,7 @@
   "questions": [
    {
     "q": "Where did Ray and Jay play?",
+    "ja": "ふたりは どこで あそんだ？",
     "type": "literal",
     "answer": [
      "🌾",
@@ -5838,6 +10650,7 @@
    },
    {
     "q": "What color was the cat?",
+    "ja": "ねこは なにいろ？",
     "type": "literal",
     "answer": [
      "🩶",
@@ -5852,6 +10665,47 @@
       "🧡",
       "orange"
      ]
+    ]
+   },
+   {
+    "q": "Why was it a fun day?",
+    "ja": "たのしい ひだったのは なぜ？",
+    "type": "feeling",
+    "answer": [
+     "🐱",
+     "the cat came back",
+     "ねこが もどってきたから"
+    ],
+    "distractors": [
+     [
+      "🍰",
+      "a cake",
+      "ケーキが あったから"
+     ],
+     [
+      "🏫",
+      "no school",
+      "がっこうが ないから"
+     ]
+    ],
+    "pages": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -5890,6 +10744,7 @@
   "questions": [
    {
     "q": "What came near me?",
+    "ja": "ちかくに きたのは？",
     "type": "literal",
     "answer": [
      "🦭",
@@ -5908,6 +10763,7 @@
    },
    {
     "q": "Where did we go?",
+    "ja": "みんなは どこへ いった？",
     "type": "literal",
     "answer": [
      "🏖️",
@@ -5922,6 +10778,46 @@
       "🏪",
       "shop"
      ]
+    ]
+   },
+   {
+    "q": "Why will we come back?",
+    "ja": "また きたいのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "😄",
+     "it was fun",
+     "たのしかったから"
+    ],
+    "distractors": [
+     [
+      "👒",
+      "a lost hat",
+      "ぼうしを なくしたから"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめだったから"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     5
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -5960,6 +10856,7 @@
   "questions": [
    {
     "q": "What did they make?",
+    "ja": "ふたりは なにを つくった？",
     "type": "literal",
     "answer": [
      "⛄",
@@ -5978,6 +10875,7 @@
    },
    {
     "q": "What made the snow man sad?",
+    "ja": "ゆきだるまが かなしく なったのは なにの せい？",
     "type": "literal",
     "answer": [
      "☀️",
@@ -5992,6 +10890,46 @@
       "🐶",
       "dog"
      ]
+    ]
+   },
+   {
+    "q": "What will Joe do?",
+    "ja": "ジョーは これから なにを する？",
+    "type": "infer",
+    "answer": [
+     "⛄",
+     "make one again",
+     "また つくる"
+    ],
+    "distractors": [
+     [
+      "🏖️",
+      "go to the beach",
+      "うみへ いく"
+     ],
+     [
+      "🥧",
+      "eat pie",
+      "パイを たべる"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     5
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -6030,6 +10968,7 @@
   "questions": [
    {
     "q": "What did the bird find?",
+    "ja": "とりが みつけたのは？",
     "type": "literal",
     "answer": [
      "🪱",
@@ -6048,6 +10987,7 @@
    },
    {
     "q": "Where did the bird go at the end?",
+    "ja": "とりは さいごに どこへ？",
     "type": "literal",
     "answer": [
      "🌳",
@@ -6062,6 +11002,47 @@
       "🌊",
       "sea"
      ]
+    ]
+   },
+   {
+    "q": "Why did the bird not eat the worm?",
+    "ja": "とりが みみずを たべなかったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "💗",
+     "it was kind",
+     "やさしい きもちに なったから"
+    ],
+    "distractors": [
+     [
+      "🤒",
+      "it was sick",
+      "びょうきだから"
+     ],
+     [
+      "🏃",
+      "the worm ran",
+      "みみずが にげたから"
+     ]
+    ],
+    "pages": [
+     4,
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -6100,6 +11081,7 @@
   "questions": [
    {
     "q": "What toy did Roy have?",
+    "ja": "ロイの おもちゃは なに？",
     "type": "literal",
     "answer": [
      "🐭",
@@ -6118,6 +11100,7 @@
    },
    {
     "q": "Who had the toy?",
+    "ja": "おもちゃを もっていたのは？",
     "type": "literal",
     "answer": [
      "🐱",
@@ -6132,6 +11115,47 @@
       "🐦",
       "bird"
      ]
+    ]
+   },
+   {
+    "q": "Why was the toy in the house?",
+    "ja": "おもちゃが いえに あったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🐱",
+     "the cat got it",
+     "ねこが はこんだから"
+    ],
+    "distractors": [
+     [
+      "👦",
+      "Roy took it in",
+      "ロイが いれたから"
+     ],
+     [
+      "🌧️",
+      "the rain",
+      "あめで ながれたから"
+     ]
+    ],
+    "pages": [
+     2,
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -6170,6 +11194,7 @@
   "questions": [
    {
     "q": "What did the clown fall in?",
+    "ja": "ピエロは なにに おちた？",
     "type": "literal",
     "answer": [
      "🍰",
@@ -6188,6 +11213,7 @@
    },
    {
     "q": "What ran fast?",
+    "ja": "はやく はしったのは？",
     "type": "literal",
     "answer": [
      "🐶",
@@ -6202,6 +11228,46 @@
       "🐘",
       "elephant"
      ]
+    ]
+   },
+   {
+    "q": "Why did we laugh?",
+    "ja": "みんなが わらったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🍰",
+     "the clown fell in a cake",
+     "ピエロが ケーキに おちたから"
+    ],
+    "distractors": [
+     [
+      "🐶",
+      "the dog ran",
+      "いぬが はしったから"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -6240,6 +11306,7 @@
   "questions": [
    {
     "q": "Where did Phil go?",
+    "ja": "フィルは どこへ いった？",
     "type": "literal",
     "answer": [
      "🌉",
@@ -6258,6 +11325,7 @@
    },
    {
     "q": "What did Phil get?",
+    "ja": "フィルは なにを つった？",
     "type": "literal",
     "answer": [
      "🐟",
@@ -6272,6 +11340,48 @@
       "🎩",
       "hat"
      ]
+    ]
+   },
+   {
+    "q": "Why did Phil go to the bridge?",
+    "ja": "フィルが はしへ いったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "📱",
+     "Ned rang him",
+     "ネッドが よんだから"
+    ],
+    "distractors": [
+     [
+      "🏫",
+      "for school",
+      "がっこうだから"
+     ],
+     [
+      "🐶",
+      "to walk a dog",
+      "いぬの さんぽ"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -6310,6 +11420,7 @@
   "questions": [
    {
     "q": "Where did the rabbit hide?",
+    "ja": "うさぎは どこに かくれた？",
     "type": "literal",
     "answer": [
      "🧺",
@@ -6328,6 +11439,7 @@
    },
    {
     "q": "What did the robot have?",
+    "ja": "ロボットが もっていたのは？",
     "type": "literal",
     "answer": [
      "🎁",
@@ -6342,6 +11454,74 @@
       "🍰",
       "cake"
      ]
+    ]
+   },
+   {
+    "q": "Why did the rabbit hide?",
+    "ja": "うさぎが かくれたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🤖",
+     "the robot came",
+     "ロボットが こわかったから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ],
+     [
+      "🎉",
+      "a game",
+      "かくれんぼだから"
+     ]
+    ],
+    "pages": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "q": "How did it end?",
+    "ja": "さいごは どうなった？",
+    "type": "feeling",
+    "answer": [
+     "😄",
+     "they had fun",
+     "なかよく なった"
+    ],
+    "distractors": [
+     [
+      "😢",
+      "they were sad",
+      "かなしく なった"
+     ],
+     [
+      "😠",
+      "they were mad",
+      "けんかした"
+     ]
+    ],
+    "pages": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 2,
+    "others": [
+     4,
+     6
+    ],
+    "ref": 1,
+    "pages": [
+     1,
+     2
     ]
    }
   ]
@@ -6380,6 +11560,7 @@
   "questions": [
    {
     "q": "What came up from the puddle?",
+    "ja": "みずたまりから でてきたのは？",
     "type": "literal",
     "answer": [
      "🫧",
@@ -6398,6 +11579,7 @@
    },
    {
     "q": "Who made the bubble?",
+    "ja": "あわを つくったのは？",
     "type": "literal",
     "answer": [
      "🐸",
@@ -6412,6 +11594,46 @@
       "🦆",
       "duck"
      ]
+    ]
+   },
+   {
+    "q": "How does the turtle feel at first?",
+    "ja": "かめは はじめ どう おもった？",
+    "type": "infer",
+    "answer": [
+     "🤔",
+     "what is it",
+     "なんだろう？"
+    ],
+    "distractors": [
+     [
+      "😠",
+      "mad",
+      "おこった"
+     ],
+     [
+      "😴",
+      "sleepy",
+      "ねむい"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -6450,6 +11672,7 @@
   "questions": [
    {
     "q": "Who got there first?",
+    "ja": "さいしょに ついたのは？",
     "type": "literal",
     "answer": [
      "🐌",
@@ -6468,6 +11691,7 @@
    },
    {
     "q": "What did Tom do in the race?",
+    "ja": "トムは とちゅうで なにを した？",
     "type": "literal",
     "answer": [
      "😴",
@@ -6482,6 +11706,48 @@
       "🏊",
       "swim"
      ]
+    ]
+   },
+   {
+    "q": "Why did Sam win?",
+    "ja": "サムが かったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🐌",
+     "he did not stop",
+     "やすまなかったから"
+    ],
+    "distractors": [
+     [
+      "💨",
+      "he is faster",
+      "あしが はやいから"
+     ],
+     [
+      "🎁",
+      "Tom let him",
+      "トムが ゆずったから"
+     ]
+    ],
+    "pages": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -6520,6 +11786,7 @@
   "questions": [
    {
     "q": "What was in the box?",
+    "ja": "はこの なかみは？",
     "type": "literal",
     "answer": [
      "🪁",
@@ -6538,6 +11805,7 @@
    },
    {
     "q": "Who helped Meg?",
+    "ja": "メグを てつだったのは？",
     "type": "literal",
     "answer": [
      "👨",
@@ -6552,6 +11820,48 @@
       "🐶",
       "dog"
      ]
+    ]
+   },
+   {
+    "q": "Why did they read the plan?",
+    "ja": "せつめいを よんだのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🪁",
+     "to fix the kite",
+     "たこを くみたてるため"
+    ],
+    "distractors": [
+     [
+      "📚",
+      "for school",
+      "しゅくだいだから"
+     ],
+     [
+      "🎁",
+      "to wrap it",
+      "つつむため"
+     ]
+    ],
+    "pages": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
     ]
    }
   ]
@@ -6590,6 +11900,7 @@
   "questions": [
    {
     "q": "Who fell?",
+    "ja": "ころんだのは だれ？",
     "type": "literal",
     "answer": [
      "👦",
@@ -6608,6 +11919,7 @@
    },
    {
     "q": "What did Kim do?",
+    "ja": "キムは なにを した？",
     "type": "literal",
     "answer": [
      "🤝",
@@ -6622,6 +11934,47 @@
       "😴",
       "slept"
      ]
+    ]
+   },
+   {
+    "q": "What is Kim like?",
+    "ja": "キムは どんな こ？",
+    "type": "feeling",
+    "answer": [
+     "💗",
+     "kind",
+     "やさしい"
+    ],
+    "distractors": [
+     [
+      "😠",
+      "mad",
+      "おこりんぼう"
+     ],
+     [
+      "😴",
+      "lazy",
+      "なまけもの"
+     ]
+    ],
+    "pages": [
+     5,
+     6
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -6660,6 +12013,7 @@
   "questions": [
    {
     "q": "Where did we go?",
+    "ja": "みんなは どこへ いった？",
     "type": "literal",
     "answer": [
      "🚉",
@@ -6678,6 +12032,7 @@
    },
    {
     "q": "What did I take?",
+    "ja": "わたしは なにを とった？",
     "type": "literal",
     "answer": [
      "📷",
@@ -6692,6 +12047,46 @@
       "🍰",
       "cake"
      ]
+    ]
+   },
+   {
+    "q": "Who has the picture now?",
+    "ja": "えは いま だれが もっている？",
+    "type": "infer",
+    "answer": [
+     "👩",
+     "my mother",
+     "おかあさん"
+    ],
+    "distractors": [
+     [
+      "🧒",
+      "me",
+      "わたし"
+     ],
+     [
+      "🧔",
+      "my dad",
+      "おとうさん"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]
@@ -6738,6 +12133,7 @@
   "questions": [
    {
     "q": "Where did Meg find the kitten?",
+    "ja": "メグは こねこを どこで みつけた？",
     "type": "literal",
     "answer": [
      "🌷",
@@ -6756,6 +12152,7 @@
    },
    {
     "q": "What did Meg give the kitten?",
+    "ja": "メグは こねこに なにを あげた？",
     "type": "literal",
     "answer": [
      "🥛",
@@ -6770,6 +12167,74 @@
       "🐟",
       "fish"
      ]
+    ]
+   },
+   {
+    "q": "Why did they stick the picture on a tree?",
+    "ja": "えを きに はったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🏠",
+     "to find its home",
+     "おうちを さがすため"
+    ],
+    "distractors": [
+     [
+      "🎨",
+      "to look good",
+      "かざりの ため"
+     ],
+     [
+      "🎂",
+      "a party",
+      "たんじょうびだから"
+     ]
+    ],
+    "pages": [
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "q": "How did it end for Meg?",
+    "ja": "メグは さいごに どうなった？",
+    "type": "feeling",
+    "answer": [
+     "👫",
+     "she got a friend",
+     "ともだちが できた"
+    ],
+    "distractors": [
+     [
+      "🐱",
+      "she kept the kitten",
+      "こねこを かった"
+     ],
+     [
+      "😢",
+      "she was alone",
+      "ひとりぼっちに なった"
+     ]
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 6,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 5,
+    "pages": [
+     5,
+     6
     ]
    }
   ]
@@ -6816,6 +12281,7 @@
   "questions": [
    {
     "q": "What did they make the rocket from?",
+    "ja": "なにで ロケットを つくった？",
     "type": "literal",
     "answer": [
      "📦",
@@ -6834,6 +12300,7 @@
    },
    {
     "q": "Where did the rocket go?",
+    "ja": "ロケットは どこへ いった？",
     "type": "literal",
     "answer": [
      "🌙",
@@ -6848,6 +12315,74 @@
       "🏪",
       "shop"
      ]
+    ]
+   },
+   {
+    "q": "Is the moon trip real?",
+    "ja": "つきへ いったのは ほんとう？",
+    "type": "infer",
+    "answer": [
+     "🎭",
+     "a game",
+     "ごっこあそび"
+    ],
+    "distractors": [
+     [
+      "🚀",
+      "a real rocket",
+      "ほんものの ロケット"
+     ],
+     [
+      "📺",
+      "on television",
+      "テレビの はなし"
+     ]
+    ],
+    "pages": [
+     1,
+     4,
+     8
+    ]
+   },
+   {
+    "q": "Why did they run home?",
+    "ja": "はしって かえったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🍽️",
+     "dinner time",
+     "ばんごはんだから"
+    ],
+    "distractors": [
+     [
+      "👽",
+      "the green man",
+      "みどりの ひとが こわいから"
+     ],
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ]
+    ],
+    "pages": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -6886,6 +12421,7 @@
   "questions": [
    {
     "q": "Who is in the jungle?",
+    "ja": "ジャングルに いるのは？",
     "type": "literal",
     "answer": [
      "🐯",
@@ -6904,6 +12440,7 @@
    },
    {
     "q": "Who is asleep?",
+    "ja": "ねているのは だれ？",
     "type": "literal",
     "answer": [
      "🐦",
@@ -6918,6 +12455,45 @@
       "🐯",
       "tiger"
      ]
+    ]
+   },
+   {
+    "q": "What is the weather like?",
+    "ja": "どんな てんき？",
+    "type": "infer",
+    "answer": [
+     "🌞",
+     "sunny",
+     "はれ"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rainy",
+      "あめ"
+     ],
+     [
+      "⛄",
+      "snowy",
+      "ゆき"
+     ]
+    ],
+    "pages": [
+     3,
+     5
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "「しぜんが みられる ばしょ」が わかる ぶんは？",
+    "type": "line",
+    "line": 6,
+    "others": [
+     1,
+     2
+    ],
+    "pages": [
+     6
     ]
    }
   ]
@@ -6956,6 +12532,7 @@
   "questions": [
    {
     "q": "Who is happy?",
+    "ja": "うれしいのは だれ？",
     "type": "literal",
     "answer": [
      "👧",
@@ -6974,6 +12551,7 @@
    },
    {
     "q": "What did we read about?",
+    "ja": "なにの ほんを よんだ？",
     "type": "literal",
     "answer": [
      "🤖",
@@ -6988,6 +12566,47 @@
       "🐱",
       "cat"
      ]
+    ]
+   },
+   {
+    "q": "Why does Meg like school?",
+    "ja": "メグが がっこうを すきなのは なぜ？",
+    "type": "infer",
+    "answer": [
+     "👩‍🏫",
+     "a kind teacher",
+     "せんせいが やさしいから"
+    ],
+    "distractors": [
+     [
+      "🍰",
+      "cake",
+      "ケーキが あるから"
+     ],
+     [
+      "😴",
+      "a nap",
+      "ひるねが できるから"
+     ]
+    ],
+    "pages": [
+     1,
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     2
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
     ]
    }
   ]
@@ -7026,6 +12645,7 @@
   "questions": [
    {
     "q": "What is cold?",
+    "ja": "つめたいのは なに？",
     "type": "literal",
     "answer": [
      "🌦️",
@@ -7044,6 +12664,7 @@
    },
    {
     "q": "What can sit on the ground?",
+    "ja": "じめんに つもるのは？",
     "type": "literal",
     "answer": [
      "⛄",
@@ -7058,6 +12679,45 @@
       "🍰",
       "cake"
      ]
+    ]
+   },
+   {
+    "q": "Why does Dan have a jacket?",
+    "ja": "ダンが ジャケットを きているのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🥶",
+     "it is cold",
+     "さむいから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "rain",
+      "あめだから"
+     ],
+     [
+      "🎉",
+      "a party",
+      "パーティーだから"
+     ]
+    ],
+    "pages": [
+     1,
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 6,
+    "others": [
+     1,
+     4
+    ],
+    "pages": [
+     6
     ]
    }
   ]
@@ -7096,6 +12756,7 @@
   "questions": [
    {
     "q": "What is on the ground?",
+    "ja": "じめんに あるのは？",
     "type": "literal",
     "answer": [
      "🚀",
@@ -7114,6 +12775,7 @@
    },
    {
     "q": "What do they take?",
+    "ja": "なにを とった？",
     "type": "literal",
     "answer": [
      "📷",
@@ -7128,6 +12790,46 @@
       "🥤",
       "cup"
      ]
+    ]
+   },
+   {
+    "q": "Who goes on the trip?",
+    "ja": "たびに いったのは だれ？",
+    "type": "infer",
+    "answer": [
+     "🤖👧",
+     "a robot and a girl",
+     "ロボットと おんなのこ"
+    ],
+    "distractors": [
+     [
+      "👦🐶",
+      "a boy and a dog",
+      "おとこのこと いぬ"
+     ],
+     [
+      "👨‍🚀",
+      "a man",
+      "おとこの ひと"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
     ]
    }
   ]

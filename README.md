@@ -1,10 +1,9 @@
 # Let's Read! — a phonics game for children learning English
 
 A free, offline-capable **self-study phonics game** for Japanese children learning English.
-Choose a colour and follow Mikan at your own pace. Tap Mikan in town for the next
+Press Start and follow Mikan at your own pace. Tap Mikan in town for the next
 lesson or review. During a new sound or tricky word, tap Mikan to hear it again.
-Progress stays in this browser. A single returning learner goes straight to town
-after Start. Use the people button to switch or add profiles on a shared device.
+Progress stays in this browser. There are no accounts or profiles.
 
 Follow the [content completion plan](CONTENT_COMPLETION.md) for the self-study release.
 
@@ -32,7 +31,7 @@ See `docs/BUILD_LOG.md` for status against the blueprint and `tools/recorder.htm
 ## Nagasaki adventure
 
 Use Play to continue, コース for the course browser and ほんだな to reread books.
-The four map stops open after Unit 1. For a quick preview use a spare profile at
+The four map stops open after Unit 1. For a quick preview use a spare browser at
 `/?teacher` and enable Unlock all in the gear menu. The existing gamepad opens
 the older practice activities.
 

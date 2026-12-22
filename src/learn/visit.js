@@ -14,8 +14,8 @@ export const VISIT={
   staleDays:14         // later than this, begin the lesson again
 };
 // Seconds per question. Estimates, not measurements of children.
-const SECONDS={revisit:16,retrieval:16,weak:22,minpair:13,blend:17,patterns:18,spell:24,readmatch:14,
-  chain:19,pseudo:15,syllchop:17,wordsum:17,affix:24,samediff:12,initial:15,syllable:12};
+const SECONDS={revisit:16,retrieval:16,weak:22,oldpat:22,minpair:13,blend:17,patterns:18,spell:24,readmatch:14,
+  chain:19,pseudo:15,syllchop:17,wordsum:17,affix:24,samediff:12,beats:13,initial:15,syllable:12};
 export const PLAY_SECONDS=70;
 export function stepSeconds(C,step){
   switch(step.type){

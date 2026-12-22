@@ -43,9 +43,9 @@ with sync_playwright() as pw:
       const {LessonScene}=await import('./src/game/lesson.js');
       const Q=await import('./src/learn/questions.js');
       app.state.settings.unlockAll=true;
-      window.startTrip=id=>{
+      window.startTrip=(id,guides={})=>{
         app.state.town={hop:1,trail:1,pond:1,race:1,[id]:0};
-        app.state.gameGuides={};
+        app.state.gameGuides=guides;
         const lesson=new LessonScene(app,{unit:6,kind:'practice'});
         window.pending=Q.listenPick(app.C,'s',6,app.rng);
         lesson.run=async function(){await this.ask(pending)};
@@ -105,6 +105,26 @@ with sync_playwright() as pw:
         p.mouse.click(48,45)
         resumed()
         print('PASS return to pending lesson',game)
+    # In each running game: a lost sound blocks play, きく brings it back, and leaving early is always possible.
+    for game in ['race','pond','trail','hop']:
+        p.evaluate('id=>{window.realPlay??=app.audio.play;app.audio.play=async()=>"unavailable";startTrip(id,{[id]:true});}',game)
+        p.wait_for_function('id=>app.eng.scene.id===id && app.eng.scene.launched',arg=game)
+        if game=='pond':
+            p.wait_for_function('app.eng.scene.flock'); p.wait_for_timeout(300); p.mouse.click(238,379)
+        p.wait_for_function('app.eng.scene.failed && !app.eng.scene.ready')
+        if game=='race':
+            p.mouse.click(318,509); assert p.evaluate('app.eng.scene.step===0 && !app.eng.scene.miss')
+        if game=='trail':
+            p.wait_for_timeout(1500); assert p.evaluate('app.eng.scene.dash.route===null')
+        p.evaluate('()=>{app.audio.play=async()=>"played"}')
+        if game=='hop': p.frame_locator('iframe').locator('#btnListen').click()
+        else: p.mouse.click(1282,47)
+        p.wait_for_function('app.eng.scene.ready && !app.eng.scene.failed')
+        p.evaluate('()=>{app.audio.play=realPlay}')
+        if game=='hop': p.frame_locator('iframe').locator('#readExit').click()
+        else: p.mouse.click(48,45)
+        resumed()
+        print('PASS lost sound and early exit',game)
     p.evaluate('app.goHome()')
     shot('guide-town')
     p.mouse.click(983,157)
@@ -126,7 +146,13 @@ with sync_playwright() as pw:
         if p.evaluate('app.eng.scene.finished'):break
         p.evaluate('()=>{const s=app.eng.scene;s.choose(s.ui.find(u=>u.g===s.prompt.g))}')
         p.wait_for_function('!app.eng.scene.move')
+    # One new question outside the race first, answered alone and scored.
     p.mouse.click(680,409)
+    p.wait_for_function('app.eng.scene.cur && app.eng.scene.cur!==pending && app.eng.scene.ui[0].enabled && !app.eng.scene.speaking')
+    fresh=p.evaluate('({act:app.eng.scene.cur.act,word:app.eng.scene.cur.word,demo:app.eng.scene.demo})')
+    assert fresh['act']=='spell-tiles',fresh
+    if fresh['demo']:print('first spelling shows the model')
+    p.evaluate('app.eng.scene.finishBuild({ok:true})')
     resumed()
     assert not errors
     print('PASS completed race resumes pending lesson')

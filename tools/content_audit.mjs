@@ -100,6 +100,7 @@ for(const s of C.storyList){
   for(const page of s.pages)audio('sent:'+page.text);
   for(const q of s.questions){
     audio('sent:'+q.q);
+    if(!q.answer)continue;      // sentence questions are checked in test_books.mjs
     const pics=[q.answer,...q.distractors].map(a=>a[0]);
     check(pics.every(Boolean)&&new Set(pics).size===pics.length,'Repeated or empty answer image '+s.id);
   }
@@ -115,8 +116,8 @@ const lines=[
   '- '+Object.keys(manifest).length+' audio keys point to '+files.size+' distinct files. File presence does not establish pronunciation, recording quality or complete Mikan dialogue.',
   '',
   '## Review queue','',
-  '- '+C.storyList.filter(s=>s.questions.length===1).length+' books have one question. Prioritise later books and add reasoning questions.',
-  '- '+repeated.length+' lesson plans schedule at least three passes through the same book. Spread these over visits.',
+  '- '+C.storyList.filter(s=>s.questions.length===1).length+' books have one question.',
+  '- '+repeated.length+' lesson plans schedule at least three passes through the same book.',
   '- '+C.wordList.filter(w=>w.tier==='common'&&!w.pic).length+' common words lack pictures. Review only where a picture is required to learn the meaning or distinguish answers.',
   '- '+C.wordList.filter(w=>w.tier==='common'&&!w.ja).length+' common words lack Japanese glosses. Check senses against each story before recording.',
   '- Hand-picked contrast sets for '+Object.keys(BLEND_ALTERNATIVES).join(', ')+'. These supplement missing one-tile alternatives. The original warnings remain visible.',
@@ -131,7 +132,7 @@ const lines=[
   'One deterministic sample from each planned exercise step. Checks prompt audio references, distinct option labels or pictures, valid answer indices and enough tiles for repeated letters. Retrieval depends on prior history and is covered separately by learner simulations. Story and concept screens require browser checks.','',
   '| Activity | Sampled questions |','|---|---:|',
   ...[...activities].sort().map(([act,n])=>'| '+act+' | '+n+' |'),'',
-  '## Lessons to reschedule','',repeated.join(', '),''
+  '## Lessons to reschedule','',repeated.join(', ')||'None.',''
 ];
 const file='docs/CONTENT_AUDIT.md',report=lines.join('\n');
 if(process.argv.includes('--check')){

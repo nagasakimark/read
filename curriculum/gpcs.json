@@ -2228,16 +2228,16 @@
   "type": "digraph-final",
   "fbank": [
    [
-    "give",
-    "🎁"
-   ],
-   [
     "olive",
     "🫒"
    ],
    [
-    "live",
-    "❤️"
+    "glove",
+    "🧤"
+   ],
+   [
+    "give",
+    "🎁"
    ]
   ]
  },
@@ -2305,10 +2305,6 @@
   "unit": 33,
   "type": "vowel-open",
   "vbank": [
-   [
-    "table",
-    "🍽️"
-   ],
    [
     "baby",
     "👶"

@@ -206,6 +206,8 @@ for(const book of Object.values(C.stories)){
     const clue=storyClue(book,index);
     assert(clue,book.id+' '+q.q);
     for(const line of clue.lines)assert(audio['sent:'+line],book.id+' '+line);
+    // Later questions are checked against their pages in tools/test_books.mjs.
+    if(q.type!=='literal'){clues++;continue;}
     const answer=({s1a:'sam',s15b:'jumping'})[book.id] ||
       (q.answer[1]==='helped'?'help':q.answer[1].toLowerCase());
     const words=clue.lines.join(' ').toLowerCase().replace(/[^a-z ]/g,'');
@@ -253,7 +255,7 @@ for(const unit of C.units)for(const lesson of unit.lessons){
       assert(!extra.independent && !extra.model);
       if(item.word && C.words[item.word]){
         assert.notEqual(extra.word,item.word);
-        assert(C.words[extra.word].u<=ctx.unit,extra.word);
+        assert(C.words[extra.word] ? C.words[extra.word].u<=ctx.unit : extra.nonsense || extra.prompt.oral,extra.act);
       }
     }
   }

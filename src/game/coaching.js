@@ -28,14 +28,18 @@ export function correction(q, picked) {
         return target.same?['ちがう？ ふたつとも おなじだよ。','Listen to both again.']:
           ['おなじかな？ おとが かわるよ。','Listen for the change.'];
       case 'syllable':
+        if(q.word && chosen.n>target.n)
+          return ['「う」や「お」は いれないよ。'+target.n+'かい たたこう。','No extra beats. Clap '+target.n+'.'];
         return [chosen.n+'かい だったね。'+target.n+'かい たたこう。','Clap '+target.n+' with me.'];
       case 'initial-sound':
       case 'recall-flash': {
         const part=q.prompt.position==='final'?'さいご':q.prompt.position==='inside'?'なか':'はじめ';
         return [chosen.word+' と '+target.word+' の '+part+'を きこう。','Compare the two words.'];
       }
-      case 'read-match':
       case 'minimal-pair':
+        if(q.hint)return [q.hint,'Yours first, then the answer.'];
+        return [chosen.word+' と '+target.word+' を ききくらべよう。','Yours first, then the answer.'];
+      case 'read-match':
         return [chosen.word+' と '+target.word+' を ききくらべよう。','Yours first, then the answer.'];
       case 'syllable-chop':
         return [from+' かな？ '+to+' と わけよう。','Watch where the dot goes.'];
@@ -80,6 +84,7 @@ export function correction(q, picked) {
     case 'word-sum':
       return ['ひだりから つなげよう。','Join the parts in order.'];
     case 'minimal-pair':
+      if(q.hint)return [q.hint,'Listen for the sound that changes.'];
       return ['にている おとを ききくらべよう。','Listen for the sound that changes.'];
     case 'pseudo':
       return ['ひとつずつ おとを たどろう。','Read each sound in order.'];
@@ -111,7 +116,7 @@ const evidencePages={
   s16a:[3], s16b:[2], s16c:[1], s17a:[1], s17b:[1], s17c:[2],
   s18a:[1], s18b:[1], s18c:[1], s19a:[2], s19b:[1], s19c:[1],
   s20a:[1], s20b:[1], s20c:[2], s21a:[2], s21b:[2], s21c:[2],
-  s22a:[1], s22b:[2], s22c:[1], s4a:[1], s4b:[1], s4c:[1],
+  s22a:[1], s22b:[3], s22c:[1], s4a:[1], s4b:[1], s4c:[1],
   s5a:[2], s5b:[2], s5c:[2], s6a:[1], s6b:[1], s6c:[1],
   s7a:[2], s7b:[1], s7c:[1], s23a:[1], s23b:[1], s23c:[4],
   s24a:[3], s24b:[1], s24c:[2], s25a:[2], s25b:[1], s25c:[2],
@@ -119,8 +124,8 @@ const evidencePages={
   s28a:[2], s28b:[1], s28c:[2], s29a:[1], s29b:[1], s29c:[3],
   s30a:[1], s30b:[2], s30c:[1], s31a:[1], s31b:[1], s31c:[2],
   s32a:[3], s32b:[1], s32c:[3], s33a:[2], s33b:[1], s33c:[2],
-  s34a:[1], s34b:[1], s34c:[3], s35a:[4], s35b:[1], s35c:[2],
-  s36a:[3], s36b:[1], s36c:[3], s37a:[1], s37b:[2], s37c:[1],
+  s34a:[1], s34b:[1], s34c:[3], s35a:[4], s35b:[1], s35c:[3],
+  s36a:[3], s36b:[1], s36c:[3], s37a:[1], s37b:[2], s37c:[2],
   s17d:[1,3], s18d:[5,6], s19d:[4,5], s20d:[3,6], s21d:[4,5], s22d:[5,4],
   s23d:[4,5], s24d:[2,5], s25d:[2,3], s26d:[5,1], s27d:[2,5], s28d:[3,5],
   s29d:[1,5], s30d:[4,5], s31d:[4,6], s32d:[4,5], s33d:[2,5], s34d:[1,4],
@@ -128,6 +133,8 @@ const evidencePages={
   s38b:[1,4], s38c:[1,3], s38d:[1,5]
 };
 export function storyClue(book,index){
+  const own=book.questions[index]?.pages;
+  if(own){const pages=own.slice(-3);return {page:pages[0],pages,lines:pages.map(n=>book.pages[n-1].text)};}
   const page=evidencePages[book.id]?.[index];
   if(!book.pages[page-1])return null;
   const pages=book.id==='s9b'?[1,3]:[page];

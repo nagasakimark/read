@@ -47,6 +47,17 @@ export class Flock {
     }
     this.target=null;h.index=this.pick.i;h.listen();
   }
+  // Say the pond it tried, then the word and the sound it starts with.
+  async explain(b){
+    const h=this.h;
+    if(!b.wrong){h.listen();return;}
+    this.why=b;h.ready=false;h.failed=false;
+    const token=++h.token;
+    await h.app.audio.play(['gpc:'+b.wrong.id,b.q.audio,'gpc:'+b.q.g.id]);
+    b.wrong=null;
+    if(h.dead||token!==h.token)return;
+    h.listen();
+  }
   tap(x,y){
     const h=this.h;
     if(this.journey)return;
@@ -82,7 +93,7 @@ export class Flock {
       if(distance(b,b.goal.x,b.goal.y)>2)continue;
       if(b.returning){b.moving=false;b.returning=false;continue;}
       if(b.q.choices[b.gate]!==b.q.g){
-        b.q.miss=true;b.returning=true;h.app.audio.sfx('bad');
+        b.q.miss=true;b.returning=true;b.wrong=b.q.choices[b.gate];h.app.audio.sfx('bad');
         b.goal={x:238+b.i*296,y:427};
       }else{
         b.q.saved=true;b.moving=false;if(!b.q.miss)h.score++;
@@ -93,7 +104,7 @@ export class Flock {
     this.journey=false;
     this.line=this.line.filter(d=>!d.q.saved);this.pick=this.line.at(-1);
     this.target=this.pick?null:{x:683,y:545};
-    if(this.pick){h.index=this.pick.i;h.listen();}
+    if(this.pick){h.index=this.pick.i;this.explain(this.pick);}
     if(this.saved===this.group.length)h.finish();
   }
   draw(c){
@@ -127,7 +138,8 @@ export class Flock {
     }
     drawMonster(c,this.cat.x,this.cat.y-32,123,{t,mood:this.saved?'happy':'idle'});
     box(c,212,13,942,66,33,'#173e45ed');
-    const guide=h.failed?'「きく」で もういちど':!this.pick?'あひるを タップして ことばを きこう':this.line.some(b=>b.returning)?'はじめの おとを よく きいてね':'なかまを えらんで おなじ おとの いけへ！';
+    const last=this.why&&!this.why.q.saved&&this.line.includes(this.why)?this.why.q.g.g:null;
+    const guide=h.failed?'「きく」で もういちど':!this.pick?'あひるを タップして ことばを きこう':this.line.some(b=>b.returning)?'はじめの おとを よく きいてね':last?'はじめの おとは 「'+last+'」。'+last+' の いけへ！':'なかまを えらんで おなじ おとの いけへ！';
     label(c,guide,620,46,27,'white');label(c,this.saved+' / '+this.group.length,1054,46,23,'#fff1ae');
   }
 }

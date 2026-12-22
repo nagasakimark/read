@@ -15,6 +15,8 @@ function completeRead(){
  if(hostRun.dead||hostRun.finished)return;
  save.fish+=G.firstTry;persist();
  hostRun.score=G.firstTry;
+ // Sounds missed on the river return in the next warm-up.
+ for(const q of hostRun.rounds)if(G.missed.includes(q.audio.slice(q.audio.indexOf(':')+1)))q.miss=true;
  hostRun.closeRiver();
  hostRun.finish();
 }

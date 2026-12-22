@@ -13,3 +13,7 @@ Placeholder quality: replace with the teacher's recorded voice via `tools/record
 
 ## Interface graphics and click sounds
 Kenney "UI Pack" 2.0 - CC0 - https://kenney.nl (see `assets/ui/LICENSE-kenney-ui-pack.txt`).
+
+
+## Pictures
+`fonts/noto-emoji-subset.woff2` is a subset of **Noto Color Emoji** by Google, SIL Open Font License 1.1 (`fonts/NOTO-EMOJI-LICENSE.txt`).

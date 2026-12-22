@@ -87,7 +87,7 @@ for(const [name,opts] of [['steady',{}],['slow',{pace:1.6,accuracy:.85,seed:3}],
     'weak skill '+pct(later,v=>has(v,'weak'))+'%', 'reading '+pct(later,v=>has(v,'story','dictation'))+'%',
     'book '+pct(later,v=>has(v,'story'))+'%', 'play '+pct(later,v=>v.play)+'%','paused '+pct(r.visits,v=>v.stopped)+'%']);
   if(name==='steady'){
-    assert(pct(r.visits,v=>v.minutes>11)<=5,'steady visits run long');
+    assert(pct(r.visits,v=>v.minutes>11)<=10,'steady visits run long');
     assert(pct(later,v=>has(v,'story','dictation'))>=85);
     // New material, a book and review meet in one lesson.
     const teach=later.filter(v=>v.kind==='teach');

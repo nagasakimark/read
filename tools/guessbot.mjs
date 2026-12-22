@@ -12,6 +12,11 @@ import { makeRng } from '../src/learn/rng.js';
 const C = loadCurriculumNode();
 const DAY = 24 * 3600e3;
 
+function quiz(book, record, rng, answer) {
+  const got = Q.pickQuestions(book, record, rng).map(i => ({ q: book.questions[i], ok: answer.storyQ({ distractors: [1, 2], ...book.questions[i] }) }));
+  return Q.understands(got.map(g => g.ok), got.filter(g => Q.needsReading(g.q)).map(g => g.ok));
+}
+
 function runLesson(state, spec, rng, answer, clock) {
   const steps = planLesson(C, state, spec, rng, clock.now);
   const ctx = { used: new Set(), unit: spec.unit, now: clock.now };
@@ -20,7 +25,7 @@ function runLesson(state, spec, rng, answer, clock) {
     if (step.type === 'story') {
       const st = C.stories[step.story];
       if (step.read === 1) M.recordStory(state, spec.unit, step.story, 1, { decoded: Q.bookChecks(C,spec.unit,rng).map(q=>answer.q(q).ok).every(Boolean), now: clock.now });
-      if (step.read === 3) M.recordStory(state, spec.unit, step.story, 3, { qOk: Q.understands(st.questions.slice(0,3).map(q=>answer.storyQ(q))), now: clock.now });
+      if (step.read === 3) M.recordStory(state, spec.unit, step.story, 3, { qOk: quiz(st, state.units[spec.unit]?.stories?.[step.story], rng, answer), now: clock.now });
       else M.recordStory(state, spec.unit, step.story, step.read, { now: clock.now });
       continue;
     }

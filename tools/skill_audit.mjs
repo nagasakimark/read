@@ -39,6 +39,7 @@ unique(C.packs.map(p=>p.id),'Pack IDs');
 const usedBooks=new Set(),usedSkills=new Set(),examples=new Set(),words=new Set();
 for(const book of C.storyList){
   for(const q of book.questions){
+    if(q.type!=='literal')continue;      // the rest are checked in test_books.mjs
     const opts=[q.answer,...q.distractors];
     unique(opts.map(o=>o[0]),book.id);
     unique(opts.map(o=>caption(o[1])),book.id);

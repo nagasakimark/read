@@ -3,6 +3,7 @@
 // the target skill; evidence comes mostly from CONSTRUCTED responses (spell, chain, dictation).
 import { keys } from './mastery.js';
 import { tokenize, VOWELS } from './curriculum.js';
+import { isUnsafe } from './safety.js';
 
 // Visually / aurally confusable letters, most useful lures first (blueprint: lures chosen from known confusions).
 export const GPC_LURES = {
@@ -92,7 +93,19 @@ export function minimalPair(C, pack, rng) {
   const options = rng.shuffle(set).map(w => ({ word: w, label: C.words[w].t, ...(picOK ? { pic: C.words[w].pic } : {}) }));
   return { type: 'choice', act: 'minimal-pair', ev: 'recog', skill: 'contrast', item: keys.pack(pack.id), pack: pack.id,
     prompt: { audio: ['w:' + target], replay: true }, options, answer: options.findIndex(o => o.word === target), opts: options.length,
-    credits: [{ id: keys.pack(pack.id), kind: 'pack' }], target };
+    credits: [{ id: keys.pack(pack.id), kind: 'pack' }], target, hint: pack.ja };
+}
+/** How many beats? stop is one beat in English and four in Japanese (ストップ). */
+const VOWEL_SOUNDS = new Set(['a','i','o','e','u','ee','oo','ai','oa','igh','ow','oi','uu','ar','or','ur','air','ear','aw','schwa']);
+export const beatsOf = w => w.ph.filter(p => VOWEL_SOUNDS.has(p)).length;
+export function wordBeats(C, unit, rng, used = new Set()) {
+  const pool = C.wordsAt(unit, { names: false, functionWords: false }).filter(w => w.pic && w.u >= unit - 3 && !used.has(w.id) && beatsOf(w) <= 3);
+  if (!pool.length) return null;
+  const long = pool.filter(w => beatsOf(w) > 1), w = rng.pick(long.length && rng.chance(0.4) ? long : pool), n = beatsOf(w);
+  used.add(w.id);
+  return { type: 'choice', act: 'syllable', ev: 'recog', skill: 'oral', item: keys.oral('syllable'), word: w.id,
+    prompt: { audio: ['w:' + w.id], pic: w.pic, replay: true, oral: true }, options: [1, 2, 3].map(k => ({ label: String(k), n: k })), answer: n - 1, opts: 3,
+    credits: [{ id: keys.oral('syllable'), kind: 'oral' }] };
 }
 
 // ------------------------------------------------------------------ blending / reading
@@ -104,6 +117,8 @@ export const BLEND_ALTERNATIVES = {
   ankle:['uncle','apple','ant'], eagle:['each','apple','table'],
   action:['fraction','fiction','section']
 };
+/** The sounds of a word in order. The silent e is skipped and letter says one t. */
+export const spoken = (C, w) => w.g.filter((g, i) => C.gpcs[g].type !== 'silent' && g !== w.g[i - 1]);
 export function blendChoose(C, wordId, unit, rng) {
   const w = C.words[wordId];
   const muts = rng.shuffle(C.mutations(wordId, unit));
@@ -125,17 +140,29 @@ export function blendChoose(C, wordId, unit, rng) {
   }
   const { options, answer } = place(rng, { label: w.t, word: wordId }, lures.map(lure));
   return { type: 'choice', act: 'blend-choose', ev: 'apply', skill: 'decode', item: 'word:' + wordId, word: wordId,
-    prompt: { talk: w.g.filter(g=>C.gpcs[g].type!=='silent').map(g => 'gpc:' + g), audio: [], after: ['w:' + wordId], pic: w.pic, hidePicUntilAnswer: true }, options, answer, opts: options.length,
+    prompt: { talk: spoken(C, w).map(g => 'gpc:' + g), audio: [], after: ['w:' + wordId], pic: w.pic, hidePicUntilAnswer: true }, options, answer, opts: options.length,
     credits: wcredits(w) };
 }
 
+// Pictures that could both be called the right answer never appear together.
+const ALIKE = ['cup mug glass jug', 'bag backpack handbag basket', 'hen chick duck', 'kid child boy lad', 'man dad farmer', 'cake cupcake',
+  'tree plant oak pine shrub', 'sad cry', 'smile happy grin glad funny silly', 'sleep nap rest', 'bug insect beetle', 'see look', 'bus truck van', 'car jeep',
+  'fish cod catfish goldfish trout', 'rat mouse', 'ship boat sail', 'pup puppy pet dog hound', 'cat kitten', 'rabbit bunny hop', 'stick log wood', 'mop broom clean',
+  'hat cap sunhat', 'sink tap', 'skin hand', 'run jog skip', 'fire burn flame hot', 'book read reread', 'pen pencil write', 'fly bug', 'hill cliff', 'house home hut',
+  'sun sunny day summer sunshine', 'snow snowman winter frost', 'phone laptop', 'ring gem', 'king queen crown', 'girl sister lady', 'bell ring ringing', 'food dinner lunch',
+  'star stars starfish', 'jet flight airplane', 'spider bug', 'plate dish dishes', 'sofa couch', 'crash splash splashed', 'pan fry', 'doll toy'].map(x => new Set(x.split(' ')));
+const senses = w => (w.ja || '').replace(/（[^）]*）/g, '').split('・').filter(Boolean);
+export function sameMeaning(a, b) {
+  return a.pic === b.pic || [...a.pic || ''].some(ch => ch > '\u2fff' && (b.pic || '').includes(ch)) ||
+    senses(a).some(s => senses(b).includes(s)) || ALIKE.some(g => g.has(a.id) && g.has(b.id)) || a.id === b.id + 's' || b.id === a.id + 's';
+}
 export function readMatchPicture(C, wordId, unit, rng) {
   const w = C.words[wordId];
-  const pictured = C.wordsAt(unit, { names: false, functionWords: false }).filter(x => x.pic && x.id !== wordId && x.pic !== w.pic);
+  const pictured = C.wordsAt(unit, { names: false, functionWords: false }).filter(x => x.pic && x.id !== wordId && !sameMeaning(x, w));
   const sameFirst = rng.shuffle(pictured.filter(x => x.g[0] === w.g[0]));
   const rest = rng.shuffle(pictured.filter(x => x.g[0] !== w.g[0]));
-  const distinct = [...sameFirst,...rest].filter(x=>!w.ja || x.ja!==w.ja);
-  const lures = dedupe(dedupe(distinct,x=>x.pic),x=>x.ja||x.id).slice(0,2);   // blueprint: lures share the initial letter
+  const lures = [];
+  for (const x of [...sameFirst, ...rest]) if (lures.length < 2 && !lures.some(l => sameMeaning(l, x))) lures.push(x);   // blueprint: lures share the initial letter
   if (lures.length < 2) return null;
   const { options, answer } = place(rng, { pic: w.pic, word: wordId }, lures.map(x => ({ pic: x.pic, word: x.id })));
   return { type: 'choice', act: 'read-match', ev: 'apply', skill: 'decode', item: 'word:' + wordId, word: wordId,
@@ -230,8 +257,9 @@ export function chainStep(C, s, unit, rng) {
   const from = C.words[s.from], to = C.words[s.to];
   const newG = C.gpcs[to.g[s.pos]];
   // The silent e is already on the board. Only show the letters in the gap.
-  const lures = gpcLureIds(C, newG.id, unit, rng, 2)
-    .filter(l => ![C.gpcs[from.g[s.pos]].g,newG.g].includes(C.gpcs[l].g));
+  const makes = l => to.g.map((g, i) => C.gpcs[i === s.pos ? l : g].g).join('');
+  const lures = gpcLureIds(C, newG.id, unit, rng, 12)
+    .filter(l => ![C.gpcs[from.g[s.pos]].g,newG.g].includes(C.gpcs[l].g) && !isUnsafe(makes(l)));
   const { options, answer } = place(rng, { label: newG.g, gpc: newG.id }, lures.slice(0, 2).map(l => ({ label: C.gpcs[l].g, gpc: l })));
   return { type: 'chain', act: 'word-chain', ev: 'apply', skill: 'encode', item: 'word:' + s.to, from: s.from, to: s.to, pos: s.pos,
     start: from.g.map(g => C.gpcs[g].g), prompt: { audio: ['w:' + s.to], pic: to.pic, replay: true }, options, answer, opts: options.length,
@@ -263,7 +291,7 @@ export function syllableChop(C, wordId, unit, rng) {
     const n = c + d, lo = ci ? cuts[ci - 1] : 0, hi = ci < cuts.length - 1 ? cuts[ci + 1] : letters.length;
     if (n > lo && n < hi) alts.push(show(cuts.map((x, j) => (j === ci ? n : x))));
   } });
-  const lures = dedupe(rng.shuffle(alts)).filter(x => x !== right).slice(0, 2);
+  const lures = dedupe(rng.shuffle(alts)).filter(x => x !== right && !x.split('·').some(p => p.length > 2 && isUnsafe(p))).slice(0, 2);
   if (lures.length < 1) return null;
   const { options, answer } = place(rng, { label: right }, lures.map(label => ({ label })));
   return { type: 'choice', act: 'syllable-chop', ev: 'apply', skill: 'decode', item: 'word:' + wordId, word: wordId,
@@ -277,7 +305,7 @@ export function wordSum(C, wordId, unit, rng) {
   const [base, affix] = [w.morph.slice(0, -1).join(''), w.morph.at(-1)];
   const t = w.t.toLowerCase();
   const cand = [base + affix, base + base.slice(-1) + affix, base.slice(0, -1) + affix, base.replace(/y$/, 'i') + affix, base.replace(/e$/, '') + affix + 'e', base + 'e' + affix];
-  const lures = dedupe(rng.shuffle(cand.filter(x => x !== t && /^[a-z]+$/.test(x) && x.length > 2))).slice(0, 2);
+  const lures = dedupe(rng.shuffle(cand.filter(x => x !== t && !isUnsafe(x) && /^[a-z]+$/.test(x) && x.length > 2))).slice(0, 2);
   if (lures.length < 2) return null;
   const { options, answer } = place(rng, { label: t }, lures.map(label => ({ label })));
   return { type: 'choice', act: 'word-sum', ev: 'apply', skill: 'encode', item: 'word:' + wordId, word: wordId,
@@ -376,4 +404,19 @@ export function bookChecks(C,unit,rng){
     return q;
   });
 }
-export const understands=answers=>answers.length>0 && answers.filter(Boolean).length>answers.length/2;
+/** Three questions for one reading: what happened, why, and order or evidence.
+ *  Rereading brings questions not asked yet, then ones that were missed. */
+export function pickQuestions(book, record, rng) {
+  const done = record?.qs || {}, rank = i => done[i] === undefined ? 0 : done[i] ? 2 : 1;
+  const kind = q => ['line', 'order'].includes(q.type) ? 'text' : q.type === 'literal' ? 'literal' : 'think';
+  const picks = [];
+  const take = (k, n) => rng.shuffle(book.questions.map((q, i) => i).filter(i => (!k || kind(book.questions[i]) === k) && !picks.includes(i)))
+    .sort((a, b) => rank(a) - rank(b)).slice(0, n).forEach(i => picks.push(i));
+  take('literal', 1); take('think', 1); take('text', 1);
+  if (picks.length < 3) take(null, 3 - picks.length);
+  const order = { literal: 0, think: 1, text: 2 };
+  return picks.sort((a, b) => order[kind(book.questions[a])] - order[kind(book.questions[b])]);
+}
+// Most answers right, and the sentence question among them: pictures cannot answer that one.
+export const understands=(answers,read=[])=>answers.length>0 && answers.filter(Boolean).length>answers.length/2 && read.every(Boolean);
+export const needsReading=q=>q.line!=null;

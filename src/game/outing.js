@@ -4,7 +4,7 @@ import {Flock} from './flock.js';
 import {hills} from './hills.js';
 import {box,label,ink,stops} from './town.js';
 import {Btn,drawUI,JP,UIF} from './engine.js';
-import {makeRun} from '../learn/outings.js';
+import {makeRun,noteGame} from '../learn/outings.js';
 
 export class Outing {
   constructor(app,id,p,focus,done){
@@ -124,6 +124,8 @@ export class Outing {
     const q=this.current, {g}=this.prompt, app=this.app;
     if(button.g!==g){
       this.miss=q.miss=button.bad=true;app.audio.sfx('bad');
+      (q.missed??=[]).push(g.id);
+      if(button.g.id){const k=g.id+'>'+button.g.id;(app.state.confusions??={})[k]=(app.state.confusions[k]||0)+1;}
       const token=++this.token;
       await app.audio.play(['gpc:'+button.g.id,'gpc:'+g.id]);
       if(!this.dead&&this.token===token)this.listen();
@@ -159,6 +161,7 @@ export class Outing {
     this.finished=true;this.ready=false;this.move=null;
     const {app,id}=this,town=app.state.town??={};
     town[id]=(town[id]||0)+1;
+    this.missed=noteGame(app.state,this.rounds);
     const games=app.state.games??={},old=games[id]||{};
     games[id]={plays:town[id],best:Math.max(old.best||0,this.score),last:this.score,total:this.rounds.length};
     app.save(true);app.audio.sfx('win');

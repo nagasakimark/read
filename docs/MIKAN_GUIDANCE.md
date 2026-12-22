@@ -68,7 +68,13 @@ Mikan offers a free practice turn before each first visit. Tap きく to hear th
 | Hydrangea Dash | Jump for the upper sound. Listen to the lower sound and wait without tapping. A tap resets the practice wait. |
 | Peiron | Hear the word and each sound. Tap one oar per sound until the word is complete. |
 
-The tutorial uses the same eligible sounds as the game and gives no points or mastery. Current pools omit silent letters, split spellings, suffixes, endings, schwa and multi-phoneme entries. Race words use two to five eligible parts. Duck Pond also requires two available picture cues per initial sound.
+The tutorial uses the same eligible sounds as the game and gives no points or mastery.
+
+**Choices.** The wrong choice is a taught sound that is easily confused with the right one, starting with this learner's own mix-ups. A duck in the wrong pond comes back. Mikan plays that pond's sound, the word, then its first sound. Hydrangea Dash gives 2.9, 2.0 or 1.5 seconds to think after the sound, at the three speeds. It starts slow and remembers a speed the child picks.
+
+**Afterwards.** A missed sound opens the next warm-up. It does not lower a score, since a late tap is not proof that a sound is unknown. Inside a lesson, one new question without the game follows: a new word to spell after Peiron, a new picture after the others. Leaving early skips it.
+
+**Not in the games.** Some spellings need the whole word and stay in lessons: `a_e` `i_e` `o_e` `u_e` `e_e` and the silent `e`, the endings `ed` `le` `tion` `sion` `ture`, the weak `a`, and spellings of two sounds, `x` `qu` `nk` `wor`. From Unit 23 the games therefore review earlier sounds while the lesson teaches these. Race words use two to five eligible parts. Duck Pond also requires two available picture cues per initial sound.
 
 
 ## Recording and recovery checks

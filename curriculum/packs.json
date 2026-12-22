@@ -1,9 +1,10 @@
 [
  {
   "id": "cp_a_o_u",
+  "fam": "a/u/o",
   "unit": 4,
   "name": "a / o / u",
-  "ja": "ねこ・こっと・かっと：ひらく くちが ちがうよ",
+  "ja": "くちの ひらきかたが ちがうよ。よく きこう",
   "sets": [
    [
     "cat",
@@ -24,6 +25,7 @@
  },
  {
   "id": "cp_i_e",
+  "fam": "i/e",
   "unit": 4,
   "name": "i / e",
   "ja": "「イ」と「エ」をききわけよう",
@@ -48,6 +50,7 @@
  },
  {
   "id": "cp_f_h",
+  "fam": "f/h",
   "unit": 5,
   "name": "f / h",
   "ja": "f は はを くちびるに あてるよ",
@@ -68,6 +71,7 @@
  },
  {
   "id": "cp_r_l",
+  "fam": "r/l",
   "unit": 5,
   "name": "r / l",
   "ja": "r と l は ちがう おと！",
@@ -92,6 +96,7 @@
  },
  {
   "id": "cp_b_v",
+  "fam": "b/v",
   "unit": 6,
   "name": "b / v",
   "ja": "v は はを したの くちびるに あてるよ",
@@ -108,6 +113,7 @@
  },
  {
   "id": "cp_s_sh",
+  "fam": "s/sh",
   "unit": 8,
   "name": "s / sh",
   "ja": "sh は くちびるを まるくして「シー」",
@@ -128,6 +134,7 @@
  },
  {
   "id": "cp_ch_sh",
+  "fam": "ch/sh",
   "unit": 8,
   "name": "ch / sh",
   "ja": "ch は「チ」，sh は「シ」",
@@ -148,26 +155,28 @@
  },
  {
   "id": "cp_th_s",
+  "fam": "th/s",
   "unit": 9,
-  "name": "th / s / t",
-  "ja": "th は したを はさんで「ス」",
+  "name": "th / s",
+  "ja": "th は したを はの あいだに はさむよ",
   "sets": [
    [
     "thick",
     "sick"
    ],
    [
-    "thin",
-    "tin"
+    "path",
+    "pass"
    ],
    [
-    "math",
-    "mat"
+    "moth",
+    "moss"
    ]
   ]
  },
  {
   "id": "cp_n_ng",
+  "fam": "m/n/ng",
   "unit": 10,
   "name": "n / ng",
   "ja": "ng は のどの おくで「ン」",
@@ -188,6 +197,7 @@
  },
  {
   "id": "cp_epen_11",
+  "fam": "extra vowel",
   "unit": 11,
   "epen": true,
   "name": "hand / hando",
@@ -221,6 +231,7 @@
  },
  {
   "id": "cp_epen_12",
+  "fam": "extra vowel",
   "unit": 12,
   "epen": true,
   "name": "stop / sutop",
@@ -254,6 +265,7 @@
  },
  {
   "id": "cp_epen_13",
+  "fam": "extra vowel",
   "unit": 13,
   "epen": true,
   "name": "black / bulack",
@@ -287,6 +299,7 @@
  },
  {
   "id": "cp_epen_14",
+  "fam": "extra vowel",
   "unit": 14,
   "epen": true,
   "name": "brush / burush",
@@ -320,6 +333,7 @@
  },
  {
   "id": "cp_l_r_14",
+  "fam": "r/l",
   "unit": 14,
   "name": "l / r in clusters",
   "ja": "l は したを うえに，r は したを まるめる",
@@ -336,6 +350,7 @@
  },
  {
   "id": "cp_epen_15",
+  "fam": "extra vowel",
   "unit": 15,
   "epen": true,
   "name": "strap / sutrap",
@@ -369,6 +384,7 @@
  },
  {
   "id": "cp_ed_16",
+  "fam": "word endings",
   "unit": 16,
   "suffix": true,
   "name": "jump / jumped",
@@ -402,6 +418,7 @@
  },
  {
   "id": "cp_i_ee",
+  "fam": "short/long",
   "unit": 17,
   "loose": true,
   "name": "i / ee",
@@ -423,6 +440,7 @@
  },
  {
   "id": "cp_a_ai",
+  "fam": "short/long",
   "unit": 18,
   "name": "a / ai",
   "ja": "ai は「エイ」とのばすよ：ran / rain",
@@ -443,6 +461,7 @@
  },
  {
   "id": "cp_o_oa",
+  "fam": "short/long",
   "unit": 18,
   "name": "o / oa",
   "ja": "oa は「オウ」とのばすよ：cot / coat",
@@ -463,6 +482,7 @@
  },
  {
   "id": "cp_i_igh",
+  "fam": "short/long",
   "unit": 19,
   "name": "i / igh",
   "ja": "igh は「アイ」：sit / sight",
@@ -479,6 +499,7 @@
  },
  {
   "id": "cp_oo_oo",
+  "fam": "long vowels",
   "unit": 20,
   "loose": true,
   "name": "oo / oo",
@@ -496,6 +517,7 @@
  },
  {
   "id": "cp_ar_or",
+  "fam": "r vowels",
   "unit": 20,
   "name": "ar / or",
   "ja": "ar は「アー」，or は「オー」",
@@ -516,6 +538,7 @@
  },
  {
   "id": "cp_air_ear",
+  "fam": "r vowels",
   "unit": 21,
   "name": "air / ear",
   "ja": "air は「エア」，ear は「イア」",
@@ -532,6 +555,7 @@
  },
  {
   "id": "cp_split_a",
+  "fam": "short/long",
   "unit": 23,
   "loose": true,
   "name": "a / a_e",
@@ -549,6 +573,7 @@
  },
  {
   "id": "cp_split_i",
+  "fam": "short/long",
   "unit": 23,
   "loose": true,
   "name": "i / i_e",
@@ -570,6 +595,7 @@
  },
  {
   "id": "cp_split_o",
+  "fam": "short/long",
   "unit": 24,
   "loose": true,
   "name": "o / o_e, u / u_e",
@@ -586,6 +612,374 @@
    [
     "cut",
     "cute"
+   ]
+  ]
+ },
+ {
+  "id": "cp_epen_4",
+  "fam": "extra vowel",
+  "unit": 4,
+  "epen": true,
+  "name": "cat / cato",
+  "ja": "さいごに「お」「う」は つけないよ：cat",
+  "sets": [
+   [
+    "cat",
+    "cato"
+   ],
+   [
+    "dog",
+    "dogu"
+   ],
+   [
+    "pen",
+    "penu"
+   ],
+   [
+    "map",
+    "mapu"
+   ],
+   [
+    "hot",
+    "hoto"
+   ],
+   [
+    "cup",
+    "cupu"
+   ]
+  ]
+ },
+ {
+  "id": "cp_m_n",
+  "fam": "m/n/ng",
+  "unit": 4,
+  "name": "m / n at the end",
+  "ja": "m は くちを とじて おわるよ",
+  "sets": [
+   [
+    "ram",
+    "ran"
+   ],
+   [
+    "sum",
+    "sun"
+   ]
+  ]
+ },
+ {
+  "id": "cp_final_5",
+  "fam": "last sound",
+  "unit": 5,
+  "name": "g / ck at the end",
+  "ja": "さいごの おとを よく きこう",
+  "sets": [
+   [
+    "bag",
+    "back"
+   ],
+   [
+    "pig",
+    "pick"
+   ],
+   [
+    "log",
+    "lock"
+   ]
+  ]
+ },
+ {
+  "id": "cp_a_u_5",
+  "fam": "a/u/o",
+  "unit": 5,
+  "name": "a / u",
+  "ja": "a は くちを よこに、u は ちいさく「ア」",
+  "sets": [
+   [
+    "bag",
+    "bug"
+   ],
+   [
+    "fan",
+    "fun"
+   ],
+   [
+    "bat",
+    "but"
+   ]
+  ]
+ },
+ {
+  "id": "cp_final_6",
+  "fam": "last sound",
+  "unit": 6,
+  "name": "b / p at the end",
+  "ja": "さいごの おとを よく きこう",
+  "sets": [
+   [
+    "cub",
+    "cup"
+   ],
+   [
+    "cab",
+    "cap"
+   ]
+  ]
+ },
+ {
+  "id": "cp_i_e_6",
+  "fam": "i/e",
+  "unit": 6,
+  "name": "i / e again",
+  "ja": "「イ」と「エ」をききわけよう",
+  "sets": [
+   [
+    "bill",
+    "bell"
+   ],
+   [
+    "big",
+    "beg"
+   ],
+   [
+    "will",
+    "well"
+   ]
+  ]
+ },
+ {
+  "id": "cp_thv_d",
+  "fam": "th/d",
+  "unit": 9,
+  "name": "th / d",
+  "ja": "then の th は したを はさむよ。d は はさまない",
+  "sets": [
+   [
+    "then",
+    "den"
+   ],
+   [
+    "than",
+    "dan"
+   ]
+  ]
+ },
+ {
+  "id": "cp_th_t",
+  "fam": "th/t",
+  "unit": 9,
+  "name": "th / t",
+  "ja": "th は いきを だしつづけるよ",
+  "sets": [
+   [
+    "thin",
+    "tin"
+   ],
+   [
+    "math",
+    "mat"
+   ]
+  ]
+ },
+ {
+  "id": "cp_th_s_10",
+  "fam": "th/s",
+  "unit": 10,
+  "name": "th / s again",
+  "ja": "th は したを はの あいだに はさむよ",
+  "sets": [
+   [
+    "think",
+    "sink"
+   ],
+   [
+    "thank",
+    "sank"
+   ],
+   [
+    "thing",
+    "sing"
+   ]
+  ]
+ },
+ {
+  "id": "cp_b_v_11",
+  "fam": "b/v",
+  "unit": 11,
+  "name": "b / v again",
+  "ja": "v は はを したの くちびるに あてるよ",
+  "sets": [
+   [
+    "best",
+    "vest"
+   ],
+   [
+    "bent",
+    "vent"
+   ]
+  ]
+ },
+ {
+  "id": "cp_e_ai_18",
+  "fam": "short/long",
+  "unit": 18,
+  "name": "e / ai",
+  "ja": "ai は「エイ」。さいごに「イ」が きこえるよ",
+  "sets": [
+   [
+    "men",
+    "main"
+   ],
+   [
+    "pen",
+    "pain"
+   ]
+  ]
+ },
+ {
+  "id": "cp_r_l_19",
+  "fam": "r/l",
+  "unit": 19,
+  "name": "r / l again",
+  "ja": "l は したを うえの はの うしろに つけるよ",
+  "sets": [
+   [
+    "right",
+    "light"
+   ],
+   [
+    "road",
+    "load"
+   ]
+  ]
+ },
+ {
+  "id": "cp_epen_20",
+  "fam": "extra vowel",
+  "unit": 20,
+  "epen": true,
+  "name": "star / sutar",
+  "ja": "s のあとに「う」を いれないでね：star",
+  "sets": [
+   [
+    "star",
+    "sutar"
+   ],
+   [
+    "smart",
+    "sumart"
+   ],
+   [
+    "sport",
+    "suport"
+   ]
+  ]
+ },
+ {
+  "id": "cp_f_h_21",
+  "fam": "f/h",
+  "unit": 21,
+  "name": "f / h again",
+  "ja": "f は はを くちびるに あてるよ",
+  "sets": [
+   [
+    "fair",
+    "hair"
+   ],
+   [
+    "fear",
+    "hear"
+   ]
+  ]
+ },
+ {
+  "id": "cp_ar_ur_21",
+  "fam": "r vowels",
+  "unit": 21,
+  "name": "ar / ur",
+  "ja": "ar は くちを おおきく、ur は あまり あけないよ",
+  "sets": [
+   [
+    "far",
+    "fur"
+   ],
+   [
+    "barn",
+    "burn"
+   ]
+  ]
+ },
+ {
+  "id": "cp_s_sh_26",
+  "fam": "s/sh",
+  "unit": 26,
+  "loose": true,
+  "name": "s / sh again",
+  "ja": "sea は「シー」じゃないよ。はを とじて s",
+  "sets": [
+   [
+    "sea",
+    "she"
+   ],
+   [
+    "seat",
+    "sheet"
+   ]
+  ]
+ },
+ {
+  "id": "cp_m_n_26",
+  "fam": "m/n/ng",
+  "unit": 26,
+  "loose": true,
+  "name": "m / n again",
+  "ja": "m は くちを とじて おわるよ",
+  "sets": [
+   [
+    "beam",
+    "bean"
+   ],
+   [
+    "them",
+    "then"
+   ]
+  ]
+ },
+ {
+  "id": "cp_i_ee_26",
+  "fam": "short/long",
+  "unit": 26,
+  "loose": true,
+  "name": "i / ea",
+  "ja": "ea は ながく「イー」",
+  "sets": [
+   [
+    "sit",
+    "seat"
+   ],
+   [
+    "hit",
+    "heat"
+   ],
+   [
+    "lip",
+    "leap"
+   ]
+  ]
+ },
+ {
+  "id": "cp_oa_aw_29",
+  "fam": "long vowels",
+  "unit": 29,
+  "name": "ow / aw",
+  "ja": "low は「オウ」、law は「オー」",
+  "sets": [
+   [
+    "low",
+    "law"
+   ],
+   [
+    "row",
+    "raw"
    ]
   ]
  }

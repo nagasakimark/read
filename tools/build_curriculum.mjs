@@ -9,6 +9,7 @@ import { WORDS } from '../curriculum/src/words.mjs';
 import { TRICKY } from '../curriculum/src/tricky.mjs';
 import { PACKS } from '../curriculum/src/packs.mjs';
 import { STORIES, SENTENCES } from '../curriculum/src/stories.mjs';
+import { QUESTIONS, LITERAL_JA } from '../curriculum/src/questions.mjs';
 import { UNITS } from '../curriculum/src/units.mjs';
 import { STAGES, KINDS, COURSE, CHECKPOINTS, REVIEW_POINTS, THEMES } from '../curriculum/src/course.mjs';
 
@@ -39,7 +40,8 @@ const words = WORDS.map(([t, g, pic, ja, tier, uo, morph]) => {
   }
   if (syl.length) syl.push(cur);
   const unit = Math.max(...ids.map(i => gpcById[i]?.unit ?? 99));
-  const ph = ids.flatMap(i => gpcById[i]?.ph ?? []);
+  // a doubled letter inside a word (letter, happy) is written twice but said once
+  const ph = ids.flatMap((i, k) => k && i === ids[k - 1] ? [] : gpcById[i]?.ph ?? []);
   const pat = patSpecs.filter(p => p.initial ? p.seq.every((x, i) => ids[i] === x) : p.seq.every((x, i) => ids[ids.length - p.seq.length + i] === x)).map(p => p.id);
   for (const ty of new Set(sylT)) pat.push('sy:' + ty);
   if (syl.length && ids.some(i => R_CTRL.has(i))) pat.push('sy:r');
@@ -77,8 +79,22 @@ const units = UNITS.map(u => {
     const reads = [{ id: st[0], read: 2 }, { id: st[0], read: 3 }, ...st.slice(1).flatMap(id => [1, 2, 3].map(read => ({ id, read })))];
     // fluency (Stage 4+): re-read a familiar story against the clock, beating your own best time
     if (u.stage >= 4) for (const id of st.slice(0, 2)) reads.push({ id, read: 4 });
-    const chunks = []; for (let i = 0; i < reads.length; i += 4) chunks.push(reads.slice(i, i + 4));
-    if (chunks.length > 1 && chunks.at(-1).length === 1) chunks.at(-2).push(...chunks.pop());   // no one-reading lessons
+    // Spread them out: a lesson holds at most two readings of one book, and a second
+    // one only when there are too few lessons for the readings to go on separate days.
+    const n4 = Math.ceil(reads.length / 4), days = Math.max(st.length > 1 ? 2 : 1, reads.length % 4 === 1 && n4 > 1 ? n4 - 1 : n4);
+    const left = {}; for (const r of reads) (left[r.id] ??= []).push(r);
+    const chunks = [];
+    for (let d = 0, todo = reads.length; d < days; d++) {
+      const size = Math.ceil(todo / (days - d)), chunk = [], used = {};
+      while (chunk.length < size) {
+        const open = Object.keys(left).filter(id => left[id].length && (used[id] || 0) < 2)
+          .sort((a, b) => (used[a] || 0) - (used[b] || 0) || left[b].length - left[a].length || st.indexOf(a) - st.indexOf(b));
+        if (!open.length) break;
+        chunk.push(left[open[0]].shift()); used[open[0]] = (used[open[0]] || 0) + 1; todo--;
+      }
+      chunks.push(chunk);
+    }
+    if (Object.values(left).some(l => l.length)) throw Error('unit ' + u.id + ': readings do not fit');
     chunks.forEach((ch, i) => mk(i + 2, 'story', ch));
   } else {
     mk(1, 'consolidate', []);
@@ -95,7 +111,29 @@ out('gpcs.json', GPCS);
 out('words.json', words);
 out('tricky.json', tricky);
 out('packs.json', PACKS);
-out('stories.json', STORIES);
+// ---- comprehension bank: the questions written with each book, then questions.mjs
+const jaOf = Object.fromEntries(LITERAL_JA.trim().split('\n').map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1).split(' | ')]; }));
+const bank = {};
+for (const line of QUESTIONS.trim().split('\n')) {
+  const f = line.split('|').map(x => x.trim()), id = f[0], book = STORIES.find(s => s.id === id), nums = t => t.split(' ').map(Number);
+  if (!book) throw Error('Unknown book in questions.mjs: ' + line);
+  const opt = t => { const [, pic, word, ja] = t.match(/^(\S+) (.+?)=(.+)$/) || []; if (!ja) throw Error('Write options as emoji english=にほんご: ' + line); return [pic, word, ja]; };
+  let q;
+  if (['infer', 'cause', 'feeling'].includes(f[1])) q = { q: f[2], ja: f[3], type: f[1], answer: opt(f[4]), distractors: [opt(f[5]), opt(f[6])], pages: nums(f[7]) };
+  else if (f[1] === 'line') q = { q: 'Which part tells you?', ja: f[2], type: 'line', line: +f[3], others: nums(f[4]), pages: [+f[3]] };
+  else {
+    const [kind, ref] = f[1].split(' ');
+    const words = { first: ['What happened first?', 'さいしょの ぶんは どれ？'], last: ['What happened last?', 'さいごの ぶんは どれ？'], next: ['What happened next?', 'この つぎは どうなった？'] }[kind];
+    if (!words) throw Error('Unknown question type: ' + line);
+    q = { q: words[0], ja: words[1], type: 'order', line: +f[2], others: nums(f[3]), ...(ref ? { ref: +ref } : {}), pages: ref ? [+ref, +f[2]] : [+f[2]] };
+  }
+  (bank[id] ??= []).push(q);
+}
+const books = STORIES.map(s => {
+  if (jaOf[s.id]?.length !== s.questions.length) throw Error('Japanese for the first questions of ' + s.id);
+  return { ...s, questions: [...s.questions.map((q, i) => ({ q: q.q, ja: jaOf[s.id][i], type: q.type, answer: q.answer, distractors: q.distractors })), ...(bank[s.id] || [])] };
+});
+out('stories.json', books);
 out('sentences.json', SENTENCES);
 out('units.json', units);
 // ---- full course map (authored + planned units); status derived from what is actually authored

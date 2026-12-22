@@ -2,11 +2,11 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Milestones 1 to 3 complete · 10 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
+**Milestones 1 to 6 complete · 19 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
-**Largest content gaps** All 162 comprehension questions are literal, 108 of 135 books have only one question, and 59 lesson plans schedule at least three readings of the same book. Linking questions to passages improved feedback but did not expand the question bank. Recording, illustration and release preparation remain open.
+**Largest gaps** Dead ends in self-study, the end of the course, the recording list and the release checks. Letter sounds g, th, w and the schwa are still synthetic. No child has been observed using the app yet.
 
 ## Working agreement
 
@@ -54,27 +54,27 @@
 
 ## 4. Complete vocabulary and phonics
 
-- [ ] Check pronunciation, example banks, distractors, vocabulary meaning and pictures at the point of first use. Give every picture-dependent question distinct, recognisable options.
-- [ ] Map r/l, b/v, s/th, f/h, short and long vowels, final consonants, clusters, inserted vowels and syllable timing to actual lessons and correction scripts. Test new examples.
-- [ ] Verify later spelling patterns, syllables and word parts get meaningful practice. Check the generated audio script against each sound sequence.
+- [x] Check pronunciation, example banks, distractors, vocabulary meaning and pictures at the point of first use. Give every picture-dependent question distinct, recognisable options.
+- [x] Map r/l, b/v, s/th, f/h, short and long vowels, final consonants, clusters, inserted vowels and syllable timing to actual lessons and correction scripts. Test new examples.
+- [x] Verify later spelling patterns, syllables and word parts get meaningful practice. Check the generated audio script against each sound sequence.
 
 ## 5. Finish the books
 
-- [ ] Review all 135 books for natural language, decodability, plot, continuity and page-level illustration briefs. Track review by book ID.
-- [ ] Expand beyond literal recall into order, cause, inference and evidence as appropriate. Aim for 350–450 usable questions, checking each against the text and plausible alternatives. Update selection and scoring to use the bank.
+- [x] Review all 135 books for natural language, decodability, plot, continuity and page-level illustration briefs. Track review by book ID.
+- [x] Expand beyond literal recall into order, cause, inference and evidence as appropriate. Aim for 350–450 usable questions, checking each against the text and plausible alternatives. Update selection and scoring to use the bank.
   - [x] Link existing questions to replayable passages and exclude guided answers from first-try credit.
-  - [ ] Author and review nonliteral questions, then update selection and scoring. Current bank has 162 literal questions.
-- [ ] Space rereads across sessions. Test that checks reflect the actual book and that illustrations cannot supply answers on their own. Avoid claiming to measure oral fluency from taps.
+  - [x] Author and review nonliteral questions, then update selection and scoring. The bank now has 440 questions, 162 of them literal.
+- [x] Space rereads across sessions. Test that checks reflect the actual book and that illustrations cannot supply answers on their own. Avoid claiming to measure oral fluency from taps.
 
 ## 6. Integrate the four outings
 
-- [ ] Megane Hop uses taught contrasts and keeps separate progress for the original game.
-- [ ] Duck Pond teaches grouping by sound and explains wrong ponds. Hydrangea Dash gives enough listening and decision time at each speed. Peiron teaches word segmentation and retries missed spellings.
+- [x] Megane Hop uses taught contrasts and keeps separate progress for the original game.
+- [x] Duck Pond teaches grouping by sound and explains wrong ponds. Hydrangea Dash gives enough listening and decision time at each speed. Peiron teaches word segmentation and retries missed spellings.
   - [x] Model jumping and waiting in Dash and a whole word in Peiron. Verify a missed stroke queues the word without revealing later letters.
-  - [ ] Verify group feedback in Duck Pond, decision time at each speed and later retrieval of missed words.
-- [ ] For each game, verify first-run guidance, audio recovery, skip, difficulty, completion and return to the lesson. Document later-unit exclusions. Confirm learning with a fresh question outside the game.
+  - [x] Verify group feedback in Duck Pond, decision time at each speed and later retrieval of missed words.
+- [x] For each game, verify first-run guidance, audio recovery, skip, difficulty, completion and return to the lesson. Document later-unit exclusions. Confirm learning with a fresh question outside the game.
   - [x] Walk through four game tutorials and completions. Test lesson return and document excluded sounds in the Mikan guide.
-  - [ ] Verify audio recovery, difficulty, skip and fresh transfer for each game.
+  - [x] Verify audio recovery, difficulty, skip and fresh transfer for each game.
 
 ## 7. Remove self-study dead ends
 
@@ -108,9 +108,40 @@
 
 ## Next work session
 
-Read [HANDOVER.md](HANDOVER.md) before making changes. Begin with Milestone 4, first box.
+Read [HANDOVER.md](HANDOVER.md) before making changes. Begin with Milestone 7, first box.
 
 ## Evidence log
+
+### Milestone 6: the four outings
+
+- `tools/test_games.mjs` and `tools/game_return_smoke.py` cover the four games. Every excluded sound is listed with its reason in the [Mikan guide](docs/MIKAN_GUIDANCE.md).
+- Megane Hop now offers taught sounds that are easily confused, starting with the ones this child mixes up. Its own progress stays under its own save key. The only change to its files is a two-line hook that reports a missed round.
+- Duck Pond says which sound the duck has and which sound the pond has. Dash gives 2.9, 2.0 or 1.5 seconds to decide after the sound ends, starts at a speed that suits the child, and remembers it. Peiron never offers words with doubled letters, because its oars are one sound each.
+- A sound missed in any game leads the next warm-up. After a game inside a lesson, Mikan asks one fresh question outside it. A lost sound and an early exit were played in all four games.
+
+### Milestone 5: books and questions
+
+- [Book review](docs/BOOK_REVIEW.md) lists all 135 books by ID with page text, picture brief and questions. Twenty-five were rewritten because pages did not belong together or the English was not natural. **A native speaker who teaches these children should read them before recording.**
+- The bank has 440 questions: 162 recall, 105 order, 79 inference, 46 cause, 32 "which sentence tells you" and 16 feeling. Each reading asks up to three of different kinds. Later readings prefer ones not yet asked. Every answer points at a page, and `tools/test_books.mjs` checks that.
+- Sentence questions have no pictures, so pictures cannot answer them. No reading speed is claimed from taps.
+- No lesson reads one book more than twice. Before, 59 lessons did.
+
+### Milestone 4: vocabulary and phonics
+
+- **Fixed wrong answers that could be rude words.** Swapping one letter could make a swear word or a slur. This was live. `src/learn/safety.js` now filters every generated card, word chain, joined part and split piece. `tools/test_safety.mjs` tries 2.37 million swaps, 8,388 chain links and 26,000 questions.
+- Some word chains had one choice, because nearby letters were filtered out after picking. Each now has at least two.
+- Sound sequences were compared with the CMU dictionary. Eighteen were wrong, including phone, echo, played, ankle and puppies. About forty made-up words were real words or sounded like one. `lead` was one of them.
+- **The provisional voice was British.** It dropped the r in car, bird and her, which contradicts the lessons. About 3,100 words and sentences were made again in American English. `audio_src/voice.json` records the sounds each clip was made from.
+- A speech recogniser listened to 1,063 of the sentences and marked 234 as unlike the text. Most are its own mistakes on short sentences, but short a often reads as e. Listen for that when recording. Letter sounds g, th, w and the schwa are still eSpeak.
+- Every picture is now drawn from a bundled Noto Emoji subset, so all devices show the same one. Six misleading pictures were removed. 40,750 picture questions have distinct pictures and distinct meanings.
+- [Contrasts](docs/CONTRASTS.md) maps r/l, b/v, s/th, f/h, vowel length, final consonants, clusters, inserted vowels and beats to units and scripts. There are 45 listening packs, up from 26. Clapping beats returns from Unit 8.
+- Spelling patterns from earlier units now return in later lessons, and `tools/test_patterns.mjs` checks each one.
+
+### Placement, visits and profiles, 22 December
+
+- The owner does not want profiles. The app opens the most recently played record. Other records on the device are kept, not deleted.
+- Placement forgives one missed picture per level. A simulated Unit 18 reader who is right 93% of the time now starts at 17.2 on average, previously 10. Guessing still starts at Unit 0.
+- Everyone has ten-minute visits. Simulated visits have a median of 9.4 minutes, with 9% over eleven, because books now ask more questions.
 
 ### Placement and returning learners
 

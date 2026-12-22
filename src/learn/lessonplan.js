@@ -12,7 +12,7 @@ export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
   const u=C.unitById[lessonSpec.unit];
   const index=u.lessons.findIndex(l=>l.id===lessonSpec.id);
   if(index<0){
-    if(lessonSpec.kind==='practice')addWeak(C,state,lessonSpec,steps);
+    if(lessonSpec.kind==='practice'){addWeak(C,state,lessonSpec,steps);addPattern(C,state,lessonSpec,steps);}
     return budget(steps,lessonSpec.kind);
   }
   // A unit can introduce several listening contrasts. Allocate each to a
@@ -31,6 +31,7 @@ export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
     if(skills.length)steps.unshift({type:'revisit',skills,n:skills.length,keep:true});
   }
   addWeak(C,state,lessonSpec,steps);
+  addPattern(C,state,lessonSpec,steps);
   addBook(C,state,lessonSpec,steps,now);
   return budget(steps,lessonSpec.kind);
 }
@@ -47,6 +48,18 @@ function addWeak(C,state,spec,steps){
   if(!step)return;
   const at=steps.findLastIndex(s=>['revisit','retrieval'].includes(s.type))+1;
   steps.splice(at,0,step);
+}
+// Clusters, syllables and word parts: bring back the one left longest.
+function addPattern(C,state,spec,steps){
+  if(!['teach','consolidate','practice'].includes(spec.kind))return;
+  const last=p=>state.items['pat:'+p]?.last||0;
+  // Word parts have few units left after them, so from Unit 34 they get a turn of their own.
+  const parts=p=>/^(af|sy):/.test(p);
+  const old=C.units.filter(u=>u.id<spec.unit-1).flatMap(u=>u.newPatterns||[]).sort((a,b)=>last(a)-last(b));
+  if(!old.length)return;
+  const at=steps.findLastIndex(s=>['revisit','retrieval','weak'].includes(s.type))+1;
+  const pick=[old.find(p=>!parts(p)),...old.filter(parts).slice(0,spec.unit>=36?3:1)].filter(Boolean);
+  steps.splice(at,0,...pick.map(pat=>({type:'oldpat',pat,n:1,keep:true})));
 }
 // Teaching lessons have no book of their own. Finish with an earlier one, the
 // longest unread first, so rereading is spread over weeks and not one afternoon.
@@ -185,8 +198,9 @@ function planRaw(C, state, lessonSpec, rng, now) {
     // review sized to what is still weak in this unit, so a big unit (7-8 new sounds) is not left half-practised
     const weak = (u.newGpcs || []).filter(g => M.rungOf(state, M.keys.gpc(g)) < M.K.mastered).length;
     steps.push({ type: 'retrieval', n: Math.min(12, Math.max(6, weak * 3)), keep: true });
-    const pack = packs.length ? rng.pick(packs) : null;
+    const pack = dueContrast(state, packs, rng);
     if (pack) steps.push({ type: 'minpair', pack: pack.id, n: 4 });
+    if (kind === 'consolidate' && unit >= 8) steps.push({ type: 'beats', n: 2, keep: true });
     steps.push({ type: 'blend', n: 3, focus: u.newGpcs, pats: u.newPatterns, weak: true });
     steps.push({ type: 'readmatch', n: 3, focus: u.newGpcs, pats: u.newPatterns });
     if (u.newGpcs.length) steps.push({ type: 'chain', n: 3, focus: u.newGpcs });
@@ -218,6 +232,13 @@ function planRaw(C, state, lessonSpec, rng, now) {
   steps.push({ type: 'dictation', n: 1 });
   steps.push({ type: 'close' });
   return steps;
+}
+
+// The listening contrast that needs another turn: weakest first, then longest unheard.
+function dueContrast(state, packs, rng) {
+  const score = p => { const a = state.items[M.keys.pack(p.id)]?.a.slice(-8) || []; return a.length ? a.filter(x => x.ok).length / a.length + 0.2 * rng.next() : 0.75; };
+  const last = p => state.items[M.keys.pack(p.id)]?.last || 0;
+  return packs.map(p => ({ p, s: score(p), t: last(p) })).sort((a, b) => a.s - b.s || a.t - b.t)[0]?.p || null;
 }
 
 // ------------------------------------------------------------------ question builders per step
@@ -337,6 +358,14 @@ export function stepQuestions(C, state, step, rng, ctx) {
       for(const id of step.skills)push(revisit(C,id,unit,rng));
       break;
     case 'weak': return weakQuestions(C,step,unit,rng,ctx);
+    case 'oldpat': {
+      // Alternate reading and spelling, and prefer a word not used today.
+      const id='pat:'+step.pat, it=state.items[id];
+      const words=rng.shuffle(drillWords(C,id,'spell',unit)).sort((a,b)=>ctx.used.has(a.id)-ctx.used.has(b.id));
+      const strand=M.strandOf(it,'spell').n<=M.strandOf(it,'blend').n?'spell':'blend';
+      for(const w of words){const q=drill(C,id,strand,w,unit,rng);if(q){ctx.used.add(w.id);out.push(q);break;}}
+      break;
+    }
     case 'patterns':
       for(const pat of step.pats)for(let i=0;i<2;i++){
         const q=patternExample(C,pat,unit,rng,i);
@@ -350,7 +379,7 @@ export function stepQuestions(C, state, step, rng, ctx) {
         .concat(rng.shuffle(M.unmetSkipped(C, state, unit)));
       const cur = new Set(C.unitById[unit]?.newGpcs || []);
       const known = i => i.rung >= M.K.mastered || M.assumed(C, state, i.id);
-      const rank = i => (state.reteach.includes(i.id) ? -3 : i.kind === 'gpc' && !known(i) ? (cur.has(i.id.slice(4)) ? -2 : -1) : 0);
+      const rank = i => (state.reteach.includes(i.id) ? -3 : state.gameReview?.includes(i.id) ? -2.5 : i.kind === 'gpc' && !known(i) ? (cur.has(i.id.slice(4)) ? -2 : -1) : 0);
       const sorted = seen.map(i => ({ i, k: rank(i), p: M.recallProb(i, ctx.now), r: i.rung }))
         .sort((a, b) => a.k - b.k || (a.k === -1 ? a.r - b.r : 0) || a.p - b.p || rng.next() - 0.5).map(o => o.i);
       // A weak sound can take two turns. Keep the first priority intact,
@@ -400,6 +429,7 @@ export function stepQuestions(C, state, step, rng, ctx) {
       if (s) { ctx.used.add(s.text); push(Q.dictation(C, s.text, unit, rng, s.pic)); }
       break;
     }
+    case 'beats': for (let i = 0; i < step.n; i++) push(Q.wordBeats(C, unit, rng, ctx.used)); break;
     case 'samediff': for (let i = 0; i < step.n; i++) push(Q.sameDifferent(C, rng, C.packs)); break;
     case 'initial': for (let i = 0; i < step.n; i++) push(Q.initialSound(C, rng, step.set)); break;
     case 'syllable': for (let i = 0; i < step.n; i++) push(Q.syllableTap(C, rng)); break;

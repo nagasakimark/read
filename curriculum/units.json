@@ -175,20 +175,29 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s2a",
-      "read": 2
-     },
-     {
-      "id": "s2a",
-      "read": 3
-     },
-     {
       "id": "s2b",
       "read": 1
      },
      {
+      "id": "s2a",
+      "read": 2
+     },
+     {
       "id": "s2b",
       "read": 2
+     }
+    ]
+   },
+   {
+    "id": "L2_5",
+    "unit": 2,
+    "kind": "story",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s2a",
+      "read": 3
      },
      {
       "id": "s2b",
@@ -276,16 +285,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s3a",
-      "read": 2
-     },
-     {
-      "id": "s3a",
-      "read": 3
-     },
-     {
       "id": "s3b",
       "read": 1
+     },
+     {
+      "id": "s3c",
+      "read": 1
+     },
+     {
+      "id": "s3a",
+      "read": 2
      },
      {
       "id": "s3b",
@@ -301,16 +310,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s3b",
+      "id": "s3c",
+      "read": 2
+     },
+     {
+      "id": "s3a",
       "read": 3
      },
      {
-      "id": "s3c",
-      "read": 1
-     },
-     {
-      "id": "s3c",
-      "read": 2
+      "id": "s3b",
+      "read": 3
      },
      {
       "id": "s3c",
@@ -354,7 +363,9 @@
   ],
   "packs": [
    "cp_a_o_u",
-   "cp_i_e"
+   "cp_i_e",
+   "cp_epen_4",
+   "cp_m_n"
   ],
   "lessons": [
    {
@@ -415,16 +426,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s4a",
-      "read": 2
-     },
-     {
-      "id": "s4a",
-      "read": 3
-     },
-     {
       "id": "s4b",
       "read": 1
+     },
+     {
+      "id": "s4c",
+      "read": 1
+     },
+     {
+      "id": "s4a",
+      "read": 2
      },
      {
       "id": "s4b",
@@ -440,16 +451,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s4b",
+      "id": "s4c",
+      "read": 2
+     },
+     {
+      "id": "s4a",
       "read": 3
      },
      {
-      "id": "s4c",
-      "read": 1
-     },
-     {
-      "id": "s4c",
-      "read": 2
+      "id": "s4b",
+      "read": 3
      },
      {
       "id": "s4c",
@@ -494,7 +505,9 @@
   ],
   "packs": [
    "cp_f_h",
-   "cp_r_l"
+   "cp_r_l",
+   "cp_final_5",
+   "cp_a_u_5"
   ],
   "lessons": [
    {
@@ -565,16 +578,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s5a",
-      "read": 2
-     },
-     {
-      "id": "s5a",
-      "read": 3
-     },
-     {
       "id": "s5b",
       "read": 1
+     },
+     {
+      "id": "s5c",
+      "read": 1
+     },
+     {
+      "id": "s5a",
+      "read": 2
      },
      {
       "id": "s5b",
@@ -590,16 +603,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s5b",
+      "id": "s5c",
+      "read": 2
+     },
+     {
+      "id": "s5a",
       "read": 3
      },
      {
-      "id": "s5c",
-      "read": 1
-     },
-     {
-      "id": "s5c",
-      "read": 2
+      "id": "s5b",
+      "read": 3
      },
      {
       "id": "s5c",
@@ -647,7 +660,9 @@
    5
   ],
   "packs": [
-   "cp_b_v"
+   "cp_b_v",
+   "cp_final_6",
+   "cp_i_e_6"
   ],
   "lessons": [
    {
@@ -723,16 +738,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s6a",
-      "read": 2
-     },
-     {
-      "id": "s6a",
-      "read": 3
-     },
-     {
       "id": "s6b",
       "read": 1
+     },
+     {
+      "id": "s6c",
+      "read": 1
+     },
+     {
+      "id": "s6a",
+      "read": 2
      },
      {
       "id": "s6b",
@@ -748,16 +763,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s6b",
+      "id": "s6c",
+      "read": 2
+     },
+     {
+      "id": "s6a",
       "read": 3
      },
      {
-      "id": "s6c",
-      "read": 1
-     },
-     {
-      "id": "s6c",
-      "read": 2
+      "id": "s6b",
+      "read": 3
      },
      {
       "id": "s6c",
@@ -832,16 +847,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s7a",
-      "read": 2
-     },
-     {
-      "id": "s7a",
-      "read": 3
-     },
-     {
       "id": "s7b",
       "read": 1
+     },
+     {
+      "id": "s7c",
+      "read": 1
+     },
+     {
+      "id": "s7a",
+      "read": 2
      },
      {
       "id": "s7b",
@@ -857,16 +872,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s7b",
+      "id": "s7c",
+      "read": 2
+     },
+     {
+      "id": "s7a",
       "read": 3
      },
      {
-      "id": "s7c",
-      "read": 1
-     },
-     {
-      "id": "s7c",
-      "read": 2
+      "id": "s7b",
+      "read": 3
      },
      {
       "id": "s7c",
@@ -954,16 +969,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s8a",
-      "read": 2
-     },
-     {
-      "id": "s8a",
-      "read": 3
-     },
-     {
       "id": "s8b",
       "read": 1
+     },
+     {
+      "id": "s8c",
+      "read": 1
+     },
+     {
+      "id": "s8a",
+      "read": 2
      },
      {
       "id": "s8b",
@@ -979,16 +994,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s8b",
+      "id": "s8c",
+      "read": 2
+     },
+     {
+      "id": "s8a",
       "read": 3
      },
      {
-      "id": "s8c",
-      "read": 1
-     },
-     {
-      "id": "s8c",
-      "read": 2
+      "id": "s8b",
+      "read": 3
      },
      {
       "id": "s8c",
@@ -1028,7 +1043,9 @@
    8
   ],
   "packs": [
-   "cp_th_s"
+   "cp_th_s",
+   "cp_thv_d",
+   "cp_th_t"
   ],
   "lessons": [
    {
@@ -1077,16 +1094,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s9a",
-      "read": 2
-     },
-     {
-      "id": "s9a",
-      "read": 3
-     },
-     {
       "id": "s9b",
       "read": 1
+     },
+     {
+      "id": "s9c",
+      "read": 1
+     },
+     {
+      "id": "s9a",
+      "read": 2
      },
      {
       "id": "s9b",
@@ -1102,16 +1119,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s9b",
+      "id": "s9c",
+      "read": 2
+     },
+     {
+      "id": "s9a",
       "read": 3
      },
      {
-      "id": "s9c",
-      "read": 1
-     },
-     {
-      "id": "s9c",
-      "read": 2
+      "id": "s9b",
+      "read": 3
      },
      {
       "id": "s9c",
@@ -1151,7 +1168,8 @@
    9
   ],
   "packs": [
-   "cp_n_ng"
+   "cp_n_ng",
+   "cp_th_s_10"
   ],
   "lessons": [
    {
@@ -1200,16 +1218,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s10a",
-      "read": 2
-     },
-     {
-      "id": "s10a",
-      "read": 3
-     },
-     {
       "id": "s10b",
       "read": 1
+     },
+     {
+      "id": "s10c",
+      "read": 1
+     },
+     {
+      "id": "s10a",
+      "read": 2
      },
      {
       "id": "s10b",
@@ -1225,16 +1243,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s10b",
+      "id": "s10c",
+      "read": 2
+     },
+     {
+      "id": "s10a",
       "read": 3
      },
      {
-      "id": "s10c",
-      "read": 1
-     },
-     {
-      "id": "s10c",
-      "read": 2
+      "id": "s10b",
+      "read": 3
      },
      {
       "id": "s10c",
@@ -1279,7 +1297,8 @@
    10
   ],
   "packs": [
-   "cp_epen_11"
+   "cp_epen_11",
+   "cp_b_v_11"
   ],
   "lessons": [
    {
@@ -1345,16 +1364,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s11a",
-      "read": 2
-     },
-     {
-      "id": "s11a",
-      "read": 3
-     },
-     {
       "id": "s11b",
       "read": 1
+     },
+     {
+      "id": "s11c",
+      "read": 1
+     },
+     {
+      "id": "s11a",
+      "read": 2
      },
      {
       "id": "s11b",
@@ -1370,16 +1389,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s11b",
+      "id": "s11c",
+      "read": 2
+     },
+     {
+      "id": "s11a",
       "read": 3
      },
      {
-      "id": "s11c",
-      "read": 1
-     },
-     {
-      "id": "s11c",
-      "read": 2
+      "id": "s11b",
+      "read": 3
      },
      {
       "id": "s11c",
@@ -1486,16 +1505,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s12a",
-      "read": 2
-     },
-     {
-      "id": "s12a",
-      "read": 3
-     },
-     {
       "id": "s12b",
       "read": 1
+     },
+     {
+      "id": "s12c",
+      "read": 1
+     },
+     {
+      "id": "s12a",
+      "read": 2
      },
      {
       "id": "s12b",
@@ -1511,16 +1530,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s12b",
+      "id": "s12c",
+      "read": 2
+     },
+     {
+      "id": "s12a",
       "read": 3
      },
      {
-      "id": "s12c",
-      "read": 1
-     },
-     {
-      "id": "s12c",
-      "read": 2
+      "id": "s12b",
+      "read": 3
      },
      {
       "id": "s12c",
@@ -1627,16 +1646,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s13a",
-      "read": 2
-     },
-     {
-      "id": "s13a",
-      "read": 3
-     },
-     {
       "id": "s13b",
       "read": 1
+     },
+     {
+      "id": "s13c",
+      "read": 1
+     },
+     {
+      "id": "s13a",
+      "read": 2
      },
      {
       "id": "s13b",
@@ -1652,16 +1671,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s13b",
+      "id": "s13c",
+      "read": 2
+     },
+     {
+      "id": "s13a",
       "read": 3
      },
      {
-      "id": "s13c",
-      "read": 1
-     },
-     {
-      "id": "s13c",
-      "read": 2
+      "id": "s13b",
+      "read": 3
      },
      {
       "id": "s13c",
@@ -1771,16 +1790,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s14a",
-      "read": 2
-     },
-     {
-      "id": "s14a",
-      "read": 3
-     },
-     {
       "id": "s14b",
       "read": 1
+     },
+     {
+      "id": "s14c",
+      "read": 1
+     },
+     {
+      "id": "s14a",
+      "read": 2
      },
      {
       "id": "s14b",
@@ -1796,16 +1815,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s14b",
+      "id": "s14c",
+      "read": 2
+     },
+     {
+      "id": "s14a",
       "read": 3
      },
      {
-      "id": "s14c",
-      "read": 1
-     },
-     {
-      "id": "s14c",
-      "read": 2
+      "id": "s14b",
+      "read": 3
      },
      {
       "id": "s14c",
@@ -1912,16 +1931,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s15a",
-      "read": 2
-     },
-     {
-      "id": "s15a",
-      "read": 3
-     },
-     {
       "id": "s15b",
       "read": 1
+     },
+     {
+      "id": "s15c",
+      "read": 1
+     },
+     {
+      "id": "s15a",
+      "read": 2
      },
      {
       "id": "s15b",
@@ -1937,16 +1956,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s15b",
+      "id": "s15c",
+      "read": 2
+     },
+     {
+      "id": "s15a",
       "read": 3
      },
      {
-      "id": "s15c",
-      "read": 1
-     },
-     {
-      "id": "s15c",
-      "read": 2
+      "id": "s15b",
+      "read": 3
      },
      {
       "id": "s15c",
@@ -2050,16 +2069,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s16a",
-      "read": 2
-     },
-     {
-      "id": "s16a",
-      "read": 3
-     },
-     {
       "id": "s16b",
       "read": 1
+     },
+     {
+      "id": "s16c",
+      "read": 1
+     },
+     {
+      "id": "s16a",
+      "read": 2
      },
      {
       "id": "s16b",
@@ -2075,16 +2094,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s16b",
+      "id": "s16c",
+      "read": 2
+     },
+     {
+      "id": "s16a",
       "read": 3
      },
      {
-      "id": "s16c",
-      "read": 1
-     },
-     {
-      "id": "s16c",
-      "read": 2
+      "id": "s16b",
+      "read": 3
      },
      {
       "id": "s16c",
@@ -2173,15 +2192,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s17b",
+      "read": 1
+     },
+     {
       "id": "s17a",
       "read": 2
      },
      {
-      "id": "s17a",
-      "read": 3
+      "id": "s17c",
+      "read": 1
      },
      {
-      "id": "s17b",
+      "id": "s17d",
       "read": 1
      },
      {
@@ -2198,20 +2221,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s17b",
+      "id": "s17a",
       "read": 3
      },
      {
-      "id": "s17c",
-      "read": 1
+      "id": "s17b",
+      "read": 3
      },
      {
       "id": "s17c",
       "read": 2
      },
      {
-      "id": "s17c",
-      "read": 3
+      "id": "s17d",
+      "read": 2
      }
     ]
    },
@@ -2223,24 +2246,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s17d",
-      "read": 1
-     },
-     {
-      "id": "s17d",
-      "read": 2
-     },
-     {
-      "id": "s17d",
-      "read": 3
-     },
-     {
       "id": "s17a",
       "read": 4
      },
      {
       "id": "s17b",
       "read": 4
+     },
+     {
+      "id": "s17c",
+      "read": 3
+     },
+     {
+      "id": "s17d",
+      "read": 3
      }
     ]
    }
@@ -2276,7 +2295,8 @@
   ],
   "packs": [
    "cp_a_ai",
-   "cp_o_oa"
+   "cp_o_oa",
+   "cp_e_ai_18"
   ],
   "lessons": [
    {
@@ -2322,15 +2342,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s18b",
+      "read": 1
+     },
+     {
       "id": "s18a",
       "read": 2
      },
      {
-      "id": "s18a",
-      "read": 3
+      "id": "s18c",
+      "read": 1
      },
      {
-      "id": "s18b",
+      "id": "s18d",
       "read": 1
      },
      {
@@ -2347,20 +2371,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s18b",
+      "id": "s18a",
       "read": 3
      },
      {
-      "id": "s18c",
-      "read": 1
+      "id": "s18b",
+      "read": 3
      },
      {
       "id": "s18c",
       "read": 2
      },
      {
-      "id": "s18c",
-      "read": 3
+      "id": "s18d",
+      "read": 2
      }
     ]
    },
@@ -2372,24 +2396,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s18d",
-      "read": 1
-     },
-     {
-      "id": "s18d",
-      "read": 2
-     },
-     {
-      "id": "s18d",
-      "read": 3
-     },
-     {
       "id": "s18a",
       "read": 4
      },
      {
       "id": "s18b",
       "read": 4
+     },
+     {
+      "id": "s18c",
+      "read": 3
+     },
+     {
+      "id": "s18d",
+      "read": 3
      }
     ]
    }
@@ -2425,7 +2445,8 @@
    18
   ],
   "packs": [
-   "cp_i_igh"
+   "cp_i_igh",
+   "cp_r_l_19"
   ],
   "lessons": [
    {
@@ -2481,15 +2502,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s19b",
+      "read": 1
+     },
+     {
       "id": "s19a",
       "read": 2
      },
      {
-      "id": "s19a",
-      "read": 3
+      "id": "s19c",
+      "read": 1
      },
      {
-      "id": "s19b",
+      "id": "s19d",
       "read": 1
      },
      {
@@ -2506,20 +2531,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s19b",
+      "id": "s19a",
       "read": 3
      },
      {
-      "id": "s19c",
-      "read": 1
+      "id": "s19b",
+      "read": 3
      },
      {
       "id": "s19c",
       "read": 2
      },
      {
-      "id": "s19c",
-      "read": 3
+      "id": "s19d",
+      "read": 2
      }
     ]
    },
@@ -2531,24 +2556,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s19d",
-      "read": 1
-     },
-     {
-      "id": "s19d",
-      "read": 2
-     },
-     {
-      "id": "s19d",
-      "read": 3
-     },
-     {
       "id": "s19a",
       "read": 4
      },
      {
       "id": "s19b",
       "read": 4
+     },
+     {
+      "id": "s19c",
+      "read": 3
+     },
+     {
+      "id": "s19d",
+      "read": 3
      }
     ]
    }
@@ -2586,7 +2607,8 @@
   ],
   "packs": [
    "cp_oo_oo",
-   "cp_ar_or"
+   "cp_ar_or",
+   "cp_epen_20"
   ],
   "lessons": [
    {
@@ -2643,15 +2665,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s20b",
+      "read": 1
+     },
+     {
       "id": "s20a",
       "read": 2
      },
      {
-      "id": "s20a",
-      "read": 3
+      "id": "s20c",
+      "read": 1
      },
      {
-      "id": "s20b",
+      "id": "s20d",
       "read": 1
      },
      {
@@ -2668,20 +2694,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s20b",
+      "id": "s20a",
       "read": 3
      },
      {
-      "id": "s20c",
-      "read": 1
+      "id": "s20b",
+      "read": 3
      },
      {
       "id": "s20c",
       "read": 2
      },
      {
-      "id": "s20c",
-      "read": 3
+      "id": "s20d",
+      "read": 2
      }
     ]
    },
@@ -2693,24 +2719,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s20d",
-      "read": 1
-     },
-     {
-      "id": "s20d",
-      "read": 2
-     },
-     {
-      "id": "s20d",
-      "read": 3
-     },
-     {
       "id": "s20a",
       "read": 4
      },
      {
       "id": "s20b",
       "read": 4
+     },
+     {
+      "id": "s20c",
+      "read": 3
+     },
+     {
+      "id": "s20d",
+      "read": 3
      }
     ]
    }
@@ -2749,7 +2771,9 @@
    20
   ],
   "packs": [
-   "cp_air_ear"
+   "cp_air_ear",
+   "cp_f_h_21",
+   "cp_ar_ur_21"
   ],
   "lessons": [
    {
@@ -2800,15 +2824,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s21b",
+      "read": 1
+     },
+     {
       "id": "s21a",
       "read": 2
      },
      {
-      "id": "s21a",
-      "read": 3
+      "id": "s21c",
+      "read": 1
      },
      {
-      "id": "s21b",
+      "id": "s21d",
       "read": 1
      },
      {
@@ -2825,20 +2853,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s21b",
+      "id": "s21a",
       "read": 3
      },
      {
-      "id": "s21c",
-      "read": 1
+      "id": "s21b",
+      "read": 3
      },
      {
       "id": "s21c",
       "read": 2
      },
      {
-      "id": "s21c",
-      "read": 3
+      "id": "s21d",
+      "read": 2
      }
     ]
    },
@@ -2850,24 +2878,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s21d",
-      "read": 1
-     },
-     {
-      "id": "s21d",
-      "read": 2
-     },
-     {
-      "id": "s21d",
-      "read": 3
-     },
-     {
       "id": "s21a",
       "read": 4
      },
      {
       "id": "s21b",
       "read": 4
+     },
+     {
+      "id": "s21c",
+      "read": 3
+     },
+     {
+      "id": "s21d",
+      "read": 3
      }
     ]
    }
@@ -2949,15 +2973,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s22b",
+      "read": 1
+     },
+     {
       "id": "s22a",
       "read": 2
      },
      {
-      "id": "s22a",
-      "read": 3
+      "id": "s22c",
+      "read": 1
      },
      {
-      "id": "s22b",
+      "id": "s22d",
       "read": 1
      },
      {
@@ -2974,20 +3002,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s22b",
+      "id": "s22a",
       "read": 3
      },
      {
-      "id": "s22c",
-      "read": 1
+      "id": "s22b",
+      "read": 3
      },
      {
       "id": "s22c",
       "read": 2
      },
      {
-      "id": "s22c",
-      "read": 3
+      "id": "s22d",
+      "read": 2
      }
     ]
    },
@@ -2999,24 +3027,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s22d",
-      "read": 1
-     },
-     {
-      "id": "s22d",
-      "read": 2
-     },
-     {
-      "id": "s22d",
-      "read": 3
-     },
-     {
       "id": "s22a",
       "read": 4
      },
      {
       "id": "s22b",
       "read": 4
+     },
+     {
+      "id": "s22c",
+      "read": 3
+     },
+     {
+      "id": "s22d",
+      "read": 3
      }
     ]
    }
@@ -3100,15 +3124,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s23b",
+      "read": 1
+     },
+     {
       "id": "s23a",
       "read": 2
      },
      {
-      "id": "s23a",
-      "read": 3
+      "id": "s23c",
+      "read": 1
      },
      {
-      "id": "s23b",
+      "id": "s23d",
       "read": 1
      },
      {
@@ -3125,20 +3153,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s23b",
+      "id": "s23a",
       "read": 3
      },
      {
-      "id": "s23c",
-      "read": 1
+      "id": "s23b",
+      "read": 3
      },
      {
       "id": "s23c",
       "read": 2
      },
      {
-      "id": "s23c",
-      "read": 3
+      "id": "s23d",
+      "read": 2
      }
     ]
    },
@@ -3150,24 +3178,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s23d",
-      "read": 1
-     },
-     {
-      "id": "s23d",
-      "read": 2
-     },
-     {
-      "id": "s23d",
-      "read": 3
-     },
-     {
       "id": "s23a",
       "read": 4
      },
      {
       "id": "s23b",
       "read": 4
+     },
+     {
+      "id": "s23c",
+      "read": 3
+     },
+     {
+      "id": "s23d",
+      "read": 3
      }
     ]
    }
@@ -3261,15 +3285,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s24b",
+      "read": 1
+     },
+     {
       "id": "s24a",
       "read": 2
      },
      {
-      "id": "s24a",
-      "read": 3
+      "id": "s24c",
+      "read": 1
      },
      {
-      "id": "s24b",
+      "id": "s24d",
       "read": 1
      },
      {
@@ -3286,20 +3314,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s24b",
+      "id": "s24a",
       "read": 3
      },
      {
-      "id": "s24c",
-      "read": 1
+      "id": "s24b",
+      "read": 3
      },
      {
       "id": "s24c",
       "read": 2
      },
      {
-      "id": "s24c",
-      "read": 3
+      "id": "s24d",
+      "read": 2
      }
     ]
    },
@@ -3311,24 +3339,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s24d",
-      "read": 1
-     },
-     {
-      "id": "s24d",
-      "read": 2
-     },
-     {
-      "id": "s24d",
-      "read": 3
-     },
-     {
       "id": "s24a",
       "read": 4
      },
      {
       "id": "s24b",
       "read": 4
+     },
+     {
+      "id": "s24c",
+      "read": 3
+     },
+     {
+      "id": "s24d",
+      "read": 3
      }
     ]
    }
@@ -3392,15 +3416,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s25b",
+      "read": 1
+     },
+     {
       "id": "s25a",
       "read": 2
      },
      {
-      "id": "s25a",
-      "read": 3
+      "id": "s25c",
+      "read": 1
      },
      {
-      "id": "s25b",
+      "id": "s25d",
       "read": 1
      },
      {
@@ -3417,20 +3445,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s25b",
+      "id": "s25a",
       "read": 3
      },
      {
-      "id": "s25c",
-      "read": 1
+      "id": "s25b",
+      "read": 3
      },
      {
       "id": "s25c",
       "read": 2
      },
      {
-      "id": "s25c",
-      "read": 3
+      "id": "s25d",
+      "read": 2
      }
     ]
    },
@@ -3442,24 +3470,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s25d",
-      "read": 1
-     },
-     {
-      "id": "s25d",
-      "read": 2
-     },
-     {
-      "id": "s25d",
-      "read": 3
-     },
-     {
       "id": "s25a",
       "read": 4
      },
      {
       "id": "s25b",
       "read": 4
+     },
+     {
+      "id": "s25c",
+      "read": 3
+     },
+     {
+      "id": "s25d",
+      "read": 3
      }
     ]
    }
@@ -3494,7 +3518,11 @@
   "prereqs": [
    25
   ],
-  "packs": [],
+  "packs": [
+   "cp_s_sh_26",
+   "cp_m_n_26",
+   "cp_i_ee_26"
+  ],
   "lessons": [
    {
     "id": "L26_1",
@@ -3549,15 +3577,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s26b",
+      "read": 1
+     },
+     {
       "id": "s26a",
       "read": 2
      },
      {
-      "id": "s26a",
-      "read": 3
+      "id": "s26c",
+      "read": 1
      },
      {
-      "id": "s26b",
+      "id": "s26d",
       "read": 1
      },
      {
@@ -3574,20 +3606,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s26b",
+      "id": "s26a",
       "read": 3
      },
      {
-      "id": "s26c",
-      "read": 1
+      "id": "s26b",
+      "read": 3
      },
      {
       "id": "s26c",
       "read": 2
      },
      {
-      "id": "s26c",
-      "read": 3
+      "id": "s26d",
+      "read": 2
      }
     ]
    },
@@ -3599,24 +3631,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s26d",
-      "read": 1
-     },
-     {
-      "id": "s26d",
-      "read": 2
-     },
-     {
-      "id": "s26d",
-      "read": 3
-     },
-     {
       "id": "s26a",
       "read": 4
      },
      {
       "id": "s26b",
       "read": 4
+     },
+     {
+      "id": "s26c",
+      "read": 3
+     },
+     {
+      "id": "s26d",
+      "read": 3
      }
     ]
    }
@@ -3706,15 +3734,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s27b",
+      "read": 1
+     },
+     {
       "id": "s27a",
       "read": 2
      },
      {
-      "id": "s27a",
-      "read": 3
+      "id": "s27c",
+      "read": 1
      },
      {
-      "id": "s27b",
+      "id": "s27d",
       "read": 1
      },
      {
@@ -3731,20 +3763,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s27b",
+      "id": "s27a",
       "read": 3
      },
      {
-      "id": "s27c",
-      "read": 1
+      "id": "s27b",
+      "read": 3
      },
      {
       "id": "s27c",
       "read": 2
      },
      {
-      "id": "s27c",
-      "read": 3
+      "id": "s27d",
+      "read": 2
      }
     ]
    },
@@ -3756,24 +3788,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s27d",
-      "read": 1
-     },
-     {
-      "id": "s27d",
-      "read": 2
-     },
-     {
-      "id": "s27d",
-      "read": 3
-     },
-     {
       "id": "s27a",
       "read": 4
      },
      {
       "id": "s27b",
       "read": 4
+     },
+     {
+      "id": "s27c",
+      "read": 3
+     },
+     {
+      "id": "s27d",
+      "read": 3
      }
     ]
    }
@@ -3852,15 +3880,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s28b",
+      "read": 1
+     },
+     {
       "id": "s28a",
       "read": 2
      },
      {
-      "id": "s28a",
-      "read": 3
+      "id": "s28c",
+      "read": 1
      },
      {
-      "id": "s28b",
+      "id": "s28d",
       "read": 1
      },
      {
@@ -3877,20 +3909,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s28b",
+      "id": "s28a",
       "read": 3
      },
      {
-      "id": "s28c",
-      "read": 1
+      "id": "s28b",
+      "read": 3
      },
      {
       "id": "s28c",
       "read": 2
      },
      {
-      "id": "s28c",
-      "read": 3
+      "id": "s28d",
+      "read": 2
      }
     ]
    },
@@ -3902,24 +3934,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s28d",
-      "read": 1
-     },
-     {
-      "id": "s28d",
-      "read": 2
-     },
-     {
-      "id": "s28d",
-      "read": 3
-     },
-     {
       "id": "s28a",
       "read": 4
      },
      {
       "id": "s28b",
       "read": 4
+     },
+     {
+      "id": "s28c",
+      "read": 3
+     },
+     {
+      "id": "s28d",
+      "read": 3
      }
     ]
    }
@@ -3953,7 +3981,9 @@
   "prereqs": [
    28
   ],
-  "packs": [],
+  "packs": [
+   "cp_oa_aw_29"
+  ],
   "lessons": [
    {
     "id": "L29_1",
@@ -3998,15 +4028,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s29b",
+      "read": 1
+     },
+     {
       "id": "s29a",
       "read": 2
      },
      {
-      "id": "s29a",
-      "read": 3
+      "id": "s29c",
+      "read": 1
      },
      {
-      "id": "s29b",
+      "id": "s29d",
       "read": 1
      },
      {
@@ -4023,20 +4057,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s29b",
+      "id": "s29a",
       "read": 3
      },
      {
-      "id": "s29c",
-      "read": 1
+      "id": "s29b",
+      "read": 3
      },
      {
       "id": "s29c",
       "read": 2
      },
      {
-      "id": "s29c",
-      "read": 3
+      "id": "s29d",
+      "read": 2
      }
     ]
    },
@@ -4048,24 +4082,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s29d",
-      "read": 1
-     },
-     {
-      "id": "s29d",
-      "read": 2
-     },
-     {
-      "id": "s29d",
-      "read": 3
-     },
-     {
       "id": "s29a",
       "read": 4
      },
      {
       "id": "s29b",
       "read": 4
+     },
+     {
+      "id": "s29c",
+      "read": 3
+     },
+     {
+      "id": "s29d",
+      "read": 3
      }
     ]
    }
@@ -4159,15 +4189,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s30b",
+      "read": 1
+     },
+     {
       "id": "s30a",
       "read": 2
      },
      {
-      "id": "s30a",
-      "read": 3
+      "id": "s30c",
+      "read": 1
      },
      {
-      "id": "s30b",
+      "id": "s30d",
       "read": 1
      },
      {
@@ -4184,20 +4218,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s30b",
+      "id": "s30a",
       "read": 3
      },
      {
-      "id": "s30c",
-      "read": 1
+      "id": "s30b",
+      "read": 3
      },
      {
       "id": "s30c",
       "read": 2
      },
      {
-      "id": "s30c",
-      "read": 3
+      "id": "s30d",
+      "read": 2
      }
     ]
    },
@@ -4209,24 +4243,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s30d",
-      "read": 1
-     },
-     {
-      "id": "s30d",
-      "read": 2
-     },
-     {
-      "id": "s30d",
-      "read": 3
-     },
-     {
       "id": "s30a",
       "read": 4
      },
      {
       "id": "s30b",
       "read": 4
+     },
+     {
+      "id": "s30c",
+      "read": 3
+     },
+     {
+      "id": "s30d",
+      "read": 3
      }
     ]
    }
@@ -4331,15 +4361,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s31b",
+      "read": 1
+     },
+     {
       "id": "s31a",
       "read": 2
      },
      {
-      "id": "s31a",
-      "read": 3
+      "id": "s31c",
+      "read": 1
      },
      {
-      "id": "s31b",
+      "id": "s31d",
       "read": 1
      },
      {
@@ -4356,20 +4390,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s31b",
+      "id": "s31a",
       "read": 3
      },
      {
-      "id": "s31c",
-      "read": 1
+      "id": "s31b",
+      "read": 3
      },
      {
       "id": "s31c",
       "read": 2
      },
      {
-      "id": "s31c",
-      "read": 3
+      "id": "s31d",
+      "read": 2
      }
     ]
    },
@@ -4381,24 +4415,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s31d",
-      "read": 1
-     },
-     {
-      "id": "s31d",
-      "read": 2
-     },
-     {
-      "id": "s31d",
-      "read": 3
-     },
-     {
       "id": "s31a",
       "read": 4
      },
      {
       "id": "s31b",
       "read": 4
+     },
+     {
+      "id": "s31c",
+      "read": 3
+     },
+     {
+      "id": "s31d",
+      "read": 3
      }
     ]
    }
@@ -4490,15 +4520,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s32b",
+      "read": 1
+     },
+     {
       "id": "s32a",
       "read": 2
      },
      {
-      "id": "s32a",
-      "read": 3
+      "id": "s32c",
+      "read": 1
      },
      {
-      "id": "s32b",
+      "id": "s32d",
       "read": 1
      },
      {
@@ -4515,20 +4549,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s32b",
+      "id": "s32a",
       "read": 3
      },
      {
-      "id": "s32c",
-      "read": 1
+      "id": "s32b",
+      "read": 3
      },
      {
       "id": "s32c",
       "read": 2
      },
      {
-      "id": "s32c",
-      "read": 3
+      "id": "s32d",
+      "read": 2
      }
     ]
    },
@@ -4540,24 +4574,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s32d",
-      "read": 1
-     },
-     {
-      "id": "s32d",
-      "read": 2
-     },
-     {
-      "id": "s32d",
-      "read": 3
-     },
-     {
       "id": "s32a",
       "read": 4
      },
      {
       "id": "s32b",
       "read": 4
+     },
+     {
+      "id": "s32c",
+      "read": 3
+     },
+     {
+      "id": "s32d",
+      "read": 3
      }
     ]
    }
@@ -4634,15 +4664,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s33b",
+      "read": 1
+     },
+     {
       "id": "s33a",
       "read": 2
      },
      {
-      "id": "s33a",
-      "read": 3
+      "id": "s33c",
+      "read": 1
      },
      {
-      "id": "s33b",
+      "id": "s33d",
       "read": 1
      },
      {
@@ -4659,20 +4693,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s33b",
+      "id": "s33a",
       "read": 3
      },
      {
-      "id": "s33c",
-      "read": 1
+      "id": "s33b",
+      "read": 3
      },
      {
       "id": "s33c",
       "read": 2
      },
      {
-      "id": "s33c",
-      "read": 3
+      "id": "s33d",
+      "read": 2
      }
     ]
    },
@@ -4684,24 +4718,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s33d",
-      "read": 1
-     },
-     {
-      "id": "s33d",
-      "read": 2
-     },
-     {
-      "id": "s33d",
-      "read": 3
-     },
-     {
       "id": "s33a",
       "read": 4
      },
      {
       "id": "s33b",
       "read": 4
+     },
+     {
+      "id": "s33c",
+      "read": 3
+     },
+     {
+      "id": "s33d",
+      "read": 3
      }
     ]
    }
@@ -4799,15 +4829,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s34b",
+      "read": 1
+     },
+     {
       "id": "s34a",
       "read": 2
      },
      {
-      "id": "s34a",
-      "read": 3
+      "id": "s34c",
+      "read": 1
      },
      {
-      "id": "s34b",
+      "id": "s34d",
       "read": 1
      },
      {
@@ -4824,20 +4858,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s34b",
+      "id": "s34a",
       "read": 3
      },
      {
-      "id": "s34c",
-      "read": 1
+      "id": "s34b",
+      "read": 3
      },
      {
       "id": "s34c",
       "read": 2
      },
      {
-      "id": "s34c",
-      "read": 3
+      "id": "s34d",
+      "read": 2
      }
     ]
    },
@@ -4849,24 +4883,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s34d",
-      "read": 1
-     },
-     {
-      "id": "s34d",
-      "read": 2
-     },
-     {
-      "id": "s34d",
-      "read": 3
-     },
-     {
       "id": "s34a",
       "read": 4
      },
      {
       "id": "s34b",
       "read": 4
+     },
+     {
+      "id": "s34c",
+      "read": 3
+     },
+     {
+      "id": "s34d",
+      "read": 3
      }
     ]
    }
@@ -4958,15 +4988,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s35b",
+      "read": 1
+     },
+     {
       "id": "s35a",
       "read": 2
      },
      {
-      "id": "s35a",
-      "read": 3
+      "id": "s35c",
+      "read": 1
      },
      {
-      "id": "s35b",
+      "id": "s35d",
       "read": 1
      },
      {
@@ -4983,20 +5017,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s35b",
+      "id": "s35a",
       "read": 3
      },
      {
-      "id": "s35c",
-      "read": 1
+      "id": "s35b",
+      "read": 3
      },
      {
       "id": "s35c",
       "read": 2
      },
      {
-      "id": "s35c",
-      "read": 3
+      "id": "s35d",
+      "read": 2
      }
     ]
    },
@@ -5008,24 +5042,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s35d",
-      "read": 1
-     },
-     {
-      "id": "s35d",
-      "read": 2
-     },
-     {
-      "id": "s35d",
-      "read": 3
-     },
-     {
       "id": "s35a",
       "read": 4
      },
      {
       "id": "s35b",
       "read": 4
+     },
+     {
+      "id": "s35c",
+      "read": 3
+     },
+     {
+      "id": "s35d",
+      "read": 3
      }
     ]
    }
@@ -5115,15 +5145,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s36b",
+      "read": 1
+     },
+     {
       "id": "s36a",
       "read": 2
      },
      {
-      "id": "s36a",
-      "read": 3
+      "id": "s36c",
+      "read": 1
      },
      {
-      "id": "s36b",
+      "id": "s36d",
       "read": 1
      },
      {
@@ -5140,20 +5174,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s36b",
+      "id": "s36a",
       "read": 3
      },
      {
-      "id": "s36c",
-      "read": 1
+      "id": "s36b",
+      "read": 3
      },
      {
       "id": "s36c",
       "read": 2
      },
      {
-      "id": "s36c",
-      "read": 3
+      "id": "s36d",
+      "read": 2
      }
     ]
    },
@@ -5165,24 +5199,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s36d",
-      "read": 1
-     },
-     {
-      "id": "s36d",
-      "read": 2
-     },
-     {
-      "id": "s36d",
-      "read": 3
-     },
-     {
       "id": "s36a",
       "read": 4
      },
      {
       "id": "s36b",
       "read": 4
+     },
+     {
+      "id": "s36c",
+      "read": 3
+     },
+     {
+      "id": "s36d",
+      "read": 3
      }
     ]
    }
@@ -5259,15 +5289,19 @@
     "newTricky": [],
     "stories": [
      {
+      "id": "s37b",
+      "read": 1
+     },
+     {
       "id": "s37a",
       "read": 2
      },
      {
-      "id": "s37a",
-      "read": 3
+      "id": "s37c",
+      "read": 1
      },
      {
-      "id": "s37b",
+      "id": "s37d",
       "read": 1
      },
      {
@@ -5284,20 +5318,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s37b",
+      "id": "s37a",
       "read": 3
      },
      {
-      "id": "s37c",
-      "read": 1
+      "id": "s37b",
+      "read": 3
      },
      {
       "id": "s37c",
       "read": 2
      },
      {
-      "id": "s37c",
-      "read": 3
+      "id": "s37d",
+      "read": 2
      }
     ]
    },
@@ -5309,24 +5343,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s37d",
-      "read": 1
-     },
-     {
-      "id": "s37d",
-      "read": 2
-     },
-     {
-      "id": "s37d",
-      "read": 3
-     },
-     {
       "id": "s37a",
       "read": 4
      },
      {
       "id": "s37b",
       "read": 4
+     },
+     {
+      "id": "s37c",
+      "read": 3
+     },
+     {
+      "id": "s37d",
+      "read": 3
      }
     ]
    }
@@ -5386,20 +5416,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s38e",
-      "read": 2
-     },
-     {
-      "id": "s38e",
-      "read": 3
-     },
-     {
       "id": "s38f",
       "read": 1
      },
      {
-      "id": "s38f",
+      "id": "s38e",
       "read": 2
+     },
+     {
+      "id": "s38a",
+      "read": 1
+     },
+     {
+      "id": "s38b",
+      "read": 1
      }
     ]
    },
@@ -5412,18 +5442,18 @@
     "stories": [
      {
       "id": "s38f",
-      "read": 3
-     },
-     {
-      "id": "s38a",
-      "read": 1
-     },
-     {
-      "id": "s38a",
       "read": 2
      },
      {
-      "id": "s38a",
+      "id": "s38c",
+      "read": 1
+     },
+     {
+      "id": "s38d",
+      "read": 1
+     },
+     {
+      "id": "s38e",
       "read": 3
      }
     ]
@@ -5436,20 +5466,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s38b",
-      "read": 1
+      "id": "s38f",
+      "read": 3
+     },
+     {
+      "id": "s38a",
+      "read": 2
      },
      {
       "id": "s38b",
       "read": 2
      },
      {
-      "id": "s38b",
-      "read": 3
-     },
-     {
       "id": "s38c",
-      "read": 1
+      "read": 2
      }
     ]
    },
@@ -5461,20 +5491,20 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s38c",
+      "id": "s38d",
       "read": 2
      },
      {
-      "id": "s38c",
+      "id": "s38e",
+      "read": 4
+     },
+     {
+      "id": "s38f",
+      "read": 4
+     },
+     {
+      "id": "s38a",
       "read": 3
-     },
-     {
-      "id": "s38d",
-      "read": 1
-     },
-     {
-      "id": "s38d",
-      "read": 2
      }
     ]
    },
@@ -5486,16 +5516,16 @@
     "newTricky": [],
     "stories": [
      {
-      "id": "s38d",
+      "id": "s38b",
       "read": 3
      },
      {
-      "id": "s38e",
-      "read": 4
+      "id": "s38c",
+      "read": 3
      },
      {
-      "id": "s38f",
-      "read": 4
+      "id": "s38d",
+      "read": 3
      }
     ]
    }

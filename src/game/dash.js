@@ -6,7 +6,9 @@ import {Btn,JP} from './engine.js';
 const X=292, clamp=x=>Math.max(0,Math.min(1,x));
 const floor=x=>472+19*Math.sin(x*.005)+23*Math.sin(x*.0022);
 const rise=d=>175*clamp((d+180)/200)*clamp((1090-d)/350);
-const speeds=[365,530,735];
+const speeds=[320,470,640];
+// Seconds to decide once the sound has been heard, before the paths divide.
+export const THINK=[2.9,2.0,1.5];
 
 function path(c,a,b,height,colors){
   const points=new Path2D();
@@ -32,11 +34,12 @@ function pennant(c,x,y,g,upper,bright){
 // A cue must finish before the player can coast through a fork.
 export class Dash {
   constructor(host){
-    this.h=host;this.x=0;this.speed=host.still?0:1;this.v=0;this.stars=0;
+    this.h=host;this.x=0;this.speed=host.still?0:this.startSpeed(host);this.v=0;this.stars=0;
     this.next();
     const modes=['ゆっくり','ふつう','はやい'];
     host.ui.push(new Btn({x:102,y:14,w:163,h:64,font:JP,size:22,color:'#287891',label:modes[this.speed],onTap:u=>{
       this.speed=(this.speed+1)%3;u.label=modes[this.speed];
+      if(host.app.state)(host.app.state.dash??={}).speed=this.speed;
     }}));
     this.key=e=>{
       if(e.repeat||!['Space','ArrowUp','Enter'].includes(e.code)||host.finished)return;
@@ -44,6 +47,12 @@ export class Dash {
     };
     this.hide=()=>{if(document.hidden&&!host.finished)this.paused=true;};
     addEventListener('keydown',this.key);document.addEventListener('visibilitychange',this.hide);
+  }
+  // Slow the first time and after a hard run. A learner's own choice is kept.
+  startSpeed(host){
+    const st=host.app.state||{}, chosen=st.dash?.speed, last=st.games?.trail;
+    if(chosen!=null)return chosen;
+    return last&&last.last>=last.total*.8?1:0;
   }
   dispose(){removeEventListener('keydown',this.key);document.removeEventListener('visibilitychange',this.hide);}
   next(){
@@ -67,6 +76,7 @@ export class Dash {
     this.route=route;this.ok=q.choices[route]===q.g;
     if(this.ok){h.score++;h.app.audio.sfx('good');}
     else{
+      q.miss=true;
       h.app.audio.sfx('bad');h.app.audio.play(q.audio);
       if(!q.review&&h.rounds.length<(h.done?3:10))h.rounds.push({...q,review:true,choices:h.app.rng.shuffle(q.choices)});
     }
@@ -79,7 +89,7 @@ export class Dash {
     const waiting=this.route===null&&!h.ready;
     const target=speeds[this.speed]*(this.ok&&distance<0?1.18:1);
     this.v+=(target-this.v)*(1-Math.exp(-dt*7));
-    const limit=waiting?Math.max(this.x,this.fork-705):Infinity;
+    const limit=waiting?Math.max(this.x,this.fork-speeds[this.speed]*THINK[this.speed]):Infinity;
     this.x=Math.min(this.x+this.v*dt,limit);
     const d=this.x-this.fork;
     if(d>=0&&this.route===null&&h.ready)this.commit(1);

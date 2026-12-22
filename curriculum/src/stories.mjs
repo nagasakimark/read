@@ -16,7 +16,7 @@ export const STORIES = [
     questions:[ Q('What do I do at the end?', ['😴','nap'], ['🗺️','map'], ['📌','pin']) ] },
   // ---------------- Unit 3
   { id:'s3a', unit:3, title:'The Cap', topic:'animals', focus:['o','c','d','g'], pages:[
-      { text:'Tom got a cap.', pic:'🧒🧢' }, { text:'The cat sat in the cap.', pic:'🐱🧢' }, { text:'Tom pat the cat.', pic:'🧒🐱' } ],
+      { text:'Tom got a cap.', pic:'🧒🧢' }, { text:'The cat sat in the cap.', pic:'🐱🧢' }, { text:'Tom can pat the cat.', pic:'🧒🐱' } ],
     questions:[ Q('Who sat in the cap?', ['🐱','cat'], ['🐶','dog'], ['🐷','pig']) ] },
   { id:'s3b', unit:3, title:'Pig and Dog', topic:'animals', focus:['o','c','d','g'], pages:[
       { text:'A pig sat.', pic:'🐷' }, { text:'A dog sat.', pic:'🐶' }, { text:'Tom sat on a cot.', pic:'🧒🛏️' }, { text:'The dog got on the cot.', pic:'🐶🛏️' } ],
@@ -47,7 +47,7 @@ export const STORIES = [
   // ---------------- Unit 10
   { id:'s10a', unit:10, title:'The King', topic:'people', focus:['ng','nk'], pages:[
       { text:'The king has a ring.', pic:'🤴💍' }, { text:'The king can sing.', pic:'🤴🎤' }, { text:'The king sang.', pic:'🤴🎶' } ],
-    questions:[ Q('What has the king?', ['💍','ring'], ['🧢','cap'], ['🥤','cup']) ] },
+    questions:[ Q('What does the king have?', ['💍','ring'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s10b', unit:10, title:'At the Bank', topic:'places', focus:['ng','nk'], pages:[
       { text:'Beth is at the bank.', pic:'👧🏦' }, { text:'She got cash.', pic:'👧💵' }, { text:'She can thank Josh.', pic:'👧🙏' } ],
     questions:[ Q('Where is Beth?', ['🏦','bank'], ['🏪','shop'], ['🛁','bath']) ] },
@@ -62,8 +62,8 @@ export const STORIES = [
       { text:'A hen sat on a nest.', pic:'🐔🪺' }, { text:'She can rest.', pic:'😌' }, { text:'Ken is with the hen.', pic:'🧒🐔' }, { text:'The nest is the best.', pic:'🪺🏅' } ],
     questions:[ Q('What did the hen sit on?', ['🪺','nest'], ['📦','box'], ['🛏️','bed']) ] },
   { id:'s11c', unit:11, title:'Milk and Lunch', topic:'food', focus:[], pats:['lk$','nch$','st$','ft$'], pages:[
-      { text:'Meg has a desk.', pic:'👧🪑' }, { text:'Meg has some milk.', pic:'👧🥛' }, { text:'Meg and Josh munch.', pic:'👧🧒🍱' }, { text:'It is the best lunch!', pic:'🍱🏅' } ],
-    questions:[ Q('What has Meg?', ['🥛','milk'], ['🥤','cup'], ['🐔','hen']) ] },
+      { text:'Meg sat at the desk.', pic:'👧' }, { text:'Meg has some milk.', pic:'👧🥛' }, { text:'Meg and Josh munch.', pic:'👧👦😋' }, { text:'It is the best lunch!', pic:'🍱' } ],
+    questions:[ Q('What does Meg have?', ['🥛','milk'], ['🥤','cup'], ['🐔','hen']) ] },
   // ---------------- Unit 12
   { id:'s12a', unit:12, title:'Swim, Dan, Swim', topic:'sports', focus:[], pats:['^st','^sp','^sn','^sm','^sw','^sk'], pages:[
       { text:'Dan can swim.', pic:'🧒🏊' }, { text:'He swam fast.', pic:'🧒💨' }, { text:'Dan did not stop.', pic:'🧒🏊' }, { text:'Then Dan got a snack.', pic:'🧒🍪' } ],
@@ -76,7 +76,7 @@ export const STORIES = [
     questions:[ Q('What did Tom get?', ['🧹','mop'], ['🥛','milk'], ['🐷','pig']) ] },
   // ---------------- Unit 13
   { id:'s13a', unit:13, title:'The Black Cat', topic:'animals', focus:[], pats:['^bl','^cl','^fl','^gl','^pl','^sl'], pages:[
-      { text:'A black cat sat on a block.', pic:'🐈‍⬛🧱' }, { text:'The cat was glad.', pic:'🐈‍⬛😊' }, { text:'It can flip and flop.', pic:'🐈‍⬛🤸' }, { text:'Then it can slip.', pic:'🐈‍⬛' } ],
+      { text:'A black cat sat on a block.', pic:'🐈‍⬛🧱' }, { text:'The cat was glad.', pic:'😺' }, { text:'It can flip and flop.', pic:'🐈‍⬛🤸' }, { text:'Slip! It fell off the block.', pic:'🐈‍⬛💥' } ],
     questions:[ Q('What sat on a block?', ['🐈‍⬛','cat'], ['🐶','dog'], ['🐷','pig']) ] },
   { id:'s13b', unit:13, title:'The Plan', topic:'food', focus:[], pats:['^pl','^gl','^bl'], pages:[
       { text:'Bob has a plan.', pic:'🧑💡' }, { text:'He got a plum.', pic:'🧑🍑' }, { text:'He got a glass of milk.', pic:'🧑🥛' }, { text:'Bob is glad.', pic:'🧑😊' } ],
@@ -90,7 +90,7 @@ export const STORIES = [
     questions:[ Q('What sat on the rock?', ['🐸','frog'], ['🦀','crab'], ['🐔','hen']) ] },
   { id:'s14b', unit:14, title:'The Truck', topic:'places', focus:[], pats:['^tr','^dr','^br'], pages:[
       { text:'Tom has a red truck.', pic:'🧒🚚' }, { text:'The truck can bring a trunk.', pic:'🚚🧳' }, { text:'Tom can drop the trunk.', pic:'🧒🧳' }, { text:'Tom is glad.', pic:'🧒😊' } ],
-    questions:[ Q('What has Tom?', ['🚚','truck'], ['🚌','bus'], ['🚐','van']) ] },
+    questions:[ Q('What does Tom have?', ['🚚','truck'], ['🚌','bus'], ['🚐','van']) ] },
   { id:'s14c', unit:14, title:'Drip, Drip, Drum', topic:'home', focus:[], pats:['^dr','^gr','^fr'], pages:[
       { text:'Drip, drip, drip!', pic:'💧' }, { text:'Meg can drum.', pic:'👧🥁' }, { text:'Drum, drum, drum!', pic:'🥁' }, { text:'The drum is from Dan.', pic:'🥁🧒' } ],
     questions:[ Q('What can Meg do?', ['🥁','drum'], ['🏊','swim'], ['🏃','run']) ] },
@@ -122,7 +122,7 @@ export const STORIES = [
       { text:'Sam is at the zoo.', pic:'👦🦒' }, { text:'He can see a sheep.', pic:'👦🐑' }, { text:'The sheep can sleep.', pic:'🐑😴' }, { text:'The moon is up.', pic:'🌙' } ],
     questions:[ Q('Where is Sam?', ['🦒','zoo'], ['🛏️','bed'], ['🚌','bus']) ] },
   { id:'s17c', unit:17, title:'Cool Food', topic:'food', focus:['ee','oo'], pages:[
-      { text:'Meg got some food.', pic:'👧🍱' }, { text:'She got a spoon.', pic:'👧🥄' }, { text:'The food was cool.', pic:'🍱😎' }, { text:'Meg and Tom feed the sheep.', pic:'👧🧒🐑' } ],
+      { text:'Meg got some food.', pic:'👧🍲' }, { text:'She got a spoon.', pic:'👧🥄' }, { text:'The food was too hot.', pic:'🍲🔥' }, { text:'Soon it was cool. Yum!', pic:'👧😋' } ],
     questions:[ Q('What did Meg get?', ['🥄','spoon'], ['🥤','cup'], ['🍴','fork']) ] },
   { id:'s18a', unit:18, title:'The Train', topic:'places', focus:['ai','oa'], pages:[
       { text:'A train sat in the rain.', pic:'🚂🌧️' }, { text:'The train can not wait.', pic:'🚂' }, { text:'Sam and Meg run to the train.', pic:'👦👧🚂' }, { text:'They got on the train.', pic:'🚂😊' } ],
@@ -146,14 +146,14 @@ export const STORIES = [
       { text:'Sam and Dan go to the park.', pic:'👦🧒🏞️' }, { text:'It is dark.', pic:'🌑' }, { text:'They look at a star.', pic:'👀⭐' }, { text:'The star is far.', pic:'⭐' } ],
     questions:[ Q('Where did they go?', ['🏞️','park'], ['🛏️','bed'], ['🚌','bus']) ] },
   { id:'s20b', unit:20, title:'The Farm', topic:'places', focus:['oo_s','ar','or'], pages:[
-      { text:'Meg is at the farm.', pic:'👧🚜' }, { text:'She took a look at the barn.', pic:'👧🏚️' }, { text:'The corn is good.', pic:'🌽' }, { text:'Meg has a good book.', pic:'👧📖' } ],
+      { text:'Meg is at the farm.', pic:'👧🚜' }, { text:'A cow looked at the corn.', pic:'🐄🌽' }, { text:'Meg took some corn to the cow.', pic:'👧🌽' }, { text:'The corn was good!', pic:'🐄😋' } ],
     questions:[ Q('Where is Meg?', ['🚜','farm'], ['🏖️','sand'], ['⛺','tent']) ] },
   { id:'s20c', unit:20, title:'The Storm', topic:'weather', focus:['oo_s','ar','or'], pages:[
-      { text:'It is a storm.', pic:'⛈️' }, { text:'The rain is hard.', pic:'🌧️' }, { text:'Sam and Meg sort the corn.', pic:'👦👧🌽' }, { text:'It is a short storm.', pic:'⛈️' } ],
+      { text:'It is a storm.', pic:'⛈️' }, { text:'The rain is hard.', pic:'🌧️' }, { text:'Sam and Meg run to the barn.', pic:'👦👧🏃' }, { text:'It is a short storm.', pic:'🌤️' } ],
     questions:[ Q('What is hard?', ['🌧️','rain'], ['☀️','sun'], ['🌙','moon']) ] },
   { id:'s21a', unit:21, title:'The Letter', topic:'people', focus:['ur','er','air','ear'], pages:[
       { text:'Meg has a sister.', pic:'👧👧' }, { text:'Her sister has a letter.', pic:'👧✉️' }, { text:'The letter is from Dan.', pic:'✉️🧒' }, { text:'Her sister is glad.', pic:'👧😊' } ],
-    questions:[ Q('What has her sister?', ['✉️','letter'], ['🧢','cap'], ['🥤','cup']) ] },
+    questions:[ Q('What does her sister have?', ['✉️','letter'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s21b', unit:21, title:'The Chair', topic:'home', focus:['ur','er','air','ear'], pages:[
       { text:'A chair is in the yard.', pic:'🪑' }, { text:'Dan sat in the chair.', pic:'🧒🪑' }, { text:'Dan can hear a bee.', pic:'🧒🐝' }, { text:'The bee is near his ear.', pic:'🐝👂' } ],
     questions:[ Q('Where did Dan sit?', ['🪑','chair'], ['🛏️','bed'], ['🪵','log']) ] },
@@ -164,7 +164,7 @@ export const STORIES = [
       { text:'The bunny is happy.', pic:'🐰😊' }, { text:'It is sunny.', pic:'☀️' }, { text:'The bunny can jump.', pic:'🐰🤸' }, { text:'The bunny is not shy.', pic:'🐰' } ],
     questions:[ Q('Who is happy?', ['🐰','bunny'], ['🐶','dog'], ['🐔','hen']) ] },
   { id:'s22b', unit:22, title:'The Sky', topic:'weather', focus:['y_i','y_ai'], pages:[
-      { text:'Look at the sky.', pic:'👀🌌' }, { text:'A jet can fly in the sky.', pic:'✈️' }, { text:'It is not rainy.', pic:'☀️' }, { text:'The sky is red.', pic:'🌇' } ],
+      { text:'Look at the sky.', pic:'🌌' }, { text:'It is sunny.', pic:'☀️' }, { text:'A jet can fly up high.', pic:'✈️' }, { text:'At night the sky is dark.', pic:'🌃' } ],
     questions:[ Q('What can fly?', ['✈️','jet'], ['🐌','snail'], ['🐷','pig']) ] },
   { id:'s22c', unit:22, title:'The Silly Puppy', topic:'animals', focus:['y_i','y_ai'], pages:[
       { text:'The puppy is silly.', pic:'🐶🤪' }, { text:'It can jump and run.', pic:'🐶🏃' }, { text:'It got muddy.', pic:'🐶🟤' }, { text:'Meg can try to dry it.', pic:'👧🐶' } ],
@@ -227,8 +227,8 @@ export const STORIES = [
       { text:'The mule is cute.', pic:'🫏🥰' }, { text:'The mule has a tube.', pic:'🫏🧪' }, { text:'It can hum a tune.', pic:'🎵' }, { text:'The mule ran in the sun.', pic:'🫏☀️' } ],
     questions:[ Q('Who is cute?', ['🫏','mule'], ['🐷','pig'], ['🐔','hen']) ] },
   { id:'s24c', unit:24, title:'Joke Time', topic:'fun', focus:['o_e'], pages:[
-      { text:'Tom can poke a hole in the cone.', pic:'🧒🍦' }, { text:'Meg got a joke.', pic:'👧😄' }, { text:'Those kids vote and like the joke.', pic:'🧒🧒🙋' }, { text:'These kids like the joke.', pic:'😄' } ],
-    questions:[ Q('Who got a joke?', ['👧','Meg'], ['🧒','Tom'], ['🐶','dog']) ] },
+      { text:'Tom has a cone and a hole in it.', pic:'🧒🍦' }, { text:'The cone is his hat! What a joke!', pic:'🧒🎉' }, { text:'These kids like the joke.', pic:'🧒👧😄' }, { text:'Those kids like the joke too.', pic:'👦👧😆' } ],
+    questions:[ Q('What is his hat?', ['🍦','cone'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s25a', unit:25, title:'A Day to Play', topic:'fun', focus:['ay'], pages:[
       { text:'It is a good day.', pic:'☀️' }, { text:'Meg can play in the sun.', pic:'👧☀️' }, { text:'Dan can play too.', pic:'🧒⚽' }, { text:'The kids stay and play.', pic:'🧒🧒🎮' } ],
     questions:[ Q('What can Meg do?', ['🎮','play'], ['😴','nap'], ['🍽️','eat']) ] },
@@ -236,22 +236,22 @@ export const STORIES = [
       { text:'The clay is gray.', pic:'🏺🩶' }, { text:'Sam can make a tray.', pic:'👦🍽️' }, { text:'A ray of sun is on the tray.', pic:'☀️🍽️' }, { text:'It is a day to play.', pic:'🎮' } ],
     questions:[ Q('What is gray?', ['🏺','clay'], ['🍰','cake'], ['🐷','pig']) ] },
   { id:'s25c', unit:25, title:'Hay Day', topic:'farm', focus:['ay'], pages:[
-      { text:'The hay is on the way.', pic:'🌾🚜' }, { text:'The pig can stay in the hay.', pic:'🐷🌾' }, { text:'The hen can play in the hay.', pic:'🐔🌾' }, { text:'We can stay and play.', pic:'👋🐷' } ],
+      { text:'It is hay day at the farm.', pic:'🌾🚜' }, { text:'The pig can stay in the hay.', pic:'🐷🌾' }, { text:'The hen can play in the hay.', pic:'🐔🌾' }, { text:'We can stay and play.', pic:'🧒👧😄' } ],
     questions:[ Q('Who can stay in the hay?', ['🐷','pig'], ['🐶','dog'], ['🐱','cat']) ] },
   { id:'s26a', unit:26, title:'Eat a Peach', topic:'food', focus:['ea_i','e_open'], pages:[
       { text:'We eat a peach at the beach.', pic:'🍑🏖️' }, { text:'He can eat a bean.', pic:'👦🫘' }, { text:'She can eat meat.', pic:'👧🥩' }, { text:'We like to eat and sit.', pic:'🍽️' } ],
     questions:[ Q('What do we eat?', ['🍑','peach'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s26b', unit:26, title:'The Sea', topic:'nature', focus:['ea_i'], pages:[
-      { text:'I see the sea.', pic:'👀🌊' }, { text:'The seal can swim in the sea.', pic:'🦭🌊' }, { text:'The team can read by the sea.', pic:'📖🌊' }, { text:'It is a dream.', pic:'💭' } ],
+      { text:'I see the sea.', pic:'🌊' }, { text:'The seal can swim in the sea.', pic:'🦭🌊' }, { text:'We can eat by the sea.', pic:'🧺🌊' }, { text:'It is a dream!', pic:'😊' } ],
     questions:[ Q('What can swim in the sea?', ['🦭','seal'], ['🐷','pig'], ['🐱','cat']) ] },
   { id:'s26c', unit:26, title:'The Key', topic:'home', focus:['ey','e_open'], pages:[
-      { text:'Meg has a key.', pic:'👧🔑' }, { text:'The key can fit the gate.', pic:'🔑🚪' }, { text:'A donkey is in the valley.', pic:'🫏🏞️' }, { text:'The donkey can see the key.', pic:'🫏🔑' } ],
+      { text:'Meg has a key.', pic:'👧🔑' }, { text:'The key can fit the gate.', pic:'🔑🚧' }, { text:'A donkey is by the gate.', pic:'🫏🚧' }, { text:'Now the donkey has the key!', pic:'🫏🔑' } ],
     questions:[ Q('What does Meg have?', ['🔑','key'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s27a', unit:27, title:'Snow Day', topic:'weather', focus:['ow_ou','o_open'], pages:[
-      { text:'The snow is cold.', pic:'⛄🥶' }, { text:'Meg can go out in the snow.', pic:'👧⛄' }, { text:'Tom can throw the snow.', pic:'🧒❄️' }, { text:'No, I can not go in the snow.', pic:'🚫' } ],
+      { text:'The snow is cold.', pic:'⛄🥶' }, { text:'Meg can go out in the snow.', pic:'👧⛄' }, { text:'Tom can throw the snow.', pic:'🧒❄️' }, { text:'It is so cold! They go home.', pic:'🥶🏠' } ],
     questions:[ Q('What is cold?', ['⛄','snow'], ['☀️','sun'], ['🍰','cake']) ] },
   { id:'s27b', unit:27, title:'The Rainbow', topic:'weather', focus:['ow_ou','ie','i_open'], pages:[
-      { text:'A rainbow is in the sky.', pic:'🌈' }, { text:'It is yellow and red.', pic:'💛❤️' }, { text:'The child can find a rainbow.', pic:'🧒🌈' }, { text:'The kind child said hi.', pic:'👋' } ],
+      { text:'A rainbow is in the sky.', pic:'🌈' }, { text:'It is yellow and red.', pic:'💛❤️' }, { text:'The child can find a rainbow.', pic:'🧒🌈' }, { text:'The child said hi to it.', pic:'👋' } ],
     questions:[ Q('What is in the sky?', ['🌈','rainbow'], ['🐷','pig'], ['🐱','cat']) ] },
   { id:'s27c', unit:27, title:'A Pie for Joe', topic:'food', focus:['ie','oe'], pages:[
       { text:'Joe has a pie.', pic:'👦🥧' }, { text:'The pie is hot.', pic:'🥧🔥' }, { text:'Joe tried to eat the pie.', pic:'👦🥧' }, { text:'Joe cried. It is hot!', pic:'😢' } ],
@@ -263,8 +263,8 @@ export const STORIES = [
       { text:'Dan has a new shirt.', pic:'🧒👕' }, { text:'It is blue.', pic:'🟦' }, { text:'Meg has a new skirt.', pic:'👧👗' }, { text:'We like the new shirt and skirt.', pic:'👕👗' } ],
     questions:[ Q('What is new?', ['👕','shirt'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s28c', unit:28, title:'Word Work', topic:'school', focus:['wor','ew'], pages:[
-      { text:'We work in the world.', pic:'🌍' }, { text:'A worm can work in the dirt.', pic:'🪱' }, { text:'The first word is new.', pic:'📝' }, { text:'The girl can read a word.', pic:'👧📖' } ],
-    questions:[ Q('What can work in the dirt?', ['🪱','worm'], ['🐷','pig'], ['🐱','cat']) ] },
+      { text:'The girl has word work.', pic:'👧📝' }, { text:'The first word is bird.', pic:'🥇🐦' }, { text:'The third word is worm.', pic:'🥉🪱' }, { text:'Her work is good!', pic:'👧👍' } ],
+    questions:[ Q('What is the first word?', ['🐦','bird'], ['🪱','worm'], ['🐷','pig']) ] },
   { id:'s29a', unit:29, title:'The Mouse in the House', topic:'animals', focus:['ou'], pages:[
       { text:'A mouse is in the house.', pic:'🐭🏠' }, { text:'The mouse is loud.', pic:'🐭🔊' }, { text:'It can run out of the house.', pic:'🐭' }, { text:'The mouse sat on the ground.', pic:'🐭' } ],
     questions:[ Q('Where is the mouse?', ['🏠','house'], ['🏖️','sand'], ['🛏️','cot']) ] },
@@ -272,26 +272,26 @@ export const STORIES = [
       { text:'The boy has a toy.', pic:'👦🧸' }, { text:'The boy can draw.', pic:'👦✏️' }, { text:'He saw a paw.', pic:'👀🐾' }, { text:'The boy has joy.', pic:'😄' } ],
     questions:[ Q('What does the boy have?', ['🧸','toy'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s29c', unit:29, title:'Dawn on the Lawn', topic:'nature', focus:['aw','au'], pages:[
-      { text:'It is dawn on the lawn.', pic:'🌅' }, { text:'A hawk can crawl.', pic:'🦅' }, { text:'Paul saw the hawk.', pic:'🧒🦅' }, { text:'Paul can yawn.', pic:'🥱' } ],
+      { text:'It is dawn on the lawn.', pic:'🌅' }, { text:'A hawk sat on the lawn.', pic:'🦅' }, { text:'Paul saw the hawk.', pic:'👦🦅' }, { text:'Then the hawk flew off.', pic:'🦅☁️' } ],
     questions:[ Q('Who saw the hawk?', ['🧒','Paul'], ['👧','Meg'], ['🐶','dog']) ] },
   { id:'s30a', unit:30, title:'Bread and Weather', topic:'food', focus:['ea_e'], pages:[
-      { text:'We have bread on the plate.', pic:'🍞' }, { text:'The weather is cold.', pic:'🌦️' }, { text:'Dad is ready.', pic:'👨' }, { text:'The bread is not heavy.', pic:'🍞' } ],
+      { text:'Dad has bread on the plate.', pic:'🧔🍞' }, { text:'The weather is cold.', pic:'🥶' }, { text:'The bread is hot.', pic:'🍞♨️' }, { text:'Dad is ready to eat!', pic:'🧔😋' } ],
     questions:[ Q('What is on the plate?', ['🍞','bread'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s30b', unit:30, title:'The City', topic:'places', focus:['c_soft'], pages:[
       { text:'The city is big.', pic:'🏙️' }, { text:'A circus is in the city.', pic:'🎪' }, { text:'It is nice.', pic:'😊' }, { text:'We can dance at the circus.', pic:'💃🎪' } ],
     questions:[ Q('What is in the city?', ['🎪','circus'], ['🏖️','sand'], ['🛏️','cot']) ] },
   { id:'s30c', unit:30, title:'The Gem', topic:'treasure', focus:['g_soft','ch_k'], pages:[
-      { text:'A gem is in the cage.', pic:'💎' }, { text:'The huge giraffe is at school.', pic:'🦒🏫' }, { text:'Chris can see the gem.', pic:'🧒💎' }, { text:'The chorus can sing at school.', pic:'🎶' } ],
-    questions:[ Q('What is in the cage?', ['💎','gem'], ['🧢','cap'], ['🥤','cup']) ] },
+      { text:'A huge gem is on the stage.', pic:'💎' }, { text:'Chris can see the gem.', pic:'👦💎' }, { text:'A giraffe is on the stage too.', pic:'🦒' }, { text:'Now the giraffe has the gem on!', pic:'🦒💎' } ],
+    questions:[ Q('What can Chris see?', ['💎','gem'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s31a', unit:31, title:'The Phone', topic:'tech', focus:['ph','wh'], pages:[
-      { text:'Phil has a phone.', pic:'🧒📱' }, { text:'He can take a photo.', pic:'📷' }, { text:'When it is white, it is a whale.', pic:'🐋' }, { text:'The photo is fun.', pic:'📷' } ],
+      { text:'Phil has a phone.', pic:'👦📱' }, { text:'He can take a photo.', pic:'👦📷' }, { text:'What is it? It is white.', pic:'❓🤍' }, { text:'It is a whale! What a photo!', pic:'🐋📷' } ],
     questions:[ Q('What does Phil have?', ['📱','phone'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s31b', unit:31, title:'Catch the Witch', topic:'fun', focus:['tch','dge'], pages:[
-      { text:'A witch is on the bridge.', pic:'🧙🌉' }, { text:'We can catch the witch.', pic:'🥎' }, { text:'The judge has a badge.', pic:'👩‍⚖️🏅' }, { text:'The witch can not catch us.', pic:'🧙' } ],
+      { text:'A witch is on the bridge.', pic:'🧙🌉' }, { text:'The judge ran to the bridge.', pic:'👩‍⚖️🏃' }, { text:'The witch can dodge!', pic:'🧙💨' }, { text:'The judge can not catch the witch.', pic:'👩‍⚖️😅' } ],
     questions:[ Q('Where is the witch?', ['🌉','bridge'], ['🏖️','sand'], ['🛏️','cot']) ] },
-  { id:'s31c', unit:31, title:'Write and Climb', topic:'school', focus:['kn','wr','mb'], pages:[
-      { text:'I can write with my thumb.', pic:'✍️👍' }, { text:'The lamb has a hurt knee.', pic:'🐑🦵' }, { text:'We climb and we knock.', pic:'🧗🚪' }, { text:'I can give a wrap.', pic:'🎁' } ],
-    questions:[ Q('What has a sore knee?', ['🐑','lamb'], ['🐷','pig'], ['🐱','cat']) ] },
+  { id:'s31c', unit:31, title:'Climb to the Lamb', topic:'school', focus:['kn','wr','mb'], pages:[
+      { text:'A lamb has a hurt knee.', pic:'🐑🩹' }, { text:'We climb up to the lamb.', pic:'🧗🐑' }, { text:'I wrap the knee.', pic:'🩹' }, { text:'Now the lamb can climb!', pic:'🐑⛰️' } ],
+    questions:[ Q('What has a hurt knee?', ['🐑','lamb'], ['🐷','pig'], ['🐱','cat']) ] },
 
   // ---------------- Stage 6
   { id:'s32a', unit:32, title:'The Picnic', topic:'food', pats:['sy:closed','sy:compound'], pages:[
@@ -301,7 +301,7 @@ export const STORIES = [
       { text:'A robot is in the garden.', pic:'🤖🌳' }, { text:'The robot can open the mailbox.', pic:'🤖📮' }, { text:'It has a jacket and a pocket.', pic:'🧥' }, { text:'The farmer sat in the sunshine.', pic:'🧑‍🌾☀️' } ],
     questions:[ Q('Who is in the garden?', ['🤖','robot'], ['🐷','pig'], ['🐱','cat']) ] },
   { id:'s32c', unit:32, title:'The Snowman', topic:'weather', pats:['sy:compound','sy:closed'], pages:[
-      { text:'Dan has a raincoat.', pic:'🧒🧥' }, { text:'He sat by a snowman in the morning.', pic:'⛄🌅' }, { text:'The snowman has a bucket and a mitten.', pic:'⛄🪣🧤' }, { text:'A goldfish sat on the bucket.', pic:'🐠🪣' } ],
+      { text:'Dan has a raincoat.', pic:'🧒🧥' }, { text:'He sat by a snowman in the morning.', pic:'⛄🌅' }, { text:'The snowman has a bucket and a mitten.', pic:'⛄🪣🧤' }, { text:'A goldfish is in the bucket!', pic:'🐠🪣' } ],
     questions:[ Q('What does the snowman have?', ['🪣','bucket'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s33a', unit:33, title:'The Purple Turtle', topic:'animals', focus:['le'], pages:[
       { text:'A turtle sat at the table.', pic:'🐢🍽️' }, { text:'The turtle is purple.', pic:'🐢🟣' }, { text:'It has a red apple.', pic:'🍎' }, { text:'The little turtle is not alone.', pic:'🐢' } ],
@@ -318,17 +318,17 @@ export const STORIES = [
   { id:'s34b', unit:34, title:'Helpful Dan', topic:'people', pats:['af:ful','af:es','af:est'], pages:[
       { text:'Dan is helpful.', pic:'🧒' }, { text:'He can fill the boxes.', pic:'📦' }, { text:'Meg has the dishes.', pic:'🍽️' }, { text:'Dan is the kindest.', pic:'💗' } ],
     questions:[ Q('Who is helpful?', ['🧒','Dan'], ['👧','Meg'], ['🐶','dog']) ] },
-  { id:'s34c', unit:34, title:'The Tallest Tree', topic:'nature', pats:['af:er','af:est','af:less'], pages:[
-      { text:'The tree is big.', pic:'🌳' }, { text:'This tree is taller.', pic:'🌲' }, { text:'This tree is the tallest.', pic:'🌲' }, { text:'It is not hopeless to climb it.', pic:'🧗' } ],
-    questions:[ Q('Which tree is the tallest?', ['🌲','this tree'], ['🌳','the tree'], ['🌴','a palm']) ] },
+  { id:'s34c', unit:34, title:'The Oldest Tree', topic:'nature', pats:['af:er','af:est','af:ful'], pages:[
+      { text:'This tree is old and helpful.', pic:'🌳' }, { text:'That tree is older and stronger.', pic:'🌲' }, { text:'The tree by the lake is the oldest and strongest!', pic:'🌲🏞️' }, { text:'The kids are playful by it.', pic:'🧒👧🏞️' } ],
+    questions:[ Q('Where is the oldest tree?', ['🏞️','lake'], ['🏫','school'], ['🛏️','bed']) ] },
   { id:'s35a', unit:35, title:'Unlock the Box', topic:'home', pats:['af:un'], pages:[
       { text:'Meg can unlock the box.', pic:'👧🔓' }, { text:'Dan can unpack the box.', pic:'🧒📦' }, { text:'A cat is in the box.', pic:'🐱📦' }, { text:'The cat is unhappy.', pic:'🐱😢' } ],
     questions:[ Q('Who is unhappy?', ['🐱','cat'], ['🐷','pig'], ['🐶','dog']) ] },
-  { id:'s35b', unit:35, title:'Replay the Game', topic:'games', pats:['af:re'], pages:[
-      { text:'Tom can replay the game.', pic:'🎮' }, { text:'He can rewrite the note.', pic:'📝' }, { text:'He can restart the game.', pic:'🔄' }, { text:'Tom can reread it.', pic:'📖' } ],
+  { id:'s35b', unit:35, title:'Replay the Game', topic:'games', pats:['af:re','af:un'], pages:[
+      { text:'Tom can replay the game.', pic:'🧒🎮' }, { text:'Tom is unhappy. He did not win.', pic:'🧒😢' }, { text:'He can restart it and replay it.', pic:'🎮🔄' }, { text:'He can win! Tom is not unhappy now.', pic:'🧒🏆' } ],
     questions:[ Q('What can Tom replay?', ['🎮','game'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s35c', unit:35, title:'The Cupcake', topic:'food', pats:['af:dis','af:un'], pages:[
-      { text:'I dislike the rain.', pic:'🌧️' }, { text:'Dan can unwrap the cupcake.', pic:'🧁' }, { text:'I like the cupcake.', pic:'😋' }, { text:'I can not distrust the cupcake.', pic:'🧁' } ],
+      { text:'I dislike the rain.', pic:'😒🌧️' }, { text:'Dan can unpack the picnic.', pic:'🧒🧺' }, { text:'He can unwrap a cupcake.', pic:'🧒🧁' }, { text:'Now I am not unhappy!', pic:'😊' } ],
     questions:[ Q('What can Dan unwrap?', ['🧁','cupcake'], ['🧢','cap'], ['🥤','cup']) ] },
   { id:'s36a', unit:36, title:'Run, Hop, Dig', topic:'fun', pats:['af:double'], pages:[
       { text:'Dan is running.', pic:'🏃' }, { text:'Meg is hopping.', pic:'🐇' }, { text:'The dog is digging.', pic:'🐶' }, { text:'The kids are clapping.', pic:'👏' } ],
@@ -345,9 +345,9 @@ export const STORIES = [
   { id:'s37b', unit:37, title:'Nature', topic:'nature', focus:['ture'], pages:[
       { text:'Look at nature.', pic:'🌿' }, { text:'A creature is in the park.', pic:'🦎' }, { text:'The creature is red.', pic:'🦎' }, { text:'We take a picture.', pic:'📷' } ],
     questions:[ Q('What is in the park?', ['🦎','creature'], ['🐷','pig'], ['🐱','cat']) ] },
-  { id:'s37c', unit:37, title:'Vacation', topic:'travel', focus:['tion','sion'], pages:[
-      { text:'We go on vacation.', pic:'🏖️' }, { text:'We see a nation.', pic:'🏳️' }, { text:'We can see television.', pic:'📺' }, { text:'We take a picture of the vision.', pic:'📷' } ],
-    questions:[ Q('Where do we go?', ['🏖️','vacation'], ['🏫','school'], ['🛏️','cot']) ] },
+  { id:'s37c', unit:37, title:'Vacation', topic:'travel', focus:['tion','ture'], pages:[
+      { text:'We go on vacation.', pic:'🧳' }, { text:'We get on a train at the station.', pic:'🚉🚂' }, { text:'We see a lot of nature.', pic:'🌿⛰️' }, { text:'We take a picture of nature.', pic:'📸' } ],
+    questions:[ Q('Where do we get on a train?', ['🚉','station'], ['🏫','school'], ['🛏️','bed']) ] },
 
   // ---------------- Stage 7: fluency bridge (longer, unpractised passages)
   // ---- longer stories (content pass 2)

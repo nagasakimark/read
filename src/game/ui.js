@@ -61,7 +61,7 @@ export function drawSegments(c, segs, cx, cy, size, hotColor = '#ff5a3c', color 
 export { Btn };
 
 /** A picture: emoji text, or a hand-drawn 'draw:xxx' shape (for things emoji cannot show, e.g. a mat). */
-export function picText(c, p, x, y, size) {
+export function picText(c, p, x, y, size, maxW = Infinity) {
   if(picture(c,p,x,y,size))return;
   if (p === 'draw:mat') {
     const w = size * 0.95, h = size * 0.6; c.save(); c.translate(x, y);
@@ -72,7 +72,8 @@ export function picText(c, p, x, y, size) {
     c.fillStyle = '#d8553f'; for (let i = 0; i < 9; i++) { c.fillRect(-w / 2 - size * 0.05, -h / 2 + 6 + i * (h - 12) / 8 - 1, size * 0.05, 3); c.fillRect(w / 2, -h / 2 + 6 + i * (h - 12) / 8 - 1, size * 0.05, 3); }
     c.restore(); return;
   }
-  text(c, p, x, y, { size });
+  if (maxW < Infinity) { c.font = `bold ${size}px "ReadEmoji",${FONT}`; const w = c.measureText(p).width; if (w > maxW) size *= maxW / w; }   // two pictures share a card
+  text(c, p, x, y, { size, font: '"ReadEmoji",' + FONT });
 }
 
 /** An answer card face (use inside a customDraw): state idle|right|wrong. Returns the y offset of the face (press). */

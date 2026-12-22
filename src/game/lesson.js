@@ -1,6 +1,6 @@
 import {correction,buildHint,canGuide,nextExample,storyClue} from './coaching.js';
 import {Outing} from './outing.js';
-import {pool,available} from '../learn/outings.js';
+import {pool,available,freshCheck} from '../learn/outings.js';
 // The lesson runner: turns a planned lesson (steps) into game activities on the canvas.
 // Every interaction is a single tap. Evidence is recorded on the FIRST attempt only; a wrong answer shows the
 // right one (informational feedback) and the child taps it to continue.
@@ -42,6 +42,7 @@ const INSTR = {
   'affix-build': ['きいた ことばを パーツで つくろう', 'Build the word from its parts.'],
   meet: ['この おとを きいて おぼえよう！', 'Listen and learn this sound.'],
   storyq: ['おはなしの クイズ！ こたえを タップ', 'Story quiz! Tap the answer.'],
+  storyline: ['おはなしの ぶんを えらぼう！', 'Tap the right line.'],
   story: ['おはなしを よもう！ わからない ことばは タップ', 'Read the story. Tap a word to hear it.'],
   heart: ['とくべつな ことば。まるごと おぼえよう！', 'A tricky word. Learn it by heart.'],
   syl: ['おとの かたまりを かぞえよう', 'Count the beats in each word.'],
@@ -341,7 +342,13 @@ export class LessonScene {
     const id=games.sort((a,b)=>count(a)-count(b))[0];
     this.outing=id;
     this.stopSpeak();
-    await new Promise(done=>app.eng.push(new Outing(app,id,p,id==='race'?q.word:q.gpc,done)));
+    let game;
+    await new Promise(done=>app.eng.push(game=new Outing(app,id,p,id==='race'?q.word:q.gpc,done)));
+    this.alive();
+    // Playing earns nothing by itself. Answer one new question without the game.
+    if(!game.finished)return;
+    const check=freshCheck(app.C,id,game.rounds,game.missed||[],this.spec.unit,app.rng);
+    if(check)await this.ask(check);
     this.alive();
   }
   async runQuestions(step){
@@ -573,7 +580,7 @@ export class LessonScene {
         const bodyH = u.h - 8;
         if (o.pic) {
           const ja = o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]);
-          picText(c, o.pic, u.w / 2, off + (ja ? bodyH / 2 - 16 : bodyH / 2), ja ? 104 : 120);
+          picText(c, o.pic, u.w / 2, off + (ja ? bodyH / 2 - 16 : bodyH / 2), ja ? 104 : 120, u.w - 34);
           if (ja) text(c, ja, u.w / 2, off + bodyH - 34, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' });
           if (naming && o.word) { c.fillStyle = '#2386cc'; c.beginPath(); c.arc(40, off + 42 + 3, 29, 0, 7); c.fill(); c.fillStyle = '#42b4f5'; c.beginPath(); c.arc(40, off + 42, 29, 0, 7); c.fill(); icon(c, 'speaker', 40, off + 42, 30, { color: '#fff' }); }
         }
@@ -803,8 +810,8 @@ export class LessonScene {
       }
       M.recordStory(app.state,this.spec.unit,step.story,1,{decoded,helpRate:helped/Math.max(1,total)});
     } else if (read === 3) {
-      const ok = await this.storyQuestion(st);
-      M.recordStory(app.state, this.spec.unit, step.story, 3, { qOk: ok, now: Date.now() });
+      const ok = await this.storyQuestion(st,unit);
+      M.recordStory(app.state, unit, step.story, 3, { qOk: ok, now: Date.now() });
     } else M.recordStory(app.state, unit, step.story, read, { now: Date.now() });
     app.save();
   }
@@ -819,14 +826,25 @@ export class LessonScene {
     return status==='played';
   }
   /** Every question about the story, one after another; the reading counts as understood if most are right first time. */
-  async storyQuestion(st) {
-    const qs = (st.questions || []).slice(0, 3); if (!qs.length) return true;
-    const answers=[]; for(const [i,q] of qs.entries())answers.push(await this.storyQ(q,storyClue(st,i)));
-    return Q.understands(answers);
+  async storyQuestion(st,unit=this.spec.unit) {
+    const {state,rng}=this.app;
+    const answers=[], read=[];
+    for(const i of Q.pickQuestions(st,state.units[unit]?.stories?.[st.id],rng)){
+      const q=st.questions[i], ok=await this.storyQ(q,storyClue(st,i),st);
+      M.recordQuestion(state,unit,st.id,i,q.type,ok);
+      this.results.push(ok);
+      answers.push(ok);
+      if(Q.needsReading(q))read.push(ok);
+    }
+    return Q.understands(answers,read);
   }
-  async storyQ(q,clue) {
+  async storyQ(q,clue,book) {
     this.instr = 'storyq'; this.fb=null; this.coachReplay=null;
-    const { app } = this; const opts = this.app.rng.shuffle([{ pic: q.answer[0], word: q.answer[1], ok: true }, ...q.distractors.map(d => ({ pic: d[0], word: d[1] }))]);
+    const { app } = this, lines=q.line!=null;      // choose a sentence, or a picture
+    const opts = app.rng.shuffle(lines
+      ? [q.line,...q.others].map(n=>({text:book.pages[n-1].text,ok:n===q.line}))
+      : [q.answer,...q.distractors].map((o,i)=>({pic:o[0],word:o[1],ja:o[2]||app.C.words[o[1]]?.ja||BANK_JA[o[1]],ok:i===0})));
+    if(lines)this.instr='storyline';
     let first = null, done = false;
     this.cur = { type: 'choice', act: 'story-q', answer: opts.findIndex(o => o.ok) };
     let showing=false;
@@ -843,15 +861,26 @@ export class LessonScene {
       replay();
       return true;
     };
-    const btns = opts.map((o, i) => new Btn({ x: 520 + i * 270, y: 320, w: 240, h: 230, shadow: false, st: 'idle', idx: i,
-      customDraw: (c, u) => { const off = cardFace(c, 0, 0, u.w, u.h, u.st === 'right' ? 'right' : u.st === 'wrong' ? 'wrong' : 'idle', u.press); const ja = o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]); picText(c, o.pic, u.w / 2, off + (ja ? 92 : (u.h - 8) / 2), ja ? 104 : 120); if (ja) text(c, ja, u.w / 2, off + u.h - 44, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' }); },
+    const size=lines?Math.min(38,...opts.map(o=>Math.floor(1500/o.text.length))):0;
+    const face=u=>u.st === 'right' ? 'right' : u.st === 'wrong' ? 'wrong' : 'idle';
+    const btns = opts.map((o, i) => new Btn({ ...(lines?{ x: 380, y: 306 + i * 94, w: 940, h: 84 }:{ x: 470 + i * 285, y: 320, w: 262, h: 240 }), shadow: false, st: 'idle', idx: i,
+      customDraw: (c, u) => {
+        const off = cardFace(c, 0, 0, u.w, u.h, face(u), u.press);
+        if(lines){text(c,o.text,u.w/2,off+38,{size,color:INK});return;}
+        picText(c, o.pic, u.w / 2, off + 92, 100, u.w - 40);
+        if (!o.ja) return;
+        // Longer captions take two lines at the space nearest the middle.
+        const cut=o.ja.length>10?[...o.ja.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-o.ja.length/2)-Math.abs(b-o.ja.length/2))[0]:null;
+        const rows=cut?[o.ja.slice(0,cut),o.ja.slice(cut+1)]:[o.ja], fs=Math.min(28,Math.floor(236/Math.max(...rows.map(r=>r.length))));
+        rows.forEach((r,k)=>text(c,r,u.w/2,off+u.h-46+(rows.length>1?(k-.5)*30:0),{size:fs,color:INK2,font:JP,weight:'800'}));
+      },
       onTap: async u => { if (done || u.st === 'wrong') return; if (first === null) first = !!o.ok;
         if(o.ok){
           done=true;
           this.stopSpeak();
           u.st='right';
           this.sfx('good'); this.mood='happy'; this.react(true);
-          this.parts.burst(u.x+120,u.y+100,20);
+          this.parts.burst(u.x+u.w/2,u.y+u.h/2,20);
         }else{
           u.st='wrong';
           this.sfx('bad');
@@ -861,15 +890,20 @@ export class LessonScene {
     const help=clue?this.helpButton(this.cur,showClue):[];
     const passage=new Btn({x:380,y:158,w:940,h:128,customDraw:()=>{},onTap:()=>{if(showing)replay();}});
     this.ui=[...btns,this.coachButton(question),...help,passage,
-      new Btn({x:380,y:54,w:940,h:104,customDraw:()=>{},onTap:question})];
+      new Btn({x:380,y:54,w:940,h:112,customDraw:()=>{},onTap:question})];
+    const strip=(c,label,rows)=>{
+      panel(c,380,176,940,120,{r:28,fill:'#fff6d6'});
+      if(label)text(c,label,447,233,{size:22,color:INK2,font:JP});
+      const gap=rows.length>2?36:50, fs=rows.length>2?30:38;
+      rows.forEach((line,i)=>drawSegments(c,[{s:line}],902,233+(i-(rows.length-1)/2)*gap,fs,INK,INK,796));
+    };
     this.promptDraw=c=>{
-      panel(c,380,54,940,104,{r:32});
-      speaker(c,435,106,34,this.speaking && !showing,this.t);
-      drawSegments(c,[{s:q.q}],890,104,48,INK,INK,800);
-      if(!showing)return;
-      panel(c,380,168,940,125,{r:28,fill:'#fff6d6'});
-      text(c,clue.lines.length===1?'p. '+clue.page:'pp. '+clue.pages.join(', '),447,230,{size:24,color:INK2});
-      clue.lines.forEach((line,i)=>drawSegments(c,[{s:line}],902,clue.lines.length===1?228:201+i*52,38,INK,INK,796));
+      panel(c,380,54,940,114,{r:32});
+      speaker(c,435,108,34,this.speaking && !showing,this.t);
+      drawSegments(c,[{s:q.q}],890,90,42,INK,INK,800);
+      if(q.ja)text(c,q.ja,890,140,{size:24,color:INK2,font:JP,weight:'800'});
+      if(showing)strip(c,'p. '+clue.pages.join(', '),clue.lines);
+      else if(q.ref)strip(c,'',[book.pages[q.ref-1].text]);
     };
     await this.requirePrompt(()=>this.speak(['sent:' + q.q]));
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
