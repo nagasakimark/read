@@ -6,6 +6,8 @@ export const FONT = '"Andika","Comic Sans MS","Trebuchet MS","ReadEmoji",system-
 export const UIF = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","ReadEmoji",system-ui,sans-serif';
 export const JP = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","Meiryo","ReadEmoji",sans-serif';   // Latin from Nunito, kana from Zen Maru
 
+const IDLE = 120e3;      // two minutes without a tap is not practice
+
 export const ease = {
   linear: t => t, out: t => 1 - Math.pow(1 - t, 3), inOut: t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
   back: t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
@@ -18,6 +20,7 @@ export class Engine {
     this.scenes = []; this.tweens = []; this.timers = []; this.time = 0; this.scale = 1; this.ox = 0; this.oy = 0;
     this.pointer = { x: -1, y: -1, down: false };
     this.shake = 0; this.running = false;
+    this.active = 0; this.touched = 0;      // milliseconds in use, without a closed lid or an empty chair
     addEventListener('resize', () => this.resize());
     canvas.addEventListener('pointerdown', e => this._down(e));
     canvas.addEventListener('pointermove', e => this._move(e));
@@ -39,7 +42,7 @@ export class Engine {
   push(scene) { this.scenes.push(scene); scene.enter?.(this); }
   pop() { const s = this.scenes.pop(); s?.leave?.(); }
   // ---------------- input
-  _down(e) { e.preventDefault(); const p = this.toStage(e); this.pointer = { ...p, down: true }; this.audio?.unlock(); this.scene?.pointerDown?.(p.x, p.y); this._hit(p.x, p.y, true); }
+  _down(e) { e.preventDefault(); const p = this.toStage(e); this.pointer = { ...p, down: true }; this.touched = Date.now(); this.audio?.unlock(); this.scene?.pointerDown?.(p.x, p.y); this._hit(p.x, p.y, true); }
   _move(e) { const p = this.toStage(e); this.pointer.x = p.x; this.pointer.y = p.y; }
   _up(e) { const p = this.toStage(e); this.pointer.down = false; const s = this.scene; if (s?.pointerUp) s.pointerUp(p.x, p.y); }
   _hit(x, y) {
@@ -47,10 +50,18 @@ export class Engine {
     const list = [...(s.fixed || []), ...(s.ui || [])].filter(u => u.visible !== false && u.enabled !== false);
     for (let i = list.length - 1; i >= 0; i--) {
       const u = list[i];
-      if (x >= u.x && x <= u.x + u.w && y >= u.y && y <= u.y + u.h) { u.press = 1; this.sfx?.('tap'); u.onTap?.(u, x, y); return; }
+      if (x >= u.x && x <= u.x + u.w && y >= u.y && y <= u.y + u.h) { this._tap(u, x, y); return; }
+    }
+    // On a phone the stage is small. A near miss counts for the closest button.
+    const reach = Math.max(0, 22 / this.scale - 22);
+    if (reach) {
+      const off = u => Math.hypot(Math.max(u.x - x, 0, x - u.x - u.w), Math.max(u.y - y, 0, y - u.y - u.h));
+      const near = list.map(u => [off(u), u]).filter(([d]) => d <= reach).sort((a, b) => a[0] - b[0])[0];
+      if (near) { this._tap(near[1], x, y); return; }
     }
     s.tapBackground?.(x, y);
   }
+  _tap(u, x, y) { u.press = 1; this.sfx?.('tap'); u.onTap?.(u, x, y); }
   // ---------------- tweens / timers
   tween(obj, props, ms, e = 'out', delay = 0) {
     return new Promise(res => {
@@ -62,15 +73,18 @@ export class Engine {
   clearTweens(obj) { this.tweens = this.tweens.filter(t => { if (t.obj === obj) { t.res(); return false; } return true; }); }
   // ---------------- loop
   start() {
-    if (this.running) return; this.running = true; let last = performance.now();
+    if (this.running) return; this.running = true; let last = performance.now(), seen = this.touched = Date.now();
     const frame = now => {
+      const clock = Date.now(), gap = clock - seen; seen = clock;
+      if (gap > 0 && gap < 2000 && clock - this.touched < IDLE) this.active += gap;
+      if (gap > 2000) { this.touched = clock; this.onReturn?.(gap); }
       const dt = Math.min(0.05, (now - last) / 1000); last = now; this.time += dt;
       this.update(dt); this.draw();
       this.raf = requestAnimationFrame(frame);
     };
     this.raf = requestAnimationFrame(frame);
   }
-  stepManual(dt = 1 / 60, n = 1) { for (let i = 0; i < n; i++) { this.time += dt; this.update(dt); } this.draw(); }
+  stepManual(dt = 1 / 60, n = 1) { for (let i = 0; i < n; i++) { this.time += dt; this.active += dt * 1000; this.update(dt); } this.draw(); }
   update(dt) {
     for (const t of this.tweens) {
       t.t += dt * 1000; if (t.t < 0) continue;
@@ -87,6 +101,7 @@ export class Engine {
   draw() {
     const c = this.ctx;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#10283a'; c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.canvas.height > this.canvas.width * 1.1) this.turn(c);
     const k = this.scale * this.dpr;
     c.setTransform(k, 0, 0, k, this.ox * this.dpr, this.oy * this.dpr);
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
@@ -97,6 +112,13 @@ export class Engine {
 }
 
 // ---------------- drawing helpers
+/** Held upright, the stage is a thin strip. Ask for a turn in the empty space below it. */
+Engine.prototype.turn = function (c) {
+  const w = this.canvas.width, y = (this.oy + H * this.scale) * this.dpr, size = w * 0.07;
+  text(c, 'よこに してね', w / 2, y + size * 1.6, { size, font: JP, weight: '900' });
+  c.save(); c.translate(w / 2, y + size * 5); c.rotate(-Math.PI / 4 - Math.PI / 4 * Math.sin(this.time * 2));
+  c.strokeStyle = '#fff'; c.lineWidth = size * 0.16; rr(c, -size * 0.8, -size * 1.4, size * 1.6, size * 2.8, size * 0.3); c.stroke(); c.restore();
+};
 export function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
 export function text(c, s, x, y, { size = 32, color = '#fff', align = 'center', base = 'middle', weight = 'bold', font = FONT, stroke = null } = {}) {
   c.font = `${weight} ${size}px ${font}`; c.textAlign = align; c.textBaseline = base;

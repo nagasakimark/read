@@ -14,7 +14,7 @@ The default home puts Mikan and the next activity in the centre, with four optio
 
 A first reading now saves help usage separately. Two picture-free blending choices must be answered correctly on the first attempt for decoding credit. These are a proxy for decoding and cannot measure oral reading accuracy. Comprehension requires a strict majority. Existing passes are preserved. Older in-progress books can need another check. Repeated practice can defer weaker skills only with sufficient recent evidence and the required book checks. The 75% cutoffs are provisional and need independent use testing.
 
-The teacher effects switch leaves instructional speech on. A failed listening prompt offers a retry. Home remains available. The files draft0.mp3 through draft62.mp3 and draft_*.mp3 are temporary Microsoft Zira synthesis for missing words, edited story pages, questions and a sentence. Replace them during the recording pass. The service worker precaches the new modules along with the existing offline content. Allow the first installation to finish while online.
+The teacher effects switch leaves instructional speech on. A failed listening prompt offers a retry. Home remains available. The files draft0.mp3 through draft62.mp3 and draft_*.mp3 are temporary Microsoft Zira synthesis for missing words, edited story pages, questions and a sentence. They have since been replaced by the provisional voice described in audio_src/CREDITS.md. The service worker precaches the new modules along with the existing offline content. Allow the first installation to finish while online.
 
 ## Checks
 

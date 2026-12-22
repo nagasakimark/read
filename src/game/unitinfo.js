@@ -66,3 +66,16 @@ export function drawExample(c, info, x, y, size, maxW, col, ink, font) {
 
 /** How a letter-sound is written for a child: split digraphs as 'a-e', s-as-z simply as 's'. */
 export const gLabel = g => (g.id === 'sz' ? 's' : g.type === 'split' ? g.g + '-e' : g.g);
+
+/** One short reason why the next unit is still closed, or '' when only lessons are left. */
+export function needLine(C, n) {
+  const quote = ids => [...new Set(ids.map(id => C.gpcs[id]).filter(Boolean).map(gLabel))].slice(0, 2).map(g => `「${g}」`).join('');
+  if (n.lessons) return '';
+  const letters = n.sounds.filter(id => !['suffix', 'silent'].includes(C.gpcs[id]?.type));
+  if (letters.length) return quote(letters) + 'を れんしゅうしよう！';
+  if (n.sounds.length || n.patterns.length) return 'つづりを れんしゅうしよう！';
+  if (n.review) return quote([n.review]) + 'を おもいだそう！';
+  if (n.books) return `ほんを ひとりで あと ${n.books}さつ！`;
+  if (n.quizzes) return 'おはなしの クイズに こたえよう！';
+  return 'もういちど やってみよう！';
+}

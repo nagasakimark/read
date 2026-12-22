@@ -47,7 +47,7 @@ with sync_playwright() as pw:
           window.ran=[];
           const step=async st=>{ran.push(st.type);if(s.stepNo===stop){s.onHold=true;await new Promise(()=>{});}};
           s.runQuestions=step; s.meet=async()=>{}; s.heartIntro=async()=>{}; s.concept=step; s.story=step;
-          s.startedAt-=minutes*60000;
+          s.activeFrom-=minutes*60000;
           app.eng.go(s);
         }''',[spec,stop,minutes])
     mark='app.state.bookmark'

@@ -1,6 +1,6 @@
 # Mikan recording script
 
-Record each cell separately as `mikan/{id}/start` or `mikan/{id}/help`. Read only the Japanese, with a short pause at each punctuation mark. Use a gentle conversational voice. Let the child finish before replaying. Play English examples from the existing word, sound or sentence bank after the Japanese cue. Keep changing letters, counts and positions on screen. Never read an answer cue before an independent check. The retry line is for partial playback failures only. Keep visual instructions available even with no audio.
+Record each cell separately. Its ID is `ja_{id}_start` or `ja_{id}_help`, and [RECORDING.md](RECORDING.md) explains how. Read only the Japanese, with a short pause at each punctuation mark. Use a gentle conversational voice. Let the child finish before replaying. Play English examples from the existing word, sound or sentence bank after the Japanese cue. Keep changing letters, counts and positions on screen. Never read an answer cue before an independent check. The retry line is for partial playback failures only. Keep visual instructions available even with no audio.
 
 | ID | Start | Help |
 | --- | --- | --- |
@@ -46,3 +46,34 @@ Record each cell separately as `mikan/{id}/start` or `mikan/{id}/help`. Read onl
 | pause | ゆっくりで いいよ。 | こまったら、わからない を おしてみよう。 |
 | model | ミカンの おてほんを みてね。 | ゆびの ところを タップしてね。 |
 | finish | できたね！ | つぎは ひとりで やってみよう。 |
+| praise-1 | すごい！ | いいね！ |
+| praise-2 | せいかい！ | やったね！ |
+| praise-3 | ばっちり！ | よく よめたね！ |
+| nudge | おしい！ もういちど | だいじょうぶ！ もういちど |
+| together | いっしょに やってみよう！ | ふたつの ことばを ききくらべよう。 |
+| story-clue | ここを もういちど よもう！ | もういちど よもう。あとで クイズ！ |
+| missing | おとが まだ とどいて いないよ | さきに ほかの もんだいを やろう。 |
+| pond-fix | はじめの おとを よく きいてね | おなじ おとの いけを さがそう！ |
+| trail-wait | タップしないで まとう！ | もういちど きこう |
+| stop | きょうは ここまで！ | すこし やすもう |
+| unit-clear | ユニットを クリア したよ！ | ステージを クリア したよ！ |
+| more-practice | あと すこし れんしゅうしよう。 | おぼえたら つぎの ユニットへ！ |
+| return | おかえり！ ゆっくり おもいだそう。 | もういちど やってみよう！ |
+| locked | まえの ユニットが おわったら ひらくよ。 | レッスンを すすめよう！ |
+| rewards | レッスン 1つで シール 1まい！ | ユニットを すすめると あたらしい ぼうし！ |
+| graduate | そつぎょう おめでとう！ | これからは すきな ほんを、すきな ときに よもう！ |
+| shelf | どうやって よむ？ | よんだ ほんが ここに ならぶよ！ |
+| book-model | おてほんを きいてね。 | できたね！ ほんを ひらこう。 |
+| book-1-try | じぶんで よんでね。わからない ことばは タップ！ | cat を タップして おとを きこう。 |
+| book-2-try | きいて、いっしょに よもう！ | cat を タップして いっしょに よもう。 |
+| book-3-try | cat は どっち？ ねこを タップ！ | それは いぬだね。ねこを タップ！ |
+| book-4-try | こえに だして よもう！ どれだけ はやく よめるかな？ | cat と こえに だしてから タップ！ |
+| book-retry | おとが でないよ。もういちど きく？ | おとが でないよ。スピーカーを タップ！ |
+| word-retry | ことばを もういちど タップ！ | おとが でないよ。もういちど！ |
+| placement-end | ここから いっしょに やってみよう！ | さいしょから はじめても いいよ。 |
+| hop-try | きこえた おとの いしを タップ！ | みどりの ほうを タップしてね！ |
+| pond-try | あひるを タップして ことばを きこう！ | はじめの おとと おなじ いけを タップ！ |
+| race-try | さいしょの おとの オールを タップ！ | つぎの おとを えらんで こごう！ |
+| trail-high | うえの おとだよ。タップして ジャンプ！ | したの おとなら タップしないで すすもう！ |
+| trail-low | しただよ。タップしないで まとう！ | ジャンプしないで まってみよう！ |
+| game-done | できたね！ つぎは ひとりで やってみよう！ | よく きいてね |

@@ -1,6 +1,6 @@
-# Read handover after Milestone 6
+# Read handover after Milestone 9
 
-Start with [the completion plan](CONTENT_COMPLETION.md). Its 30 original top-level boxes are the source of truth. Nineteen are checked, closing Milestones 1 to 6. Indented evidence never increases the count.
+Start with [the completion plan](CONTENT_COMPLETION.md). Its 30 original top-level boxes are the source of truth. Twenty-seven are checked, closing Milestones 1 to 9 and the first box of Milestone 10. Indented evidence never increases the count.
 
 ## Product decisions to preserve
 
@@ -18,6 +18,9 @@ Start with [the completion plan](CONTENT_COMPLETION.md). Its 30 original top-lev
 5. **Words and voice.** Change a sound sequence or a sentence, then run `python tools/make_voice.py`. It makes only the changed clips. It needs the Piper LJSpeech model. Any new way of generating letters must pass through `isUnsafe` in src/learn/safety.js.
 6. **Books.** Extra questions are in curriculum/src/questions.mjs. Run `node tools/test_books.mjs` to refresh docs/BOOK_REVIEW.md. Run `tools/subset_emoji.py` when a new picture is used.
 7. **Games.** src/learn/outings.js chooses rounds and `noteGame` records what was missed.
+8. **Sleep, saving and updates.** `eng.active` in src/game/engine.js counts time in use. src/game/store.js repairs records and survives lost storage. Clips live in their own cache, keyed by audio/sums.json. After changing any clip run `node tools/audio_sums.mjs`.
+9. **Rewards.** Stickers, hats and graduation are in src/game/rewards.js. They are worked out from finished lessons, so never store them separately.
+10. **Recording.** [docs/RECORDING.md](docs/RECORDING.md) explains the list, the recorder and the import. Run `node tools/recording_list.mjs` after changing a word, sentence or Mikan line, and `node tools/asset_list.mjs` after changing a picture.
 
 ## Verification from the repository root
 
@@ -26,6 +29,8 @@ All passed on this submission with Node, Python Playwright and installed Chrome.
 ```sh
 npm test
 sh tools/smoke_all.sh
+OFFLINE=1 python3 tools/route_smoke.py
+OFFLINE=1 sh tools/smoke_all.sh help_smoke story_help_smoke game_return_smoke placement_smoke resume_smoke
 ```
 
 The simulations check scheduling, scoring and termination. They do not establish that a child learns, that ten minutes suits a class, or that the time estimates are right. Do not claim that the product is ready for recording or release.
@@ -36,10 +41,13 @@ The simulations check scheduling, scoring and termination. They do not establish
 - Everyone has ten-minute visits, and profiles are gone.
 - Push nagasaki-adventure each time a milestone is finished.
 
-## Next implementation session
+## What is left
 
-Start at Milestone 7, first box. The visit timer counts time with the lid closed. `OFFLINE=1 python tools/resume_smoke.py` times out because it goes offline while audio is still downloading. Update the plan and evidence log in the same commit as each completed criterion.
+1. Watch children use the app alone on two separate days. Note whether they can start, ask for help, fix a mistake, come back the next day and read a word they have not seen. Write down what happened without names.
+2. Have a fluent English speaker read the 135 books in docs/BOOK_REVIEW.md, and a Japanese speaker read docs/MIKAN_LINES.md.
+3. Fix what those two steps find. Then tag the curriculum, scripts and asset list together. Record nothing before this tag.
+4. Record from recordings/RECORDING_LIST.csv, import, listen in the app, and replace the pictures you want replaced.
 
 ## Publishing
 
-Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v38 to lre-v40. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.
+Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v40 to lre-v41. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.

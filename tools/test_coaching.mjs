@@ -148,7 +148,9 @@ for(const step of [{type:'dictation'},{type:'chain',n:2,focus:[]}]){
   assert.deepEqual(await exerciseStep(step,'checkpoint','miss'),solo);
   for(const mode of ['help','miss']){
     const assisted=await exerciseStep(step,'practice',mode);
-    assert.deepEqual(assisted.slice(0,solo.length),solo);
+    // Two misses turn a later link into an example. The questions and their order stay.
+    const plain=q=>({...q,model:undefined,tip:undefined});
+    assert.deepEqual(assisted.slice(0,solo.length).map(plain),solo.map(plain));
     assert(assisted.length<=solo.length+1);
     if(step.type==='dictation')assert.equal(assisted.length,2);
   }
@@ -268,7 +270,8 @@ for(const kind of ['lesson','checkpoint'])for(const result of [{ok:false},{ok:tr
     spec:{kind},results:[],alive(){},shouldStop(){return false;},
     async ask(item){turns.push(item.word);return result;}});
   await scene.runQuestions({type:'spell',n:1,focus:[]});
-  assert.equal(turns.length,kind==='lesson' && (!result.ok||result.assisted)?2:1);
+  // A second miss in a row adds one example and one last solo turn.
+  assert.equal(turns.length,kind!=='lesson'||(result.ok&&!result.assisted)?1:result.ok?2:4);
   assert.equal(new Set(turns).size,turns.length);
 }
 console.log('PASS bounded last-question recovery');

@@ -6,8 +6,9 @@ export class AudioSys {
     // names are recorded as w:Sam but looked up by word id (w:sam): add lower-case aliases
     for (const [k, v] of Object.entries(this.manifest)) { const lk = k.toLowerCase(); if (/^[wb]:/.test(k) && !(lk in this.manifest)) this.manifest[lk] = v; } }
   unlock() {
+    if (this.ctx?.state === 'closed') { this.ctx = null; this.cache.clear(); this.sfxCache = {}; }
     if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
   }
   async buffer(key) {
     const file = this.manifest[key]; if (!file || !this.ctx) return null;
@@ -30,7 +31,7 @@ export class AudioSys {
       if(!this.ctx || this.ctx.state!=='running')return 'unavailable';
       const buf=await this.buffer(k);
       if(my!==this.token)return 'cancelled';
-      if(!buf)return 'unavailable';
+      if(!buf)return 'missing';       // not downloaded yet, or no such clip
       await new Promise(res=>{
         const s=this.ctx.createBufferSource();
         s.buffer=buf;s.playbackRate.value=rate;s.connect(this.ctx.destination);this.cur=s;s.onended=res;s.start();

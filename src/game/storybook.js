@@ -233,7 +233,7 @@ export async function readStory(scene, st, read, onPage) {
       if (B.page === pages.length) {
         scene.sfx('win'); scene.parts.burst(BX + PW / 2, BY + 160, 30);
         if (read === 4 && B.t0) {   // fluency result: time, words per minute, personal best
-          const secs = (performance.now() - B.t0) / 1000, words = toks.reduce((a, t) => a + t.length, 0);
+          const secs = (eng.active - B.t0) / 1000, words = toks.reduce((a, t) => a + t.length, 0);
           const fl = (app.state.fluency ??= {}), prev = fl[st.id];
           const wpm = Math.round(words / secs * 60), tooFast = wpm > 180;   // nobody reads aloud that fast: pages were skipped
           B.result = { secs, wpm, tooFast, assisted: helped.size>0, best: !helped.size && !tooFast && (!prev || secs < prev.secs), prev };
@@ -247,7 +247,7 @@ export async function readStory(scene, st, read, onPage) {
   const spk = new Btn({ x: SPINE + PW - 86, y: BY - 22, w: 96, h: 96, shadow: false, customDraw: (c, u) => speaker(c, 48, 48, 42, scene.speaking, scene.t), onTap: () => readPage() });
   const openBtn = new Btn({ x: SPINE + PW / 2 - 150, y: BY + PH - 16, w: 300, h: 90, label: 'ひらく  Open', icon: 'book', size: 34, font: JP, color: '#5bd16f', onTap: () => openBook() });
   const coverTap = new Btn({ x: SPINE, y: BY, w: PW, h: PH, shadow: false, customDraw: () => {}, onTap: () => openBook() });
-  const openBook = async () => { if (started || scene.dead) return; started = true; B.practice=null; await turn(0); B.t0 = performance.now(); if (read === 2 && !B.solo) readPage(); };
+  const openBook = async () => { if (started || scene.dead) return; started = true; B.practice=null; await turn(0); B.t0 = eng.active; if (read === 2 && !B.solo) readPage(); };
   const wordBtns = () => B.words.map(it => new Btn({ x: it.x, y: it.y, w: it.w, h: it.h, shadow: false, customDraw: () => {},
     onTap: async () => {
       if(B.flip || scene.dead || scene.speaking)return;
@@ -280,7 +280,7 @@ export async function readStory(scene, st, read, onPage) {
   // the cover: title, and which of the three readings this is
   scene.bookOverlay = c => {
     if (read === 4 && B.t0 && B.page >= 0 && B.page < pages.length) {   // running clock
-      const secs = (performance.now() - B.t0) / 1000, lbl = secs.toFixed(1) + ' びょう';
+      const secs = (eng.active - B.t0) / 1000, lbl = secs.toFixed(1) + ' びょう';
       c.fillStyle = '#a97cf8'; c.beginPath(); c.roundRect(SPINE - 90, BY - 30, 180, 44, 22); c.fill();
       icon(c, 'bolt', SPINE - 62, BY - 8, 26, { color: '#fff36b' }); text(c, lbl, SPINE + 14, BY - 7, { size: 22, color: '#fff', font: JP, weight: '900' });
     }

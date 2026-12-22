@@ -15,9 +15,9 @@ import {LEVELS,confirmBand,lowerBand} from '../learn/placement.js';
 import {VISIT,pauseBefore,roomForPlay,resumeVisit,noteStop} from '../learn/visit.js';
 import * as Q from '../learn/questions.js';
 import { tokenize } from '../learn/curriculum.js';
-import { gLabel, unitInfo } from './unitinfo.js';
+import { gLabel, unitInfo, needLine } from './unitinfo.js';
 import { readStory } from './storybook.js';
-import { awardSticker, markDay, CelebrateScene } from './rewards.js';
+import { stickerOf, stickerList, markDay, CelebrateScene } from './rewards.js';
 import { hatsUnlocked, HAT_LIST } from './monster.js';
 
 
@@ -42,6 +42,7 @@ const INSTR = {
   'affix-build': ['きいた ことばを パーツで つくろう', 'Build the word from its parts.'],
   meet: ['この おとを きいて おぼえよう！', 'Listen and learn this sound.'],
   storyq: ['おはなしの クイズ！ こたえを タップ', 'Story quiz! Tap the answer.'],
+  missing: ['おとが まだ とどいて いないよ', 'This sound is not here yet.'],
   storyline: ['おはなしの ぶんを えらぼう！', 'Tap the right line.'],
   story: ['おはなしを よもう！ わからない ことばは タップ', 'Read the story. Tap a word to hear it.'],
   heart: ['とくべつな ことば。まるごと おぼえよう！', 'A tricky word. Learn it by heart.'],
@@ -73,22 +74,29 @@ export class LessonScene {
   constructor(app, spec) {
     this.app = app; this.spec = spec; this.ui = []; this.parts = new Particles(); this.t = 0;
     this.mouth = null; this.mood = 'idle'; this.promptDraw = null; this.dead = false; this.speaking = false;
-    this.results = []; this.startedAt = Date.now(); this.stepNo = 0; this.stopped = null; this.overlay = null;
+    this.results = []; this.missed = []; this.activeFrom = app.eng?.active || 0; this.stepNo = 0; this.stopped = null; this.overlay = null;
     this.rungsBefore = Object.fromEntries(Object.values(app.state.items).filter(i => i.kind === 'gpc').map(i => [i.id, i.rung]));
-    this.unitWasPassed = !!app.state.units[this.spec.unit]?.passed; this.hatsBefore = hatsUnlocked(app.state);
+    this.unitWasPassed = !!app.state.units[this.spec.unit]?.passed; this.hatsBefore = hatsUnlocked(app.state); this.lessonWasDone = !!app.state.units[this.spec.unit]?.lessonsDone?.[this.spec.id];
   }
   enter() {
     const { app } = this;
     if(this.spec.kind==='library'){
       this.steps=[{type:'story'}];
       this.home=new Btn({x:14,y:12,w:68,h:56,icon:'home',size:30,onTap:()=>this.leave2()});
-      readStory(this,app.C.stories[this.spec.story],2,f=>{this.stepFrac=f;})
-        .then(()=>{if(!this.dead)app.goHome();}).catch(e=>{if(!this.dead)console.error(e);});
+      const {story,unit,mode=2}=this.spec;
+      readStory(this,app.C.stories[story],mode,f=>{this.stepFrac=f;})
+        .then(()=>{
+          if(this.dead)return;
+          M.recordReread(app.state,unit,story);
+          app.save(true);
+          this.spec.back?this.spec.back():app.goHome();
+        }).catch(e=>{if(!this.dead)console.error(e);});
       return;
     }
     this.steps = globalThis.__forceSteps || planLesson(app.C, app.state, this.spec, app.rng, Date.now());   // test hook
     this.ctx = { used: new Set(), unit: this.spec.unit, now: Date.now() };
     this.home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => this.leave2() });
+    app.fetchAudio?.();
     this.run().catch(e => { if (!this.dead) console.error(e); });
   }
   leave() { this.dead = true; this.stopSpeak(); }
@@ -113,7 +121,7 @@ export class LessonScene {
     this.drawBar(c);
     const hat = hatOf(this.app.state);
     drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.introFailed ? 'oops' : this.mood, action: this.speaking ? 'speak' : this.bookDraw ? 'read' : this.demo || this.coachReplay ? 'point' : null, t: this.t, hat, jump: this.jump || 0 });
-    if (this.introFailed) speech(c,14,78,282,'おとが でないよ。もういちど！','Tap Mikan to try again.','bad');
+    if (this.introFailed) speech(c,14,78,282,...(this.soundMissing?INSTR.missing:['おとが でないよ。もういちど！','Tap Mikan to try again.']),'bad');
     else if (this.fb && this.fb.until > this.t) speech(c, 14, 78, 282, this.fb.ja, this.fb.en, this.fb.model ? 'neutral' : this.fb.ok ? 'ok' : 'bad');
     else if (this.bookTip) speech(c, 14, 78, 282, this.bookTip[0], this.bookTip[1]);
     else if (this.instr && INSTR[this.instr]) speech(c, 14, 78, 282, INSTR[this.instr][0], INSTR[this.instr][1]);
@@ -143,12 +151,18 @@ export class LessonScene {
     this.fb={ja,en,until:Infinity,ok:false,model:this.assisted};
     this.coachReplay=replay;
     this.mood='idle';
-    replay?.();
+    if(this.cur?.act && this.app.audio?.manifest?.[`ja:${this.cur.act}_help`])this.cue(this.cur.act,'help').then(()=>{if(this.coachReplay===replay&&!this.dead)replay?.();}).catch(()=>{});
+    else replay?.();
   }
   coachButton(repeat) {
     return new Btn({x:45,y:292,w:245,h:235,
       customDraw:c=>{if(this.coachReplay || repeat)speaker(c,207,201,30,this.speaking,this.t);},
       onTap:()=>{ if(!this.speaking)(this.coachReplay || repeat)?.(); }});
+  }
+  /** Mikan's own voice, once a line has been recorded (docs/RECORDING.md). Until then the text stands alone. */
+  async cue(id,part='start'){
+    const key=`ja:${id}_${part}`;
+    if(this.app.audio?.manifest?.[key])await this.speak(key);
   }
   helpButton(q, show){
     if(!canGuide(q,this.spec,this.noRecord))return [];
@@ -209,13 +223,14 @@ export class LessonScene {
     this.stepFrac = 0; if (!this.stopped) this.stepNo = this.steps.length;   // a paused lesson keeps its place on the bar
     await this.finish();
   }
-  minutes() { return (Date.now()-this.startedAt)/60000; }
+  /** Minutes of use. A closed lid or a break from the screen does not count. */
+  minutes() { return ((this.eng?.active||0)-this.activeFrom)/60000; }
   budget() { return this.app.state.settings.sessionMin || VISIT.minutes; }
   /** Fatigue / session-length stop rule (blueprint). Evidence already recorded; the lesson is simply not marked done. */
   shouldStop() {
     if (this.stopped) return true;
     const last = this.results.slice(-6);
-    if (this.spec.kind === 'checkpoint') { if ((Date.now() - this.startedAt) / 60000 > 25) this.stopped = 'time'; return !!this.stopped; }
+    if (this.spec.kind === 'checkpoint') { if (this.minutes() > 25) this.stopped = 'time'; return !!this.stopped; }
     if (last.length >= 6 && last.filter(r => !r).length >= 4) this.stopped = 'tired';
     else if (this.minutes() > this.budget() + VISIT.overrun) this.stopped = 'time';
     return !!this.stopped;
@@ -229,6 +244,7 @@ export class LessonScene {
       this.talkIdx = li;
       const status=await app.audio.play([k], opts);
       if(this.speakId!==my)return false;
+      this.soundMissing=status==='missing';
       if(status!=='played'){this.speaking=false;this.mouth=null;this.talkIdx=-1;return false;}
     }
     this.mouth = null; this.speaking = false; this.talkIdx = -1;return true;
@@ -239,7 +255,7 @@ export class LessonScene {
   // ------------------------------------------------------------------ record
   record(q, res) {
     const { app } = this; if(q.independent || this.placementDemo)return; if (this.noRecord || this.demo || this.assisted) { if (this.noRecord) this.results.push(!!res.ok); return; }
-    this.combo = res.ok ? (this.combo || 0) + 1 : 0;
+    this.combo = res.ok ? (this.combo || 0) + 1 : 0; if(!res.ok)this.missed.push(q.act);
     if ([3, 5, 8, 12, 16, 20].includes(this.combo)) { this.comboShow = { n: this.combo, at: this.t }; setTimeout(() => this.sfx('gem'), 250); this.parts.burst(780, 120, 30); } Q.applyResult(app.state, app.C, q, res, Date.now(), M.record); this.results.push(!!res.ok); app.save();
   }
 
@@ -357,6 +373,7 @@ export class LessonScene {
     const queue=stepQuestions(C,state,step,rng,this.ctx);
     const intro=step.type==='meet'||(step.type==='heart' && step.intro);
     const pending=new Map(), attempted=new Set();
+    let misses=0, rescued=false;
     const original=queue.length;
     for(let i=0;i<queue.length;i++){
       this.alive();
@@ -365,6 +382,31 @@ export class LessonScene {
       const q=queue[i], before=this.results.length;
       if(i>=original)this.tryNext=q;
       const result=await this.askPlanned(queue,i);
+      if(result.skipped)continue;
+      // Two misses in a row: Mikan shows the next one before the learner tries again.
+      misses=!result.ok && !result.assisted ? misses+1 : 0;
+      if(misses>=2 && !rescued && canGuide(q,this.spec,this.noRecord)){
+        rescued=true; misses=0;
+        const ordered=['chain','dictation'].includes(step.type);
+        let at=queue.findIndex((x,k)=>k>i && x.act===q.act && !x.independent && !x.model);
+        if(at<0 && !ordered){
+          const shown=freshPractice(C,[...queue.filter(x=>x!==q),q],step,this.ctx,rng);
+          if(shown){at=i+1;queue.splice(at,0,shown);}
+        }
+        if(at>=0){
+          const shown=queue[at];
+          shown.model=true;
+          shown.tip??='いっしょに やってみよう！';
+          if(at!==i+1 && !ordered){queue.splice(at,1);queue.splice(i+1,0,shown);}
+          // Leave a turn for the learner after the example.
+          if(!queue.slice(i+2).some(x=>x.act===q.act)){
+            const own=ordered?null:freshPractice(C,queue.slice(0,i+2),step,this.ctx,rng);
+            if(own)queue.splice(i+2,0,own);
+          }
+          this.tryNext=shown;
+          continue;
+        }
+      }
       if(i<original && (step.type==='chain'||step.type==='dictation') &&
           (result.assisted || !result.ok) && canGuide(q,this.spec,this.noRecord)){
         if(i===original-1){
@@ -416,8 +458,10 @@ export class LessonScene {
       this.fb={ja:'つぎは ひとりで やってみよう！',en:'Your turn!',model:true,until:this.t+1.8};
     }
     this.tryNext=null;
+    // Said with an example only. A child working alone is not kept waiting.
+    if(this.demo)await this.cue(q.act);
     const r = (q.type === 'choice' || q.type === 'chain') ? await this.askChoice(q) : await this.askBuild(q);
-    if(this.demo && !this.dead){ seen[q.act]=1; this.app.save(); }
+    if(this.demo && !this.dead && !r.skipped){ seen[q.act]=1; this.app.save(); }
     r.assisted=!!(this.demo||this.assisted);
     this.assisted=false;
     this.cur = null; this.bld = null; this.demo = false; this.coachReplay=null; this.fb=null; return r;
@@ -517,18 +561,23 @@ export class LessonScene {
     };
     return replay;
   }
-  async requirePrompt(play){
+  async requirePrompt(play,skip){
+    let failed=0;
     const buttons=this.ui;
     const enabled=buttons.map(b=>b.enabled);
     buttons.forEach(b=>b.enabled=false);
     while(!this.dead){
       if(await play()){buttons.forEach((b,i)=>b.enabled=enabled[i]);this.ui=buttons;return true;}
       if(this.dead)return false;
-      await new Promise(retry=>{
+      failed++;
+      if(this.soundMissing)this.fb={ja:INSTR.missing[0],en:INSTR.missing[1],until:Infinity};
+      const go=await new Promise(choose=>{
         this.ui=[new Btn({x:440,y:310,w:540,h:100,font:JP,size:28,label:'おとを オンにして もういちど',onTap:()=>{
-          this.ui=[];this.app.audio.muted=false;this.app.audio.unlock();retry();
-        }})];
+          this.ui=[];this.app.audio.muted=false;this.app.audio.unlock();choose('again');
+        }}),...(skip && failed>1?[new Btn({x:540,y:440,w:340,h:84,font:JP,size:26,icon:'fwd',label:'つぎへ',color:'#28698a',onTap:()=>choose('skip')})]:[])];
       });
+      if(this.soundMissing)this.fb=null;
+      if(go==='skip'){this.ui=buttons;buttons.forEach((b,i)=>b.enabled=enabled[i]);skip();return false;}
     }
     return false;
   }
@@ -644,7 +693,7 @@ export class LessonScene {
     return new Promise(async resolve => {
       this.resolveAsk = r => { this.ui = []; this.promptDraw = null; resolve(r); };
       opts.forEach(o => { o.enabled = true; });
-      if (q.prompt.talk || q.prompt.audio?.length) await this.requirePrompt(()=>this.playPrompt(q));
+      if (q.prompt.talk || q.prompt.audio?.length) await this.requirePrompt(()=>this.playPrompt(q),()=>this.resolveAsk({ok:false,skipped:true}));
       ready = true; tStart = performance.now();
     });
   }
@@ -748,7 +797,7 @@ export class LessonScene {
     this.ui = [replay,this.coachButton(replay.onTap), ...help, ...slotsUI, ...tiles];
     return new Promise(async resolve => {
       this.finishBuild = r => { this.ui = []; this.promptDraw = null; this.update = LessonScene.prototype.update; resolve(r); };
-      if(q.prompt.audio?.length)await this.requirePrompt(()=>this.speak(q.prompt.audio));
+      if(q.prompt.audio?.length)await this.requirePrompt(()=>this.speak(q.prompt.audio),()=>this.finishBuild({ok:false,skipped:true}));
       tStart = performance.now();
     });
   }
@@ -905,7 +954,8 @@ export class LessonScene {
       if(showing)strip(c,'p. '+clue.pages.join(', '),clue.lines);
       else if(q.ref)strip(c,'',[book.pages[q.ref-1].text]);
     };
-    await this.requirePrompt(()=>this.speak(['sent:' + q.q]));
+    // The question is also written in Japanese, so it can be answered without its sound.
+    await this.requirePrompt(()=>this.speak(['sent:' + q.q]),()=>{});
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
     this.alive(); await app.eng.wait(550); this.alive();
     this.fb=null; this.coachReplay=null;
@@ -1009,27 +1059,31 @@ export class LessonScene {
     const mark = app.state.bookmark?.lesson===this.spec.id ? app.state.bookmark : null;
     if (mark && complete) delete app.state.bookmark;
     else if (mark) { mark.at=Date.now(); if (this.inStep) noteStop(mark,this.steps); }
+    // After a hard visit the same activities open with an example next time.
+    if (this.stopped === 'tired') for (const act of this.missed.slice(-4)) delete app.state.seenActs?.[act];
     const isCp = this.spec.kind === 'checkpoint'; let cpRes = null;
     if (isCp && complete) {
       const n = this.results.length, ok = this.results.filter(Boolean).length, cps = (app.state.checkpoints ??= {}), prev = cps[this.spec.cp];
       cpRes = { ok, n, pct: n ? Math.round(100 * ok / n) : 0, at: Date.now() };
       cps[this.spec.cp] = { ...cpRes, best: Math.max(prev?.best ?? 0, cpRes.pct), tries: (prev?.tries ?? 0) + 1 };
     } else if (complete) M.completeLesson(C, app.state, this.spec, Date.now());
-    app.state.stats.secondsPlayed += Math.round((Date.now() - this.startedAt) / 1000);
+    app.state.stats.secondsPlayed += Math.round(this.minutes() * 60);
     const gems = Object.values(app.state.items).filter(i => i.kind === 'gpc' && i.rung >= M.K.mastered && (this.rungsBefore[i.id] ?? 0) < M.K.mastered).map(i => C.gpcs[i.id.slice(4)] ? gLabel(C.gpcs[i.id.slice(4)]) : i.id.slice(4));
     const unitDone = complete && app.state.units[this.spec.unit]?.passed && !this.unitWasPassed;
-    // rewards: a sticker for every finished lesson, three more and a new hat for a finished unit
+    // Rewards: every lesson has its own sticker, some units open a hat, the last unit ends the course.
     let sticker = null, celebrate = null;
     if (complete && !isCp) {
-      sticker = awardSticker(app.state, app.rng); markDay(app.state);
+      sticker = this.lessonWasDone ? null : stickerOf(C, this.spec.id); markDay(app.state);
       if (unitDone) {
         const stg = (C.course?.stages || []).find(sg => sg.units.includes(this.spec.unit));
         const stageDone = stg && stg.units.filter(u => C.unitById[u]).every(u => M.isUnitPassed(app.state, u));
         const hat = hatsUnlocked(app.state) > this.hatsBefore ? HAT_LIST[hatsUnlocked(app.state)] : null;
-        celebrate = { unit: this.spec.unit, stage: stageDone ? stg.id : null, hat, stickers: [awardSticker(app.state, app.rng), awardSticker(app.state, app.rng), awardSticker(app.state, app.rng)] };
+        celebrate = { unit: this.spec.unit, stage: stageDone ? stg.id : null, hat, stickers: stickerList(C).filter(s => s.unit === this.spec.unit && app.state.units[s.unit].lessonsDone?.[s.lesson]).map(s => s.pic),
+          graduate: this.spec.unit === C.units[C.units.length - 1].id };
       }
     }
-    this.sticker = sticker ? { s: sticker, k: 0 } : null;
+    this.sticker = sticker ? { s: sticker.pic, k: 0 } : null;
+    const why = isCp || !this.spec.unit || app.state.units[this.spec.unit]?.passed ? '' : needLine(C, M.gateNeeds(C, app.state, this.spec.unit));
     await app.save(true);
     this.alive(); this.ui = []; this.promptDraw = null; this.mood = 'happy';
     let pos = 0; const gemObjs = gems.slice(0, 4).map((g, i) => ({ g, y: -80, x: 1060, ty: 130 + i * 76, s: 0 }));
@@ -1040,8 +1094,8 @@ export class LessonScene {
     const total = au?.lessons.length || 0, doneN = au ? au.lessons.filter(l => us.lessonsDone?.[l.id]).length : 0;
     const newSounds = (this.spec.newGpcs || []).map(g => C.gpcs[g]).filter(Boolean).map(g => gLabel(g)).slice(0, 6);
     const homeBtn = new Btn({ x: 400, y: 470, w: 170, h: 100, icon: 'home', label: 'ホーム', size: 26, color: '#ff9f4a', font: JP, onTap: () => { this.dead = true; app.goHome(); } });
-    const nextBtn = nxt && new Btn({ x: 600, y: 470, w: 560, h: 100, label: '▶ つぎの レッスン  Next lesson', size: 36, font: JP, color: '#58c46a', onTap: () => goLesson(nxt) });
-    this.ui = nextBtn ? [homeBtn, nextBtn] : [new Btn({ x: 480, y: 470, w: 600, h: 100, label: '▶ ホームへ  Home', size: 38, font: JP, color: '#58c46a', onTap: () => { this.dead = true; app.goHome(); } })];
+    const nextBtn = nxt && new Btn({ x: 600, y: 470, w: 560, h: 100, icon: 'play', label: 'つぎの レッスン  Next lesson', size: 36, font: JP, color: '#58c46a', onTap: () => goLesson(nxt) });
+    this.ui = nextBtn ? [homeBtn, nextBtn] : [new Btn({ x: 480, y: 470, w: 600, h: 100, icon: 'home', label: 'ホームへ  Home', size: 38, font: JP, color: '#58c46a', onTap: () => { this.dead = true; app.goHome(); } })];
     if (celebrate) this.ui = [new Btn({ x: 480, y: 470, w: 600, h: 100, label: '🎉 おいわい！  ホーム', size: 36, font: JP, color: '#ff9f4a', onTap: () => { this.dead = true; app.eng.go(new CelebrateScene(app, celebrate)); } })];
     this.promptDraw = c => {
       panel(c, 400, 60, 760, 390);
@@ -1057,21 +1111,21 @@ export class LessonScene {
       if (au && !isCp) {
         const ui = unitInfo(au.id);
         text(c, `Unit ${au.id}  ${ui.ja}`, 780, 296, { size: 22, color: INK2, font: JP, weight: '900' });
-        if (this.spec.kind === 'practice' && !unitDone) {
+        if (this.spec.kind === 'practice' && !unitDone && !us.passed) {
           // gold = secure. All gold unlocks the next unit: this is why practice lessons happen
           const gs = au.newGpcs.map(g => C.gpcs[g]).filter(g => g && !['suffix', 'silent'].includes(g.type)).slice(0, 8), tw = 58;
           gs.forEach((g, i) => { const got = (app.state.items['gpc:' + g.id]?.rung || 0) >= M.K.mastered, tx = 780 + (i - (gs.length - 1) / 2) * (tw + 10) - tw / 2;
             slab(c, tx, 314, tw, 50, { r: 12, face: got ? '#ffd24a' : '#eef3f8', lip: got ? '#e8a915' : '#c9d4df', depth: 5 });
             text(c, gLabel(g), tx + tw / 2, 336, { size: gLabel(g).length > 2 ? 18 : 26, color: got ? '#7a5200' : INK2 }); });
-          const left = gs.filter(g => (app.state.items['gpc:' + g.id]?.rung || 0) < M.K.mastered).length;
-          text(c, left ? `あと ${left}こ きんいろに なったら つぎの ユニット！` : 'もうすぐ つぎの ユニット！', 780, 398, { size: 22, color: '#b36b00', font: JP, weight: '900' });
+          text(c, 'つぎの ユニットまで　' + why, 780, 398, { size: 24, color: '#b36b00', font: JP, weight: '900' });
         } else {
           for (let k = 0; k < total; k++) { c.fillStyle = k < doneN ? '#58c46a' : '#d5dde4'; c.beginPath(); c.arc(780 + (k - (total - 1) / 2) * 34, 330, 11, 0, 7); c.fill(); }
           if (unitDone) { const nu = C.unitById[au.id + 1]; text(c, '🎊 ユニット クリア！ Unit complete!', 780, 378, { size: 30, color: '#b36b00', font: JP, weight: '900' });
             if (nu) text(c, `つぎは：${unitInfo(nu.id).ja}`, 780, 418, { size: 22, color: INK2, font: JP, weight: '900' }); }
           else if (this.stopped && app.state.bookmark) text(c, 'つぎは この つづきから！  To be continued', 780, 378, { size: 28, color: '#2d4a5e', font: JP, weight: '900' });
           else if (newSounds.length) text(c, 'きょうの おと： ' + newSounds.join('  '), 780, 378, { size: 28, color: '#2d4a5e', font: JP, weight: '900' });
-          else text(c, `あと ${Math.max(0, total - doneN)} レッスンで ユニット クリア`, 780, 378, { size: 22, color: INK2, font: JP, weight: '900' });
+          else if (this.spec.kind === 'practice') text(c, 'おもいだせたね！ これからも ちょっとずつ', 780, 378, { size: 24, color: INK2, font: JP, weight: '900' });
+          else text(c, total > doneN ? `あと ${total - doneN} レッスンで ユニット クリア` : why, 780, 378, { size: 22, color: INK2, font: JP, weight: '900' });
         }
       }
       if (this.sticker) { const k = this.sticker.k; c.save(); c.translate(500, 150); c.scale(k, k); c.rotate(-0.12);

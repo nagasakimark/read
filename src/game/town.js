@@ -72,19 +72,15 @@ export function town(scene,c){
     label(c,'✦',x,y,22+4*Math.sin(t*2+x),'#fffdf1',UIF);
   }
   drawMonster(c,683,253,220,{t,hat:hatOf(app.state)});
-  const review=where?.kind==='practice';
-  const goal=!where?'すきな ほんを よもう':review?'もういちど れんしゅう':unitInfo(scene.cur).ja;
+  const review=where?.kind==='practice', after=!where||where.after;
+  const goal=!where?'すきな ほんを よもう':where.after?'きょうの ふくしゅう':where.need||(review?'もういちど れんしゅう':unitInfo(scene.cur).ja);
   label(c,goal,683,411,Math.min(29,376/goal.length),'#174850');
-  const step=!where?'COURSE COMPLETE':review?'REVIEW':'LESSON '+where.no+' / '+where.total;
-  label(c,where?'UNIT '+scene.cur+'    •    '+step:step,683,445,18,'#567578',UIF);
+  const step=after?'COURSE COMPLETE':review?'REVIEW':'LESSON '+where.no+' / '+where.total;
+  label(c,after?step:'UNIT '+scene.cur+'    •    '+step,683,445,18,'#567578',UIF);
   drawUI(c,scene.ui);
   for(const [x,ja] of [[49,'ヘルプ'],[129,'シール'],[1317,'きろく']])
     label(c,ja,x,98,15,'#365963');
   label(c,'ゲーム',60,561,17,'#365963');
-  if(scene.notice>t){
-    box(c,423,9,528,83,28,'#154e56');
-    label(c,'ミカンと れんしゅうして ひらこう！',683,50,25,'white');
-  }
 }
 
 function vignette(c,id){

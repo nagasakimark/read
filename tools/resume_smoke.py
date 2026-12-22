@@ -22,6 +22,11 @@ with sync_playwright() as pw:
     p.wait_for_function('window.__app?.eng.scene?.ui.length')
     if os.getenv('OFFLINE'):
         p.wait_for_function('!!navigator.serviceWorker.controller',timeout=250000)
+        # Every clip, so any activity can be opened. selfstudy_smoke.py covers going offline early.
+        p.evaluate('''async()=>{
+          const want=Object.keys(await (await fetch('audio/sums.json')).json()).length;
+          while((await (await caches.open('lre-audio')).keys()).length<want)await new Promise(r=>setTimeout(r,500));
+        }''')
         p.context.set_offline(True)
         p.reload()
         p.wait_for_function('window.__app?.eng.scene?.ui.length')
@@ -74,7 +79,7 @@ with sync_playwright() as pw:
     assert p.evaluate('app.eng.scene.stepNo===1')
     shot('resumed')
     print('PASS resume at second activity after reload')
-    p.evaluate("app.eng.scene.startedAt=0")
+    p.evaluate("app.eng.scene.activeFrom=-1e9")
     p.wait_for_function('app.eng.scene.ui[0].enabled')
     answer(True)
     p.wait_for_function("app.eng.scene.stopped==='time'")

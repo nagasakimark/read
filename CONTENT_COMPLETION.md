@@ -2,11 +2,11 @@
 
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
-**Milestones 1 to 6 complete · 19 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
+**Milestones 1 to 9 complete · 27 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
-**Largest gaps** Dead ends in self-study, the end of the course, the recording list and the release checks. Letter sounds g, th, w and the schwa are still synthetic. No child has been observed using the app yet.
+**What is left** Three boxes, and all of them need people: watching children use the app on two days, freezing the scripts after that, and recording. Letter sounds g, th, w and the schwa are still synthetic.
 
 ## Working agreement
 
@@ -78,27 +78,27 @@
 
 ## 7. Remove self-study dead ends
 
-- [ ] Test first launch, separate profiles, help, hard questions, device sleep, offline restart, interrupted saving, updates and return after several weeks. Confirm recovery on a small touch device.
+- [x] Test first launch, separate profiles, help, hard questions, device sleep, offline restart, interrupted saving, updates and return after several weeks. Confirm recovery on a small touch device.
   - [x] Exercise initial launch, profile switching, interrupted placement and an offline reload after a simulated cache upgrade.
-  - [ ] Test device sleep, interrupted saves, longer absences and recovery on a small touch device.
-- [ ] Verify a learner can tell what comes next and why something is locked. Offer a route back to a worked example from every repeated failure.
+  - [x] Test device sleep, interrupted saves, longer absences and recovery on a small touch device.
+- [x] Verify a learner can tell what comes next and why something is locked. Offer a route back to a worked example from every repeated failure.
 
 ## 8. Finish rewards and the end of the course
 
-- [ ] Link books, stickers and Mikan accessories to understandable achievements. Keep breaks penalty-free.
-- [ ] Complete Unit 38 in the browser. Provide graduation, a personal reading collection, voluntary rereading and ongoing weak-skill review after graduation.
+- [x] Link books, stickers and Mikan accessories to understandable achievements. Keep breaks penalty-free.
+- [x] Complete Unit 38 in the browser. Provide graduation, a personal reading collection, voluntary rereading and ongoing weak-skill review after graduation.
 
 ## 9. Freeze scripts and asset requirements
 
-- [ ] Export a deduplicated recording list with stable IDs, spoken text, pronunciation notes, language, context, file destinations and all aliases. Include Japanese coaching, games and feedback.
-- [ ] Track placeholder, recorded, reviewed, revision needed and verified in app. Test import with disposable clips, including pauses and retakes. Preserve originals.
-- [ ] Inventory every necessary picture, pose and animation by learning purpose, including acceptable temporary assets. No unexplained missing cue or illustration.
+- [x] Export a deduplicated recording list with stable IDs, spoken text, pronunciation notes, language, context, file destinations and all aliases. Include Japanese coaching, games and feedback.
+- [x] Track placeholder, recorded, reviewed, revision needed and verified in app. Test import with disposable clips, including pauses and retakes. Preserve originals.
+- [x] Inventory every necessary picture, pose and animation by learning purpose, including acceptable temporary assets. No unexplained missing cue or illustration.
 
 ## 10. Release gate for polish
 
-- [ ] Run the full test suite, regenerate the audit, test every activity family online and offline, and play a representative path through each stage. Record failing cases and close each blocker.
+- [x] Run the full test suite, regenerate the audit, test every activity family online and offline, and play a representative path through each stage. Record failing cases and close each blocker.
   - [x] Run the automated suite and check the generated course report for drift at 0ba2369.
-  - [ ] Repeat at release with all online and offline routes, representative stage runs and blocker closure.
+  - [x] Repeat at release with all online and offline routes, representative stage runs and blocker closure.
 - [ ] Observe children using the app independently on two separate days. Check starting, asking for help, correcting a mistake, resuming and applying learning to an unseen example. Record anonymous findings.
 - [ ] Tag the reviewed curriculum, scripts and asset list together. Any later script change reopens the affected recording and regression tests.
 
@@ -108,9 +108,45 @@
 
 ## Next work session
 
-Read [HANDOVER.md](HANDOVER.md) before making changes. Begin with Milestone 7, first box.
+Read [HANDOVER.md](HANDOVER.md) before making changes. The next step is watching children, Milestone 10, second box.
 
 ## Evidence log
+
+### Milestone 10: release checks, 22 December
+
+- The full Node suite and 14 Chrome walkthroughs pass. The route check plays whole units from every stage (0, 1, 8, 13, 19, 25, 34 and 38) through the real buttons at 92% accuracy. It ran online and again with the server switched off. It met 18 activity types.
+- The help, book, game, placement and resume walkthroughs also pass offline.
+- **An update could wait for a long download to finish.** The download now stops for it and continues afterwards.
+- Under the test tool, a load during an update sometimes stalled and worked when the tab was opened again. Plain Chrome did not stall in 20 loads across five version changes.
+- All of this is automated and used one computer. **No real Chromebook, school network or child has been part of it.** The freeze tag waits for the children's sessions, because their findings may change the scripts.
+
+### Milestone 9: scripts and assets
+
+- [Recording list](docs/RECORDING.md): 3,328 recordings cover all 5,260 clip names. Words that sound the same share one recording, as do letters with the same sound. It includes 237 Japanese lines: Mikan's cues, contrast tips and tricky word notes.
+- The test imports disposable clips into a copy of the project. It checks trimmed ends, a pause kept inside a line, a better second take, one clip filling several files, a refused silent take, undo, and a script that changed after recording.
+- **The test found two faults**, now fixed: importing a Japanese line broke the list, and undo after a second import brought back the first take instead of the placeholder.
+- Japanese cues are text only until recorded. The app plays them as soon as the files exist.
+- [Pictures, poses and animation](docs/ASSETS.md): 554 word pictures, 589 book pages, ten mouth shapes. None is missing. Sixteen book pages are painted. The rest use Noto Emoji.
+
+### Milestone 8: rewards and the end of the course
+
+- One lesson gives one sticker, a picture of a word from that unit. The album is worked out from finished lessons. Stickers used to be random and ran out after 72. Older stickers are kept on their own page.
+- Hats open after Units 1, 4, 7, 10, 16, 22, 31 and 38. Before, all seven were won by Unit 7. Hats already won stay.
+- The run of days in a row is gone. The count of days practised only goes up.
+- The shelf marks books read alone. A child can choose to read alone or with Mikan. Neither is scored.
+- Chrome played Unit 38 to its end, then graduation, review and a chosen book. Review continues while sounds are fading or a skill is weak, with a different book each time.
+
+### Milestone 7: self-study dead ends
+
+- **Sleep** The visit clock counts only time in use. Ten minutes with the lid closed used to end a lesson. After half an hour away the app returns to town and the lesson waits.
+- **Saving** A dropped database connection is reopened. If storage fails, the copy is kept elsewhere and taken back later. A record that cannot be read is never overwritten. An older tab takes up newer progress.
+- **Offline** The next lessons download first, so a child who loses the network after 690 of 3,630 clips can restart and finish a lesson with sound. This also fixes the offline test that used to time out.
+- **Updates** Clips have their own store. An update used to download all 24 MB again. Now only changed clips are fetched.
+- **Missing sound** After two failed tries a question can be passed without a score.
+- **What is next, and why** A locked unit or game names the unit that opens it. Practice shows its reason, such as a sound or a book still needed. 1,218 closed units were checked.
+- **Repeated failure** Two misses in a row bring a worked example and then a solo turn, once per activity. After a hard visit the same activities open with an example next time.
+- **Small screens** A near miss counts for the closest button. Held upright, the app asks to be turned.
+- Sleep, storage failure and the phone were simulated in Chrome. **They have not been tried on a real Chromebook or phone.**
 
 ### Milestone 6: the four outings
 

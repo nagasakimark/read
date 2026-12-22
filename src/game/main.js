@@ -1,10 +1,11 @@
 import {loadPaint,art} from './paint.js';
 import { Engine } from './engine.js';
 import { AudioSys } from './audio.js';
-import { Store, COLORS } from './store.js';
+import { Store, COLORS, repair } from './store.js';
 import { loadCurriculum } from '../learn/loader.browser.js';
 import { makeRng } from '../learn/rng.js';
-import { BootScene, HomeScene, StartChoiceScene } from './scenes.js';
+import { audioOrder } from '../learn/audioorder.js';
+import { BootScene, HomeScene, StartChoiceScene, Library } from './scenes.js';
 import { IntroScene } from './intro.js';
 import { loadSprites } from './sprites.js';
 
@@ -23,9 +24,14 @@ export const app = {
     this.C = C;
     this.select(await this.store.learner());
   },
+  openLibrary() { eng.go(new Library(this)); },
   select(rec) {
+    // Long enough away to say welcome back.
+    this.away = Object.keys(rec.state.items).length ? Date.now() - (rec.updated || Date.now()) : 0;
     this.rec = rec; this.state = rec.state; this.colorHex = COLORS.find(c => c.id === rec.color)?.hex || '#58c46a';
     this.state.settings ??= { sessionMin: 10 };
+    // Hats used to open one per unit. Keep any already won.
+    this.state.hatFloor ??= Math.min(7, Object.values(this.state.units).filter(u => u.passed).length);
     // Twelve minutes was the old default. Move it to ten once; a later choice stays.
     if (!this.state.settings.visits) { if (this.state.settings.sessionMin === 12) this.state.settings.sessionMin = 10; this.state.settings.visits = 1; }
     if (!this.teacher) this.state.settings.unlockAll = false; audio.muted = false;
@@ -44,6 +50,24 @@ export const app = {
   goHome() {
     if(this.state.pendingStart){delete this.state.pendingStart;this.save(true);}
     eng.go(new HomeScene(this));
+    this.fetchAudio();
+  },
+  /** Ask for the clips the next lessons need before the rest of the course. */
+  fetchAudio() {
+    // Read only: looking must not create progress before a new learner has chosen where to start.
+    const unit = Math.max(-1, ...Object.entries(this.state.units).filter(([, u]) => u.passed).map(([id]) => +id)) + 1;
+    navigator.serviceWorker?.controller?.postMessage({ type: 'cache-audio', first: audioOrder(this.C, audio.manifest, unit) });
+  },
+  /** Back after the lid was closed, or from another tab. */
+  async returned(gap) {
+    if (!this.rec || this.teacher) return;
+    const kept = await this.store.get(this.rec.id).catch(() => null);
+    if (kept?.updated > this.rec.updated && repair(kept)) return this.select(kept);   // played in another tab
+    if (gap < 30 * 60e3 || eng.scene instanceof BootScene || this.state.pendingStart || !this.state.seenIntro) return;
+    // The lesson is bookmarked. After a real break start from town, with the newest version of the app.
+    await this.save(true);
+    if (this.updated && navigator.onLine) location.reload();
+    else this.goHome();
   },
   save(now) { return now ? this.store.flush(this.rec) : (this.store.save(this.rec), Promise.resolve()); },
 };
@@ -57,16 +81,19 @@ const savePending = () => {
 };
 window.addEventListener('pagehide',savePending);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden)savePending(); });
+eng.onReturn = gap => app.returned(gap);
 eng.go(new BootScene(app));
 window.__app = app;
 eng.start();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const workers=navigator.serviceWorker;
   const previous=workers.controller;
-  const preload=()=>workers.controller?.postMessage('cache-audio');
+  const preload=()=>app.state ? app.fetchAudio() : workers.controller?.postMessage({type:'cache-audio'});
   workers.addEventListener('controllerchange',()=>{
     // Never interrupt a lesson. An active learner gets the new app next launch.
-    if(previous && eng.scene instanceof BootScene) location.reload();
+    app.updated=!!previous;
+    // Let the new worker finish starting before asking it for the page.
+    if(previous && eng.scene instanceof BootScene) setTimeout(()=>{if(eng.scene instanceof BootScene)location.reload();},600);
     else preload();
   });
   workers.register('sw.js',{updateViaCache:'none'}).then(preload).catch(()=>{});

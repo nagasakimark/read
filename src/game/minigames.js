@@ -25,17 +25,17 @@ export const GAMES = [
   { id: 'beast', name: 'Hungry Beast', ja: 'おなかぺこぺこ', skill: 'tricky words', need: C => true },
 ];
 
-function pools(app) {
-  const C = app.C, cap = gameCap(app);
+function pools(app, cap = gameCap(app)) {
+  const C = app.C;
   const gpcs = C.gpcsUpTo(cap).filter(NORMAL);
   const words = C.wordsAt(cap, { names: false, functionWords: false }).filter(w => w.pic && w.g.length >= 2 && w.g.length <= 5 && w.g.every(g => C.gpcs[g] && NORMAL(C.gpcs[g])));
   const tricky = C.trickyList.filter(t => t.release <= cap && t.t.length >= 2);
   return { C, cap, gpcs, words, tricky };
 }
 /** Is a game playable yet? */
-export function gameReady(app, id) {
-  if (gameCap(app) < 1) return false;
-  const p = pools(app);
+export function gameReady(app, id, cap = gameCap(app)) {
+  if (cap < 1) return false;
+  const p = pools(app, cap);
   if (id === 'catch') return p.gpcs.length >= 3;
   if (id === 'ladder') return p.words.length >= 4;
   if (id === 'dragon') return p.words.filter(w => w.g.length >= 3).length >= 4;
@@ -51,6 +51,7 @@ export class GamesScene {
     const home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => app.goHome() });
     this.ui = [home, ...GAMES.map((g, i) => {
       const ready = gameReady(app, g.id), best = st.games[g.id]?.best || 0;
+      let opens = 1; while (!ready && opens < 38 && !gameReady(app, g.id, opens)) opens++;
       return new Btn({ x: 90 + (i % 2) * 600, y: 96 + Math.floor(i / 2) * 240, w: 560, h: 215, shadow: false, customDraw: (c, u) => {
         const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press);
         const col = [PAL.Green, PAL.Blue, PAL.Orange, PAL.Purple][i];
@@ -59,7 +60,7 @@ export class GamesScene {
         text(c, g.name, 214, 64 + off, { size: 42, color: ready ? INK : '#8a9aa7', font: UIF, weight: '900', align: 'left' });
         text(c, g.ja, 214, 112 + off, { size: 28, color: ready ? INK2 : '#9aa8b4', font: JP, weight: '900', align: 'left' });
         if (ready) { text(c, g.skill, 214, 152 + off, { size: 20, color: INK2, font: UIF, weight: '600', align: 'left' }); starRow(c, 478, 190 + off, best, 3, 28); }
-        else { icon(c, 'lock', 226, 156 + off, 26, { color: '#9aa8b4', color2: '#fff' }); text(c, 'もうすこし すすんでね', 252, 158 + off, { size: 22, color: '#9aa8b4', font: JP, weight: '800', align: 'left' }); }
+        else { icon(c, 'lock', 226, 156 + off, 26, { color: '#9aa8b4', color2: '#fff' }); text(c, `ユニット ${opens}が おわったら あそべるよ`, 252, 158 + off, { size: 22, color: '#9aa8b4', font: JP, weight: '800', align: 'left' }); }
       }, onTap: () => { if (ready) app.eng.go(new MiniScene(app, g.id)); else app.audio.sfx('bad'); } });
     })];
   }

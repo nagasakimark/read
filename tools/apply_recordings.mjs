@@ -1,15 +1,75 @@
-// node tools/apply_recordings.mjs <folder-with-rec_*.webm>
-// Trims silence, converts to mp3 and replaces the placeholder in audio/ (file names already match the manifest).
-import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-const dir = process.argv[2]; if (!dir) { console.error('usage: node tools/apply_recordings.mjs <folder>'); process.exit(1); }
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-let n = 0;
-for (const f of fs.readdirSync(dir).filter(f => /^rec_.*\.(webm|ogg|wav|m4a)$/.test(f))) {
-  const out = path.join(root, 'audio', f.replace(/^rec_/, '').replace(/\.\w+$/, '.mp3'));
-  if (!fs.existsSync(out)) { console.warn('skip (no matching placeholder):', f); continue; }
-  const sound = path.basename(out).startsWith('gpc_');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, f), '-af',
-    'silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=1:stop_threshold=-42dB:stop_duration=0.15,loudnorm=I=-18:TP=-2', '-t', sound ? '1.2' : '30', '-ar', '22050', '-ac', '1', '-b:a', '56k', out]);
-  n++;
+// Put finished recordings into the app.
+//   node tools/apply_recordings.mjs FOLDER                 import rec_ID_TAKE.webm (or wav, m4a, mp3, ogg)
+//   node tools/apply_recordings.mjs --mark "STATUS" ID...  recorded, reviewed, "revision needed" or "verified in app"
+//   node tools/apply_recordings.mjs --undo ID...           bring back the clip that was replaced
+// The highest take is used. Every take is kept in recordings/originals and the replaced clip in recordings/replaced.
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+const root=process.env.READ_ROOT||path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'), at=(...p)=>path.join(root,...p);
+const list=JSON.parse(fs.readFileSync(at('recordings/list.json'),'utf8')), byId=new Map(list.map(r=>[r.id,r]));
+const statusFile=at('recordings/status.json'), status=fs.existsSync(statusFile)?JSON.parse(fs.readFileSync(statusFile,'utf8')):{};
+const manifestFile=at('audio/manifest.json');
+const today=()=>new Date().toISOString().slice(0,10);
+const save=()=>fs.writeFileSync(statusFile,JSON.stringify(Object.fromEntries(Object.entries(status).sort()),null,1)+'\n');
+const need=id=>{const r=byId.get(id);if(!r){console.error('Unknown ID',id);process.exit(1);}return r;};
+const editManifest=fn=>{const m=JSON.parse(fs.readFileSync(manifestFile,'utf8'));fn(m);fs.writeFileSync(manifestFile,JSON.stringify(m,null,1).replace(/^ /gm,''));};
+const STATES=['recorded','reviewed','revision needed','verified in app'];
+const [first,...rest]=process.argv.slice(2);
+
+if(!first){console.log(fs.readFileSync(new URL(import.meta.url),'utf8').split('\n').slice(1,5).join('\n').replaceAll('//',''));process.exit(1);}
+if(first==='--mark'){
+  const [state,...ids]=rest;
+  if(!STATES.includes(state)||!ids.length){console.error('Status must be one of',STATES.join(', '));process.exit(1);}
+  for(const id of ids){need(id);if(!status[id]){console.error(id,'has not been recorded');process.exit(1);}status[id].status=state;status[id].on=today();}
+  save();console.log(ids.length,'marked',state);
+}else if(first==='--undo'){
+  for(const id of rest){
+    const r=need(id);
+    for(const f of r.files){
+      const old=at('recordings/replaced',path.basename(f));
+      if(fs.existsSync(old)){fs.copyFileSync(old,at(f));fs.unlinkSync(old);}
+      else if(r.lang==='ja-JP'){fs.rmSync(at(f),{force:true});editManifest(m=>{for(const k of r.keys)delete m[k];});}
+    }
+    delete status[id];
+  }
+  save();console.log(rest.length,'restored. The recordings are still in recordings/originals.');
+}else{
+  const takes=new Map();
+  for(const f of fs.readdirSync(first).sort()){
+    const m=f.match(/^rec_(.+?)(?:_(\d+))?\.(webm|ogg|wav|m4a|mp3)$/i);if(!m)continue;
+    // An ID may itself end in a number, so prefer the whole name when it is one.
+    const whole=f.replace(/^rec_|\.\w+$/g,''), id=byId.has(whole)?whole:m[1], take=byId.has(whole)?1:+(m[2]||1);
+    if(!byId.has(id)){console.warn('Skipped, not in the list:',f);continue;}
+    if(!takes.has(id))takes.set(id,[]);takes.get(id).push({f,take});
+  }
+  for(const d of ['originals','replaced'])fs.mkdirSync(at('recordings',d),{recursive:true});
+  let done=0;const failed=[];
+  for(const [id,all] of takes){
+    const r=byId.get(id), best=all.sort((a,b)=>a.take-b.take).at(-1), src=path.join(first,best.f), tmp=at('recordings/replaced','.new.mp3');
+    // Trim only the two ends (by reversing), so a pause inside the line survives.
+    const trim='silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04';
+    const limit=r.kind==='letter sound'?2:r.kind==='sentence'||r.lang==='ja-JP'?40:6;
+    try{
+      execFileSync('ffmpeg',['-y','-loglevel','error','-i',src,'-af',`highpass=f=70,${trim},areverse,${trim},areverse,loudnorm=I=-18:TP=-2,apad=pad_dur=0.05`,'-ar','22050','-ac','1','-b:a','56k',tmp]);
+      const secs=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',tmp]).toString();
+      if(!(secs>.12))throw new Error('silent');
+      if(secs>limit)throw new Error(secs.toFixed(1)+' seconds is too long');
+    }catch(e){failed.push(id+' ('+String(e.message).split('\n')[0]+')');continue;}
+    for(const t of all){const ext=path.extname(t.f);let n=t.take,to;do to=at('recordings/originals',id+'_'+n+ext);while(fs.existsSync(to)&&!fs.readFileSync(to).equals(fs.readFileSync(path.join(first,t.f)))&&++n);fs.copyFileSync(path.join(first,t.f),to);}
+    for(const f of r.files){
+      const old=at('recordings/replaced',path.basename(f));
+      if(!status[id]&&fs.existsSync(at(f)))fs.copyFileSync(at(f),old);      // keep the first placeholder, not an earlier take
+      fs.copyFileSync(tmp,at(f));
+    }
+    if(r.lang==='ja-JP')editManifest(m=>{for(const k of r.keys)m[k]=path.basename(r.files[0]);});
+    status[id]={status:'recorded',take:best.take,script:r.script,on:today()};
+    fs.unlinkSync(tmp);done++;
+  }
+  save();
+  if(failed.length)console.warn('Not imported:\n  '+failed.join('\n  '));
+  console.log(done,'recordings imported,',[...takes.values()].reduce((t,a)=>t+a.length-1,0),'earlier takes kept.');
 }
-console.log(n, 'recordings applied. Commit audio/ to publish them.');
+// Devices download only the clips whose checksum changed.
+if(first!=='--mark')execFileSync('node',[at('tools/audio_sums.mjs')],{cwd:root});
+execFileSync('node',[at('tools/recording_list.mjs')],{cwd:root,stdio:'inherit'});

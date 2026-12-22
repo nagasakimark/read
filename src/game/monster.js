@@ -1,11 +1,13 @@
 import {pose} from './paint.js';
 import { shade, rr } from './engine.js';
 
-const HATS = ['none', 'cap', 'crown', 'party', 'flower', 'tophat', 'star', 'halo'];
+const HATS = ['none', 'cap', 'crown', 'party', 'flower', 'tophat', 'star', 'halo', 'grad'];
+/** The unit that opens each hat. They are spread over the course so there is always a next one. */
+export const HAT_UNIT = [null, 1, 4, 7, 10, 16, 22, 31, 38];
 export const hatFor = unitsPassed => HATS[Math.min(unitsPassed, HATS.length - 1)];
 export const HAT_LIST = HATS;
-/** Hats are unlocked one per unit passed; the child can choose which to wear (state.hat). */
-export const hatsUnlocked = st => Math.min(HATS.length - 1, Object.values(st?.units || {}).filter(u => u.passed).length);
+/** The child can choose which open hat to wear (state.hat). hatFloor keeps hats won under the older rule. */
+export const hatsUnlocked = st => Math.max(st?.hatFloor || 0, HAT_UNIT.filter(u => u != null && st?.units?.[u]?.passed).length);
 export const hatOf = st => { const i = HATS.indexOf(st?.hat); return i >= 0 && i <= hatsUnlocked(st) ? st.hat : HATS[hatsUnlocked(st)]; };
 
 /** mood: idle|happy|oops|think. mouth: phoneme mouth pose or null. t: time in seconds for idle motion. */
@@ -77,6 +79,7 @@ function drawHat(c, hat) {
   if (hat === 'flower') { for (let i = 0; i < 6; i++) { c.fillStyle = '#ff8fb8'; c.beginPath(); c.ellipse(Math.cos(i) * 20, -10 + Math.sin(i) * 20, 14, 14, 0, 0, 7); c.fill(); } c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(0, -10, 12, 0, 7); c.fill(); }
   if (hat === 'tophat') { c.fillStyle = '#2b2f4a'; c.fillRect(-30, -64, 60, 70); c.fillRect(-52, 0, 104, 12); c.fillStyle = '#e24b4b'; c.fillRect(-30, -16, 60, 12); }
   if (hat === 'star') { c.fillStyle = '#ffd23f'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 22 : 50; c.lineTo(Math.cos(a) * r, -30 + Math.sin(a) * r); } c.closePath(); c.fill(); }
+  if (hat === 'grad') { c.fillStyle = '#23395b'; c.beginPath(); c.roundRect(-34, -22, 68, 30, 8); c.fill(); c.fillStyle = '#2f4d78'; c.beginPath(); c.moveTo(0, -52); c.lineTo(66, -28); c.lineTo(0, -4); c.lineTo(-66, -28); c.closePath(); c.fill(); c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, -28); c.lineTo(44, -20); c.lineTo(44, 8); c.stroke(); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(44, 12, 8, 0, 7); c.fill(); }
   if (hat === 'halo') { c.strokeStyle = '#ffe680'; c.lineWidth = 9; c.beginPath(); c.ellipse(0, -22, 46, 12, 0, 0, 7); c.stroke(); }
   c.restore();
 }

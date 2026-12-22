@@ -272,6 +272,31 @@ export function isUnitOpen(C, state, uid) {
 }
 export function skipUnit(state, uid, now = Date.now()) { const us = unitState(state, uid); us.passed = true; us.passedAt = now; us.skipped = true; }
 
+/** What the learner still has to show before the next unit opens. The game says it in Japanese. */
+export function gateNeeds(C, state, uid, now = Date.now()) {
+  const u = C.unitById[uid], us = unitState(state, uid);
+  const low = k => !(state.items[k]?.rung >= K.mastered);
+  const books = u.stories.map(s => us.stories[s] || {});
+  const old = u.oral ? null : C.units.filter(x => x.id >= 1 && x.id < uid).flatMap(x => x.newGpcs)
+    .find(g => !assumed(C, state, keys.gpc(g)) && !(state.items[keys.gpc(g)] && recallProb(state.items[keys.gpc(g)], now) >= K.gateMinRecall));
+  return {
+    lessons: u.lessons.filter(l => !us.lessonsDone[l.id]).length,
+    sounds: u.oral ? [] : u.newGpcs.filter(g => low(keys.gpc(g))),
+    patterns: u.oral ? [] : (u.newPatterns || []).filter(p => low('pat:' + p)),
+    books: Math.max(0, Math.min(2, u.stories.length) - books.filter(b => b.decoded === true).length),
+    quizzes: u.stories.length ? Math.max(0, u.mastery.questionsCorrect - books.filter(b => b.q === true).length) : 0,
+    review: old || null
+  };
+}
+
+/** After the last unit there is still something worth practising: sounds that are fading or skills that stay weak. */
+export function afterCourse(C, state, now = Date.now()) {
+  const last = C.units[C.units.length - 1].id;
+  if (!isUnitPassed(state, last)) return null;
+  if (!dueItems(state, { maxUnit: last, now, C }).length && !weakSkills(C, state, last).length && !state.reteach.length) return null;
+  return { lessonId: `P${last}`, unit: last, kind: 'practice', after: true };
+}
+
 /** The unit/lesson the big "Play" button should open. */
 export function nextLesson(C, state) {
   for (const u of C.units) {
@@ -332,6 +357,12 @@ export function recordStory(state, unitId, sid, read, { decoded = null, helpRate
     if(decoded===true)s.decoded=true;
   }
   if (qOk != null) s.q = s.q === true || qOk === true;
+}
+
+/** A book chosen from the shelf. It is counted for the learner and never scored. */
+export function recordReread(state, unitId, sid) {
+  const s = (unitState(state, unitId).stories[sid] ??= { reads: {} });
+  s.again = (s.again || 0) + 1;
 }
 
 /** Remember how each question about a book went, and each kind of question overall. */

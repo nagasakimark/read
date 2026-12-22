@@ -3,54 +3,61 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f8fb;color:#23394b}
-header{position:sticky;top:0;background:#23394b;color:#fff;padding:10px 16px;z-index:2}
-header small{opacity:.8}
-main{padding:12px 16px;max-width:980px;margin:auto}
-h2{margin:22px 0 6px}
+header{position:sticky;top:0;background:#23394b;color:#fff;padding:10px 16px;z-index:2;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+select,input{font-size:16px;padding:6px 8px;border-radius:8px;border:0}
+main{padding:12px 16px;max-width:1040px;margin:auto}
 .row{display:grid;grid-template-columns:1fr auto auto auto auto;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:8px 12px;margin:6px 0;border:2px solid #dbe6ee}
-.row.done{border-color:#58c46a;background:#effaf1}
-.k{font-size:22px;font-weight:700}.sub{font-size:13px;color:#6b8296}
-button{font-size:16px;padding:8px 12px;border-radius:8px;border:0;background:#2e9cca;color:#fff;cursor:pointer}
-button.rec{background:#e8553c}button.rec.on{background:#b3201a;animation:p 1s infinite}button.keep{background:#58c46a}button:disabled{opacity:.35}
-@keyframes p{50%{opacity:.6}}
-.tip{background:#fff6d6;border:2px solid #f2cf3c;border-radius:10px;padding:10px 14px;margin:10px 0}
+.row.done{border-color:#2f8f47;background:#effaf1}
+.k{font-size:24px;font-weight:700}.sub{font-size:14px;color:#4c6377;margin-top:2px}
+button{font-size:16px;padding:9px 12px;border-radius:8px;border:0;background:#1f6f96;color:#fff;cursor:pointer}
+button.rec{background:#b93a24}button.rec.on{background:#7a1410}button.keep{background:#2f7d43}button:disabled{opacity:.4;cursor:default}
+.tip{background:#fff6d6;border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.5}
 </style></head><body>
-<header><b>Voice recorder</b> <small>— replace the robot placeholder voices with a real human voice</small></header>
+<header><b>Voice recorder</b>
+<label>Type <select id="kind"></select></label><label>Unit <select id="unit"></select></label>
+<label>Show <select id="state"><option value="todo">still to record</option><option value="revision needed">to record again</option><option value="">everything</option></select></label>
+<input id="find" placeholder="Find" size="12" aria-label="Find"><span id="count"></span></header>
 <main>
-<div class="tip"><b>How:</b> click <b>● Record</b>, say the sound/word, click again to stop, <b>▶</b> to check, then <b>✔ Keep</b> (it downloads a file). When you have a batch, put the downloaded <code>rec_*.webm</code> files in one folder and run
-<code>node tools/apply_recordings.mjs &lt;folder&gt;</code> — it trims, converts and replaces the placeholders.
-<br><b>Letter sounds:</b> say the PURE sound — "mmm", "sss", "t" — with no extra "uh" ("tuh", "muh" is wrong). Stops (t, p, k, d, b, g, j, ch) are short and clipped. Speak a few words slowly and clearly; natural intonation is fine.
-Say your own accent consistently (the app is set to American English; keep yours if you prefer — just be consistent).</div>
+<div class="tip">Press <b>Record</b>, speak, press <b>Stop</b>, then <b>Listen</b>. <b>Keep</b> downloads the take. Record again for a second take: the highest number is used. When you have a batch, put the files in one folder and run <code>node tools/apply_recordings.mjs FOLDER</code>. Full instructions are in <code>docs/RECORDING.md</code>.</div>
 <div id="list">Loading…</div></main>
-<script>
-const types = { gpc: ['Letter sounds (say the sound, not the letter name)', k => 'Sound for: ' + k], w: ['Words (say the word on its own)', k => k], sent: ['Sentences (read naturally)', k => k] };
-let rec, chunks, stream, currentKey, urls = {};
-(async () => {
-  const man = await (await fetch('../audio/manifest.json')).json();
-  const groups = { gpc: [], w: [], sent: [] };
-  Object.keys(man).forEach(k => { const t = k.split(':')[0]; if (t === 'b') return; groups[t].push(k); });
-  const list = document.getElementById('list'); list.innerHTML = '';
-  for (const t of ['gpc', 'w', 'sent']) {
-    const h = document.createElement('h2'); h.textContent = types[t][0] + ' — ' + groups[t].length; list.appendChild(h);
-    for (const key of groups[t].sort()) {
-      const label = key.slice(key.indexOf(':') + 1);
-      const row = document.createElement('div'); row.className = 'row';
-      row.innerHTML = `<div><div class="k">${label}</div><div class="sub">${types[t][1](label)} · ${man[key]}</div></div>
-        <button class="rec">● Record</button><button class="play" disabled>▶</button><button class="orig">🤖</button><button class="keep" disabled>✔ Keep</button>`;
-      const [bRec, bPlay, bOrig, bKeep] = row.querySelectorAll('button');
-      bOrig.title = 'play the current placeholder'; bOrig.onclick = () => new Audio('../audio/' + man[key]).play();
-      bRec.onclick = async () => {
-        if (rec && rec.state === 'recording') { rec.stop(); return; }
-        stream ??= await navigator.mediaDevices.getUserMedia({ audio: true });
-        chunks = []; rec = new MediaRecorder(stream); currentKey = key;
-        rec.ondataavailable = e => chunks.push(e.data);
-        rec.onstop = () => { bRec.classList.remove('on'); bRec.textContent = '● Record'; urls[key] = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' })); bPlay.disabled = bKeep.disabled = false; };
-        rec.start(); bRec.classList.add('on'); bRec.textContent = '■ Stop';
-      };
-      bPlay.onclick = () => new Audio(urls[key]).play();
-      bKeep.onclick = () => { const a = document.createElement('a'); a.href = urls[key]; a.download = 'rec_' + man[key].replace(/\.mp3$/, '') + '.webm'; a.click(); row.classList.add('done'); };
-      list.appendChild(row);
-    }
-  }
-})();
+<script type="module">
+const $ = id => document.getElementById(id), get = f => fetch(f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const [list, status, manifest] = await Promise.all(['../recordings/list.json', '../recordings/status.json', '../audio/manifest.json'].map(get));
+let kept = {}; try { kept = JSON.parse(localStorage.getItem('read-takes') || '{}'); } catch {}
+const option = (v, t) => Object.assign(document.createElement('option'), { value: v, textContent: t });
+$('kind').append(option('', 'all'), ...[...new Set(list.map(r => r.kind))].map(k => option(k, k)));
+$('unit').append(option('', 'all'), ...[...new Set(list.map(r => r.unit))].filter(u => u != null).sort((a, b) => a - b).map(u => option(u, u)));
+const PAGE = 60; let shown = PAGE, rec, stream;
+const el = (tag, cls, txt) => Object.assign(document.createElement(tag), { className: cls || '', textContent: txt || '' });
+const button = (txt, cls, fn) => Object.assign(el('button', cls, txt), { onclick: fn });
+function draw() {
+  const find = $('find').value.trim().toLowerCase(), want = $('state').value;
+  const rows = list.filter(r => (!$('kind').value || r.kind === $('kind').value) && ($('unit').value === '' || r.unit === +$('unit').value)
+    && (!find || r.say.toLowerCase().includes(find) || r.id.includes(find))
+    && (!want || (want === 'todo' ? !status[r.id] && !kept[r.id] : status[r.id]?.status === want)));
+  $('count').textContent = rows.length + ' lines';
+  $('list').replaceChildren(...rows.slice(0, shown).map(row), ...(rows.length > shown ? [button('Show more', '', () => { shown += PAGE; draw(); })] : []));
+}
+function row(r) {
+  const box = el('div', 'row' + (kept[r.id] || status[r.id] ? ' done' : '')), what = el('div');
+  what.append(el('div', 'k', r.say), el('div', 'sub', [r.ipa && '/' + r.ipa + '/', r.example, r.note].filter(Boolean).join('  ·  ')), el('div', 'sub', r.context.slice(0, 3).join('; ') + '  ·  ' + r.id + (status[r.id] ? '  ·  ' + status[r.id].status : '')));
+  let url;
+  const play = button('Listen', '', () => new Audio(url).play()), keep = button('Keep', 'keep', () => {
+    const n = kept[r.id] = (kept[r.id] || status[r.id]?.take || 0) + 1; try { localStorage.setItem('read-takes', JSON.stringify(kept)); } catch {}
+    Object.assign(document.createElement('a'), { href: url, download: `rec_${r.id}_${n}.webm` }).click(); box.classList.add('done'); keep.disabled = true;
+  });
+  play.disabled = keep.disabled = true;
+  const now = button('Current', '', () => new Audio('../' + r.files[0]).play()); now.disabled = !manifest[r.keys[0]];
+  const go = button('Record', 'rec', async () => {
+    if (rec?.state === 'recording') { rec.stop(); return; }
+    stream ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => { go.textContent = 'Record'; go.classList.remove('on'); url = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' })); play.disabled = keep.disabled = false; };
+    rec.start(); go.textContent = 'Stop'; go.classList.add('on');
+  });
+  box.append(what, go, play, now, keep); return box;
+}
+for (const id of ['kind', 'unit', 'state']) $(id).onchange = () => { shown = PAGE; draw(); };
+$('find').oninput = () => { shown = PAGE; draw(); };
+draw();
 </script></body></html>

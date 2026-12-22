@@ -21,7 +21,7 @@ self.onfetch=e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request
             self.send_header('Content-Type','text/javascript')
             self.end_headers()
             self.wfile.write(code)
-        elif self.path.startswith('/audio/') and self.path != '/audio/manifest.json':
+        elif self.path.split('?')[0].endswith('.mp3'):
             requested.set()
             release.wait(45)
             if not release.is_set():

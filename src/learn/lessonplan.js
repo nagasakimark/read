@@ -63,10 +63,10 @@ function addPattern(C,state,spec,steps){
 }
 // Teaching lessons have no book of their own. Finish with an earlier one, the
 // longest unread first, so rereading is spread over weeks and not one afternoon.
-function addBook(C,state,spec,steps,now){
-  if(spec.kind!=='teach')return;
+function addBook(C,state,spec,steps,now,anywhere=false){
+  if(spec.kind!=='teach' && !anywhere)return;
   const books=[];
-  for(let u=Math.max(1,spec.unit-4);u<spec.unit;u++)for(const id of C.unitById[u].stories){
+  for(let u=anywhere?1:Math.max(1,spec.unit-4);u<spec.unit;u++)for(const id of C.unitById[u].stories){
     const last=Math.max(0,...Object.values(state.units[u]?.stories?.[id]?.reads||{}));
     if(now-last>=M.K.delayHours*M.HOUR)books.push({id,u,last});
   }
@@ -209,7 +209,8 @@ function planRaw(C, state, lessonSpec, rng, now) {
     if (u.morph) steps.push({ type: 'wordsum', n: 3, pats: u.newPatterns }, { type: 'affix', n: 2, pats: u.newPatterns });
     if (C.sillyAt(unit).length >= 3) steps.push({ type: 'pseudo', n: 5, focus: u.newGpcs, pats: u.newPatterns });
     for (const s of lessonSpec.stories || []) steps.push({ type: 'story', story: s.id, read: s.read });
-    if (kind === 'practice') {   // gate needs stories read well and questions answered: offer them again if still unmet
+    if (kind === 'practice' && M.isUnitPassed(state, unit)) addBook(C, state, lessonSpec, steps, now, true);   // chosen freely: one older book
+    else if (kind === 'practice') {   // gate needs stories read well and questions answered: offer them again if still unmet
       const us = M.unitState(state, unit);
       for (const id of u.stories || []) {
         const rec = us.stories[id];
