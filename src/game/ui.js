@@ -1,5 +1,5 @@
 import {picture} from './pictures.js';
-import { W, H, FONT, JP, UIF, text, rr, shade, Btn } from './engine.js';
+import { W, H, FONT, JP, UIF, text, rr, shade, Btn, view } from './engine.js';
 import { panel, cardFace, slab, backdrop, icon, INK, INK2 } from './sprites.js';
 
 export function background(c, t, kind = 'day') { backdrop(c, t, kind); }
@@ -18,8 +18,8 @@ export const tileW = (label, size) => Math.max(size * 1.35, 30 + label.length * 
 export function drawTile(c, x, y, w, h, label, { size = 64, state = 'idle', hot = false, color = '#fff', textColor = INK, press = 0 } = {}) {
   c.save(); c.translate(x + w / 2, y + h / 2); const s = 1 - press * 0.05; c.scale(s, s); c.translate(-w / 2, -h / 2);
   if (state === 'ghost') {
-    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.roundRect(0, 0, w, h, 24); c.fill();
-    c.lineWidth = 4; c.setLineDash([12, 10]); c.lineCap = 'round'; c.strokeStyle = hot ? '#ffb020' : 'rgba(255,255,255,.95)'; c.stroke(); c.setLineDash([]);
+    const r = Math.min(24, h * .28); c.fillStyle = hot ? '#fff3cf' : 'rgba(255,255,255,.72)'; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, r); c.fill();
+    c.lineWidth = 3.5; c.setLineDash([11, 9]); c.lineCap = 'round'; c.strokeStyle = hot ? '#e59a16' : '#7fb3b0'; c.stroke(); c.setLineDash([]);
   } else {
     const off = cardFace(c, 0, 0, w, h, state === 'right' ? 'right' : state === 'wrong' ? 'wrong' : 'idle', 0, hot);
     if (label) text(c, label, w / 2, off + (h - 8) / 2 + 1, { size, color: textColor });
@@ -29,14 +29,25 @@ export function drawTile(c, x, y, w, h, label, { size = 64, state = 'idle', hot 
   c.restore();
 }
 
+/** Every "listen" control. Yellow with moving rings while a sound is playing. */
 export function speaker(c, x, y, r, active, pulse = 0) {
   c.save(); c.translate(x, y);
-  if (active) { for (const k of [0.25, 0.6]) { const q = ((pulse * 1.2 + k) % 1); c.globalAlpha = (1 - q) * 0.45; c.strokeStyle = '#ffc83d'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, r * (1 + q * 0.5), 0, 7); c.stroke(); } c.globalAlpha = 1; }
-  const lip = active ? '#dc9a10' : '#2386cc', face = active ? '#ffc83d' : '#42b4f5', d = Math.max(5, r * 0.12);
-  c.fillStyle = lip; c.beginPath(); c.arc(0, d, r, 0, 7); c.fill(); c.fillStyle = face; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.ellipse(0, -r * 0.5, r * 0.62, r * 0.3, 0, 0, 7); c.fill();
-  icon(c, 'speaker', -r * 0.04, -1, r * 1.1, { color: '#fff' });
+  if (active) { for (const k of [0.25, 0.75]) { const q = ((pulse * 1.2 + k) % 1); c.globalAlpha = (1 - q) * 0.5; c.strokeStyle = '#f0a92b'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, r * (1 + q * 0.42), 0, 7); c.stroke(); } c.globalAlpha = 1; }
+  const [face, lip] = active ? ['#ffc94f', '#c9851c'] : ['#2c87ad', '#1a5874'], d = Math.max(3, r * 0.1);
+  c.save(); c.shadowColor = 'rgba(28,52,64,.28)'; c.shadowBlur = r * 0.28; c.shadowOffsetY = r * 0.12; c.fillStyle = lip; c.beginPath(); c.arc(0, d, r, 0, 7); c.fill(); c.restore();
+  const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, active ? '#ffdc82' : '#4aa5c9'); g.addColorStop(.6, face); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+  icon(c, 'speaker', -r * 0.03, 0, r * 1.06, { color: active ? '#5b3a05' : '#fff' });
   c.restore();
+}
+
+/** The work area of every lesson screen. Its centre line is shared by prompts, tiles and answers. */
+export const BOARD = { x: 344, y: 78, w: 1000, h: 506, cx: 844 };
+/** The board: a paper sheet with a tinted band for the question. zone is the bottom of that band, or 0 for none. */
+export function drawBoard(c, zone = 296) {
+  const { x, y, w, h } = BOARD, top = y - Math.min(view.top, 60) * .5, bot = y + h + Math.min(view.bottom, 60) * .5;
+  c.save(); c.shadowColor = 'rgba(28,52,64,.24)'; c.shadowBlur = 26; c.shadowOffsetY = 8; c.fillStyle = '#fffcf3'; c.beginPath(); c.roundRect(x, top, w, bot - top, 34); c.fill(); c.restore();
+  if (!zone) return;
+  c.fillStyle = '#dff0ec'; c.beginPath(); c.roundRect(x + 14, top + 14, w - 28, zone - top - 14, 24); c.fill();
 }
 
 export function bubble(c, x, y, w, h, tail = 'left') { panel(c, x, y, w, h, { r: 28 }); }
@@ -84,19 +95,22 @@ export function card(c, w, h, { fill = '#fff', hot = false, press = 0 } = {}) {
 /** Monster speech bubble: Japanese large, English small, tail pointing down at the monster. */
 export function speech(c, x, y, w, ja, en, tint = null) {
   if (!ja && !en) return;
+  ja = ja?.replace(/([A-Za-z0-9'·_]) (?=[とがはをのにもで])/g, '$1\u00a0');      // a particle stays with its letter
   const wrap = (str, size, maxW, bold = true) => { c.font = `${bold ? '800 ' : '600 '}${size}px ${JP}`; const out = []; let line = '';
-    for (const word of str.split(/(?<=[ 、。！？])/)) { if (line && c.measureText(line + word).width > maxW) { out.push(line); line = ''; } line += word; } if (line) out.push(line); return out; };
-  const jl = ja ? wrap(ja, 24, w - 40) : [], el = en ? wrap(en, 18, w - 40, false) : [];
+    for (const word of str.split(/(?<=[ 、。！？])/)) { if (line && c.measureText(line + word).width > maxW) { out.push(line); line = ''; } line += word; } if (line) out.push(line); return out.map(l => l.trim()); };
+  // Even lines: narrow the measure while the number of lines stays the same.
+  const even = (str, size, bold) => { let best = wrap(str, size, w - 36, bold); for (let m = w - 48; m > 90; m -= 8) { const t = wrap(str, size, m, bold); if (t.length > best.length) break; best = t; } return best; };
+  const jl = ja ? even(ja, 24, true) : [], el = en ? even(en, 17, false) : [];
   const h = 26 + jl.length * 31 + (el.length ? 8 + el.length * 23 : 0) + 4;
   c.save(); c.translate(x, y);
-  const T = tint === 'ok' ? { fill: '#e1f8de', border: '#67cf7d', lip: '#52bd68' } : tint === 'bad' ? { fill: '#ffe6e3', border: '#ff8686', lip: '#e5666b' } : { fill: '#fff', border: '#e4e9f1', lip: '#d0d8e4' };
+  const T = tint === 'ok' ? { fill: '#e1f8de', border: '#67cf7d', lip: '#52bd68' } : tint === 'bad' ? { fill: '#ffe6e3', border: '#ff8686', lip: '#e5666b' } : { fill: '#fffdf8', border: '#ffffff', lip: '#c9dad8' };
   panel(c, 0, 0, w, h, { r: 26, ...T });
   c.fillStyle = T.fill; c.strokeStyle = T.border; c.lineWidth = 3; c.lineJoin = 'round';
   c.beginPath(); c.moveTo(w * 0.3, h + 3); c.quadraticCurveTo(w * 0.36, h + 22, w * 0.42, h + 36); c.quadraticCurveTo(w * 0.5, h + 20, w * 0.58, h + 3); c.fill();
   c.beginPath(); c.moveTo(w * 0.3, h + 3); c.quadraticCurveTo(w * 0.36, h + 22, w * 0.42, h + 36); c.quadraticCurveTo(w * 0.5, h + 20, w * 0.58, h + 3); c.stroke();
   c.fillStyle = T.fill; c.fillRect(w * 0.31, h - 6, w * 0.26, 10);
   let ty = 27; for (const l of jl) { text(c, l, w / 2, ty, { size: 24, color: tint === 'ok' ? '#1f7a37' : tint === 'bad' ? '#a8282e' : INK, font: JP, weight: '800' }); ty += 31; }
-  if (el.length) { ty += 2; for (const l of el) { text(c, l, w / 2, ty, { size: 18, color: INK2, weight: '600', font: UIF }); ty += 23; } }
+  if (el.length) { ty += 2; for (const l of el) { text(c, l, w / 2, ty, { size: 17, color: INK2, weight: '600', font: UIF }); ty += 23; } }
   c.restore();
 }
 
@@ -111,4 +125,18 @@ export function caption(c, str, x, y, size = 15) {
   c.font = `800 ${size}px ${JP}`; const w = c.measureText(str).width + 22;
   c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(x - w / 2, y - size * 0.85, w, size * 1.7, size); c.fill();
   text(c, str, x, y + 1, { size, color: INK, font: JP, weight: '800' });
+}
+
+/** The way home, in the same corner on every screen. */
+export const homeBtn = onTap => new Btn({ x: 22, y: 10 - Math.round(view.top * .5), w: 72, h: 60, icon: 'home', size: 32, color: '#226788', onTap });
+/** Toolbar button: a picture with its name underneath, on one plate. */
+export function navBtn(x, y, ic, ja, col, onTap, w = 92) {
+  return new Btn({ x, y, w, h: 78, icon: ic, label: ja, onTap, customDraw(c, u) {
+    c.save(); c.translate(0, u.press * 4);
+    c.save(); c.shadowColor = 'rgba(28,52,64,.26)'; c.shadowBlur = 12; c.shadowOffsetY = 5; c.fillStyle = '#d9c39c'; c.beginPath(); c.roundRect(0, 4, w, 74, 20); c.fill(); c.restore();
+    c.fillStyle = '#fffcf3'; c.beginPath(); c.roundRect(0, 0, w, 74, 20); c.fill();
+    icon(c, ic, w / 2, 28, 34, { color: col, color2: '#fffcf3', shadow: 0 });
+    text(c, ja, w / 2, 58, { size: ja.length > 4 ? 14 : 16, font: JP, weight: '900', color: INK });
+    c.restore();
+  } });
 }

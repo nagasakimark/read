@@ -8,6 +8,7 @@ Nothing here blocks the lessons. Every place that needs a picture has one, and a
 |---|---|---:|---|---|
 | Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | 554 | 22 drawn for the app, the rest Noto Emoji | keep |
 | Book pages | following the story | 589 | 16 painted, 573 Noto Emoji | wanted. Start with Units 1 to 10, where the text is shortest |
+| Backdrop and game cards | one place that every screen belongs to | 6 | hill.webp and hillsoft.webp come from the painted book pages, cards.webp shows the four games | done |
 | Lesson stickers | a word from each finished lesson | 236 | Noto Emoji | keep |
 
 **Words without a picture** 808 real words have none, such as *in*, *was* and *think*. They are practised by listening and spelling and are never offered as a picture answer. The 342 made-up words have none on purpose, so that a child has to read them. `tools/test_vocabulary.mjs` checks both.

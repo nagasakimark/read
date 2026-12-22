@@ -2,7 +2,8 @@ import {Btn,JP,drawUI} from './engine.js';
 import {drawMonster} from './monster.js';
 import {pose} from './paint.js';
 import {box,label,ink,duck,stops} from './town.js';
-import {picText} from './ui.js';
+import {picText,title} from './ui.js';
+import {panel} from './sprites.js';
 import {hills} from './hills.js';
 import {makeRun} from '../learn/outings.js';
 
@@ -89,8 +90,8 @@ export class GameGuide {
     const {id,phase,host:h,target,choices}=this;
     const t=h.still?0:h.t;
     hills(c,t);
-    box(c,339,40,976,412,42,'#fffdf6');
-    label(c,stops.find(s=>s[0]===id)[1]+'   ・   れんしゅう',826,89,31,'#17677a');
+    panel(c,339,40,976,412,{r:36});
+    label(c,stops.find(s=>s[0]===id)[1]+'　れんしゅう',826,89,31,'#17677a');
     drawMonster(c,173,340,254,{t,mood:phase==='done'?'happy':'idle',action:phase==='listen'?'speak':'point'});
     const tips={hop:'きこえた おとの いしを タップ！',pond:'はじめの おとと おなじ いけを タップ！',
       race:this.stroke?'つぎの おとを えらんで こごう！':'さいしょの おとの オールを タップ！',trail:'うえの おとだよ。タップして ジャンプ！'};
@@ -131,7 +132,7 @@ export class GameGuide {
       });
       if(id==='pond')picText(c,this.q.pic,812,312,68);
     }
-    label(c,h.done?'レッスンに もどる':'まちに もどる',223,49,20);
+    title(c,h.done?'レッスンに もどる':'まちに もどる',212,50,20);
     drawUI(c,h.ui);
   }
 }

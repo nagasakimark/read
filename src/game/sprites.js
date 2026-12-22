@@ -1,6 +1,8 @@
 // The visual kit, all drawn in code so it stays crisp on any screen: chunky "lipped" buttons, cards and panels,
 // stars, progress bars and the storybook background. (Replaces the earlier bitmap UI pack.)
 import { icon, hasIcon } from './icons.js';
+import { art } from './paint.js';
+import { view } from './engine.js';
 
 export const PAL = {
   Green:  ['#10806e', '#10504d'], Blue: ['#226788', '#134057'], Yellow: ['#fac95e', '#bc772b'], Orange: ['#d96731', '#943a23'],
@@ -37,23 +39,28 @@ export function slab(c, x, y, w, h, { r = 24, face = '#fff', lip = '#cfd6e0', de
 }
 /** Buttons: colour family from a hex (or name). Returns the y offset of the face for label/icon placement. */
 export function buttonFace(c, hex, x, y, w, h, press = 0, enabled = true) {
-  const [face, lip] = enabled ? faceOf(hex) : ['#b9c3cd', '#98a3ae'];
-  return slab(c, x, y, w, h, { r: Math.min(26, h * 0.34), face, lip, border: "#fff2d4", depth: 6, press });
+  const [face, lip] = enabled ? faceOf(hex) : ['#b9c3cd', '#98a3ae'], r = Math.min(24, h * 0.32), d = 6;
+  c.save(); c.shadowColor = 'rgba(28,52,64,.28)'; c.shadowBlur = 12; c.shadowOffsetY = 5; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + d, w, h - d, r); c.fill(); c.restore();
+  const off = slab(c, x, y, w, h, { r, face, lip, depth: d, press });
+  // a thin light edge along the top, like a rounded key
+  c.save(); c.beginPath(); c.roundRect(x, y + off, w, h - d, r); c.clip(); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.34)';
+  c.beginPath(); c.roundRect(x - 2, y + off + 1, w + 4, h * 2, r + 2); c.stroke(); c.restore();
+  return off;
 }
 export function button(c, fam, shape, x, y, w, h) { const [face, lip] = PAL[fam] || PAL.Blue; slab(c, x, y, w, h, { r: Math.min(26, h * 0.34), face, lip, depth: Math.max(6, Math.min(10, h * 0.09)) }); return true; }
 export const nine = () => false;
 export const sprite = () => null;
 
 /** White panel with a soft shadow and a lip, e.g. dialogs and the results card. */
-export function panel(c, x, y, w, h, { r = 30, fill = '#fff9e9', border = '#ffefca', lip = '#bf9467' } = {}) {
-  c.save(); c.shadowColor = 'rgba(30,60,110,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 12; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + 6, w, h, r); c.fill(); c.restore();
+export function panel(c, x, y, w, h, { r = 30, fill = '#fffcf3', border = '#ffffff', lip = '#d9c39c' } = {}) {
+  c.save(); c.shadowColor = 'rgba(28,52,64,.26)'; c.shadowBlur = 24; c.shadowOffsetY = 9; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + 6, w, h, r); c.fill(); c.restore();
   slab(c, x, y, w, h + 6, { r, face: fill, lip, depth: 6, border, sheen: false }); return true;
 }
 
 /** Answer card. state: idle | right | wrong | hot. */
 export function cardFace(c, x, y, w, h, state = 'idle', press = 0, hot = false) {
   const S = {
-    idle:  { face: '#ffffff', lip: '#cdd6e2', border: '#e1e7ef' },
+    idle:  { face: '#ffffff', lip: '#b9cfd0', border: '#d5e4e3' },
     right: { face: '#e1f8de', lip: '#52bd68', border: '#67cf7d' },
     wrong: { face: '#ffe6e3', lip: '#e5666b', border: '#ff8686' },
   }[state] || {};
@@ -126,17 +133,21 @@ function sceneryFor(kind) {
   const cv = document.createElement('canvas'); cv.width = 2732; cv.height = 1196; const x = cv.getContext('2d'); x.scale(2, 2); paintScenery(x, kind); return (cache[kind] = cv);
 }
 const CL = [[0.0, 70, 1.0, 12], [0.3, 150, 0.7, 8], [0.62, 90, 1.25, 10], [0.88, 190, 0.8, 7]];
+/** The painted hill above the harbour. 'title' and 'town' show it, the other screens sit on a pale, soft copy. */
 export function backdrop(c, t, kind = 'day') {
-  if(kind==='day'||kind==='warm'){
-    const wash=c.createLinearGradient(0,0,0,598);
-    wash.addColorStop(0,kind==='warm'?'#ffe8cb':'#d8f2ee');
-    wash.addColorStop(.65,'#fff9eb');
-    wash.addColorStop(1,'#fff0d2');
-    c.fillStyle=wash;c.fillRect(0,0,1366,598);
-    c.fillStyle='#d1e8d6';
-    c.beginPath();c.moveTo(0,500);c.quadraticCurveTo(500,620,1366,505);
-    c.lineTo(1366,598);c.lineTo(0,598);c.fill();
-    return;
+  const y0 = -view.top, h = 598 + view.top + view.bottom, clear = kind === 'title', pic = art[clear ? 'hill' : 'hillsoft'];
+  if (pic) {
+    c.drawImage(pic, 0, -85, 1366, 768);
+    if (kind === 'night') { c.fillStyle = 'rgba(24,38,92,.72)'; c.fillRect(0, y0, 1366, h); return; }
+    if (clear) return;
+    if (kind === 'town') { c.fillStyle = 'rgba(247,251,244,.16)'; c.fillRect(0, y0, 1366, h); return; }
+    const w = c.createLinearGradient(0, y0, 0, y0 + h), k = kind === 'warm' ? '255,240,214' : '247,251,244';
+    w.addColorStop(0, `rgba(${k},.60)`); w.addColorStop(.6, `rgba(${k},.52)`); w.addColorStop(1, `rgba(${k},.36)`);
+    c.fillStyle = w; c.fillRect(0, y0, 1366, h); return;
+  }
+  if (kind !== 'night') {
+    const w = c.createLinearGradient(0, y0, 0, y0 + h); w.addColorStop(0, '#bfe3ee'); w.addColorStop(.6, '#f1f6e6'); w.addColorStop(1, '#cfe3b4');
+    c.fillStyle = w; c.fillRect(0, y0, 1366, h); return;
   }
   c.drawImage(sceneryFor(kind === 'night' ? 'night' : 'day'), 0, 0, 1366, 598);
   c.fillStyle = kind === 'night' ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.85)';

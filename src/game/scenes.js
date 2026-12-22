@@ -3,8 +3,8 @@ import {town,marker,stops} from './town.js';
 import {Outing} from './outing.js';
 import {pool,available} from '../learn/outings.js';
 import {gameCap} from './minigames.js';
-import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, star } from './engine.js';
-import { background, speaker, title, caption } from './ui.js';
+import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, star, view } from './engine.js';
+import { background, speaker, title, caption, navBtn, homeBtn, drawTile } from './ui.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import { toCode, fromCode } from './store.js';
 import { LessonScene } from './lesson.js';
@@ -14,6 +14,7 @@ import { panel, starRow, starShape, cardFace, slab, icon, PAL, INK, INK2 } from 
 import * as M from '../learn/mastery.js';
 import { practiceSpec, checkpointSpec } from '../learn/lessonplan.js';
 import { unitInfo, needLine, STAGE_INFO, drawExample } from './unitinfo.js';
+import { COVERS } from './storybook.js';
 import { StickerScene, booksAlone, daysPractised } from './rewards.js';
 
 import { gLabel } from './unitinfo.js';
@@ -25,7 +26,7 @@ export class BootScene {
   constructor(app) { this.app = app; this.t = 0; this.ui = []; }
   enter() {
     this.go = false;
-    this.start = new Btn({ x: 168, y: 387, w: 432, h: 86, label: 'はじめる！  Start', icon: 'play', size: 38, font: JP, color: '#5bd16f', onTap: async () => {
+    this.start = new Btn({ x: 100, y: 420, w: 480, h: 104, label: 'はじめる！', icon: 'play', size: 44, font: JP, color: '#d96731', onTap: async () => {
       if (this.go) return; this.go = true; this.app.audio.unlock(); this.app.audio.sfx('win'); try { await this.app.start(); }
       catch (error) { console.error(error); this.go = false; this.retry = true; }
     } });
@@ -33,23 +34,32 @@ export class BootScene {
   }
   update(dt) { this.t += dt; }
   draw(c) {
-    background(c,this.t,'day');
-    c.fillStyle='#ffda89';c.beginPath();c.arc(1015,282,222,0,7);c.fill();
-    c.fillStyle='#759e8544';c.beginPath();c.ellipse(1008,524,193,18,0,0,7);c.fill();
-    pose(c,'guide',3,5,1010,293+2*Math.sin(this.t*2),508);
-    for(const [x,y,r] of [[804,122,42],[765,175,21],[1248,351,33]])
-      starShape(c,x,y,r,true,.18*Math.sin(this.t+x));
-    c.save();
-    c.shadowColor = '#522c2140'; c.shadowOffsetY = 5; c.shadowBlur = 6;
-    for (const [word, y, size, color] of [["Let's Read", 119, 108, '#104e59'], ['English!', 227, 128, '#c94c2c']]) {
-      text(c, word, 384, y, { size, font: UIF, weight: '900', color, stroke: { w: 15, c: '#fff7dc' } });
-    }
-    c.restore();
-    text(c, 'えいごの よみかたを たのしく まなぼう', 384, 326,
-      {size: 26, font: JP, weight: '900', color: '#193f4b', stroke: {w: 8, c: '#fff7df'}});
-    this.start.label = this.go ? '…' : this.retry ? 'もういちど  Retry' : 'はじめる！  Start';
-    this.start.pop = 1 + Math.sin(this.t * 2.4) * .012;
+    const t=this.t;
+    background(c,t,'title');
+    // Light behind the words, shade under Mikan.
+    const g=c.createRadialGradient(330,210,40,330,210,560);g.addColorStop(0,'rgba(255,253,240,.62)');g.addColorStop(1,'rgba(255,253,240,0)');
+    c.fillStyle=g;c.fillRect(0,-view.top,1000,598+view.top+view.bottom);
+    c.fillStyle='rgba(30,62,34,.38)';c.beginPath();c.ellipse(1000,548,236,26,0,0,7);c.fill();
+    pose(c,'guide',3,5,1002,302,566);
+    this.word(c,"Let's Read",344,118,110,['#12616b','#0c4650']);
+    this.word(c,'English!',344,244,136,['#e2703a','#b8431f']);
+    c.fillStyle='rgba(255,252,243,.94)';c.beginPath();c.roundRect(72,346,544,50,25);c.fill();
+    text(c,'えいごの よみかたを たのしく まなぼう',344,372,{size:25,font:JP,weight:'900',color:'#193f4b'});
+    this.start.label = this.go ? 'よみこみちゅう…' : this.retry ? 'もういちど' : 'はじめる！';
+    this.start.pop = 1 + Math.sin(t * 2.4) * .012;
     this.start.draw(c);
+  }
+  /** Chunky lettering, each letter set by hand height so the line has some bounce. */
+  word(c,str,cx,cy,size,[top,side]){
+    c.save();c.font=`900 ${size}px ${UIF}`;c.textBaseline='middle';c.textAlign='left';c.lineJoin='round';
+    const lift=[0,-5,3,-3,4,-4,2,-5,3,-2], w=[...str].map(l=>c.measureText(l).width), gap=-size*.012;
+    const x0=cx-(w.reduce((a,b)=>a+b,0)+gap*(w.length-1))/2;
+    const each=f=>{let x=x0;[...str].forEach((l,i)=>{f(l,x,cy+lift[i%10]*size/120);x+=w[i]+gap;});};
+    c.shadowColor='rgba(20,44,52,.35)';c.shadowBlur=14;c.shadowOffsetY=10;c.strokeStyle='#fffdf2';c.lineWidth=size*.2;
+    each((l,x,y)=>c.strokeText(l,x,y+4));c.shadowColor='transparent';each((l,x,y)=>c.strokeText(l,x,y));
+    c.fillStyle=side;each((l,x,y)=>c.fillText(l,x,y+size*.045));
+    c.fillStyle=top;each((l,x,y)=>c.fillText(l,x,y));
+    c.restore();
   }
 }
 
@@ -59,71 +69,87 @@ export class StartChoiceScene {
   constructor(app) { this.app = app; this.t = 0; this.ui = []; }
   enter() {
     const { app } = this;
-    const mk = (x, ja, en, sub, col, art, go) => new Btn({ x, y: 150, w: 440, h: 330, shadow: false, customDraw: (c, u) => {
-      const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press, false);
-      c.fillStyle = col; c.beginPath(); c.arc(u.w / 2, off + 100, 74, 0, 7); c.fill();
-      if (art === 'abc') text(c, 'abc', u.w / 2, off + 100, { size: 64, color: '#fff' }); else icon(c, 'book', u.w / 2, off + 100, 78, { color: '#fff' });
-      text(c, ja, u.w / 2, off + 212, { size: 36, color: INK, font: JP, weight: '900' });
-      text(c, en, u.w / 2, off + 252, { size: 20, color: INK2, font: UIF, weight: '800' });
-      text(c, sub, u.w / 2, off + 290, { size: 17, color: INK2, font: JP, weight: '800' });
+    const mk = (x, ja, en, sub, col, kind, go) => new Btn({ x, y: 132, w: 470, h: 380, shadow: false, customDraw: (c, u) => {
+      const y = u.press * 4; panel(c, 0, y, u.w, u.h - 6, { r: 32 });
+      c.save(); c.beginPath(); c.roundRect(14, y + 14, u.w - 28, 206, 22); c.clip(); c.fillStyle = col; c.fillRect(0, 0, u.w, 240);
+      if (kind === 'abc') { drawMonster(c, 122, y + 128, 172, { t: this.t }); ['a', 'b', 'c'].forEach((l, i) => drawTile(c, 224 + i * 74, y + 74 + (i % 2) * 14, 66, 82, l, { size: 50 })); }
+      else { drawMonster(c, 128, y + 128, 172, { t: this.t, action: 'read' }); drawTile(c, 244, y + 72, 172, 92, 'read', { size: 58 }); }
+      c.restore();
+      text(c, ja, u.w / 2, y + 258, { size: 38, color: INK, font: JP, weight: '900' });
+      text(c, en, u.w / 2, y + 298, { size: 19, color: INK2, font: UIF, weight: '800' });
+      text(c, sub, u.w / 2, y + 334, { size: 19, color: '#3e646a', font: JP, weight: '900' });
     }, onTap: go });
     this.ui = [
-      mk(190, 'はじめから', 'Start from the beginning', 'えいごの もじは はじめて', '#58c46a', 'abc', () => app.goHome()),
-      mk(736, 'すこし よめる', 'I can read some English', 'えを えらんで ぴったりの ところを さがそう', '#42b4f5', 'book', () => app.eng.go(new LessonScene(app, placementSpec()))),
+      mk(193, 'はじめから', 'Start from the beginning', 'えいごの もじは はじめて', '#dff0ec', 'abc', () => app.goHome()),
+      mk(703, 'すこし よめる', 'I can read some English', 'ぴったりの ところを さがそう', '#fdeedd', 'book', () => app.eng.go(new LessonScene(app, placementSpec()))),
     ];
   }
   update(dt) { this.t += dt; }
   draw(c) {
     background(c, this.t, 'day');
-    title(c, 'どこから はじめる？', W / 2, 60, 46); text(c, 'Where do you want to start?', W / 2, 108, { size: 22, color: INK2, font: UIF, weight: '800' });
-    text(c,'まよったら「はじめから」を えらんでね。',W/2,536,{size:26,color:INK,font:JP,weight:'900'});
+    title(c, 'どこから はじめる？', W / 2, 54, 44); text(c, 'Where do you want to start?', W / 2, 100, { size: 20, color: INK, font: UIF, weight: '800' });
+    title(c,'まよったら「はじめから」を えらんでね。',W/2,552,25);
     drawUI(c, this.ui);
   }
 }
 
 // ------------------------------------------------------------------ home: the path through the units
+const PER=10;
 /** The child's own shelf. Books open when read or when their unit is finished. A star marks one read alone. */
 export class Library {
   constructor(app,page=null){
     this.app=app;
     const st=app.state;
     this.record=s=>st.units[s.unit]?.stories?.[s.id];
-    this.books=app.C.storyList.filter(s=>st.settings.unlockAll || st.units[s.unit]?.passed || this.record(s)?.reads?.[1]);
-    this.page=page??Math.max(0,Math.ceil(this.books.length/6)-1);      // the newest books first
+    this.books=app.C.storyList.filter(s=>st.settings.unlockAll || st.units[s.unit]?.passed || this.record(s)?.reads?.[1]).reverse();      // the newest books first
+    this.page=page??0;
     this.alone=booksAlone(app.C,st).length;
   }
+  resize(){this.enter();}
   enter(){
     const {app,page,books}=this;
-    this.ui=[new Btn({x:20,y:16,w:81,h:76,icon:'home',onTap:()=>app.goHome()})];
-    books.slice(page*6,page*6+6).forEach((st,i)=>{
-      this.ui.push(new Btn({x:116+i%3*389,y:132+Math.floor(i/3)*180,w:356,h:145,
+    this.ui=[homeBtn(()=>app.goHome())];
+    books.slice(page*PER,page*PER+PER).forEach((st,i)=>{
+      const w=192,h=176;
+      this.ui.push(new Btn({x:125+i%5*231,y:112+Math.floor(i/5)*218,w,h,
         customDraw:(c,u)=>{
-          c.translate(0,u.press*4);
-          const cover=['#176073','#9e4132','#20685e','#7c4c69','#8a572c','#37527c'][i];
-          slab(c,0,0,356,145,{r:13,face:'#fff5d6',lip:'#553322',depth:5});
-          slab(c,0,0,356,134,{r:12,face:cover,lip:'#532e24',depth:4,sheen:false});
-          c.fillStyle='#0003';c.fillRect(14,0,5,130);
-          c.fillStyle='#ffdf97';for(const y of [16,110])c.fillRect(1,y,15,4);
-          c.save();c.beginPath();c.roundRect(30,13,108,105,9);c.clip();
-          c.fillStyle='#fff1cd';c.fillRect(30,13,108,105);
-          if(!illustration(c,st.id,0,30,13,108,105))picText(c,st.pages[0].pic,84,68,64,98);
+          const [face,side]=COVERS[st.topic]||COVERS.default;
+          c.translate(0,-u.press*8);
+          c.save();c.shadowColor='rgba(40,24,8,.4)';c.shadowBlur=10;c.shadowOffsetX=5;c.shadowOffsetY=4;c.fillStyle='#fffaf0';c.beginPath();c.roundRect(4,4,w,h-4,[4,12,12,4]);c.fill();c.restore();
+          c.fillStyle=face;c.beginPath();c.roundRect(0,0,w,h-2,[4,12,12,4]);c.fill();
+          c.fillStyle=side;c.beginPath();c.roundRect(0,0,14,h-2,[4,0,0,4]);c.fill();
+          c.save();c.beginPath();c.roundRect(26,12,w-38,108,10);c.clip();
+          c.fillStyle='#fff6df';c.fillRect(26,12,w-38,108);
+          if(!illustration(c,st.id,0,26,12,w-38,108))picText(c,st.pages[0].pic,26+(w-38)/2,67,76,w-56);
           c.restore();
-          c.font='bold 27px '+FONT;
-          const size=Math.min(27,27*192/c.measureText(st.title).width);
-          text(c,st.title,246,53,{size,font:FONT,weight:'700',color:'#fffbea'});
-          text(c,'UNIT  '+st.unit,234,93,{size:16,font:UIF,weight:'900',color:'#ffdb98'});
-          if(this.record(st)?.decoded)icon(c,'star',318,94,34,{color:'#ffc83d'});
+          c.font='bold 23px '+FONT;
+          const size=Math.min(23,23*(w-36)/c.measureText(st.title).width);
+          text(c,st.title,14+(w-14)/2,146,{size,font:FONT,weight:'700',color:'#fff'});
+          if(this.record(st)?.decoded)starShape(c,w-14,16,38,true);
         },onTap:()=>app.eng.go(new BookChoice(app,st,this.page))}));
     });
-    for(const d of [-1,1])if(page+d>=0&&(page+d)*6<books.length)
-      this.ui.push(new Btn({x:d<0?444:826,y:496,w:96,h:74,icon:d<0?'back':'fwd',onTap:()=>{this.page+=d;this.enter();}}));
+    for(const d of [-1,1])if(page+d>=0&&(page+d)*PER<books.length)
+      this.ui.push(new Btn({x:d<0?18:W-80,y:262,w:62,h:96,icon:d<0?'back':'fwd',color:'#42b4f5',onTap:()=>{this.page+=d;this.enter();}}));
   }
   draw(c){
     background(c,0,'day');
-    title(c,'ほんだな   •   My books',683,55,42);
-    if(this.books.length)text(c,'ひとりで よめた ほん  '+this.alone,W-40,54,{size:20,font:JP,weight:'900',color:INK,align:'right'});
-    if(!this.books.length)title(c,'よんだ ほんが ここに ならぶよ！',683,306,36);
-    else title(c,(this.page+1)+' / '+Math.ceil(this.books.length/6),683,531,30);
+    const y=42-view.top*.5;
+    title(c,'ほんだな',683,y,40);
+    // the bookcase: back, two planks and a frame
+    c.save();c.shadowColor='rgba(28,40,44,.35)';c.shadowBlur=24;c.shadowOffsetY=10;c.fillStyle='#8a5a34';c.beginPath();c.roundRect(92,84,1182,472,20);c.fill();c.restore();
+    const back=c.createLinearGradient(0,98,0,540);back.addColorStop(0,'#e7c594');back.addColorStop(1,'#dcb47d');
+    c.fillStyle=back;c.fillRect(106,98,1154,444);
+    c.fillStyle='rgba(120,76,36,.10)';for(let x=106;x<1260;x+=77)c.fillRect(x,98,3,444);
+    for(const py of [286,504]){c.fillStyle='rgba(90,54,22,.22)';c.fillRect(106,py-14,1154,14);c.fillStyle='#b27a49';c.fillRect(100,py,1166,16);c.fillStyle='#7d4f2c';c.fillRect(100,py+16,1166,8);}
+    c.fillStyle='rgba(90,54,22,.18)';c.fillRect(106,98,1154,10);
+    if(!this.books.length){
+      drawMonster(c,683,372,226,{t:0,action:'read',hat:hatOf(this.app.state)});
+      title(c,'よんだ ほんが ここに ならぶよ！',683,186,34);
+    }else{
+      starShape(c,W-262,y,32,true);text(c,'ひとりで よめた　'+this.alone,W-30,y+1,{size:20,font:JP,weight:'900',color:INK,align:'right'});
+      const pages=Math.ceil(this.books.length/PER);
+      if(pages>1)title(c,(this.page+1)+' / '+pages,683,578+view.bottom*.4,22,{font:UIF});
+    }
     drawUI(c,this.ui);
   }
 }
@@ -133,7 +159,7 @@ class BookChoice {
   enter(){
     const {app,book,page}=this, shelf=()=>app.eng.go(new Library(app,page));
     const read=mode=>app.eng.go(new LessonScene(app,{kind:'library',unit:book.unit,story:book.id,mode,back:shelf}));
-    this.ui=[new Btn({x:20,y:16,w:81,h:76,icon:'back',onTap:shelf}),
+    this.ui=[new Btn({x:22,y:10-Math.round(view.top*.5),w:72,h:60,icon:'back',size:32,color:'#226788',onTap:shelf}),
       new Btn({x:640,y:230,w:560,h:110,label:'ひとりで よむ',icon:'book',size:38,font:JP,color:'#42b4f5',onTap:()=>read(1)}),
       new Btn({x:640,y:370,w:560,h:110,label:'いっしょに よむ',icon:'listen',size:38,font:JP,color:'#58c46a',onTap:()=>read(2)})];
   }
@@ -163,6 +189,7 @@ export class HomeScene {
     if (this.page === null) this.page = this.stages.indexOf(curStage);
     this.build();
   }
+  resize() { if (this.nodes) this.build(); }
   build() {
     const { app } = this, C = app.C, st = app.state;
     const stage = this.stages[this.page];
@@ -170,7 +197,7 @@ export class HomeScene {
     const x0 = W / 2 - (gap * (n - 1)) / 2;
     this.nodes = stage.units.map((id, i) => {
       const au = C.units.find(u => u.id === id), cu = C.course?.units[id];
-      return { id, au, cu, x: x0 + i * gap, y: 296 + Math.sin(i * 0.9) * 40 - (i % 2) * 12 };
+      return { id, au, cu, x: x0 + i * gap, y: (n < 3 ? 330 : 306) + Math.sin(i * 0.9) * 34 - (i % 2) * 12 };
     });
     // where the child is, and why: the "next up" card explains the next lesson in a child's words
     this.where = null;
@@ -190,21 +217,20 @@ export class HomeScene {
     const returning = !!st.bookmark || Object.values(st.units).some(u=>Object.keys(u.lessonsDone||{}).length) || Object.keys(st.items).length > 0;
     const action = allDone ? 'ほんを よむ' : this.next.kind === 'practice' ? 'ふくしゅう' :
       returning ? 'つづける' : 'はじめる';
-    const play = new Btn({ x: W / 2 - 190, y: 462, w: 380, h: 100, label: action, icon: allDone ? 'book' : 'play', size: 42, font: JP, color: '#5bd16f', onTap: () => allDone ? app.eng.go(new Library(app)) : this.play() });
+    const play = new Btn({ x: W / 2 - 190, y: 460, w: 380, h: 104, label: action, icon: allDone ? 'book' : 'play', size: 42, font: JP, color: '#5bd16f', onTap: () => allDone ? app.eng.go(new Library(app)) : this.play() });
     this.play_ = play;
-    const stars = new Btn({ x: W - 84, y: 12, w: 70, h: 72, icon: 'star', size: 38, color: '#ffc83d', onTap: () => app.eng.go(new MasteryScene(app)) });
-    const gear = new Btn({ x: W - 164, y: 12, w: 70, h: 72, icon: 'gear', size: 36, color: '#8398ad', onTap: () => app.eng.go(new TeacherScene(app)) });
-    const help = new Btn({ x: 14, y: 12, w: 70, h: 72, icon: 'help', size: 38, color: '#42b4f5', onTap: () => app.eng.go(new IntroScene(app, () => app.goHome())) });
-    const games = new Btn({ x: 22, y: 468, w: 96, h: 90, icon: 'gamepad', size: 42, color: '#a97cf8', onTap: () => app.eng.go(new GamesScene(app)) });
-    const album = new Btn({ x: 94, y: 12, w: 70, h: 72, icon: 'sparkle', size: 38, color: '#ff8fd0', onTap: () => app.eng.go(new StickerScene(app)) });
-    this.ui = [play, stars, games, help, album, ...(app.teacher ? [gear] : [])];
-    const toggle=new Btn({x:186,y:12,w:153,h:72,font:JP,size:23,label:this.course?'まちへ':'コース',color:'#237bb7',onTap:()=>{this.course=!this.course;this.build();}});
-    this.ui.push(toggle);
+    const T = 14 - view.top;      // the toolbar sits at the very top of whatever height there is
+    const toggle = navBtn(24, T, this.course ? 'home' : 'flag', this.course ? 'まちへ' : 'コース', '#226788', () => { this.course = !this.course; this.build(); });
+    const shelf = navBtn(128, T, 'book', 'ほんだな', '#c9552a', () => app.eng.go(new Library(app)));
+    const games = navBtn(232, T, 'gamepad', 'ゲーム', '#73609b', () => app.eng.go(new GamesScene(app)));
+    const album = navBtn(W - 324, T, 'sparkle', 'シール', '#c94f7c', () => app.eng.go(new StickerScene(app)));
+    const stars = navBtn(W - 220, T, 'star', 'きろく', '#dd9a1c', () => app.eng.go(new MasteryScene(app)));
+    const help = navBtn(W - 116, T, 'help', 'ヘルプ', '#226788', () => app.eng.go(new IntroScene(app, () => app.goHome())));
+    const gear = navBtn(W - 428, T, 'gear', 'せんせい', '#5f7382', () => app.eng.go(new TeacherScene(app)));
+    this.ui = [play, toggle, shelf, games, album, stars, help, ...(app.teacher ? [gear] : [])];
     if(!this.course){
-      Object.assign(play,{x:483,y:465,w:400,h:84,size:34});
-      Object.assign(games,{x:20,y:463,w:80,h:80});
-      this.ui.push(new Btn({x:459,y:110,w:448,h:353,customDraw:()=>{},onTap:play.onTap}));
-      this.ui.push(new Btn({x:960,y:12,w:160,h:72,font:JP,size:23,label:'ほんだな',icon:'book',color:'#ec8050',onTap:()=>app.eng.go(new Library(app))}));
+      Object.assign(play,{x:485,y:462,w:396,h:90,size:36});
+      this.ui.unshift(new Btn({x:463,y:116,w:440,h:340,customDraw:()=>{},onTap:play.onTap}));
       const p=pool(app,gameCap(app));
       this.ui.push(...stops.map(([id,ja,en,x,y])=>{
         const ok=available(p,id);
@@ -215,7 +241,7 @@ export class HomeScene {
       }));
       for(const [id,,,x,y] of stops){
         if(!st.gameGuides?.[id]||!available(p,id))continue;
-        this.ui.push(new Btn({x:x-143,y:y-96,w:64,h:64,icon:'help',size:32,color:'#226793',onTap:()=>{
+        this.ui.push(new Btn({x:x+123,y:y-92,w:54,h:54,customDraw(c,u){c.fillStyle='rgba(255,252,243,.94)';c.beginPath();c.arc(27,27+u.press*3,25,0,7);c.fill();icon(c,'help',27,28+u.press*3,28,{color:'#226788',shadow:0});},onTap:()=>{
           const game=new Outing(app,id,p);
           game.showGuide=true;
           app.eng.go(game);
@@ -226,7 +252,7 @@ export class HomeScene {
     const cp = (C.course?.checkpoints || []).find(c => stage.units.includes(c.after));
     if (cp && (st.settings.unlockAll || M.isUnitPassed(st, cp.after))) {
       const r = st.checkpoints?.[cp.id];
-      this.ui.push(new Btn({ x: W - 150, y: 468, w: 128, h: 90, icon: 'trophy', label: r ? r.best + '%' : '', size: r ? 26 : 40, color: r ? '#5bd16f' : '#ff9f4a', onTap: () => app.eng.go(new LessonScene(app, checkpointSpec(cp))) }));
+      this.ui.push(new Btn({ x: W - 126, y: 466, w: 104, h: 90, icon: 'trophy', label: r ? r.best + '%' : '', size: r ? 26 : 40, color: r ? '#5bd16f' : '#ff9f4a', onTap: () => app.eng.go(new LessonScene(app, checkpointSpec(cp))) }));
     }
     if (this.page > 0) this.ui.push(new Btn({ x: 16, y: 240, w: 62, h: 100, icon: 'back', size: 30, color: '#42b4f5', onTap: () => { this.page--; this.build(); } }));
     if (this.page < this.stages.length - 1) this.ui.push(new Btn({ x: W - 78, y: 240, w: 62, h: 100, icon: 'fwd', size: 30, color: '#42b4f5', onTap: () => { this.page++; this.build(); } }));
@@ -243,8 +269,8 @@ export class HomeScene {
   say(ja, seconds = 3) { this.notice = { ja, until: this.t + seconds }; }
   drawNotice(c) {
     if (!(this.notice?.until > this.t)) return;
-    c.fillStyle = '#154e56'; c.beginPath(); c.roundRect(413, 9, 540, 83, 28); c.fill();
-    text(c, this.notice.ja, W / 2, 52, { size: 25, font: JP, weight: '900' });
+    c.fillStyle = '#154e56'; c.beginPath(); c.roundRect(395, 12 - view.top * .5, 576, 80, 28); c.fill();
+    text(c, this.notice.ja, W / 2, 53 - view.top * .5, { size: 25, font: JP, weight: '900' });
   }
   play() {
     const { app } = this; if (!this.next) { app.audio.sfx('bad'); return; }
@@ -257,12 +283,13 @@ export class HomeScene {
     const { app } = this, st = app.state, stage = this.stages[this.page];
     background(c, this.t, 'day');
     const si = STAGE_INFO[stage.id] || { ja: stage.ja, en: stage.name };
-    title(c, `ステージ ${stage.id}  ${si.ja}`, W / 2, 36, 34);
-    text(c, si.en, W / 2, 70, { size: 18, color: INK2, font: UIF, weight: '800' });
-    this.drawJourney(c, W / 2, 98);
+    const T = -view.top * .5;
+    title(c, `ステージ ${stage.id}　${si.ja}`, W / 2, 42 + T, 34);
+    text(c, si.en, W / 2, 76 + T, { size: 18, color: INK2, font: UIF, weight: '800' });
+    this.drawJourney(c, W / 2, 112 + T);
     // the road
     c.lineCap = 'round'; c.lineJoin = 'round';
-    c.strokeStyle = 'rgba(120,90,50,.28)'; c.lineWidth = 50; c.beginPath(); this.nodes.forEach((n, i) => (i ? c.lineTo(n.x, n.y + 8) : c.moveTo(n.x, n.y + 8))); c.stroke();
+    c.strokeStyle = 'rgba(90,70,40,.34)'; c.lineWidth = 52; c.beginPath(); this.nodes.forEach((n, i) => (i ? c.lineTo(n.x, n.y + 8) : c.moveTo(n.x, n.y + 8))); c.stroke();
     c.strokeStyle = '#f3dcaa'; c.lineWidth = 46; c.beginPath(); this.nodes.forEach((n, i) => (i ? c.lineTo(n.x, n.y) : c.moveTo(n.x, n.y))); c.stroke();
     c.strokeStyle = '#fff6dc'; c.lineWidth = 6; c.setLineDash([1, 20]); c.stroke(); c.setLineDash([]);
     this.nodes.forEach(n => {
@@ -289,20 +316,15 @@ export class HomeScene {
       if (passed) { c.fillStyle = '#35b454'; c.beginPath(); c.arc(n.x + 36, n.y - 36, 17, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke(); icon(c, 'check', n.x + 36, n.y - 36, 17, { color: '#fff' }); }
       // friendly name under the node
       let fs = 17; c.font = `900 ${fs}px ${JP}`; const nm = info.ja; while (fs > 11 && c.measureText(nm).width > this.gap - 14) { fs--; c.font = `900 ${fs}px ${JP}`; }
-      text(c, nm, n.x, n.y + 74, { size: fs, color: open || passed ? INK : '#7d8b98', font: JP, weight: '900', stroke: { w: 6, c: 'rgba(255,255,255,.92)' } });
+      text(c, nm, n.x, n.y + 74, { size: fs, color: open || passed ? INK : '#546a78', font: JP, weight: '900', stroke: { w: 6, c: 'rgba(255,255,255,.92)' } });
       if (isCur) text(c, info.en, n.x, n.y + 96, { size: 14, color: INK2, font: UIF, weight: '800', stroke: { w: 5, c: 'rgba(255,255,255,.9)' } });
     });
     const cn = this.nodes.find(n => n.id === this.cur && n.au);
     if (cn) drawMonster(c, cn.x, cn.y - 104 + (this.shake ? Math.sin(this.t * 60) * 6 * this.shake : 0), 112, { color: app.colorHex, mood: 'happy', t: this.t, hat: hatOf(st) });
     if (st.settings.unlockAll) chip(c, W / 2, 432, '🔓 先生モード  Teacher mode — tap a unit');
-    else this.drawNextCard(c, 134, 458);
-    this.drawKnown(c, W / 2 + 206, 458);
-    for (const [x, y, ja] of [[49, 98, 'ヘルプ'], [129, 98, 'シール'], ...(app.teacher ? [[W - 129, 108, 'せんせい']] : []), [W - 49, 108, 'きろく'], [70, 578, 'ゲーム']]) caption(c, ja, x, y, 14);
-    const days = daysPractised(st);
-    if (days) { const rx = app.teacher ? W - 176 : W - 96, lbl = `れんしゅう ${days}にち`; c.font = `900 18px ${JP}`; const w = c.measureText(lbl).width + 58;
-      c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.roundRect(rx - w, 28, w, 40, 20); c.fill();
-      icon(c, 'bolt', rx - w + 22, 48, 26, { color: '#ff9f1c' }); text(c, lbl, rx - w + 40, 49, { size: 18, color: INK, font: JP, weight: '900', align: 'left' }); }
-    if (this.ui.some(u => u.icon === 'trophy')) caption(c, 'チェック', W - 86, 578, 14);
+    else this.drawNextCard(c, 133, 458);
+    this.drawKnown(c, W / 2 + 214, 458);
+    if (this.ui.some(u => u.icon === 'trophy')) caption(c, 'チェック', W - 74, 576, 14);
     drawUI(c, this.ui);
     this.parts.draw(c);
     this.drawNotice(c);
@@ -325,7 +347,7 @@ export class HomeScene {
   drawNextCard(c, x, y) {
     const w = this.where; if (!w) return; const C = this.app.C;
     const cw = 326, ch = 108; panel(c, x, y, cw, ch, { r: 26 });
-    const kindTxt = { teach: ['あたらしい おと', 'New sounds'], consolidate: ['ふくしゅう', 'Review'], story: ['おはなし', 'Story time'], oral: ['おとあそび', 'Sound games'], practice: w.after ? ['ふくしゅう', 'Review'] : ['もうすこし！', 'Practice to unlock'] }[w.kind] || ['レッスン', 'Lesson'];
+    const kindTxt = w.kind === 'teach' && !w.newGpcs.length ? ['ことばの れんしゅう', 'New words'] : { teach: ['あたらしい おと', 'New sounds'], consolidate: ['ふくしゅう', 'Review'], story: ['おはなし', 'Story time'], oral: ['おとあそび', 'Sound games'], practice: w.after ? ['ふくしゅう', 'Review'] : ['もうすこし！', 'Practice to unlock'] }[w.kind] || ['レッスン', 'Lesson'];
     c.fillStyle = '#ff9f4a'; c.beginPath(); c.roundRect(x + 14, y + 13, 46, 26, 13); c.fill(); text(c, 'つぎ', x + 37, y + 27, { size: 16, color: '#fff', font: JP, weight: '900' });
     text(c, kindTxt[0], x + 70, y + 27, { size: 22, color: INK, font: JP, weight: '900', align: 'left' });
     c.font = `900 22px ${JP}`; const kw = c.measureText(kindTxt[0]).width; c.font = `800 14px ${UIF}`;
@@ -349,7 +371,7 @@ export class HomeScene {
   }
   /** Sounds the child can read (secure), out of all of them. */
   drawKnown(c, x, y) {
-    const cw = 290, ch = 108; panel(c, x, y, cw, ch, { r: 26 });
+    const cw = 326, ch = 108; panel(c, x, y, cw, ch, { r: 26 });
     icon(c, 'star', x + 44, y + 54, 50, { color: '#ffc83d' });
     text(c, 'よめる おと', x + 84, y + 30, { size: 18, color: INK2, font: JP, weight: '900', align: 'left' });
     text(c, `${this.known}`, x + 84, y + 66, { size: 40, color: INK, font: UIF, weight: '900', align: 'left' });
@@ -373,33 +395,32 @@ function chip(c, x, y, str) {
 
 // ------------------------------------------------------------------ mastery map: collectible sound gems
 export class MasteryScene {
-  constructor(app) { this.app = app; this.t = 0; this.ui = []; }
+  constructor(app) { this.app = app; this.t = 0; this.ui = []; this.tab = 0; }
+  resize() { this.enter(); }
   enter() {
-    const { app } = this, C = app.C, st = app.state;
-    const back = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => app.goHome() });
-    this.ui = [back];
-    const gl = C.gpcList.filter(g => !['suffix', 'silent'].includes(g.type));
-    this.got = gl.filter(g => (st.items['gpc:' + g.id]?.rung || 0) >= M.K.mastered).length; this.total = gl.length;
-    gl.forEach((g, i) => {
-      const col = i % 16, row = Math.floor(i / 16), x = 28 + col * 82, y = 84 + row * 62;
-      this.ui.push(new Btn({ x, y, w: 76, h: 58, shadow: false, customDraw: (c, u) => {
-        const it = st.items['gpc:' + g.id], r = it?.rung || 0, got = r >= M.K.mastered, seen = !!it?.a.length;
-        const off = slab(c, 0, 0, u.w, u.h, { r: 20, face: got ? '#7be0ad' : seen ? '#f2f7fb' : '#aab6d6', lip: got ? '#38b27a' : seen ? '#c3cfdc' : '#8793b8', depth: 6, press: u.press });
-        text(c, seen || got ? gLabel(g) : '?', u.w / 2, off + 22, { size: !(seen || got) ? 32 : gLabel(g).length > 1 ? 26 : 32, color: got ? '#0f5a38' : seen ? INK : '#fff' });
-        for (let k = 0; k < 6; k++) { c.fillStyle = k < r ? '#ffb400' : 'rgba(0,0,0,.14)'; c.beginPath(); c.arc(u.w / 2 - 25 + k * 10, off + 43, 3.6, 0, 7); c.fill(); }
-      }, onTap: () => { if (st.items['gpc:' + g.id]) app.audio.play(['gpc:' + g.id]); } }));
-    });
-    const ty0 = 84 + Math.ceil(gl.length / 16) * 62 + 14;
-    C.trickyList.forEach((t, i) => this.ui.push(new Btn({ x: 28 + (i % 17) * 78, y: ty0 + Math.floor(i / 17) * 52, w: 72, h: 46, shadow: false, customDraw: (c, u) => {
-      const it = st.items['tr:' + t.id], r = it?.rung || 0, got = r >= M.K.mastered;
-      const off = slab(c, 0, 0, u.w, u.h, { r: 14, face: got ? '#ffc3d0' : it ? '#fff' : '#aab6d6', lip: got ? '#e8869c' : it ? '#c3cfdc' : '#8793b8', depth: 5, press: u.press });
-      text(c, it ? t.t : '?', u.w / 2, off + 20, { size: t.t.length > 5 ? 18 : 22, color: got ? '#8a1c36' : it ? INK : '#fff' }); if (got) icon(c, 'heart', u.w - 12, 11, 13, { color: '#ff5a78' });
-    }, onTap: () => { if (st.items['tr:' + t.id]) app.audio.play(['w:' + t.id]); } })));
+    const { app } = this, C = app.C, st = app.state, T = 14 - Math.round(view.top * .5);
+    this.ui = [homeBtn(() => app.goHome()), ...['おと', 'とくべつな ことば'].map((ja, i) => new Btn({ x: i ? 693 : 433, y: T, w: 240, h: 62, label: ja, size: 24, font: JP, color: this.tab === i ? '#ff9f4a' : '#42b4f5', onTap: () => { this.tab = i; this.enter(); } }))];
+    const sounds = C.gpcList.filter(g => !['suffix', 'silent'].includes(g.type)).map(g => ({ key: 'gpc:' + g.id, say: 'gpc:' + g.id, label: gLabel(g) }));
+    const words = C.trickyList.map(t => ({ key: 'tr:' + t.id, say: 'w:' + t.id, label: t.t }));
+    const list = this.tab ? words : sounds, cols = this.tab ? 9 : 16, rows = Math.ceil(list.length / cols);
+    const gx = 1246 / cols, gy = 446 / rows, w = gx - 8, h = gy - 8;
+    this.got = list.filter(x => (st.items[x.key]?.rung || 0) >= M.K.mastered).length; this.total = list.length;
+    list.forEach((x, i) => this.ui.push(new Btn({ x: 60 + (i % cols) * gx + 4, y: 112 + Math.floor(i / cols) * gy + 4, w, h, shadow: false, customDraw: (c, u) => {
+      const it = st.items[x.key], r = it?.rung || 0, got = r >= M.K.mastered, seen = !!it;
+      if (!seen) { c.fillStyle = '#e9eeea'; c.beginPath(); c.roundRect(0, 0, w, h, 16); c.fill(); c.fillStyle = '#c3cfca'; c.beginPath(); c.arc(w / 2, h / 2, 6, 0, 7); c.fill(); return; }
+      const off = slab(c, 0, 0, w, h, { r: 16, face: got ? '#ffd76a' : '#ffffff', lip: got ? '#dfa31c' : '#b9cfd0', depth: 5, press: u.press, sheen: false, border: got ? null : '#d5e4e3' });
+      const size = this.tab ? 34 : x.label.length > 2 ? 24 : 32;
+      text(c, x.label, w / 2, off + h * .4, { size, color: got ? '#5e4200' : INK });
+      const bw = w * .6; c.fillStyle = got ? 'rgba(94,66,0,.2)' : '#dfe8e6'; c.beginPath(); c.roundRect(w / 2 - bw / 2, off + h * .74, bw, 6, 3); c.fill();
+      c.fillStyle = got ? '#8a6200' : '#2c87ad'; c.beginPath(); c.roundRect(w / 2 - bw / 2, off + h * .74, Math.max(6, bw * r / 6), 6, 3); c.fill();
+    }, onTap: () => { if (st.items[x.key]) app.audio.play([x.say]); } })));
   }
   update(dt) { this.t += dt; }
   draw(c) {
-    background(c, this.t, 'night'); title(c, 'ジェム コレクション', W / 2, 40, 38, { color: '#fff', outline: '#3c3a86' });
-    text(c, `${this.got} / ${this.total}`, W - 90, 44, { size: 30, color: '#ffd96a', font: UIF, weight: '900' }); icon(c, 'sparkle', W - 156, 44, 32, { color: '#ffd96a' });
+    background(c, this.t, 'day');
+    panel(c, 40, 92, 1286, 486, { r: 32 });
+    const y = 45 - view.top * .5;
+    starShape(c, W - 190, y, 38, true); title(c, `${this.got} / ${this.total}`, W - 100, y, 28, { font: UIF });
     drawUI(c, this.ui);
   }
 }
@@ -411,7 +432,7 @@ export class TeacherScene {
     const { app } = this, st = app.state, C = app.C;
     const mk = (x, y, w, label, color, fn) => new Btn({ x, y, w, h: 52, label, size: 20, color, font: UIF, onTap: fn });
     this.ui = [
-      new Btn({ x: 14, y: 10, w: 68, h: 56, icon: 'home', size: 28, color: '#e6ebf1', onTap: () => app.goHome() }),
+      homeBtn(() => app.goHome()),
       mk(1000, 70, 170, 'Export code', '#2e9cca', async () => { const code = await toCode(st); try { await navigator.clipboard.writeText(code); this.msg = 'Progress code copied (' + code.length + ' chars). Paste it into a note.'; } catch { prompt('Progress code (copy it):', code); } }),
       mk(1180, 70, 170, 'Import code', '#2e9cca', async () => { const code = prompt('Paste a progress code:'); if (!code) return; try { app.replaceState(await fromCode(code)); this.msg = 'Progress imported.'; } catch { this.msg = 'That code did not work.'; } }),
       mk(1000, 130, 170, 'Save file', '#4aa3e8', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: 'application/json' })); a.download = `lets-read-${app.rec.id}-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }),
@@ -436,7 +457,7 @@ export class TeacherScene {
   update(dt) { this.t += dt; }
   draw(c) {
     const { app } = this, st = app.state, C = app.C;
-    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef5fb'); bg.addColorStop(1, '#dfeaf4'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef5fb'); bg.addColorStop(1, '#dfeaf4'); c.fillStyle = bg; c.fillRect(0, -view.top, W, H + view.top + view.bottom);
     text(c, 'Teacher / Parent view · 先生・保護者のかた', 100, 30, { size: 26, color: INK, align: 'left', font: JP, weight: '900' });
     const next = M.nextLesson(C, st);
     const gate = next ? M.gateStatus(C, st, next.unit) : null;
@@ -478,7 +499,7 @@ export class ClassScene {
     const { app } = this, n = this.items().length; this.i = Math.min(this.i, Math.max(0, n - 1));
     const b = (x, y, w, h, label, fn, color = '#42b4f5', ic = '') => new Btn({ x, y, w, h, label, icon: ic, size: 30, color, font: UIF, onTap: fn });
     this.ui = [
-      new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => app.goHome() }),
+      homeBtn(() => app.goHome()),
       b(110, 12, 90, 56, '', () => { this.unit = Math.max(1, this.unit - 1); this.i = 0; this.rebuild(); }, '#42b4f5', 'back'),
       b(310, 12, 90, 56, '', () => { this.unit = Math.min(app.C.units.length - 1, this.unit + 1); this.i = 0; this.rebuild(); }, '#42b4f5', 'fwd'),
       b(450, 12, 190, 56, this.tab === 'sounds' ? 'Sounds' : 'Words', () => { this.tab = this.tab === 'sounds' ? 'words' : 'sounds'; this.i = 0; this.rebuild(); }, '#a97cf8', this.tab === 'sounds' ? 'speaker' : 'book'),
@@ -518,7 +539,7 @@ export class UnitPicker {
   enter() {
     const { app } = this, C = app.C, au = C.units.find(u => u.id === this.uid), st = app.state, us = st.units[this.uid] || {};
     this.title = `Unit ${this.uid}  ${au?.name || ''}`;
-    this.ui = [new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => app.goHome() })];
+    this.ui = [homeBtn(() => app.goHome())];
     const items = au.lessons.map(l => ({ label: `${l.id}  ${l.kind}`, done: !!us.lessonsDone?.[l.id], go: () => app.eng.go(new LessonScene(app, C.lessons[l.id])) }));
     items.push({ label: 'Practice', done: false, go: () => app.eng.go(new LessonScene(app, practiceSpec(this.uid))) });
     items.forEach((it, i) => {

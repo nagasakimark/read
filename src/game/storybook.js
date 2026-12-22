@@ -6,13 +6,13 @@ import {illustration} from './paint.js';
 //   read 3  よんで こたえる   read again, then answer questions about the story
 //   read 4  すらすら よむ     fluency: read aloud against the clock and try to beat your best time
 import { W, H, FONT, JP, UIF, text, Btn } from './engine.js';
-import { icon, INK, INK2 } from './sprites.js';
+import { icon, panel, INK, INK2 } from './sprites.js';
 import { picText, speaker } from './ui.js';
 import { tokenize } from '../learn/curriculum.js';
 
 const BX = 330, BY = 74, PW = 500, PH = 436, SPINE = BX + PW;           // book geometry (stage px)
 const PAPER = '#fffaf0', PAPER2 = '#f6ecd6';
-const COVERS = { animals: ['#3fa36b', '#2b7a4f'], food: ['#f08a3c', '#c4621b'], family: ['#e5658a', '#b7426a'], school: ['#4a8fe0', '#2e66b0'],
+export const COVERS = { animals: ['#3fa36b', '#2b7a4f'], food: ['#f08a3c', '#c4621b'], family: ['#e5658a', '#b7426a'], school: ['#4a8fe0', '#2e66b0'],
   play: ['#a978e8', '#7b4fc0'], nature: ['#47b0a5', '#2c8279'], home: ['#e6a03c', '#b9771a'], default: ['#4a8fe0', '#2e66b0'] };
 const SKIES = [['#bfe6ff', '#e9f7ff', '#9ed98c'], ['#ffe2b8', '#fff4e2', '#b4dd88'], ['#d8d4ff', '#f1efff', '#a6dca0'], ['#c6f0ea', '#effcf9', '#9fd7a0']];
 export const MODES = {
@@ -104,14 +104,23 @@ export async function readStory(scene, st, read, onPage) {
   });
   const endFace = () => face('end', c => {
     paper(c, true);
-    text(c, 'おしまい', PW / 2, 150, { size: 64, color: '#ff7a3c', font: JP, weight: '900' });
+    text(c, 'おしまい', PW / 2, 150, { size: 64, color: '#c9502a', font: JP, weight: '900' });
     text(c, 'The End', PW / 2, 222, { size: 44, color: INK2, font: FONT });
     for (let i = 0; i < 3; i++) icon(c, 'star', PW / 2 + (i - 1) * 84, 316 - (i === 1 ? 18 : 0), i === 1 ? 74 : 60, { color: '#ffc83d', shadow: 4 });
   });
   const blankFace = left => face('blank' + left, c => { paper(c, left); c.fillStyle = cols[0]; c.globalAlpha = 0.08; for (let y = 30; y < PH; y += 46) for (let x = (y / 46) % 2 ? 30 : 54; x < PW; x += 48) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); } });
 
   const leftOf = p => (p < 0 ? null : p >= pages.length ? endFace() : picFace(p));
-  const rightOf = p => (p < 0 ? coverFace() : p >= pages.length ? blankFace(false) : wordsFace(p));
+  const lastFace = () => face('last', c => {      // the back page shows the book that was just read
+    paper(c, false);
+    c.fillStyle = cols[0]; c.beginPath(); c.arc(PW / 2, 176, 118, 0, 7); c.fill(); c.fillStyle = '#fffdf6'; c.beginPath(); c.arc(PW / 2, 176, 106, 0, 7); c.fill();
+    c.save(); c.beginPath(); c.arc(PW / 2, 176, 106, 0, 7); c.clip();
+    if (!illustration(c, st.id, 0, PW / 2 - 106, 70, 212, 212)) picText(c, pages[0].pic, PW / 2, 180, 120, 170);
+    c.restore();
+    c.font = `bold 36px ${FONT}`; const k = Math.min(1, (PW - 80) / c.measureText(st.title).width);
+    text(c, st.title, PW / 2, 340, { size: 36 * k, color: INK });
+  });
+  const rightOf = p => (p < 0 ? coverFace() : p >= pages.length ? lastFace() : wordsFace(p));
 
   // ---- drawing
   const drawFace = (c, cv, x, y, w = PW, h = PH) => c.drawImage(cv, x, y, w, h);
@@ -245,7 +254,7 @@ export async function readStory(scene, st, read, onPage) {
   } });
   const backBtn = new Btn({ x: BX - 16, y: BY + PH - 70, w: 88, h: 84, icon: 'back', size: 38, color: '#42b4f5', onTap: () => { if (!B.flip && B.page > 0 && B.page < pages.length) turn(B.page - 1).then(()=>{if(read===2 && !B.solo && !scene.dead)readPage();}); } });
   const spk = new Btn({ x: SPINE + PW - 86, y: BY - 22, w: 96, h: 96, shadow: false, customDraw: (c, u) => speaker(c, 48, 48, 42, scene.speaking, scene.t), onTap: () => readPage() });
-  const openBtn = new Btn({ x: SPINE + PW / 2 - 150, y: BY + PH - 16, w: 300, h: 90, label: 'ひらく  Open', icon: 'book', size: 34, font: JP, color: '#5bd16f', onTap: () => openBook() });
+  const openBtn = new Btn({ x: SPINE + PW / 2 - 150, y: BY + PH - 16, w: 300, h: 90, label: 'ひらく', icon: 'book', size: 34, font: JP, color: '#5bd16f', onTap: () => openBook() });
   const coverTap = new Btn({ x: SPINE, y: BY, w: PW, h: PH, shadow: false, customDraw: () => {}, onTap: () => openBook() });
   const openBook = async () => { if (started || scene.dead) return; started = true; B.practice=null; await turn(0); B.t0 = eng.active; if (read === 2 && !B.solo) readPage(); };
   const wordBtns = () => B.words.map(it => new Btn({ x: it.x, y: it.y, w: it.w, h: it.h, shadow: false, customDraw: () => {},
@@ -263,9 +272,9 @@ export async function readStory(scene, st, read, onPage) {
     } }));
   const soloBtn=new Btn({x:34,y:525,w:260,h:62,label:'ひとりで よむ',font:JP,size:23,color:'#28698a',
     onTap:()=>{if(started)return;B.solo=true;openBook();}});
-  const practiceBtn=new Btn({x:344,y:494,w:410,h:82,label:'おてほん  Mikan',font:JP,size:27,color:'#267bb0',onTap:model});
-  const cat=new Btn({x:360,y:267,w:read===3?176:354,h:130,label:read===3?'🐈':'cat',size:62,color:'#21885d',onTap:()=>sample(true)});
-  const dog=new Btn({x:550,y:267,w:176,h:130,label:'🐕',size:62,color:'#267bb0',onTap:()=>sample(false)});
+  const practiceBtn=new Btn({x:360,y:484,w:380,h:84,label:'おてほん',font:JP,size:27,color:'#267bb0',onTap:model});
+  const cat=new Btn({x:374,y:267,w:read===3?170:354,h:130,label:read===3?'🐈':'cat',size:62,color:'#21885d',onTap:()=>sample(true)});
+  const dog=new Btn({x:556,y:267,w:170,h:130,label:'🐕',size:62,color:'#267bb0',onTap:()=>sample(false)});
   function setUI() {
     if (B.flip) { scene.ui = []; return; }
     if (B.page < 0) { scene.ui = [coverTap,openBtn,practiceBtn,...(read===2?[soloBtn]:[])];
@@ -304,26 +313,26 @@ export async function readStory(scene, st, read, onPage) {
     }
     if (B.page >= 0 || B.flip) { nextBtn.pop = B.page >= pages.length ? 1 + Math.sin(scene.t * 5) * 0.05 : 1; return; }
     const x0 = BX - 10, y0 = BY + 16;
+    panel(c, 336, 78, 428, 392, { r: 32 });
     if(B.practice){
-      c.fillStyle='#fffaf0';c.beginPath();c.roundRect(320,115,440,345,32);c.fill();
-      text(c,mode.ja,540,164,{size:30,font:JP,color:mode.col});
+            text(c,mode.ja,550,132,{size:30,font:JP,color:mode.col});
       if(B.practice==='listen'){
-        text(c,'🐈  cat',540,300,{size:68,color:INK});
+        text(c,'🐈  cat',550,290,{size:68,color:INK});
         return;
       }
-      text(c,B.practice==='done'?'できたね！':read===3?'cat':'🐈',540,B.practice==='try'?222:295,
+      text(c,B.practice==='done'?'できたね！':read===3?'cat':'🐈',550,B.practice==='try'?206:290,
         {size:B.practice==='try'?48:66,font:B.practice==='done'?JP:FONT,color:INK});
       return;
     }
-    text(c, 'えほん', x0 + 230, y0 + 10, { size: 22, color: INK2, font: JP, weight: '900' });
-    const list = read === 4 ? [1, 2, 3, 4] : [1, 2, 3], gap = list.length === 4 ? 82 : 110, bh = list.length === 4 ? 74 : 94;
+    text(c, 'よみかた', x0 + 230, y0 + 18, { size: 24, color: INK, font: JP, weight: '900' });
+    const list = read === 4 ? [1, 2, 3, 4] : [1, 2, 3], gap = list.length === 4 ? 82 : 108, bh = list.length === 4 ? 74 : 94;
     list.forEach((r, i) => {
       const md = MODES[r], y = y0 + 44 + i * gap, on = r === read, doneR = r < read;
-      c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; c.beginPath(); c.roundRect(x0 + 40, y, 400, bh, 26); c.fill();
+      c.fillStyle = on ? '#fff' : '#f0f3ec'; c.beginPath(); c.roundRect(x0 + 36, y, 388, bh, 24); c.fill();
       if (on) { c.strokeStyle = md.col; c.lineWidth = 5; c.stroke(); }
       c.fillStyle = doneR ? '#ffc83d' : on ? md.col : '#c9d3dc'; c.beginPath(); c.arc(x0 + 92, y + bh / 2, 30, 0, 7); c.fill();
       icon(c, doneR ? 'check' : md.ic, x0 + 92, y + bh / 2, 32, { color: '#fff' });
-      text(c, `${r}. ${md.ja}`, x0 + 140, y + bh / 2 - 12, { size: 24, color: on ? INK : INK2, font: JP, weight: '900', align: 'left' });
+      text(c, `${r}. ${md.ja}`, x0 + 140, y + bh / 2 - 12, { size: 23, color: on ? INK : INK2, font: JP, weight: '900', align: 'left' });
       text(c, md.en, x0 + 140, y + bh / 2 + 18, { size: 17, color: INK2, font: UIF, weight: '800', align: 'left' });
     });
     if (read === 4) { const pb = app.state.fluency?.[st.id]; if (pb) text(c, `ベスト  Best: ${pb.secs.toFixed(1)} びょう`, x0 + 240, y0 + 44 + 4 * gap - 7, { size: 18, color: '#7b4fc0', font: JP, weight: '900' }); }

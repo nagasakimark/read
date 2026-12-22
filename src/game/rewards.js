@@ -1,8 +1,8 @@
 // Rewards the child can explain: each lesson has its own sticker, some units open a hat,
 // and every book read alone gets a star on the shelf. Nothing is lost by taking a break.
-import { W, H, FONT, JP, UIF, text, Btn, Particles, drawUI } from './engine.js';
+import { W, H, FONT, JP, UIF, text, Btn, Particles, drawUI, view } from './engine.js';
 import { panel, cardFace, slab, icon, starShape, INK, INK2 } from './sprites.js';
-import { background, title, caption } from './ui.js';
+import { background, title, caption, homeBtn } from './ui.js';
 import { drawMonster, hatOf, HAT_LIST, HAT_UNIT, hatsUnlocked } from './monster.js';
 import { unitInfo, STAGE_INFO } from './unitinfo.js';
 
@@ -51,12 +51,13 @@ export class StickerScene {
     this.page ??= Math.max(0, this.pages.findIndex(p => p.list?.includes(list[newest])));
     this.build();
   }
+  resize() { this.build(); }
   build() {
     const { app } = this, st = app.state;
-    const home = new Btn({ x: 14, y: 12, w: 70, h: 72, icon: 'home', size: 36, color: '#42b4f5', onTap: () => app.goHome() });
+    const home = homeBtn(() => app.goHome());
     const tabs = ['シール', 'ぼうし', ...(st.graduated ? ['そつぎょう'] : [])];
-    this.ui = [home, ...tabs.map((ja, i) => new Btn({ x: 683 - tabs.length * 110 + i * 220 + 10, y: 16, w: 200, h: 64, label: ja, size: 26, font: JP,
-      color: this.tab === i ? '#ff9f4a' : '#e6ebf1', onTap: () => { if (i === 2) return app.eng.go(new GraduationScene(app)); this.tab = i; this.hint = null; this.build(); } }))];
+    this.ui = [home, ...tabs.map((ja, i) => new Btn({ x: 683 - tabs.length * 110 + i * 220 + 10, y: 14 - Math.round(view.top * .5), w: 200, h: 62, label: ja, size: 26, font: JP,
+      color: this.tab === i ? '#ff9f4a' : '#42b4f5', onTap: () => { if (i === 2) return app.eng.go(new GraduationScene(app)); this.tab = i; this.hint = null; this.build(); } }))];
     if (this.tab === 1) {
       const n = hatsUnlocked(st);
       HAT_LIST.forEach((h, i) => {
@@ -72,12 +73,15 @@ export class StickerScene {
     }
     for (const d of [-1, 1]) if (this.pages[this.page + d])
       this.ui.push(new Btn({ x: d < 0 ? 14 : W - 84, y: 280, w: 70, h: 90, icon: d < 0 ? 'back' : 'fwd', size: 32, color: '#42b4f5', onTap: () => { this.page += d; this.hint = null; this.build(); } }));
-    (this.pages[this.page].list || []).forEach((s, i) => {
-      const got = hasSticker(st, s);
-      this.ui.push(new Btn({ x: 128 + (i % COLS) * 93, y: 160 + Math.floor(i / COLS) * 80, w: 88, h: 76, shadow: false, customDraw: (c, u) => {
-        c.fillStyle = got ? '#fff' : 'rgba(180,160,120,.16)'; c.beginPath(); c.arc(44, 36 + u.press * 3, 34, 0, 7); c.fill();
-        if (got) { c.strokeStyle = '#f1dfb8'; c.lineWidth = 3; c.stroke(); c.save(); c.translate(44, 38 + u.press * 3); c.rotate(Math.sin(i * 7) * 0.12); text(c, s.pic, 0, 0, { size: 42, font: FONT }); c.restore(); }
-        else text(c, String(s.unit), 44, 38, { size: 22, color: 'rgba(120,95,50,.6)', font: UIF, weight: '900' });
+    const here = this.pages[this.page].list || [], cols = here.length > 48 ? 12 : here.length > 24 ? 10 : here.length > 10 ? 7 : Math.max(4, here.length), rows = Math.ceil(here.length / cols);
+    const cw = Math.min(150, 1120 / cols), ch = Math.min(150, 372 / rows), R = Math.min(cw, ch) * .43, y0 = 156 + (384 - ch * rows) / 2;
+    here.forEach((s, i) => {
+      const got = hasSticker(st, s), row = Math.floor(i / cols), inRow = Math.min(cols, here.length - row * cols);
+      this.ui.push(new Btn({ x: 683 - cw * cols / 2 + (i % cols) * cw + (rows > 1 ? 0 : (cols - inRow) * cw / 2), y: y0 + row * ch, w: cw, h: ch, shadow: false, customDraw: (c, u) => {
+        const X = cw / 2, Y = ch / 2 + u.press * 3;
+        if (got) { c.save(); c.shadowColor = 'rgba(60,50,20,.28)'; c.shadowBlur = 8; c.shadowOffsetY = 3; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y, R, 0, 7); c.fill(); c.restore();
+          c.save(); c.translate(X, Y + 2); c.rotate(Math.sin(i * 7) * 0.12); text(c, s.pic, 0, 0, { size: R * 1.2, font: FONT }); c.restore(); }
+        else { c.fillStyle = '#f3ecd9'; c.beginPath(); c.arc(X, Y, R * .92, 0, 7); c.fill(); c.lineWidth = 2.5; c.setLineDash([7, 7]); c.strokeStyle = '#cdbb92'; c.stroke(); c.setLineDash([]); text(c, String(s.unit), X, Y + 1, { size: R * .62, color: '#85703f', font: UIF, weight: '900' }); }
       }, onTap: () => {
         if (got) { this.hint = null; this.word = s; app.audio.play([s.key]); }
         else { this.word = null; this.hint = st.units[s.unit]?.skipped ? `ユニット ${s.unit}は もう わかるね。とばしたよ` : `ユニット ${s.unit}の レッスンで もらえるよ`; }
@@ -89,9 +93,9 @@ export class StickerScene {
     const { app } = this, st = app.state; background(c, this.t, 'day');
     if (this.tab === 0) {
       const list = stickerList(app.C), pg = this.pages[this.page];
-      panel(c, 100, 96, W - 200, 488, { r: 32, fill: '#fffaf0', border: '#f1dfb8', lip: '#e5cf9f' });
-      text(c, `${list.filter(s => hasSticker(st, s)).length} / ${list.length}`, W - 110, 48, { size: 28, color: INK, font: UIF, weight: '900', align: 'right', stroke: { w: 6, c: '#fff' } });
-      text(c, pg.name, W / 2, 130, { size: 24, color: INK, font: JP, weight: '900' });
+      panel(c, 100, 92, W - 200, 488, { r: 32 });
+      text(c, `${list.filter(s => hasSticker(st, s)).length} / ${list.length}`, W - 30, 46 - view.top * .5, { size: 28, color: INK, font: UIF, weight: '900', align: 'right', stroke: { w: 6, c: '#fff' } });
+      text(c, pg.name, W / 2, 126, { size: 26, color: INK, font: JP, weight: '900' });
       pg.old?.forEach((s, i) => text(c, s, 172 + i % COLS * 93, 198 + Math.floor(i / COLS) * 66, { size: 42, font: FONT }));
       const foot = this.hint || (this.word ? this.word.text : 'レッスン 1つで シール 1まい！ タップすると きけるよ');
       text(c, foot, W / 2, 564, { size: this.word && !this.hint ? 30 : 20, color: INK, font: this.word && !this.hint ? FONT : JP, weight: '900' });
@@ -110,7 +114,7 @@ export class CelebrateScene {
     const { app } = this; this.items = this.stickers.map((s, i) => ({ s, x: W / 2 + (i - (this.stickers.length - 1) / 2) * (this.stickers.length > 4 ? 84 : 116), y: -100, r: 0 }));
     app.audio.sfx('win');
     this.items.forEach((o, i) => app.eng.tween(o, { y: 400 }, 700, 'back', 600 + i * 150).then(() => { app.audio.sfx('gem'); this.parts.burst(o.x, o.y, 16); }));
-    this.ui = [new Btn({ x: W - 330, y: 478, w: 300, h: 96, label: 'つぎへ  Next', icon: 'fwd', size: 34, font: JP, color: '#58c46a', onTap: () => this.graduate ? app.eng.go(new GraduationScene(app)) : app.goHome() })];
+    this.ui = [new Btn({ x: W - 330, y: 478, w: 300, h: 96, label: 'つぎへ', icon: 'fwd', size: 34, font: JP, color: '#58c46a', onTap: () => this.graduate ? app.eng.go(new GraduationScene(app)) : app.goHome() })];
     this.burstT = 0;
   }
   update(dt) {
@@ -127,8 +131,8 @@ export class CelebrateScene {
     drawMonster(c, 210, 420 + jump, 250, { color: app.colorHex, hat: hatOf(app.state), t: this.t, mood: 'happy', jump: 0 });
     const big = this.stage != null ? 'ステージ クリア！' : 'ユニット クリア！';
     const sc = Math.min(1, this.t * 3); c.save(); c.translate(W / 2, 92); c.scale(sc, sc);
-    text(c, big, 0, 0, { size: 72, color: '#fff', font: JP, weight: '900', stroke: { w: 18, c: '#ff7a3c' } }); text(c, big, 0, 0, { size: 72, color: '#fff', font: JP, weight: '900' }); c.restore();
-    text(c, this.stage != null ? `${STAGE_INFO[this.stage]?.ja || ''}  ·  ${STAGE_INFO[this.stage]?.en || ''}` : `${ui.ja}  ·  ${ui.en}`, W / 2, 158, { size: 26, color: INK, font: JP, weight: '900', stroke: { w: 8, c: 'rgba(255,255,255,.9)' } });
+    text(c, big, 0, 0, { size: 72, color: '#fff', font: JP, weight: '900', stroke: { w: 18, c: '#c9502a' } }); text(c, big, 0, 0, { size: 72, color: '#fff', font: JP, weight: '900' }); c.restore();
+    text(c, this.stage != null ? `${STAGE_INFO[this.stage]?.ja || ''}　${STAGE_INFO[this.stage]?.en || ''}` : `${ui.ja}　${ui.en}`, W / 2, 158, { size: 26, color: INK, font: JP, weight: '900', stroke: { w: 8, c: 'rgba(255,255,255,.9)' } });
     if (this.stage != null) { icon(c, 'trophy', W / 2, 262, 120, { color: '#ffc83d', shadow: 6 }); }
     else { [0, 1, 2].forEach(i => starShape(c, W / 2 + (i - 1) * 100, 255 - (i === 1 ? 16 : 0), i === 1 ? 88 : 70, true)); }
     if (this.hat) { panel(c, W - 330, 200, 280, 230, { r: 28 }); drawMonster(c, W - 190, 318, 116, { color: app.colorHex, hat: this.hat, t: this.t, mood: 'happy' });
@@ -158,7 +162,7 @@ export class GraduationScene {
   draw(c) {
     background(c, this.t, 'day');
     drawMonster(c, 210, 400, 270, { color: this.app.colorHex, hat: 'grad', t: this.t, mood: 'happy' });
-    panel(c, 400, 40, 790, 420, { r: 36, fill: '#fffaf0', border: '#ffd86b', lip: '#e5cf9f' });
+    panel(c, 400, 40, 790, 420, { r: 36 });
     text(c, 'そつぎょう おめでとう！', 795, 104, { size: 52, color: '#c2541c', font: JP, weight: '900' });
     text(c, 'You can read English!', 795, 160, { size: 28, color: INK2, font: UIF, weight: '800' });
     this.rows.forEach(([ja, n], i) => {

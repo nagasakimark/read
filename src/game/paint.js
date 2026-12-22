@@ -35,6 +35,9 @@ export function pose(c, sheet, columns, index, x, y, width, flip = false) {
   // The dragon's horns extend above the midpoint of the left column.
   const split = sheet === 'friends' && index % 2 === 0 ? h * .965 : h;
   const lower = index >= columns;
+  if (sheet === 'friends' && index === 2) {      // a speck of the picture above sits in this corner
+    c.beginPath(); c.rect(-width / 2, -height * .4, width, height); c.rect(-width * .34, -height / 2, width, height * .11); c.clip();
+  }
   c.drawImage(image, index % columns * w, lower ? split : 0, w, lower ? image.height-split : split,
     -width / 2, -height / 2, width, height);
   c.restore();

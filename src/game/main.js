@@ -74,8 +74,9 @@ export const app = {
 // Story art must never block the first lesson. Pages can use the curriculum picture.
 loadPaint('pages0 pages1 pages2 pages3').catch(() => {});
 const scenes = 'ducks run friends';
+for (const extra of ['hillsoft', 'cards']) loadPaint(extra).catch(() => {});      // the app works without these
 const artwork = loadPaint(scenes).then(() => true, () => false);
-await loadPaint('guide').catch(() => {});
+await Promise.all(['guide', 'hill'].map(n => loadPaint(n).catch(() => {})));
 const savePending = () => {
   if (app.rec && app.store.pending.has(app.rec.id)) app.save(true);
 };

@@ -21,6 +21,7 @@ Start with [the completion plan](CONTENT_COMPLETION.md). Its 30 original top-lev
 8. **Sleep, saving and updates.** `eng.active` in src/game/engine.js counts time in use. src/game/store.js repairs records and survives lost storage. Clips live in their own cache, keyed by audio/sums.json. After changing any clip run `node tools/audio_sums.mjs`.
 9. **Rewards.** Stickers, hats and graduation are in src/game/rewards.js. They are worked out from finished lessons, so never store them separately.
 10. **Recording.** [docs/RECORDING.md](docs/RECORDING.md) explains the list, the recorder and the import. Run `node tools/recording_list.mjs` after changing a word, sentence or Mikan line, and `node tools/asset_list.mjs` after changing a picture.
+11. **Screens.** Lessons share one board, `BOARD` and `drawBoard` in src/game/ui.js. Place prompts, tiles and answers from `BOARD.cx` so that they line up. Layouts fit 598 px. `view.top` and `view.bottom` give the extra height in full screen, which backgrounds must fill. After any visual change run `python3 tools/gallery.py OUTDIR 1366x598` and again with `1366x768`. It saves 100 screens and reports buttons that overlap or leave the stage.
 
 ## Verification from the repository root
 
@@ -50,4 +51,4 @@ The simulations check scheduling, scoring and termination. They do not establish
 
 ## Publishing
 
-Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v40 to lre-v41. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.
+Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v41 to lre-v42. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.

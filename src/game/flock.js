@@ -1,3 +1,4 @@
+import {view} from './engine.js';
 import {pose} from './paint.js';
 import {box,oval,label,duck,ink} from './town.js';
 import {drawMonster} from './monster.js';
@@ -111,15 +112,15 @@ export class Flock {
     const h=this.h,t=h.still?0:h.t;
     const grass=c.createLinearGradient(0,0,0,598);
     grass.addColorStop(0,'#9ecb79');grass.addColorStop(.55,'#e0eea7');grass.addColorStop(1,'#aed780');
-    box(c,0,0,1366,598,0,grass);
+    c.fillStyle=grass;c.fillRect(0,-view.top,1366,598+view.top+view.bottom);
     for(const side of [0,1366])for(let i=0;i<5;i++)
-      pose(c,'friends',2,0,side+(side?-1:1)*i*42,580+18*Math.sin(i),95);
+      pose(c,'friends',2,0,side+(side?-1:1)*i*42,580+view.bottom+18*Math.sin(i),95);
     const choices=h.rounds[0].choices;
     for(let j=0;j<2;j++){
       const x=gates[j];lake(c,x,Y,t);box(c,x-71,Y-113,142,103,38,"#81472c");
       const hint=this.pick?.q.miss&&this.pick.q.g===choices[j];
       box(c,x-67,Y-110,134,94,35,hint?'#ffdc59':'#fffae4');
-      label(c,choices[j].g,x,Y-72,59,ink,'Andika');
+      label(c,choices[j].g,x,Y-62,59,ink,'Andika');
       for(const b of this.group.filter(b=>b.q.saved&&b.gate===j))
         duck(c,x+Math.sin(b.i*2+t*.6)*100,Y+36+10*Math.sin(t+b.i),.85,t);
     }

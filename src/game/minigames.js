@@ -1,8 +1,8 @@
 import {pose} from './paint.js';
 // Practice mini games (Teach-Your-Monster-style). Every game is single-tap, fits 1366x598, and is a fun
 // fluency layer on top of the lessons: they use only content the child has already passed and never change mastery.
-import { W, H, FONT, JP, UIF, text, rr, Btn, Particles, drawUI } from './engine.js';
-import { background, speaker, picText, card, title } from './ui.js';
+import { W, H, FONT, JP, UIF, text, rr, Btn, Particles, drawUI, view } from './engine.js';
+import { BOARD, drawBoard, homeBtn, background, speaker, picText, card, title } from './ui.js';
 import { panel, starRow, cardFace, icon, progress, PAL, INK, INK2 } from './sprites.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import * as Q from '../learn/questions.js';
@@ -19,10 +19,10 @@ export function gameCap(app) {
 }
 
 export const GAMES = [
-  { id: 'catch', name: 'Sound Catch', ja: 'おとを キャッチ', skill: 'letter sounds', need: C => true },
-  { id: 'ladder', name: 'Sound Ladder', ja: 'くまを たすけよう', skill: 'blending / segmenting', need: C => true },
-  { id: 'dragon', name: 'Dragon Hunt', ja: 'ドラゴンを たおせ', skill: 'finding spellings in words', need: C => true },
-  { id: 'beast', name: 'Hungry Beast', ja: 'おなかぺこぺこ', skill: 'tricky words', need: C => true },
+  { id: 'catch', name: 'Sound Catch', ja: 'おとを キャッチ', skill: 'もじの おと', need: C => true },
+  { id: 'ladder', name: 'Sound Ladder', ja: 'くまを たすけよう', skill: 'おとを つなげる', need: C => true },
+  { id: 'dragon', name: 'Dragon Hunt', ja: 'ドラゴンを たおせ', skill: 'もじを さがす', need: C => true },
+  { id: 'beast', name: 'Hungry Beast', ja: 'おなかぺこぺこ', skill: 'とくべつな ことば', need: C => true },
 ];
 
 function pools(app, cap = gameCap(app)) {
@@ -48,24 +48,23 @@ export class GamesScene {
   constructor(app) { this.app = app; this.t = 0; this.ui = []; }
   enter() {
     const { app } = this, st = app.state; st.games ??= {};
-    const home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => app.goHome() });
+    const home = homeBtn(() => app.goHome());
     this.ui = [home, ...GAMES.map((g, i) => {
       const ready = gameReady(app, g.id), best = st.games[g.id]?.best || 0;
       let opens = 1; while (!ready && opens < 38 && !gameReady(app, g.id, opens)) opens++;
-      return new Btn({ x: 90 + (i % 2) * 600, y: 96 + Math.floor(i / 2) * 240, w: 560, h: 215, shadow: false, customDraw: (c, u) => {
-        const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press);
-        const col = [PAL.Green, PAL.Blue, PAL.Orange, PAL.Purple][i];
-        c.fillStyle = ready ? col[1] : '#a8b4bf'; c.beginPath(); c.arc(112, 108 + 7 + off, 72, 0, 7); c.fill(); c.fillStyle = ready ? col[0] : '#c9d3dc'; c.beginPath(); c.arc(112, 108 + off, 72, 0, 7); c.fill();
-        pose(c,'friends',2,i,112,107+off,132);
-        text(c, g.name, 214, 64 + off, { size: 42, color: ready ? INK : '#8a9aa7', font: UIF, weight: '900', align: 'left' });
-        text(c, g.ja, 214, 112 + off, { size: 28, color: ready ? INK2 : '#9aa8b4', font: JP, weight: '900', align: 'left' });
-        if (ready) { text(c, g.skill, 214, 152 + off, { size: 20, color: INK2, font: UIF, weight: '600', align: 'left' }); starRow(c, 478, 190 + off, best, 3, 28); }
-        else { icon(c, 'lock', 226, 156 + off, 26, { color: '#9aa8b4', color2: '#fff' }); text(c, `ユニット ${opens}が おわったら あそべるよ`, 252, 158 + off, { size: 22, color: '#9aa8b4', font: JP, weight: '800', align: 'left' }); }
+      return new Btn({ x: 70 + (i % 2) * 624, y: 98 + Math.floor(i / 2) * 236, w: 602, h: 218, shadow: false, customDraw: (c, u) => {
+        const y = u.press * 4; panel(c, 0, y, u.w, u.h - 6, { r: 30 });
+        c.save(); c.beginPath(); c.roundRect(12, y + 12, 196, u.h - 30, 22); c.clip(); c.fillStyle = ['#dff0ec', '#e3eefb', '#fdeedd', '#ece6f8'][i]; c.fillRect(0, 0, 220, 230);
+        if (!ready) c.globalAlpha = .45; pose(c, 'friends', 2, i, 110, y + 106, 158); c.restore();
+        text(c, g.ja, 232, y + 52, { size: 32, color: INK, font: JP, weight: '900', align: 'left' });
+        text(c, g.name, 232, y + 92, { size: 21, color: INK2, font: UIF, weight: '800', align: 'left' });
+        if (ready) { c.font = `900 18px ${JP}`; const tw = c.measureText(g.skill).width; c.fillStyle = '#dff0ec'; c.beginPath(); c.roundRect(230, y + 128, tw + 30, 40, 20); c.fill(); text(c, g.skill, 245, y + 149, { size: 18, color: '#25565c', font: JP, weight: '900', align: 'left' }); starRow(c, 520, y + 150, best, 3, 34); }
+        else { icon(c, 'lock', 246, y + 148, 28, { color: '#546a78', color2: '#fff', shadow: 0 }); text(c, `ユニット ${opens}が おわったら あそべるよ`, 270, y + 149, { size: 18, color: '#546a78', font: JP, weight: '900', align: 'left' }); }
       }, onTap: () => { if (ready) app.eng.go(new MiniScene(app, g.id)); else app.audio.sfx('bad'); } });
     })];
   }
   update(dt) { this.t += dt; }
-  draw(c) { background(c, this.t, 'day'); title(c, 'あそぼう！ Games', W / 2, 46, 42); drawUI(c, this.ui); }
+  draw(c) { background(c, this.t, 'day'); title(c, 'あそぼう！', W / 2, 46 - view.top * .5, 42); drawUI(c, this.ui); }
 }
 
 // ------------------------------------------------------------------ one scene runs any game
@@ -74,18 +73,19 @@ export class MiniScene {
   constructor(app, id) { this.app = app; this.id = id; this.t = 0; this.ui = []; this.parts = new Particles(); this.mood = 'idle'; this.score = 0; this.tries = 0; this.ri = 0; this.dead = false; this.busy = false; this.lock = 0; }
   get eng() { return this.app.eng; }
   get fixed() { return [this.home]; }
+  resize() { if (this.home) this.home.y = homeBtn().y; }
   leave() { this.dead = true; this.app.audio.stop(); }
   enter() {
     const { app } = this; this.P = pools(app); this.rng = app.rng; this.n = ROUNDS[this.id];
-    this.home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => { this.dead = true; app.audio.stop(); app.eng.go(new GamesScene(app)); } });
+    this.home = homeBtn(() => { this.dead = true; app.audio.stop(); app.eng.go(new GamesScene(app)); });
     this.last = null; this.round();
   }
   say(keys, opts) { return this.app.audio.play([].concat(keys), opts); }
   update(dt) { this.t += dt; this.parts.update(dt); for (const u of this.ui) if (u.shake > 0) u.shake = Math.max(0, u.shake - dt * 2.4); }
   draw(c) {
-    background(c, this.t, this.id === 'beast' ? 'warm' : 'day');
+    background(c, this.t, this.id === 'beast' ? 'warm' : 'day'); drawBoard(c, this.res ? 0 : 300);
     // progress dots
-    progress(c, 98, 26, 1000, 26, this.ri / this.n);
+    if (!this.res) progress(c, 108, 28 - view.top * .5, 1236, 24, this.ri / this.n);
     if (this.res) return this.drawResult(c);
     this.drawGame?.(c);
     drawUI(c, [this.home, ...this.ui]);
@@ -93,10 +93,9 @@ export class MiniScene {
   }
   drawMon(c, x, y, s, mood) { drawMonster(c, x, y, s, { color: this.app.colorHex, mood: mood || this.mood, t: this.t, hat: hatOf(this.app.state) }); }
   drawResult(c) {
-    panel(c, 400, 70, 760, 380);
-    text(c, 'できたね！', 780, 130, { size: 54, color: INK, font: JP, weight: '900' });
-    starRow(c, 780, 230, this.res.stars, 3, 100, this.t * 2.4);
-    text(c, `${this.res.ok} / ${this.n}`, 780, 328, { size: 46, color: INK, font: UIF, weight: '900' });
+    const X = BOARD.cx; text(c, 'できたね！', X, 150, { size: 56, color: INK, font: JP, weight: '900' });
+    starRow(c, X, 268, this.res.stars, 3, 112, this.t * 2.4);
+    text(c, `${this.res.ok} / ${this.n} せいかい`, X, 376, { size: 34, color: INK, font: JP, weight: '900' });
     this.drawMon(c, 168, 412, 212, 'happy'); drawUI(c, this.ui); this.parts.draw(c);
   }
   pick(arr, key) { // avoid repeating the previous item
@@ -117,9 +116,9 @@ export class MiniScene {
     const { app } = this, ok = this.score, acc = ok / this.n, stars = acc >= 0.85 ? 3 : acc >= 0.6 ? 2 : 1;
     const g = (app.state.games ??= {}); const prev = g[this.id] || { best: 0, plays: 0 }; g[this.id] = { best: Math.max(prev.best, stars), plays: prev.plays + 1 };
     app.state.stats.secondsPlayed += 0; app.save(true);
-    this.res = { ok, stars }; this.app.audio.sfx('win'); this.parts.burst(780, 200, 40);
-    this.ui = [new Btn({ x: 540, y: 470, w: 210, h: 92, icon: 'replay', size: 50, color: '#5bd16f', onTap: () => app.eng.go(new MiniScene(app, this.id)) }),
-      new Btn({ x: 790, y: 470, w: 210, h: 92, icon: 'home', size: 50, color: '#ff9f4a', onTap: () => app.eng.go(new GamesScene(app)) })];
+    this.res = { ok, stars }; this.app.audio.sfx('win'); this.parts.burst(BOARD.cx, 200, 40);
+    this.ui = [new Btn({ x: 574, y: 452, w: 260, h: 100, icon: 'replay', label: 'もういちど', font: JP, size: 28, color: '#5bd16f', onTap: () => app.eng.go(new MiniScene(app, this.id)) }),
+      new Btn({ x: 854, y: 452, w: 260, h: 100, icon: 'gamepad', label: 'ゲームへ', font: JP, size: 28, color: '#42b4f5', onTap: () => app.eng.go(new GamesScene(app)) })];
     this.home.visible = false;
   }
   bubbleBtn(x, y, w, h, o) { return new Btn({ x, y, w, h, shadow: false, st: 'idle', shake: 0, ...o }); }
@@ -137,27 +136,27 @@ export class MiniScene {
   // ---------------------------------------------------------------- Sound Catch: hear a sound, tap the bubble that shows it
   setup_catch() {
     const g = this.pick(this.P.gpcs, x => x.id), q = Q.listenPick(this.P.C, g.id, this.P.cap, this.rng, 4);
-    this.q = q; const n = q.options.length, gap = 24, bw = Math.min(230, (1000 - gap * (n - 1)) / n), x0 = 830 - (n * bw + (n - 1) * gap) / 2;
-    this.bubbles = q.options.map((o, i) => this.bubbleBtn(x0 + i * (bw + gap), 300, bw, bw, { idx: i, ph: this.rng.next() * 6,
+    this.q = q; const n = q.options.length, gap = 22, bw = Math.min(212, (930 - gap * (n - 1)) / n), x0 = BOARD.cx - (n * bw + (n - 1) * gap) / 2;
+    this.bubbles = q.options.map((o, i) => this.bubbleBtn(x0 + i * (bw + gap), 332, bw, bw, { idx: i, ph: this.rng.next() * 6,
       customDraw: (c, u) => {
-        const bob = Math.sin(this.t * 2 + u.ph) * 14; c.translate(u.shake ? Math.sin(u.shake * 40) * 10 * u.shake : 0, bob);
-        const col = u.st === 'right' ? PAL.Green : u.st === 'wrong' ? PAL.Red : ['#e9eef5', '#c3ccd8'], R = u.w / 2;
+        const bob = Math.sin(this.t * 2 + u.ph) * 9; c.translate(u.shake ? Math.sin(u.shake * 40) * 10 * u.shake : 0, bob);
+        const col = u.st === 'right' ? PAL.Green : u.st === 'wrong' ? PAL.Red : ['#e3eefb', '#a9c3de'], R = u.w / 2;
         c.fillStyle = col[1]; c.beginPath(); c.arc(R, R + 8, R, 0, 7); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.arc(R, R, R, 0, 7); c.fill();
         c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(R * 0.7, R * 0.42, R * 0.4, R * 0.18, -0.5, 0, 7); c.fill();
         text(c, o.label, R, R + 6, { size: o.label.length > 1 ? 84 : 110, color: u.st === 'idle' ? INK : '#fff' });
       },
       onTap: async u => { if (this.busy || u.st === 'wrong') return; if (u.idx === q.answer) { u.st = 'right'; await this.say(['gpc:' + g.id]); this.right(u, 300); } else { this.wrong(u); this.say(['gpc:' + g.id]); } } }));
     this.answerBtn = () => this.bubbles[q.answer];
-    this.speakBtn = new Btn({ x: 700, y: 100, w: 130, h: 130, shadow: false, customDraw: c => speaker(c, 65, 65, 60, false, this.t), onTap: () => this.say(['gpc:' + g.id]) });
-    this.ui = [this.speakBtn, ...this.bubbles]; this.drawGame = c => { this.drawMon(c, 168, 412, 212); text(c, 'おとを きいて、タップ！', 830, 262, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } }); };
+    this.speakBtn = new Btn({ x: BOARD.cx - 65, y: 156, w: 130, h: 130, shadow: false, customDraw: c => speaker(c, 65, 65, 56, false, this.t), onTap: () => this.say(['gpc:' + g.id]) });
+    this.ui = [this.speakBtn, ...this.bubbles]; this.drawGame = c => { this.drawMon(c, 168, 412, 212); text(c, 'おとを きいて、タップ！', BOARD.cx, 128, { size: 28, color: INK, font: JP, weight: '900' }); };
     setTimeout(() => !this.dead && this.say(['gpc:' + g.id]), 350);
   }
 
   // ---------------------------------------------------------------- Sound Ladder: tap each sound in order to climb; the bear is freed with the whole word
   setup_ladder() {
     const { C } = this.P, w = this.pick(this.P.words, x => x.id), tiles = w.g.map(g => ({ id: g, label: lab(C.gpcs[g]) }));
-    this.k = 0; this.climb = 0; const n = tiles.length, gap = 16, tw = Math.min(190, (880 - gap * (n - 1)) / n), x0 = 860 - (n * tw + (n - 1) * gap) / 2;
-    this.btns = tiles.map((t, i) => this.bubbleBtn(x0 + i * (tw + gap), 360, tw, 150, { idx: i, customDraw: this.tileDraw(t.label, 100, { fill: u => (u.idx < this.k ? '#ffe9a0' : u.st === 'wrong' ? '#ffb3a8' : '#fff') }),
+    this.k = 0; this.climb = 0; const n = tiles.length, gap = 16, tw = Math.min(190, (880 - gap * (n - 1)) / n), x0 = BOARD.cx - (n * tw + (n - 1) * gap) / 2;
+    this.btns = tiles.map((t, i) => this.bubbleBtn(x0 + i * (tw + gap), 364, tw, 156, { idx: i, customDraw: this.tileDraw(t.label, 100, { fill: u => (u.idx < this.k ? '#ffe9a0' : u.st === 'wrong' ? '#ffb3a8' : '#fff') }),
       onTap: async u => {
         if (this.busy) return;
         if (u.idx !== this.k) { this.wrong(u); this.app.audio.sfx('bad'); return; }
@@ -165,13 +164,13 @@ export class MiniScene {
         if (this.dead) return; if (this.k >= n) { this.mood = 'happy'; this.busy = true; await this.say(['w:' + w.id]); this.busy = false; this.right(u, 500); }
       } }));
     this.answerBtn = () => this.btns[this.k];
-    this.ui = [new Btn({ x: 560, y: 90, w: 100, h: 100, shadow: false, customDraw: c => speaker(c, 50, 50, 46, false, this.t), onTap: () => this.say(['w:' + w.id]) }), ...this.btns];
+    this.ui = [new Btn({ x: BOARD.cx - 146, y: 160, w: 116, h: 116, shadow: false, customDraw: c => speaker(c, 58, 58, 50, false, this.t), onTap: () => this.say(['w:' + w.id]) }), ...this.btns];
     this.drawGame = c => {
       // ladder + bear
       const lx = 200, top = 120, bot = 540; c.strokeStyle = '#a86b32'; c.lineWidth = 12; c.beginPath(); c.moveTo(lx - 60, bot); c.lineTo(lx - 60, top); c.moveTo(lx + 60, bot); c.lineTo(lx + 60, top); c.stroke();
       c.lineWidth = 8; for (let i = 0; i <= n; i++) { const y = bot - (bot - top) * (i / n); c.beginPath(); c.moveTo(lx - 60, y); c.lineTo(lx + 60, y); c.stroke(); }
       icon(c, 'home', lx, top - 26, 56, { color: '#ff9f4a', shadow: 3 }); pose(c,'friends',2,1,lx,bot-(bot-top)*this.climb-30,122);
-      picText(c, w.pic, 860, 175, 120); text(c, 'おとを じゅんばんに タップ！', 860, 300, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } });
+      picText(c, w.pic, BOARD.cx + 78, 218, 112, 200); text(c, 'おとを じゅんばんに タップ！', BOARD.cx, 128, { size: 28, color: INK, font: JP, weight: '900' });
     };
     setTimeout(() => !this.dead && this.say(['w:' + w.id]), 350);
   }
@@ -179,17 +178,17 @@ export class MiniScene {
   // ---------------------------------------------------------------- Dragon Hunt: hear a sound, tap its spelling inside the word
   setup_dragon() {
     const { C } = this.P, cands = this.P.words.filter(w => w.g.length >= 3), w = this.pick(cands, x => x.id);
-    const target = this.rng.pick(w.g), n = w.g.length, gap = 16, tw = Math.min(180, (900 - gap * (n - 1)) / n), x0 = 830 - (n * tw + (n - 1) * gap) / 2;
+    const target = this.rng.pick(w.g), n = w.g.length, gap = 16, tw = Math.min(180, (900 - gap * (n - 1)) / n), x0 = BOARD.cx - (n * tw + (n - 1) * gap) / 2;
     const hear = () => this.say(['gpc:' + target]);
-    this.btns = w.g.map((g, i) => this.bubbleBtn(x0 + i * (tw + gap), 350, tw, 150, { idx: i, customDraw: this.tileDraw(lab(C.gpcs[g]), 100),
+    this.btns = w.g.map((g, i) => this.bubbleBtn(x0 + i * (tw + gap), 364, tw, 156, { idx: i, customDraw: this.tileDraw(lab(C.gpcs[g]), 100),
       onTap: async u => { if (this.busy || u.st === 'wrong') return; if (w.g[u.idx] === target) { u.st = 'right'; this.hit = 1; this.eng.tween(this, { hit: 0 }, 500, 'out'); this.right(u, 650); } else { this.wrong(u); hear(); } } }));
     this.hit = 0; this.answerBtn = () => this.btns.find(b => w.g[b.idx] === target);
-    this.ui = [new Btn({ x: 590, y: 100, w: 120, h: 120, shadow: false, customDraw: c => speaker(c, 60, 60, 56, false, this.t), onTap: hear }), ...this.btns];
+    this.ui = [new Btn({ x: BOARD.cx - 146, y: 160, w: 116, h: 116, shadow: false, customDraw: c => speaker(c, 58, 58, 50, false, this.t), onTap: hear }), ...this.btns];
     this.drawGame = c => {
-      this.drawMon(c, 168, 412, 212); picText(c, w.pic, 840, 170, 110);
-      const hp = this.n - this.ri, dx = 1120 + Math.sin(this.t * 20) * 14 * this.hit;
-      pose(c,'friends',2,2,dx,169,186); progress(c, 1020, 266, 200, 22, hp / this.n, { fill: PAL.Red });
-      text(c, 'この おとの もじを タップ！', 830, 300, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } });
+      this.drawMon(c, 168, 412, 212); picText(c, w.pic, BOARD.cx + 78, 218, 108, 200);
+      const hp = this.n - this.ri, dx = 1206 + Math.sin(this.t * 20) * 14 * this.hit;
+      pose(c,'friends',2,2,dx,180,156); progress(c, 1120, 266, 172, 18, hp / this.n, { fill: PAL.Red, track: '#b7d4cf' });
+      text(c, 'この おとの もじを タップ！', BOARD.cx, 128, { size: 28, color: INK, font: JP, weight: '900' });
     };
     setTimeout(() => !this.dead && hear(), 350);
   }
@@ -198,17 +197,17 @@ export class MiniScene {
   setup_beast() {
     const list = this.P.tricky, t = this.pick(list, x => x.id);
     const others = this.rng.shuffle(list.filter(x => x.id !== t.id)).slice(0, 2), opts = this.rng.shuffle([t, ...others]);
-    const bw = 270, gap = 30, x0 = 850 - (opts.length * bw + (opts.length - 1) * gap) / 2;
+    const bw = 270, gap = 30, x0 = BOARD.cx - (opts.length * bw + (opts.length - 1) * gap) / 2;
     const hear = () => this.say(['w:' + t.id]);
-    this.btns = opts.map((o, i) => this.bubbleBtn(x0 + i * (bw + gap), 330, bw, 160, { idx: i, fx: 0, customDraw: (c, u) => this.tileDraw(o.t, 84)(c, u),
+    this.btns = opts.map((o, i) => this.bubbleBtn(x0 + i * (bw + gap), 358, bw, 168, { idx: i, fx: 0, customDraw: (c, u) => this.tileDraw(o.t, 84)(c, u),
       onTap: async u => {
         if (this.busy || u.st === 'wrong') return;
         if (o.id === t.id) { this.busy = true; this.mood = 'happy'; await this.eng.tween(u, { x: 120, y: 330 }, 420, 'inOut'); u.visible = false; this.mouthOpen = 1; this.parts.burst(190, 420, 16); this.right(null, 600); }
         else { this.wrong(u); hear(); }
       } }));
     this.mouthOpen = 0; this.answerBtn = () => this.btns[opts.indexOf(t)];
-    this.ui = [new Btn({ x: 700, y: 110, w: 120, h: 120, shadow: false, customDraw: c => speaker(c, 60, 60, 56, false, this.t), onTap: hear }), ...this.btns];
-    this.drawGame = c => { pose(c,'friends',2,3,180,402+6*Math.sin(this.t*3),this.mouthOpen?268:238); text(c, 'きこえた ことばを たべさせよう！', 830, 290, { size: 28, color: INK, font: JP, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } }); };
+    this.ui = [new Btn({ x: BOARD.cx - 65, y: 156, w: 130, h: 130, shadow: false, customDraw: c => speaker(c, 65, 65, 56, false, this.t), onTap: hear }), ...this.btns];
+    this.drawGame = c => { pose(c,'friends',2,3,180,402+6*Math.sin(this.t*3),this.mouthOpen?268:238); text(c, 'きこえた ことばを たべさせよう！', BOARD.cx, 128, { size: 28, color: INK, font: JP, weight: '900' }); };
     setTimeout(() => !this.dead && hear(), 350);
   }
 }

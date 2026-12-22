@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     for unit,g in [(5,'ff'),(17,'ee'),(23,'a_e')]:
         p.evaluate('a=>lessonPart(...a)',[unit,'meet',g])
         p.wait_for_function('app.eng.scene.ui.at(-1)?.enabled && !app.eng.scene.speaking')
-        assert p.evaluate('app.eng.scene.ui.filter(u=>u.y===330).length')==3
+        assert p.evaluate('app.eng.scene.ui.filter(u=>u.y===322).length')==3
         shot('intro-'+g)
     def answer():
         x,y=p.evaluate('''()=>{
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
         p.evaluate('a=>lessonPart(...a)',[unit,kind,target])
         p.wait_for_function('app.eng.scene.cur?.model && !app.eng.scene.speaking')
         if unit==16:
-            assert p.evaluate('app.eng.scene.ui[0].x+app.eng.scene.ui[0].w<450')
+            assert p.evaluate('app.eng.scene.ui[0].x+app.eng.scene.ui[0].w<500')
         shot('model-'+str(unit))
         answer()
         p.wait_for_function('app.eng.scene.cur && !app.eng.scene.demo && !app.eng.scene.speaking')

@@ -2,8 +2,9 @@ import {GameGuide} from './gameguide.js';
 import {Dash} from './dash.js';
 import {Flock} from './flock.js';
 import {hills} from './hills.js';
+import {panel} from './sprites.js';
 import {box,label,ink,stops} from './town.js';
-import {Btn,drawUI,JP,UIF} from './engine.js';
+import {Btn,drawUI,JP,UIF,view} from './engine.js';
 import {makeRun,noteGame} from '../learn/outings.js';
 
 export class Outing {
@@ -193,10 +194,14 @@ export class Outing {
       drawUI(c,this.ui);return;
     }
     if(this.port){
-      this.port.render(this.dt||1/60);c.drawImage(this.canvas,0,0,1366,420);
+      this.port.render(this.dt||1/60);if(view.top){      // carry the sky up to the top edge
+        this.sky??=`rgb(${[...this.canvas.getContext('2d').getImageData(3,2,1,1).data].slice(0,3)})`;
+        c.fillStyle=this.sky;c.fillRect(0,-view.top,1366,view.top+2);
+      }
+      c.drawImage(this.canvas,0,0,1366,420);
       const deck=c.createLinearGradient(0,419,0,598);
       deck.addColorStop(0,'#164f56');deck.addColorStop(1,'#092e40');
-      box(c,0,419,1366,179,0,deck);
+      c.fillStyle=deck;c.fillRect(0,419,1366,179+view.bottom);
       box(c,0,419,1366,8,0,'#975337');box(c,0,419,1366,3,0,'#ffcd83');
       if(this.current&&!this.finished){
         const slots=this.current.strokes.map(({g},i)=>i<this.step||i===this.step&&move?g.g:'_');
@@ -211,7 +216,7 @@ export class Outing {
       hills(c,t);
     }
     if(this.finished){
-      box(c,375,124,616,366,40,'#fffbed');label(c,'やったね！',683,199,51);
+      panel(c,375,124,616,366,{r:36});label(c,'やったね！',683,199,51);
       label(c,this.title+'   '+this.score+' / '+this.rounds.length,683,271,34,ink,UIF);
       const rank=this.boats&&1+this.boats.filter(b=>b.a>this.boats[1].a).length;
       label(c,rank?'ゴール！  '+rank+' い':this.dash?'★  '+this.dash.stars:'ヒントなしで できた かず',683,319,21);

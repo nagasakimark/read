@@ -2,6 +2,8 @@ import { buttonFace, icon, hasIcon, faceOf } from './sprites.js';
 // Tiny canvas game engine: letterboxed 1366x598 stage, hi-DPI, Pointer Events (single click/tap only),
 // tweens, scene stack, button widgets. No DOM UI: everything is drawn on the canvas.
 export const W = 1366, H = 598;
+/** Extra stage above and below the 598 px that every layout fits in. Full screen on a Chromebook adds 85 px to each side. */
+export const view = { top: 0, bottom: 0 };
 export const FONT = '"Andika","Comic Sans MS","Trebuchet MS","ReadEmoji",system-ui,sans-serif';
 export const UIF = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","ReadEmoji",system-ui,sans-serif';
 export const JP = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","Meiryo","ReadEmoji",sans-serif';   // Latin from Nunito, kana from Zen Maru
@@ -34,7 +36,10 @@ export class Engine {
     this.canvas.style.width = cw + 'px'; this.canvas.style.height = ch + 'px';
     this.canvas.width = Math.round(cw * dpr); this.canvas.height = Math.round(ch * dpr);
     this.dpr = dpr; this.scale = Math.min(cw / W, ch / H);
-    this.ox = (cw - W * this.scale) / 2; this.oy = (ch - H * this.scale) / 2;
+    const extra = Math.max(0, Math.min(170, Math.floor(ch / this.scale - H)));
+    this.top = view.top = extra >> 1; this.bottom = view.bottom = extra - view.top;
+    this.ox = (cw - W * this.scale) / 2; this.oy = (ch - (H + extra) * this.scale) / 2 + this.top * this.scale;
+    this.scene?.resize?.();
   }
   toStage(e) { const r = this.canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - this.ox) / this.scale, y: (e.clientY - r.top - this.oy) / this.scale }; }
   get scene() { return this.scenes[this.scenes.length - 1]; }
@@ -104,9 +109,9 @@ export class Engine {
     if (this.canvas.height > this.canvas.width * 1.1) this.turn(c);
     const k = this.scale * this.dpr;
     c.setTransform(k, 0, 0, k, this.ox * this.dpr, this.oy * this.dpr);
-    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    c.save(); c.beginPath(); c.rect(0, -this.top, W, H + this.top + this.bottom); c.clip();
     this.scene?.draw?.(c);
-    if (this.fade > 0.01) { c.fillStyle = `rgba(255,255,255,${this.fade * 0.9})`; c.fillRect(0, 0, W, H); }
+    if (this.fade > 0.01) { c.fillStyle = `rgba(255,255,255,${this.fade * 0.9})`; c.fillRect(0, -this.top, W, H + this.top + this.bottom); }
     c.restore();
   }
 }
@@ -114,7 +119,7 @@ export class Engine {
 // ---------------- drawing helpers
 /** Held upright, the stage is a thin strip. Ask for a turn in the empty space below it. */
 Engine.prototype.turn = function (c) {
-  const w = this.canvas.width, y = (this.oy + H * this.scale) * this.dpr, size = w * 0.07;
+  const w = this.canvas.width, y = (this.oy + (H + this.bottom) * this.scale) * this.dpr, size = w * 0.07;
   text(c, 'よこに してね', w / 2, y + size * 1.6, { size, font: JP, weight: '900' });
   c.save(); c.translate(w / 2, y + size * 5); c.rotate(-Math.PI / 4 - Math.PI / 4 * Math.sin(this.time * 2));
   c.strokeStyle = '#fff'; c.lineWidth = size * 0.16; rr(c, -size * 0.8, -size * 1.4, size * 1.6, size * 2.8, size * 0.3); c.stroke(); c.restore();
@@ -147,11 +152,14 @@ export class Btn {
       const cy = off + fh / 2;
       const hasI = this.icon && hasIcon(this.icon);
       if (hasI && this.label) {   // icon + label side by side
-        c.font = `900 ${this.size}px ${this.font || UIF}`; const tw = c.measureText(this.label).width, isz = this.size * 1.15, gap = 12, tot = isz + gap + tw, x0 = this.w / 2 - tot / 2;
-        icon(c, this.icon, x0 + isz / 2, cy, isz, { color: ink, shadow: 0 }); text(c, this.label, x0 + isz + gap, cy + 1, { size: this.size, font: this.font || UIF, weight: '900', color: ink, align: 'left' });
+        let sz = this.size; c.font = `900 ${sz}px ${this.font || UIF}`; let tw = c.measureText(this.label).width;
+        const room = (this.w - 40) / (tw + sz * 1.05 + 14); if (room < 1) { sz *= room; tw *= room; }       // never wider than the button
+        const isz = sz * 1.05, gap = 14, x0 = this.w / 2 - (isz + gap + tw) / 2;
+        icon(c, this.icon, x0 + isz / 2, cy, isz, { color: ink, shadow: 0 }); text(c, this.label, x0 + isz + gap, cy + sz * .06, { size: sz, font: this.font || UIF, weight: '900', color: ink, align: 'left' });
       } else if (hasI) icon(c, this.icon, this.w / 2, cy, Math.min(this.size * 1.3, fh * 0.62), { color: ink, color2: 'rgba(0,0,0,.25)' });
       else if (this.icon) text(c, this.icon, this.w / 2, cy, { size: this.size });
-      if (this.label && !hasI) text(c, this.label, this.w / 2, cy + 1, { size: this.size, font: this.font || UIF, weight: '900', color: ink });
+      if (this.label && !hasI) { c.font = `900 ${this.size}px ${this.font || UIF}`; const fit = Math.min(1, (this.w - 28) / c.measureText(this.label).width);
+        text(c, this.label, this.w / 2, cy + this.size * .06, { size: this.size * fit, font: this.font || UIF, weight: '900', color: ink }); }
     }
     c.restore();
   }

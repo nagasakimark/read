@@ -50,6 +50,7 @@ Nothing here blocks the lessons. Every place that needs a picture has one, and a
 |---|---|---:|---|---|
 | Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | ${rows.length} | ${rows.filter(r=>own(r.pic)).length} drawn for the app, the rest Noto Emoji | keep |
 | Book pages | following the story | ${pages.length} | ${painted} painted, ${pages.length-painted} Noto Emoji | wanted. Start with Units 1 to 10, where the text is shortest |
+| Backdrop and game cards | one place that every screen belongs to | 6 | hill.webp and hillsoft.webp come from the painted book pages, cards.webp shows the four games | done |
 | Lesson stickers | a word from each finished lesson | ${stickerList(C).length} | Noto Emoji | keep |
 
 **Words without a picture** ${noPic} real words have none, such as *in*, *was* and *think*. They are practised by listening and spelling and are never offered as a picture answer. The ${silly} made-up words have none on purpose, so that a child has to read them. \`tools/test_vocabulary.mjs\` checks both.

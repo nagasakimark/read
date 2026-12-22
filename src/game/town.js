@@ -1,8 +1,9 @@
-import {icon} from './sprites.js';
+import {icon,starShape} from './sprites.js';
+import {background,title} from './ui.js';
 import {unitInfo} from './unitinfo.js';
-import {pose} from './paint.js';
+import {pose,art} from './paint.js';
 import {drawMonster,hatOf} from './monster.js';
-import { text, JP, UIF, Btn, drawUI } from './engine.js';
+import { text, JP, UIF, Btn, drawUI, view } from './engine.js';
 
 export const ink='#213952';
 export function oval(c,x,y,w,h,col){
@@ -22,95 +23,56 @@ export function river(c,t,y=305){
   c.fillStyle=g;c.fillRect(0,y,1366,598-y);
   for(let i=0;i<65;i++)oval(c,(i*197+t*14)%1400,y+(i*73)%(598-y),12+10*Math.sin(i+t),1.8,'#e4ffff70');
 }
-function bridge(c,x,y){
-  c.save();c.translate(x,y);
-  for(const d of [-63,63]){
-    oval(c,d,0,53,34,'#236b8c88');
-    for(let i=0;i<15;i++){
-      c.save();c.translate(d,0);c.rotate((i+.5)*Math.PI/15);
-      box(c,-61,-7,18,14,2,i%2?'#977d74':'#b89d84');c.restore();
-    }
-  }
-  box(c,-130,-65,260,10,4,'#775455');
-  for(let i=-5;i<=5;i++)box(c,i*24-3,-88,6,25,3,'#a64137');
-  box(c,-132,-89,264,7,3,'#d95938');c.restore();
-}
-function boat(c,x,y){
-  c.save();c.translate(x,y);oval(c,0,8,117,10,'#19649788');
-  box(c,-105,-28,210,33,16,'#b93834');box(c,-110,-33,220,9,4,'#ffca48');
-  for(let i=-3;i<=3;i++){
-    oval(c,i*26,-48,10,12,'#ffcc99');box(c,i*26-12,-57,24,6,3,'#c93937');
-    c.save();c.translate(i*26,-36);c.rotate(.48);box(c,-3,0,6,59,3,'#743e32');c.restore();
-  }c.restore();
-}
-
 // Four optional outings surround one clearly marked next lesson.
 export const stops=[
-  ['hop','めがねばし','Megane Hop',270,222],
-  ['pond','あひるの いけ','Duck Pond',270,454],
-  ['trail','あじさいダッシュ','Hydrangea Dash',1096,222],
-  ['race','ペーロン','Peiron Race',1096,454]
+  ['hop','めがねばし','Megane Hop',235,228],
+  ['pond','あひるの いけ','Duck Pond',235,462],
+  ['trail','あじさいダッシュ','Hydrangea Dash',1131,228],
+  ['race','ペーロン','Peiron Race',1131,462]
 ];
 
 function paper(c,x,y,w,h,r,fill){
   c.save();
-  c.shadowColor='#25444822';c.shadowBlur=14;c.shadowOffsetY=6;
+  c.shadowColor='rgba(28,52,64,.34)';c.shadowBlur=22;c.shadowOffsetY=8;
   box(c,x,y,w,h,r,fill);c.restore();
 }
 
 export function town(scene,c){
   const {t,app,where}=scene;
-  const wash=c.createLinearGradient(0,0,0,598);
-  wash.addColorStop(0,'#fff9e9');wash.addColorStop(1,'#f6eddb');
-  box(c,0,0,1366,598,0,wash);
-  label(c,'ミカンと えいご',683,39,34,'#134952');
-  label(c,"LET’S READ ENGLISH",683,76,16,'#567578',UIF);
-  paper(c,459,110,448,455,38,'#fffdf5');
-  box(c,474,125,418,258,30,'#ffedbb');
-  oval(c,683,257,118,118,'#ffda83');
-  for(const [x,y] of [[530,190],[822,313],[551,326],[841,206]]){
-    label(c,'✦',x,y,22+4*Math.sin(t*2+x),'#fffdf1',UIF);
-  }
-  drawMonster(c,683,253,220,{t,hat:hatOf(app.state)});
+  background(c,t,'town');
+  title(c,'ミカンと えいご',683,43-view.top*.5,38);
+  text(c,'Let’s Read English',683,80-view.top*.5,{size:19,font:UIF,weight:'900',color:'#23505a',stroke:{w:6,c:'rgba(255,255,255,.85)'}});
+  paper(c,463,116,440,456,32,'#fffcf3');
+  c.save();c.beginPath();c.roundRect(477,130,412,244,22);c.clip();
+  if(art.hill)c.drawImage(art.hill,70,40,960,569,477,130,412,244);else box(c,477,130,412,244,0,'#cfe6ec');
+  drawMonster(c,683,264,204,{t,hat:hatOf(app.state)});
+  c.restore();
   const review=where?.kind==='practice', after=!where||where.after;
   const goal=!where?'すきな ほんを よもう':where.after?'きょうの ふくしゅう':where.need||(review?'もういちど れんしゅう':unitInfo(scene.cur).ja);
-  label(c,goal,683,411,Math.min(29,376/goal.length),'#174850');
-  const step=after?'COURSE COMPLETE':review?'REVIEW':'LESSON '+where.no+' / '+where.total;
-  label(c,after?step:'UNIT '+scene.cur+'    •    '+step,683,445,18,'#567578',UIF);
+  let size=30;c.font='900 30px '+JP;size=Math.min(30,30*400/c.measureText(goal).width);
+  label(c,goal,683,406,size,'#174850');
+  const step=after?'コース クリア！':review?'ユニット '+scene.cur+'　ふくしゅう':'ユニット '+scene.cur+'　レッスン '+where.no+' / '+where.total;
+  label(c,step,683,440,18,'#4c6a72');
   drawUI(c,scene.ui);
-  for(const [x,ja] of [[49,'ヘルプ'],[129,'シール'],[1317,'きろく']])
-    label(c,ja,x,98,15,'#365963');
-  label(c,'ゲーム',60,561,17,'#365963');
 }
 
-function vignette(c,id){
-  if(id==='hop'){
-    box(c,0,77,300,42,0,'#77c6c7');
-    c.save();c.translate(150,86);c.scale(.8,.8);bridge(c,0,0);c.restore();
-    pose(c,'guide',3,1,150,34,69);
-  }else if(id==='pond'){
-    oval(c,150,110,155,36,'#69c4c1');
-    duck(c,98,73,.84);duck(c,181,64,1.15);
-  }else if(id==='trail'){
-    for(const x of [29,68,236,272])pose(c,'friends',2,0,x,94,67);
-    pose(c,'run',4,0,148,58,155);
-  }else{
-    box(c,0,82,300,34,0,'#64b9c7');boat(c,150,85);
-    for(let i=0;i<6;i++)oval(c,34+i*46,99+i%2*5,13,2,'#e4fbf9');
-  }
-}
-
+const order=['hop','pond','trail','race'];
+/** A game card with a scene from the game itself. */
 export function marker(id,ja,en,x,y,open,go,count){
-  return new Btn({x:x-150,y:y-103,w:300,h:206,onTap:go,customDraw(c,u){
+  const w=390,h=220,i=order.indexOf(id);
+  return new Btn({x:x-w/2,y:y-h/2,w,h,onTap:go,customDraw(c,u){
     c.save();c.translate(0,u.press*4);
-    paper(c,0,0,300,206,27,'#fffdf7');
-    c.save();c.beginPath();c.roundRect(8,8,284,110,21);c.clip();
-    box(c,0,0,300,120,0,{hop:'#d2eaf1',pond:'#dceecb',trail:'#e2def2',race:'#f8d6bc'}[id]);
-    vignette(c,id);c.restore();
-    label(c,ja,150,144,24,'#184950');
-    label(c,open?en:'レッスンで ひらく',150,178,18,'#4a696e',open?UIF:JP);
-    if(count){oval(c,266,35,18,18,'#147665');label(c,'✓',266,35,21,'white');}
-    if(!open)icon(c,'lock',267,35,31,{color:ink});
+    paper(c,0,0,w,h,28,'#fffcf3');
+    c.save();c.beginPath();c.roundRect(10,10,w-20,142,20);c.clip();
+    if(art.cards)c.drawImage(art.cards,i%2*780+10,Math.floor(i/2)*300+4,760,292,10,10,w-20,142);
+    else box(c,0,0,w,160,0,'#cfe6ec');
+    if(!open){c.fillStyle='rgba(38,62,72,.46)';c.fillRect(0,0,w,160);}
+    c.restore();
+    if(!open){oval(c,w/2,81,34,34,'#fffcf3');icon(c,'lock',w/2,80,36,{color:'#4c6a72',color2:'#fffcf3',shadow:0});}
+    text(c,ja,24,176,{size:25,font:JP,weight:'900',color:'#184950',align:'left'});
+    text(c,open?en:'レッスンで ひらく',24,203,{size:16,font:open?UIF:JP,weight:'800',color:'#56737a',align:'left'});
+    if(open){oval(c,w-40,186,22,22,'#10806e');icon(c,'play',w-38,186,22,{shadow:0});}
+    if(open&&count)for(let k=0;k<Math.min(3,count);k++)starShape(c,w-84-k*25,188,22,true);
     c.restore();
   }});
 }

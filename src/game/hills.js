@@ -88,10 +88,10 @@ function buildBackground(){
   BG.hedge=hd;
 
   // ground tile: grass lip + Nagasaki stone paving (ishidatami)
-  const GT=512,gt=makeCanvas(GT,H-LOW),q=gt.getContext('2d'),r4=mulberry(5);
-  q.fillStyle='#cdbfa5';q.fillRect(0,0,GT,H-LOW);
+  const GT=512,gt=makeCanvas(GT,H-LOW+90),q=gt.getContext('2d'),r4=mulberry(5);
+  q.fillStyle='#cdbfa5';q.fillRect(0,0,GT,H-LOW+90);
   const rowH=26;
-  for(let row=0,y=14;y<H-LOW;row++,y+=rowH){
+  for(let row=0,y=14;y<H-LOW+90;row++,y+=rowH){
     let x=-(row%2)*30;
     while(x<GT){const w=46+((r4()*24)|0);
       q.fillStyle=pick2(r4,['#e3d7c1','#dbcdb4','#d5c6aa','#e8ddc9']);
@@ -115,6 +115,7 @@ function tiled(img,off,y){
   for(;x<W;x+=w)ctx.drawImage(img,x,y);
 }
 function drawBackground(camX,t){
+  ctx.fillStyle='#6cc3ef';ctx.fillRect(0,-90,W,91);      // sky above the stage in full screen
   ctx.drawImage(BG.sky,0,0);
   tiled(BG.clouds,camX*0.05+t*8,0);
   tiled(BG.far,camX*0.1,0);

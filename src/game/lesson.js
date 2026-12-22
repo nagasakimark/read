@@ -4,10 +4,11 @@ import {pool,available,freshCheck} from '../learn/outings.js';
 // The lesson runner: turns a planned lesson (steps) into game activities on the canvas.
 // Every interaction is a single tap. Evidence is recorded on the FIRST attempt only; a wrong answer shows the
 // right one (informational feedback) and the child taps it to continue.
-import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI } from './engine.js';
+import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, view } from './engine.js';
 import { panel, starRow, starShape, cardFace, progress, icon, slab, PAL, INK, INK2 } from './sprites.js';
 import { BANK_JA } from './bankja.js';
-import { background, flow, tileW, drawTile, speaker, bubble, segmentWord, drawSegments, picText, card, speech } from './ui.js';
+import {pose} from './paint.js';
+import { BOARD, drawBoard, homeBtn, background, flow, tileW, drawTile, speaker, bubble, segmentWord, drawSegments, picText, card, speech } from './ui.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import { planLesson, stepQuestions, practiceSpec } from '../learn/lessonplan.js';
 import * as M from '../learn/mastery.js';
@@ -56,24 +57,27 @@ const COLS = ['#ff8a5c', '#4aa3e8', '#58c46a', '#a478e8', '#f2b63c'];
 // Measure both rows together. Equal-width sentence gaps avoid giving away word lengths.
 export function buildLayout(q){
   const sentence=q.type==='sentence';
-  const top=q.prompt.pic?245:202;
-  for(let size=sentence?44:78;size>=14;size-=2){
-    const slotH=Math.min(sentence?80:120,Math.max(52,size+43));
+  const top=q.prompt.pic?226:210;
+  for(let size=sentence?52:84;size>=14;size-=2){
+    const slotH=Math.min(sentence?88:124,Math.max(52,size+(sentence?36:40)));
     const trayItems=q.tray.map(({label},i)=>({label,i,w:Math.max(54,tileW(label,size)),placed:-1,shake:0,st:'idle'}));
     const widest=Math.max(...trayItems.map(t=>t.w));
-    const slotItems=q.slots.map((label,i)=>({label,i,w:sentence?widest:Math.max(54,tileW(label,size)),filled:-1,st:'idle'}));
+    const slotItems=q.slots.map((label,i)=>({label,i,w:widest,filled:-1,st:'idle'}));
     const row=slotH+12;
-    const slots=flow(slotItems,790,top,960,12,row);
-    const trayTop=Math.max(365,top+slots+20);
-    const tray=flow(trayItems,790,trayTop,960,12,row);
-    if(trayTop+tray-12<=580 || size===14)return {size,slotH,slotItems,trayItems};
+    const slots=flow(slotItems,BOARD.cx,top,930,12,row);
+    // The band behind the gaps ends at zone. The tiles are centred in what is left of the board.
+    const zone=top+slots+6;
+    const height=flow(trayItems,BOARD.cx,0,930,12,row)-12;
+    const room=BOARD.y+BOARD.h-zone;
+    flow(trayItems,BOARD.cx,zone+Math.max(16,(room-height)/2-4),930,12,row);
+    if(height+32<=room || size===14)return {size,slotH,slotItems,trayItems,zone};
   }
 }
 
 export class LessonScene {
   constructor(app, spec) {
     this.app = app; this.spec = spec; this.ui = []; this.parts = new Particles(); this.t = 0;
-    this.mouth = null; this.mood = 'idle'; this.promptDraw = null; this.dead = false; this.speaking = false;
+    this.zone = 296; this.mouth = null; this.mood = 'idle'; this.promptDraw = null; this.dead = false; this.speaking = false;
     this.results = []; this.missed = []; this.activeFrom = app.eng?.active || 0; this.stepNo = 0; this.stopped = null; this.overlay = null;
     this.rungsBefore = Object.fromEntries(Object.values(app.state.items).filter(i => i.kind === 'gpc').map(i => [i.id, i.rung]));
     this.unitWasPassed = !!app.state.units[this.spec.unit]?.passed; this.hatsBefore = hatsUnlocked(app.state); this.lessonWasDone = !!app.state.units[this.spec.unit]?.lessonsDone?.[this.spec.id];
@@ -82,7 +86,7 @@ export class LessonScene {
     const { app } = this;
     if(this.spec.kind==='library'){
       this.steps=[{type:'story'}];
-      this.home=new Btn({x:14,y:12,w:68,h:56,icon:'home',size:30,onTap:()=>this.leave2()});
+      this.home=homeBtn(()=>this.leave2());this.zone=null;
       const {story,unit,mode=2}=this.spec;
       readStory(this,app.C.stories[story],mode,f=>{this.stepFrac=f;})
         .then(()=>{
@@ -95,11 +99,12 @@ export class LessonScene {
     }
     this.steps = globalThis.__forceSteps || planLesson(app.C, app.state, this.spec, app.rng, Date.now());   // test hook
     this.ctx = { used: new Set(), unit: this.spec.unit, now: Date.now() };
-    this.home = new Btn({ x: 14, y: 12, w: 68, h: 56, icon: 'home', size: 30, color: '#e6ebf1', onTap: () => this.leave2() });
+    this.home = homeBtn(() => this.leave2());
     app.fetchAudio?.();
     this.run().catch(e => { if (!this.dead) console.error(e); });
   }
   leave() { this.dead = true; this.stopSpeak(); }
+  resize() { if (this.home) this.home.y = homeBtn().y; }
   leave2() { this.dead = true; this.stopSpeak(); this.app.save(true); this.app.goHome(); }
   get eng() { return this.app.eng; }
   get fixed() { return [this.home]; }
@@ -118,7 +123,8 @@ export class LessonScene {
   // ------------------------------------------------------------------ drawing
   draw(c) {
     background(c, this.t, 'day');
-    this.drawBar(c);
+    if (this.zone !== null && !this.bookDraw) drawBoard(c, this.zone);
+    if (!this.done) this.drawBar(c);
     const hat = hatOf(this.app.state);
     drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.introFailed ? 'oops' : this.mood, action: this.speaking ? 'speak' : this.bookDraw ? 'read' : this.demo || this.coachReplay ? 'point' : null, t: this.t, hat, jump: this.jump || 0 });
     if (this.introFailed) speech(c,14,78,282,...(this.soundMissing?INSTR.missing:['おとが でないよ。もういちど！','Tap Mikan to try again.']),'bad');
@@ -132,7 +138,7 @@ export class LessonScene {
     this.drawDemo(c);
     if (this.comboShow && this.t - this.comboShow.at < 1.6) {   // "3 in a row!" banner
       const a = this.t - this.comboShow.at, sc = a < 0.25 ? a / 0.25 * 1.15 : a < 0.4 ? 1.15 - (a - 0.25) : 1, fade = a > 1.2 ? 1 - (a - 1.2) / 0.4 : 1;
-      c.save(); c.globalAlpha = Math.max(0, fade); c.translate(780, 130); c.scale(sc, sc); c.rotate(-0.05);
+      c.save(); c.globalAlpha = Math.max(0, fade); c.translate(BOARD.cx, 66); c.scale(sc * .8, sc * .8); c.rotate(-0.04);
       const lbl = `${this.comboShow.n} れんぞく！`; c.font = `900 40px ${JP}`; const w = c.measureText(lbl).width + 110;
       c.fillStyle = '#e8590c'; c.beginPath(); c.roundRect(-w / 2, -32, w, 70, 35); c.fill(); c.fillStyle = '#ff9f1c'; c.beginPath(); c.roundRect(-w / 2, -38, w, 70, 35); c.fill();
       icon(c, 'bolt', -w / 2 + 44, -3, 46, { color: '#fff36b' }); text(c, lbl, 26, -2, { size: 40, color: '#fff', font: JP, weight: '900' });
@@ -144,7 +150,8 @@ export class LessonScene {
   drawBar(c) {
     const n = this.steps?.length || 1, target = Math.min(1, (this.stepNo + (this.stepFrac || 0)) / n);
     this.barFrac = (this.barFrac ?? 0) + (target - (this.barFrac ?? 0)) * 0.12;
-    progress(c, 98, 26, 1000, 26, this.barFrac);
+    const y = 28 - view.top * .5;
+    progress(c, 108, y, 1236, 24, this.barFrac);
     if (this.stepNo >= n) { /* finished */ }
   }
   guide([ja,en], replay) {
@@ -156,7 +163,7 @@ export class LessonScene {
   }
   coachButton(repeat) {
     return new Btn({x:45,y:292,w:245,h:235,
-      customDraw:c=>{if(this.coachReplay || repeat)speaker(c,207,201,30,this.speaking,this.t);},
+      customDraw:c=>{if(this.coachReplay)speaker(c,207,201,30,this.speaking,this.t);},
       onTap:()=>{ if(!this.speaking)(this.coachReplay || repeat)?.(); }});
   }
   /** Mikan's own voice, once a line has been recorded (docs/RECORDING.md). Until then the text stands alone. */
@@ -166,7 +173,7 @@ export class LessonScene {
   }
   helpButton(q, show){
     if(!canGuide(q,this.spec,this.noRecord))return [];
-    const button=new Btn({x:38,y:529,w:251,h:62,label:'わからない',font:JP,size:24,
+    const button=new Btn({x:42,y:524,w:252,h:64,label:'わからない',font:JP,size:24,
       icon:'help',color:'#28698a',onTap:()=>{
         if(this.dead || button.visible===false || this.cur!==q || this.speaking || !button.enabled || !show())return;
         button.visible=false;
@@ -256,7 +263,7 @@ export class LessonScene {
   record(q, res) {
     const { app } = this; if(q.independent || this.placementDemo)return; if (this.noRecord || this.demo || this.assisted) { if (this.noRecord) this.results.push(!!res.ok); return; }
     this.combo = res.ok ? (this.combo || 0) + 1 : 0; if(!res.ok)this.missed.push(q.act);
-    if ([3, 5, 8, 12, 16, 20].includes(this.combo)) { this.comboShow = { n: this.combo, at: this.t }; setTimeout(() => this.sfx('gem'), 250); this.parts.burst(780, 120, 30); } Q.applyResult(app.state, app.C, q, res, Date.now(), M.record); this.results.push(!!res.ok); app.save();
+    if ([3, 5, 8, 12, 16, 20].includes(this.combo)) { this.comboShow = { n: this.combo, at: this.t }; setTimeout(() => this.sfx('gem'), 250); this.parts.burst(BOARD.cx, 90, 30); } Q.applyResult(app.state, app.C, q, res, Date.now(), M.record); this.results.push(!!res.ok); app.save();
   }
 
   // A tap starts a replay. Only a completed clip unlocks the forward button.
@@ -291,24 +298,26 @@ export class LessonScene {
     const bank = (g.vbank || g.bank || g.fbank || []).slice(0, 3); const pos = g.vbank ? 'inside' : g.bank ? 'initial' : 'final';
     let done = false;
     const intro = this.introduction(g.type==='silent' ? null : 'gpc:'+g.id);
-    const cards = bank.map((b, i) => new Btn({ x: 400 + i * 250, y: 330, w: 230, h: 230, color: '#fff', shadow: false,
+    this.zone = 300;
+    const step3 = 246, cx0 = 366;
+    const cards = bank.map((b, i) => new Btn({ x: cx0 + i * step3, y: 322, w: 230, h: 238, color: '#fff', shadow: false,
       customDraw: (c, u) => {
         const o = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press);
-        picText(c, b[1], u.w / 2, 92 + o, 100);
-        drawSegments(c, segmentWord(b[0], gLabel(g), pos), u.w / 2, 186 + o, 52, '#ff5a3c', INK, u.w - 24);
+        picText(c, b[1], u.w / 2, 90 + o, 104, u.w - 40);
+        drawSegments(c, segmentWord(b[0], gLabel(g), pos), u.w / 2, 188 + o, 48, '#d8472b', INK, u.w - 28);
       }, onTap: () => intro.ready() ? this.speak('b:' + b[0]) : intro.replay() }));
-    const big = new Btn({ x: 520, y: 80, w: 330, h: 230, color: '#fff', shadow: false,
+    const big = new Btn({ x: BOARD.cx - 170, y: 102, w: 340, h: 188, color: '#fff', shadow: false,
       customDraw: (c, u) => {
-        panel(c, 0, 0, u.w, u.h - 6, { r: 44, fill: '#fff6d6', border: '#ffd86b', lip: '#f1c24a' });
-        text(c, gLabel(g), u.w / 2, u.h / 2 + 4, { size: gLabel(g).length > 1 ? 150 : 190, color: '#ff5a3c' });
+        c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(0, u.press * 4, u.w, u.h, 30); c.fill();
+        text(c, gLabel(g), u.w / 2, u.h / 2 + 4 + u.press * 4, { size: gLabel(g).length > 2 ? 112 : gLabel(g).length > 1 ? 138 : 164, color: '#d8472b' });
       }, onTap: intro.replay });
-    const spk = new Btn({ x: 880, y: 140, w: 110, h: 110, shadow: false, customDraw: (c, u) => speaker(c, 55, 55, 52, this.speaking, this.t), onTap: intro.replay });
-    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if (intro.ready()) done = true; } });
+    const spk = new Btn({ x: BOARD.cx + 214, y: 138, w: 116, h: 116, shadow: false, customDraw: (c, u) => speaker(c, 58, 58 + u.press * 3, 50, this.speaking, this.t), onTap: intro.replay });
+    const next = new Btn({ x: 1118, y: 394, w: 204, h: 104, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if (intro.ready()) done = true; } });
     this.ui = [big, ...(g.type==='silent'?[]:[spk]), ...cards, intro.guide, next];
     this.promptDraw = c => {
-      if (step.reteach) icon(c, 'replay', 1040, 130, 56, { color: '#ff9f4a', shadow: 3 });
-      next.enabled = intro.ready(); next.pop = intro.ready() ? 1 + Math.sin(this.t * 6) * 0.04 : 1;
-      if (this.introFailed) icon(c, 'tap', 968, 242 + Math.sin(this.t * 5) * 7, 60, { color: '#ff9f4a', shadow: 3 });
+      if (step.reteach) icon(c, 'replay', BOARD.cx - 252, 196, 58, { color: '#d96731', shadow: 0 });
+      next.enabled = intro.ready(); next.pop = intro.ready() ? 1 + Math.sin(this.t * 6) * 0.03 : 1;
+      if (this.introFailed) icon(c, 'tap', BOARD.cx + 292, 250 + Math.sin(this.t * 5) * 7, 56, { color: '#d96731', shadow: 3 });
     };
     intro.replay();
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
@@ -323,18 +332,20 @@ export class LessonScene {
   async heartIntro(id) {
     const { app } = this, t = app.C.tricky[id]; this.mood = 'happy'; this.instr = 'heart'; let done = false;
     const intro = this.introduction('w:'+id);
-    const word = new Btn({ x: 400, y: 120, w: 700, h: 210, shadow: false, customDraw: (c, u) => {
-      panel(c, 0, 0, u.w, u.h - 6, { r: 40 });
+    this.zone = 344;
+    const word = new Btn({ x: 366, y: 98, w: 956, h: 236, shadow: false, customDraw: (c, u) => {
       const letters = t.parts.flatMap(p => p.replace('*', '').split('').map(ch => ({ ch, heart: p.startsWith('*') })));
-      c.font = `bold 130px ${FONT}`; const ws = letters.map(l => c.measureText(l.ch).width + 8); const tw = ws.reduce((a, b) => a + b, 0); let x = u.w / 2 - tw / 2;
-      letters.forEach((l, i) => { text(c, l.ch, x + ws[i] / 2, 120, { size: 130, color: l.heart ? '#e8365d' : '#23394b' }); if (l.heart) icon(c, 'heart', x + ws[i] / 2, 36, 40, { color: '#ff5a78' }); x += ws[i]; });
+      c.font = `bold 140px ${FONT}`; const ws = letters.map(l => c.measureText(l.ch).width + 8); const tw = ws.reduce((a, b) => a + b, 0); let x = u.w / 2 - tw / 2;
+      c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(u.w / 2 - Math.max(150, tw / 2 + 48), 14 + u.press * 4, Math.max(300, tw + 96), 204, 30); c.fill();
+      letters.forEach((l, i) => { text(c, l.ch, x + ws[i] / 2, 138 + u.press * 4, { size: 140, color: l.heart ? '#e8365d' : '#23394b' }); if (l.heart) icon(c, 'heart', x + ws[i] / 2, 46 + u.press * 4, 32, { color: '#e8365d', shadow: 0 }); x += ws[i]; });
     }, onTap: intro.replay });
-    const note = new Btn({ x: 400, y: 350, w: 700, h: 120, shadow: false, customDraw: (c, u) => {
-      panel(c, 0, 0, u.w, u.h - 6, { r: 30 });
-      text(c, t.noteJa, u.w / 2, 40, { size: 30, color: INK, font: JP, weight: '800' });
-      text(c, t.noteEn, u.w / 2, 88, { size: 24, color: INK2, font: UIF, weight: '600' });
+    const note = new Btn({ x: 384, y: 364, w: 700, h: 200, shadow: false, customDraw: (c, u) => {
+      icon(c, 'heart', 44, 72, 48, { color: '#e8365d', shadow: 0 });
+      let sz = 32; c.font = `900 32px ${JP}`; sz = Math.min(32, 32 * 590 / c.measureText(t.noteJa).width);
+      text(c, t.noteJa, 90, 72, { size: sz, color: INK, font: JP, weight: '900', align: 'left' });
+      text(c, t.noteEn, 90, 122, { size: 21, color: INK2, font: UIF, weight: '700', align: 'left' });
     }, onTap: intro.replay });
-    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if(intro.ready())done = true; } });
+    const next = new Btn({ x: 1118, y: 410, w: 204, h: 104, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if(intro.ready())done = true; } });
     this.ui = [word, note, intro.guide, next];
     this.promptDraw = () => { next.enabled = intro.ready(); };
     intro.replay();
@@ -472,7 +483,7 @@ export class LessonScene {
     if (this.bld) { const { trayItems, slotItems } = this.bld; const e = slotItems.find(x => x.filled < 0); if (!e) return null;
       const t = trayItems.find(t => t.placed < 0 && t.label === e.label); return t ? { x: t.cx + t.w / 2, y: t.cy + this.bld.slotH*.55 } : null; }
     const o = this.ui.find(u => u.idx === this.cur.answer && u.enabled !== false); if (!o || o.st === 'right') return null;
-    return { x: o.x + o.w * 0.78, y: o.y + o.h * 0.72, label: { x: o.x + o.w / 2, y: o.y - 26 } };
+    return { x: o.x + o.w * 0.78, y: o.y + o.h * 0.72, label: { x: o.x + o.w / 2, y: o.y - 6 } };
   }
   drawDemo(c) {
     const p = this.demoPoint(); if (!p) return;
@@ -480,86 +491,83 @@ export class LessonScene {
     c.fillStyle = 'rgba(255,200,61,.35)'; c.beginPath(); c.arc(p.x, p.y - 20, 34 + b * 0.6, 0, 7); c.fill();
     icon(c, 'tap', p.x + 18, p.y + 16 + b, 66, { color: '#ff9f4a', shadow: 4 });
     const lbl = this.bld?.guided || this.coachReplay ? 'ここを タップ！' : 'おてほん  Watch me!'; c.font = `900 20px ${JP}`; const w = c.measureText(lbl).width + 32;
-    const L = p.label || { x: Math.min(1340-w/2,p.x), y: p.y-this.bld.slotH*.55-19 };
+    const L = p.label || { x: Math.min(1330-w/2,p.x), y: p.y-this.bld.slotH*.55-10 };
     c.fillStyle = '#ff9f4a'; c.beginPath(); c.roundRect(L.x - w / 2, L.y - 18, w, 36, 18); c.fill();
     text(c, lbl, L.x, L.y + 1, { size: 20, color: '#fff', font: JP, weight: '900' });
   }
 
-  /** Draw the shared prompt area above the answers. */
+  /** The question, inside the tinted band. Everything is placed from the centre line of the board. */
   makePrompt(q, state) {
-    const { app } = this, p = q.prompt || {};
-    const replay = new Btn({ x: 500, y: 92, w: 100, h: 100, shadow: false, customDraw: (c, u) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.playPrompt(q), visible: !!(p.talk?.length || p.audio?.length) });
-    if(p.talk?.length)Object.assign(replay,{x:326,y:132});
-    // Either numbered speaker replays the pair in order.
-    if (q.act === 'same-different' && p.oral) {
-      Object.assign(replay,{x:608,y:82,w:364,h:181,customDraw:()=>{}});
-    }
+    const p = q.prompt || {}, X = BOARD.cx, Y = 194;
+    this.zone = 296;
+    const heard = !!(p.talk?.length || p.audio?.length), duo = q.act === 'same-different' && p.oral;
+    // Where the listen button goes: alone in the middle, or left of what it belongs to.
+    const shows = q.type === 'chain' || p.pic || p.monster || p.talk;
+    const at = p.talk ? [434, Y, 46] : shows ? [q.type === 'chain' ? 470 : X - 118, Y, 58] : [X, Y - 6, 74];
+    const replay = new Btn({ x: at[0] - at[2] - 8, y: at[1] - at[2] - 8, w: at[2] * 2 + 16, h: at[2] * 2 + 16, shadow: false, visible: heard,
+      customDraw: (c, u) => speaker(c, at[2] + 8, at[2] + 8 + u.press * 3, at[2], this.speaking, this.t), onTap: () => this.playPrompt(q) });
+    // The two ducks replay the pair in order, whichever one is tapped.
+    if (duo) Object.assign(replay, { x: X - 300, y: 100, w: 600, h: 190, customDraw: () => {} });
     const lit = i => this.speaking && this.talkIdx === i;
     this.promptDraw = c => {
-      if(this.coachReplay && q.act==='syllable'){
-        const beats=q.options[q.answer].n;
-        for(let i=0;i<beats;i++){
-          c.beginPath();c.arc(790+(i-(beats-1)/2)*47,243,14,0,7);
-          c.fillStyle=i===Math.floor(this.t*2)%(beats+1)?'#ea7837':'#20736e';c.fill();
+      if (p.grapheme) {
+        c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(X - 125, 104, 250, 180, 28); c.fill();
+        if (p.context) { text(c, p.grapheme, X, 162, { size: p.grapheme.length > 1 ? 104 : 128, color: '#d8472b' }); drawSegments(c, segmentWord(p.context, 's', 'final'), X, 252, 46); }
+        else text(c, p.grapheme, X, 196, { size: p.grapheme.length > 2 ? 104 : p.grapheme.length > 1 ? 124 : 150, color: '#d8472b' });
+        // where in the word to listen: start, middle or end
+        const fin = p.position === 'final', mid = p.position === 'inside', x0 = X + 184;
+        for (let i = 0; i < 4; i++) { const on = mid ? (i === 1 || i === 2) : fin ? i === 3 : i === 0; c.fillStyle = on ? '#e2603f' : '#b7d4cf'; c.beginPath(); c.roundRect(x0 + i * 46, 166, 38, 38, 10); c.fill(); }
+        text(c, mid ? 'なかの おと' : fin ? 'おわりの おと' : 'はじめの おと', x0 + 88, 234, { size: 25, color: INK, font: JP, weight: '900' });
+      } else if (p.text) {
+        c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(X - 240, 112, 480, 164, 28); c.fill();
+        let sz = p.text.length > 4 ? 96 : 118; c.font = `bold ${sz}px ${FONT}`; const mw = c.measureText(p.text).width; if (mw > 430) sz = Math.floor(sz * 430 / mw);
+        text(c, p.text, X, 194, { size: sz, color: INK });
+      } else if (p.talk) {
+        // One bead per sound on a string, lit as each is spoken (by position, never by identity).
+        const n = p.talk.length, gap = Math.min(104, 640 / n), r = Math.min(40, gap * .42), x0 = X - ((n - 1) * gap) / 2;
+        c.strokeStyle = '#a9cbc6'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0 - r - 22, Y); c.lineTo(x0 + (n - 1) * gap + r + 22, Y); c.stroke();
+        for (let i = 0; i < n; i++) {
+          const on = lit(i) || state.revealed, x = x0 + i * gap, y = Y - (lit(i) ? 8 : 0);
+          c.fillStyle = on ? '#c9851c' : '#8fb8b3'; c.beginPath(); c.arc(x, y + 5, r, 0, 7); c.fill();
+          c.fillStyle = on ? '#ffc94f' : '#ffffff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+          text(c, String(i + 1), x, y + 2, { size: r * .9, font: UIF, weight: '900', color: on ? '#5b3a05' : '#5d827f' });
         }
-      }
-      if (q.type === 'choice' || q.type === 'chain') {
-        if (p.grapheme) {
-          panel(c, 640, 70, 250, 215, { r: 40, fill: '#fff6d6', border: '#ffd86b', lip: '#f1c24a' });
-          text(c, p.grapheme, 765, p.context ? 148 : 172, { size: p.grapheme.length > 1 ? 120 : 160, color: '#ff5a3c' });
-          if (p.context) drawSegments(c, segmentWord(p.context, 's', 'final'), 765, 245, 54);
-          // position cue: a word bar with the start / middle / end lit
-          const fin = p.position === 'final', mid = p.position === 'inside';
-          for (let i = 0; i < 4; i++) { const on = (mid ? (i === 1 || i === 2) : fin ? i === 3 : i === 0); c.fillStyle = on ? '#d8472b' : 'rgba(0,0,0,.12)'; c.beginPath(); c.roundRect(942 + i * 38, 168, 32, 32, 9); c.fill(); c.fillStyle = on ? '#ff6b4a' : '#fff'; c.beginPath(); c.roundRect(942 + i * 38, 164, 32, 32, 9); c.fill(); }
-          text(c, mid ? 'なかの おと' : fin ? 'おわりの おと' : 'はじめの おと', 1032, 228, { size: 26, color: INK, font: JP, weight: '900', stroke: { w: 6, c: 'rgba(255,255,255,.9)' } });
-        } else if (p.text) {
-          panel(c, 600, 70, 380, 200, { r: 40 });
-          { let sz = p.text.length > 4 ? 96 : 120; c.font = `bold ${sz}px ${FONT}`; const mw = c.measureText(p.text).width; if (mw > 340) sz = Math.floor(sz * 340 / mw);
-            text(c, p.text, 790, 172, { size: sz, color: INK }); }
-        } else if (p.talk) {
-          // sound pips: one per sound, lit as each is spoken (by position, never by identity)
-          const n = p.talk.length, x0 = 847 - ((n - 1) * 100) / 2;
-          for (let i = 0; i < n; i++) { const on = lit(i) || state.revealed, x = x0 + i * 100;
-            c.fillStyle = on ? '#dc9a10' : '#2386cc'; c.beginPath(); c.arc(x, 192, 46, 0, 7); c.fill(); c.fillStyle = on ? '#ffc83d' : '#42b4f5'; c.beginPath(); c.arc(x, 185, 46, 0, 7); c.fill();
-            icon(c, 'speaker', x, 185, 46, { color: '#fff' }); }
-          icon(c, 'listen', 847, 92, 56, { color: '#fff', shadow: 3 });
-          if (p.pic && state.revealed) picText(c, p.pic, 1298, 180, 86);
-        } else if (q.type === 'chain') {
-          const tiles = q.start.map(l => ({ l, w: tileW(l, 70) })); const fill = state.filled;
-          let x = 560; const total = tiles.reduce((s, t) => s + t.w + 14, 0) - 14; x = 790 - total / 2;
-          tiles.forEach((t, i) => { const isPos = i === q.pos; const label = isPos ? (fill ? q.options[q.answer].label : '?') : t.l;
-            drawTile(c, x, 92, t.w, 108, label, { size: 70, state: isPos ? (fill ? 'right' : 'ghost') : 'idle', hot: isPos && !fill }); x += t.w + 14; });
-          if (p.pic) picText(c, p.pic, 1040, 146, 90);
-        } else if (p.pic) {
-          picText(c, p.pic, 790, 150, 130);
-        } else if (p.oral && !p.pic && q.act !== 'same-different') {
-          icon(c, 'listen', 790, 150, 120, { color: '#fff', shadow: 4 });
-        } else if (p.monster) {
-          // a silly made-up word: a mystery monster
-          drawMonster(c, 790, 170, 130, { color: '#a97cf8', mood: 'think', t: this.t });
-          text(c, '?', 880, 96, { size: 70, color: '#fff', font: UIF, weight: '900', stroke: { w: 10, c: '#7a50d0' } });
-        } else if (p.oral && q.act === 'same-different') {
-          // Oral practice includes invented sounds. Compare by shape without teaching a spelling.
-          if(this.coachReplay){
-            const same=q.options[q.answer].same;
-            for(let i=0;i<2;i++){
-              const x=690+i*200;
-              c.fillStyle=i&&!same?'#be572c':'#176e69';
-              c.beginPath();
-              if(i&&!same)c.roundRect(x-16,253,32,32,5);
-              else c.arc(x,269,16,0,Math.PI*2);
-              c.fill();
-            }
-            text(c,same?'=':'≠',790,269,{font:UIF,size:40,color:INK});
-          }
-          // two numbered speakers, lit strictly by play ORDER so the picture never reveals whether the sounds match
-          [0, 1].forEach(i => speaker(c, 690 + i * 200, 150, 58, lit(i), this.t));
-          [0, 1].forEach(i => text(c, String(i + 1), 690 + i * 200, 232, { size: 34, color: INK, font: UIF, weight: '900', stroke: { w: 7, c: 'rgba(255,255,255,.9)' } }));
-          text(c, '?', 790, 150, { size: 80, color: '#ff9f4a', font: UIF, weight: '900', stroke: { w: 10, c: '#fff' } });
+        if (p.pic && state.revealed) picText(c, p.pic, 1276, Y, 76);
+      } else if (q.type === 'chain') {
+        const tiles = q.start.map(l => ({ l, w: tileW(l, 70) })), fill = state.filled, total = tiles.reduce((t, x) => t + x.w + 14, 0) - 14;
+        let x = X - total / 2;
+        tiles.forEach((t, i) => { const here = i === q.pos, label = here ? (fill ? q.options[q.answer].label : '?') : t.l;
+          drawTile(c, x, 138, t.w, 112, label, { size: 70, state: here ? (fill ? 'right' : 'ghost') : 'idle', hot: here && !fill }); x += t.w + 14; });
+        if (p.pic) picText(c, p.pic, 1226, Y, 96);
+      } else if (p.pic) {
+        picText(c, p.pic, X + 88, Y, 140);
+        if (this.coachReplay && q.act === 'syllable') {
+          const beats = q.options[q.answer].n;
+          for (let i = 0; i < beats; i++) { c.beginPath(); c.arc(X + 230 + i * 44, Y, 15, 0, 7); c.fillStyle = i === Math.floor(this.t * 2) % (beats + 1) ? '#ea7837' : '#20736e'; c.fill(); }
         }
-      }
+      } else if (p.monster) {
+        // a silly made-up word: Mikan has never seen it either
+        drawMonster(c, X + 84, Y + 2, 156, { color: this.app.colorHex, mood: 'think', t: this.t });
+        text(c, '?', X + 186, 146, { size: 66, color: '#73609b', font: UIF, weight: '900' });
+      } else if (duo) this.drawDucks(c, q, X, lit);
     };
     return replay;
+  }
+  /** Same or different: each duck says one word. They look alike, so nothing on screen gives the answer away. */
+  drawDucks(c, q, X, lit) {
+    const same = q.options[q.answer].same, show = !!this.coachReplay;
+    for (const i of [0, 1]) {
+      const x = X + (i ? 176 : -176), on = lit(i), side = i ? -1 : 1;
+      c.fillStyle = '#8cc9cf'; c.beginPath(); c.ellipse(x, 262, 104, 18, 0, 0, 7); c.fill();
+      pose(c, 'ducks', 4, on ? 1 + Math.floor(this.t * 9) % 2 : 0, x, 190 - (on ? Math.abs(Math.sin(this.t * 10)) * 12 : 0), 164, i === 1);
+      // a speech bubble towards the middle
+      const bx = x + side * 98, by = 138, r = on ? 35 : 31;
+      c.fillStyle = on ? '#ffc94f' : '#ffffff'; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(bx - side * 26, by + 12); c.lineTo(bx - side * 48, by + 32); c.lineTo(bx - side * 8, by + 27); c.fill();
+      if (show) { c.fillStyle = i && !same ? '#be572c' : '#176e69'; c.beginPath(); if (i && !same) c.roundRect(bx - 15, by - 15, 30, 30, 5); else c.arc(bx, by, 16, 0, 7); c.fill(); }
+      else icon(c, 'speaker', bx, by, 34, { color: on ? '#5b3a05' : '#2c87ad', shadow: 0 });
+    }
+    if (show) text(c, same ? '=' : '≠', X, 142, { font: UIF, weight: '900', size: 46, color: INK });
   }
   async requirePrompt(play,skip){
     let failed=0;
@@ -572,9 +580,9 @@ export class LessonScene {
       failed++;
       if(this.soundMissing)this.fb={ja:INSTR.missing[0],en:INSTR.missing[1],until:Infinity};
       const go=await new Promise(choose=>{
-        this.ui=[new Btn({x:440,y:310,w:540,h:100,font:JP,size:28,label:'おとを オンにして もういちど',onTap:()=>{
+        this.ui=[new Btn({x:BOARD.cx-270,y:326,w:540,h:100,font:JP,size:28,icon:'speaker',label:'おとを オンにして もういちど',onTap:()=>{
           this.ui=[];this.app.audio.muted=false;this.app.audio.unlock();choose('again');
-        }}),...(skip && failed>1?[new Btn({x:540,y:440,w:340,h:84,font:JP,size:26,icon:'fwd',label:'つぎへ',color:'#28698a',onTap:()=>choose('skip')})]:[])];
+        }}),...(skip && failed>1?[new Btn({x:BOARD.cx-150,y:452,w:300,h:84,font:JP,size:26,icon:'fwd',label:'つぎへ',color:'#28698a',onTap:()=>choose('skip')})]:[])];
       });
       if(this.soundMissing)this.fb=null;
       if(go==='skip'){this.ui=buttons;buttons.forEach((b,i)=>b.enabled=enabled[i]);skip();return false;}
@@ -617,8 +625,13 @@ export class LessonScene {
     const hasPic = q.options.some(o => o.pic), isTile = !hasPic;
     const naming = (q.act === 'initial-sound' || q.act === 'recall-flash') && q.options.every(o => o.word);
     const long = q.options.some(o => (o.label || '').length > 3);
-    const cw = hasPic ? 230 : long ? 280 : 210, ch = hasPic ? 230 : 190, gap = 34, total = n * cw + (n - 1) * gap;
-    const x0 = 790 - total / 2 + 60, y0 = hasPic ? 330 : 340;
+    const two = q.act === 'same-different', gap = n > 3 ? 20 : 28;
+    const cw = Math.min(two ? 330 : hasPic ? 244 : long ? 290 : 224, (944 - gap * (n - 1)) / n), ch = two || hasPic ? 234 : 196, total = n * cw + (n - 1) * gap;
+    const x0 = BOARD.cx - total / 2, y0 = 440 - ch / 2;
+    // One size for every answer, so that none stands out.
+    let same = 0;
+    const fit = (c, room) => { if (same) return same; const ls = q.options.map(o => o.label || ''), most = Math.max(...ls.map(l => l.length));
+      let sz = most > 3 ? 78 : most > 1 ? 96 : 118; c.font = `bold ${sz}px ${FONT}`; const mw = Math.max(...ls.map(l => c.measureText(l).width)); return (same = Math.min(sz, Math.floor(sz * room / mw))); };
     const state = { revealed: false, filled: false };
     let first = null, done = false, ready = false, tStart = 0;
     const opts = q.options.map((o, i) => new Btn({ x: x0 + i * (cw + gap), y: y0, w: cw, h: ch, shadow: false, idx: i, st: 'idle', shake: 0, glow: 0,
@@ -631,22 +644,24 @@ export class LessonScene {
           const ja = o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]);
           picText(c, o.pic, u.w / 2, off + (ja ? bodyH / 2 - 16 : bodyH / 2), ja ? 104 : 120, u.w - 34);
           if (ja) text(c, ja, u.w / 2, off + bodyH - 34, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' });
-          if (naming && o.word) { c.fillStyle = '#2386cc'; c.beginPath(); c.arc(40, off + 42 + 3, 29, 0, 7); c.fill(); c.fillStyle = '#42b4f5'; c.beginPath(); c.arc(40, off + 42, 29, 0, 7); c.fill(); icon(c, 'speaker', 40, off + 42, 30, { color: '#fff' }); }
+          if (naming && o.word) speaker(c, 38, off + 38, 25, false, 0);
         }
         else if (o.icon === 'same' || o.icon === 'diff') {
-          const same = o.icon === 'same', col = same ? PAL.Green : PAL.Red;
-          c.fillStyle = col[1]; c.beginPath(); c.arc(u.w / 2, off + 66, 46, 0, 7); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.arc(u.w / 2, off + 60, 46, 0, 7); c.fill();
-          icon(c, same ? 'equal' : 'notequal', u.w / 2, off + 60, 50, { color: '#fff' });
-          text(c, same ? 'おなじ' : 'ちがう', u.w / 2, off + bodyH - 56, { size: 34, color: INK, font: JP, weight: '900' }); text(c, same ? 'same' : 'different', u.w / 2, off + bodyH - 22, { size: 20, color: INK2, font: UIF, weight: '800' });
+          // Two of a kind, or two that do not match. No red or green: neither answer looks wrong.
+          const same = o.icon === 'same', y = off + 92;
+          c.fillStyle = same ? '#e6effb' : '#fdeedd'; c.beginPath(); c.roundRect(14, off + 14, u.w - 28, 148, 20); c.fill();
+          pose(c, 'friends', 2, 0, u.w / 2 - 72, y, 118);
+          pose(c, 'friends', 2, same ? 0 : 1, u.w / 2 + 72, y, same ? 118 : 104);
+          text(c, same ? 'おなじ' : 'ちがう', u.w / 2, off + 194, { size: 36, color: INK, font: JP, weight: '900' });
         }
         else if (o.label.includes('·')) {   // a word split into parts: each part in its own colour with a gap
-          const ps = o.label.split('·'), COLS = ['#ff7a3c', '#2f8de0', '#3fae5a']; let sz = 70; c.font = `bold ${sz}px ${FONT}`;
+          const ps = o.label.split('·'), COLS = ['#ff7a3c', '#2f8de0', '#3fae5a']; let sz = q.options.some(x => x.label.length > 9) ? 52 : 64; c.font = `bold ${sz}px ${FONT}`;
           let tw = ps.reduce((a, p) => a + c.measureText(p).width, 0) + 26 * (ps.length - 1); if (tw > u.w - 36) { sz = Math.floor(sz * (u.w - 36) / tw); c.font = `bold ${sz}px ${FONT}`; tw = ps.reduce((a, p) => a + c.measureText(p).width, 0) + 26 * (ps.length - 1); }
           let x = u.w / 2 - tw / 2;
           ps.forEach((p, i) => { const pw = c.measureText(p).width; text(c, p, x + pw / 2, off + bodyH / 2 + 4, { size: sz, color: COLS[i % 3] }); x += pw;
             if (i < ps.length - 1) { c.fillStyle = '#c9d3dc'; c.beginPath(); c.roundRect(x + 11, off + bodyH / 2 - sz * 0.42, 4, sz * 0.84, 2); c.fill(); x += 26; } });
         }
-        else { let sz = o.label.length > 3 ? 78 : o.label.length > 1 ? 100 : 120; c.font = `bold ${sz}px ${FONT}`; const mw = c.measureText(o.label).width; if (mw > u.w - 40) sz = Math.floor(sz * (u.w - 40) / mw); text(c, o.label, u.w / 2, off + bodyH / 2 + 4, { size: sz, color: INK }); }
+        else { const sz = fit(c, u.w - 40); text(c, o.label, u.w / 2, off + bodyH / 2 + 4, { size: sz, color: INK }); }
         if (u.st === 'wrong') { c.fillStyle = '#ff6b6b'; c.beginPath(); c.arc(u.w - 30, 30, 20, 0, 7); c.fill(); icon(c, 'cross', u.w - 30, 30, 20, { color: '#fff' }); }
         if (u.st === 'right') { c.fillStyle = '#35b454'; c.beginPath(); c.arc(u.w - 30, 30, 20, 0, 7); c.fill(); icon(c, 'check', u.w - 30, 30, 20, { color: '#fff' }); }
       },
@@ -676,7 +691,7 @@ export class LessonScene {
     this.namingOpts = naming ? q.options.map((o, i) => Object.assign(opts[i], { word: o.word })) : null;
     const replay = this.makePrompt(q, state);
     const placement=this.spec.kind==='placement' && !this.placementDemo;
-    const help=placement ? [new Btn({x:38,y:529,w:251,h:62,label:'わからない',font:JP,size:24,
+    const help=placement ? [new Btn({x:42,y:524,w:252,h:64,label:'わからない',font:JP,size:24,
       color:'#28698a',onTap:()=>{
         if(!ready || done || this.cur!==q)return;
         done=true;
@@ -701,8 +716,9 @@ export class LessonScene {
   // ------------------------------------------------------------------ constructed responses
   askBuild(q) {
     const { app } = this; const sentence = q.type === 'sentence';
-    const {trayItems,slotItems,slotH,size}=buildLayout(q);
-    const cx=790;
+    const {trayItems,slotItems,slotH,size,zone}=buildLayout(q);
+    const cx=BOARD.cx;
+    this.zone=zone;
     trayItems.forEach(t => { t.cx = t.x; t.cy = t.y; });
     const state = { attempts: 0, locked: false };
     let first = null, done = false, tStart = performance.now();
@@ -753,20 +769,19 @@ export class LessonScene {
       customDraw: () => {}, onTap: () => (t.placed >= 0 ? unplace(t) : place(t)) }));
     // tiles move, so hit areas follow them each frame
     const slotsUI = slotItems.map(s => new Btn({ x: s.x, y: s.y, w: s.w, h: slotH, shadow: false, customDraw: () => {}, onTap: () => { if (s.filled >= 0) unplace(trayItems[s.filled]); } }));
-    const replay = new Btn({ x: 500, y: 92, w: 100, h: 100, shadow: false, customDraw: (c, u) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.speak(q.prompt.audio, {}) });
+    const pic = !!q.prompt.pic, sx = cx - (pic ? 86 : 0), sy = pic ? 156 : 148;
+    const replay = new Btn({ x: sx - 54, y: sy - 54, w: 108, h: 108, shadow: false, customDraw: (c, u) => speaker(c, 54, 54 + u.press * 3, 42, this.speaking, this.t), onTap: () => this.speak(q.prompt.audio, {}) });
     const hearts = q.hearts || [];
     this.promptDraw = c => {
-      if (q.prompt.pic) picText(c, q.prompt.pic, 760, 150, 110);
-      else if (!q.prompt.pic && !sentence) icon(c, 'listen', 700, 130, 64, { color: '#fff', shadow: 3 });
+      if (pic) picText(c, q.prompt.pic, cx + 72, sy, 104, 170);
       slotItems.forEach((s, i) => {
-        drawTile(c, s.x, s.y, s.w, slotH, '', { state: s.st === 'right' ? 'right' : s.st === 'wrong' ? 'wrong' : 'ghost', size });
-        if (hearts[i]) icon(c, 'heart', s.x + s.w / 2, s.y - 14, 28, { color: '#ff5a78', shadow: 2 });
+        drawTile(c, s.x, s.y, s.w, slotH, '', { state: 'ghost', size });
+        if (hearts[i]) icon(c, 'heart', s.x + s.w - 6, s.y + 4, 28, { color: '#e8365d', shadow: 0 });
       });
+      for (const t of trayItems) if (t.placed >= 0) { c.fillStyle = 'rgba(40,90,90,.10)'; c.beginPath(); c.roundRect(t.x, t.y + 4, t.w, slotH - 8, Math.min(24, slotH * .28)); c.fill(); }
       for (const t of trayItems) {
         const dx = Math.sin(t.shake * 40) * 8 * t.shake;
         drawTile(c, t.cx + dx, t.cy, t.w, slotH, t.label, { size, state: t.st === 'idle' ? 'idle' : t.st });
-        // empty tray home outline
-        if (t.placed >= 0) { c.fillStyle = 'rgba(40,80,120,.12)'; c.beginPath(); c.roundRect(t.x, t.y + 4, t.w, slotH - 6, 24); c.fill(); }
       }
     };
     // hit regions follow tiles
@@ -774,7 +789,7 @@ export class LessonScene {
     this.update = (dt) => { LessonScene.prototype.update.call(this,dt); for (const t of trayItems) if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 2.2); sync(); };
     this.bld = { trayItems, slotItems, slotH };
     const placement=this.spec.kind==='placement' && !this.placementDemo;
-    const help=placement ? [new Btn({x:38,y:529,w:251,h:62,label:'わからない',font:JP,size:24,
+    const help=placement ? [new Btn({x:42,y:524,w:252,h:64,label:'わからない',font:JP,size:24,
       color:'#28698a',onTap:()=>{
         if(state.locked || this.cur!==q)return;
         state.locked=true;
@@ -808,36 +823,40 @@ export class LessonScene {
     const { app } = this, C = app.C, unit = this.spec.unit; this.mood = 'happy'; this.instr = step.kind;
     const pool = C.wordList.filter(w => w.u === unit && (step.kind === 'syl' ? w.syl && w.syl.length > 1 : w.morph && w.morph.length === 2 && w.morph.join('') === w.t.toLowerCase()));
     const words = app.rng.shuffle(pool.slice()).slice(0, step.n); if (!words.length) return;
-    const COL = ['#ff8a5c', '#4aa3e8', '#58c46a', '#a478e8'];
+    const COL = ['#c9502a', '#1f6d94', '#2c7d4a', '#6d5597'];
     let wi = 0, phase = 0, done = false, anim = 0;   // phase 0 whole word, 1 split, 2 (syl) clap / (morph) joined
     const parts = w => {
       if (step.kind === 'morph') return w.morph;
       const letters = w.g.map(g => C.gpcs[g].g); let k = 0; return w.syl.map(n => { const part = letters.slice(k, k + n).join(''); k += n; return part; });
     };
-    const next = new Btn({ x: 1170, y: 474, w: 172, h: 96, icon: 'play', size: 54, color: '#5bd16f', onTap: async () => {
+    this.zone = 0;
+    const next = new Btn({ x: 1118, y: 462, w: 204, h: 104, icon: 'play', size: 54, color: '#5bd16f', onTap: async () => {
       if (step.kind === 'syl') { if (phase < 2) { phase++; anim = 0; app.eng.tween(this, { _a: 1 }, 1, 'linear'); if (phase === 2) this.speak('w:' + words[wi].id); } else if (++wi >= words.length) done = true; else { phase = 0; this.speak('w:' + words[wi].id); } }
       else { if (phase < 2) { phase++; if (phase === 2) this.speak('w:' + words[wi].id); } else if (++wi >= words.length) done = true; else { phase = 0; this.speak('w:' + words[wi].id); } }
     } });
-    const hear = new Btn({ x: 350, y: 85, w: 100, h: 100, shadow: false, customDraw: (c) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.speak('w:' + words[wi].id) });
+    const hear = new Btn({ x: 374, y: 104, w: 100, h: 100, shadow: false, customDraw: (c) => speaker(c, 50, 50, 46, this.speaking, this.t), onTap: () => this.speak('w:' + words[wi].id) });
     this.ui = [hear, next];
     this.promptDraw = c => {
-      const w = words[Math.min(wi, words.length - 1)], ps = phase === 0 ? [w.t] : parts(w), size = 84;
-      panel(c, 330, 70, 860, 400);
-      text(c, step.kind === 'syl' ? 'おとの かたまり（シラブル）' : 'ことばの パーツ', 760, 110, { size: 30, color: INK, font: JP, weight: '900' });
-      if (w.pic) picText(c, w.pic, 960, 190, 90);
+      const w = words[Math.min(wi, words.length - 1)], ps = phase === 0 ? [w.t] : parts(w), size = 88, mid = BOARD.cx;
+      text(c, step.kind === 'syl' ? 'おとの かたまり' : 'ことばの パーツ', mid, 122, { size: 30, color: INK, font: JP, weight: '900' });
+      for (let i = 0; i < words.length; i++) { c.fillStyle = i <= wi ? '#10806e' : '#cfdcda'; c.beginPath(); c.arc(1240 + i * 26, 122, 8, 0, 7); c.fill(); }
+      const py = w.pic ? 330 : 296;
+      if (w.pic) picText(c, w.pic, mid, 204, 104);
       c.font = `bold ${size}px ${FONT}`;
       const gap = phase === 0 ? 0 : 36, ws = ps.map(p => c.measureText(p).width + 36), plus = step.kind === 'morph' && phase === 1 ? 40 : 0;
-      const tw = ws.reduce((a, b) => a + b, 0) + gap * (ps.length - 1) + plus * (ps.length - 1); let x = 760 - tw / 2;
+      const tw = ws.reduce((a, b) => a + b, 0) + gap * (ps.length - 1) + plus * (ps.length - 1); let x = mid - tw / 2;
       ps.forEach((p, i) => {
         const lift = phase === 2 && step.kind === 'syl' ? -Math.abs(Math.sin(this.t * 5 + i * 1.6)) * 14 : 0;
         const fam = phase === 0 ? null : faceOfCol(COL[i % COL.length]);
-        cardFace(c, x, 250 + lift, ws[i], 138, 'idle', 0, false); if (fam) { c.fillStyle = fam + '22'; c.beginPath(); c.roundRect(x, 250 + lift, ws[i], 130, 28); c.fill(); }
-        text(c, p, x + ws[i] / 2, 316 + lift, { size, color: phase === 0 ? INK : COL[i % COL.length] });
-        x += ws[i] + gap; if (i < ps.length - 1 && plus) { text(c, '+', x - gap / 2 + plus / 2 - 4, 318, { size: 56, color: '#23394b' }); x += plus; }
+        cardFace(c, x, py - 66 + lift, ws[i], 138, 'idle', 0, false); if (fam) { c.fillStyle = fam + '22'; c.beginPath(); c.roundRect(x, py - 66 + lift, ws[i], 130, 28); c.fill(); }
+        text(c, p, x + ws[i] / 2, py + lift, { size, color: phase === 0 ? INK : COL[i % COL.length] });
+        x += ws[i] + gap; if (i < ps.length - 1 && plus) { text(c, '+', x - gap / 2 + plus / 2 - 4, py + 2, { size: 56, color: '#23394b' }); x += plus; }
       });
-      if (step.kind === 'syl' && phase >= 1) text(c, ps.map((_, i) => '👏').join(' ') + '  ' + ps.length, 760, 430, { size: 44 });
-      if (step.kind === 'morph' && phase === 2) text(c, w.morph.join(' + ') + ' = ' + w.t, 760, 430, { size: 44, color: '#23394b' });
-      if (phase === 0) icon(c, 'tap', 1110, 430 + Math.sin(this.t * 5) * 6, 52, { color: '#ff9f4a', shadow: 3 });
+      if (step.kind === 'syl' && phase >= 1) {
+        ps.forEach((_, i) => text(c, '👏', mid - 40 + (i - (ps.length - 1) / 2) * 66, 498, { size: 50 }));
+        text(c, `${ps.length}かい`, mid - 8 + ps.length * 33, 500, { size: 36, font: JP, weight: '900', color: INK, align: 'left' });
+      }
+      if (step.kind === 'morph' && phase === 2) text(c, w.morph.join(' + ') + ' = ' + w.t, mid - 60, 498, { size: 44, color: INK });
     };
     this.speak('w:' + words[0].id);
     await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
@@ -912,7 +931,7 @@ export class LessonScene {
     };
     const size=lines?Math.min(38,...opts.map(o=>Math.floor(1500/o.text.length))):0;
     const face=u=>u.st === 'right' ? 'right' : u.st === 'wrong' ? 'wrong' : 'idle';
-    const btns = opts.map((o, i) => new Btn({ ...(lines?{ x: 380, y: 306 + i * 94, w: 940, h: 84 }:{ x: 470 + i * 285, y: 320, w: 262, h: 240 }), shadow: false, st: 'idle', idx: i,
+    const btns = opts.map((o, i) => new Btn({ ...(lines?{ x: 372, y: 294 + i * 94, w: 944, h: 84 }:{ x: BOARD.cx - 433 + i * 302, y: 328, w: 262, h: 236 }), shadow: false, st: 'idle', idx: i,
       customDraw: (c, u) => {
         const off = cardFace(c, 0, 0, u.w, u.h, face(u), u.press);
         if(lines){text(c,o.text,u.w/2,off+38,{size,color:INK});return;}
@@ -937,22 +956,24 @@ export class LessonScene {
         }
       }}));
     const help=clue?this.helpButton(this.cur,showClue):[];
-    const passage=new Btn({x:380,y:158,w:940,h:128,customDraw:()=>{},onTap:()=>{if(showing)replay();}});
+    const passage=new Btn({x:358,y:190,w:972,h:92,customDraw:()=>{},onTap:()=>{if(showing)replay();}});
     this.ui=[...btns,this.coachButton(question),...help,passage,
-      new Btn({x:380,y:54,w:940,h:112,customDraw:()=>{},onTap:question})];
-    const strip=(c,label,rows)=>{
-      panel(c,380,176,940,120,{r:28,fill:'#fff6d6'});
-      if(label)text(c,label,447,233,{size:22,color:INK2,font:JP});
-      const gap=rows.length>2?36:50, fs=rows.length>2?30:38;
-      rows.forEach((line,i)=>drawSegments(c,[{s:line}],902,233+(i-(rows.length-1)/2)*gap,fs,INK,INK,796));
+      new Btn({x:358,y:92,w:972,h:96,customDraw:()=>{},onTap:question})];
+    this.zone=lines?280:310;
+    const strip=(c,label,rows,y,h)=>{
+      c.fillStyle='#fff3cd';c.beginPath();c.roundRect(374,y,940,h,18);c.fill();
+      if(label)text(c,label,392,y+h/2,{size:20,color:INK2,font:UIF,weight:'800',align:'left'});
+      const gap=rows.length>2?32:40, fs=Math.min(rows.length>2?28:34,(h-12)/rows.length*.92);
+      rows.forEach((line,i)=>drawSegments(c,[{s:line}],BOARD.cx,y+h/2+(i-(rows.length-1)/2)*Math.min(gap,(h-10)/rows.length),fs,INK,INK,760));
     };
     this.promptDraw=c=>{
-      panel(c,380,54,940,114,{r:32});
-      speaker(c,435,108,34,this.speaking && !showing,this.t);
-      drawSegments(c,[{s:q.q}],890,90,42,INK,INK,800);
-      if(q.ja)text(c,q.ja,890,140,{size:24,color:INK2,font:JP,weight:'800'});
-      if(showing)strip(c,'p. '+clue.pages.join(', '),clue.lines);
-      else if(q.ref)strip(c,'',[book.pages[q.ref-1].text]);
+      const below=showing||q.ref, qy=below?120:lines?150:168, big=below?38:50;
+      speaker(c,424,qy+(below?18:22),below?32:44,this.speaking && !showing,this.t);
+      drawSegments(c,[{s:q.q}],BOARD.cx+20,qy,big,INK,INK,790);
+      if(q.ja)text(c,q.ja,BOARD.cx+20,qy+big*.95,{size:below?22:26,color:INK2,font:JP,weight:'800'});
+      const y=lines?190:194, h=lines?80:104;
+      if(showing)strip(c,'p. '+clue.pages.join(', '),clue.lines,y,h);
+      else if(q.ref)strip(c,'',[book.pages[q.ref-1].text],y,h);
     };
     // The question is also written in Japanese, so it can be answered without its sound.
     await this.requirePrompt(()=>this.speak(['sent:' + q.q]),()=>{});
@@ -1036,18 +1057,18 @@ export class LessonScene {
       if(!this.dead)app.goHome();
     };
     this.fb={ja:'ここから いっしょに やってみよう！',en:'Ready to start?',model:true,until:Infinity};
-    this.alive(); this.ui = []; this.mood = 'happy'; this.instr = null; this.sfx('win'); this.parts.burst(780, 180, 40);
+    this.alive(); this.ui = []; this.mood = 'happy'; this.instr = null; this.sfx('win'); this.parts.burst(BOARD.cx, 180, 40);
     const info = unitInfo(start), au = C.unitById[start];
+    this.zone = 0; const X = BOARD.cx;
     this.promptDraw = c => {
-      panel(c, 400, 60, 760, 390);
-      text(c, start ? 'よく よめたね！' : 'いっしょに はじめよう！', 780, 112, { size: 46, color: INK, font: JP, weight: '900' });
-      text(c, start ? `ユニット ${start} から スタート！` : 'さいしょから スタート！', 780, 178, { size: 32, color: '#ff7a3c', font: JP, weight: '900' });
-      if (au) { text(c, info.ja, 780, 250, { size: 30, color: INK, font: JP, weight: '900' }); text(c, info.en, 780, 288, { size: 20, color: INK2, font: UIF, weight: '800' });
-        if (info.ex) text(c, info.ex, 780, 360, { size: 64, color: '#42b4f5' }); }
+      text(c, start ? 'よく よめたね！' : 'いっしょに はじめよう！', X, 146, { size: 46, color: INK, font: JP, weight: '900' });
+      text(c, start ? `ユニット ${start} から スタート！` : 'さいしょから スタート！', X, 212, { size: 32, color: '#c2541c', font: JP, weight: '900' });
+      if (au) { text(c, info.ja, X, 282, { size: 30, color: INK, font: JP, weight: '900' }); text(c, info.en, X, 320, { size: 20, color: INK2, font: UIF, weight: '800' });
+        if (info.ex) text(c, info.ex, X, 392, { size: 64, color: '#1f6d94' }); }
     };
-    this.ui = [new Btn({x:start && st.pendingStart?790:530,y:470,w:start && st.pendingStart?380:500,h:96,
-      label:start && st.pendingStart?'ユニット '+start+' から':'はじめる  Start',size:34,font:JP,color:'#58c46a',onTap:accept})];
-    if(start && st.pendingStart)this.ui.push(new Btn({x:390,y:470,w:370,h:96,
+    this.ui = [new Btn({x:start && st.pendingStart?824:624,y:460,w:start && st.pendingStart?400:440,h:96,icon:'play',
+      label:start && st.pendingStart?'ユニット '+start+' から':'はじめる！',size:34,font:JP,color:'#58c46a',onTap:accept})];
+    if(start && st.pendingStart)this.ui.push(new Btn({x:464,y:460,w:330,h:96,
       label:'はじめから',size:32,font:JP,color:'#28698a',onTap:()=>{if(!saving)app.goHome();}}));
   }
 
@@ -1086,57 +1107,61 @@ export class LessonScene {
     const why = isCp || !this.spec.unit || app.state.units[this.spec.unit]?.passed ? '' : needLine(C, M.gateNeeds(C, app.state, this.spec.unit));
     await app.save(true);
     this.alive(); this.ui = []; this.promptDraw = null; this.mood = 'happy';
-    let pos = 0; const gemObjs = gems.slice(0, 4).map((g, i) => ({ g, y: -80, x: 1060, ty: 130 + i * 76, s: 0 }));
+    this.done = true; this.zone = 0; this.home.visible = false; const X = BOARD.cx;
+    const gemObjs = gems.slice(0, 4).map((g, i) => ({ g, y: -80, x: 420 + (i % 2) * 84, ty: 160 + Math.floor(i / 2) * 84, s: 0 }));
     this.overlay = null;
     const goLesson = nx => { this.dead = true; const sp = nx.kind === 'practice' ? practiceSpec(nx.unit) : C.lessons[nx.lessonId]; app.eng.go(new LessonScene(app, sp)); };
     const nxt = (complete && !this.stopped && !isCp) ? M.nextLesson(C, app.state) : (isCp ? M.nextLesson(C, app.state) : null);
     const au = C.units.find(u => u.id === this.spec.unit), us = app.state.units[this.spec.unit] || {};
     const total = au?.lessons.length || 0, doneN = au ? au.lessons.filter(l => us.lessonsDone?.[l.id]).length : 0;
     const newSounds = (this.spec.newGpcs || []).map(g => C.gpcs[g]).filter(Boolean).map(g => gLabel(g)).slice(0, 6);
-    const homeBtn = new Btn({ x: 400, y: 470, w: 170, h: 100, icon: 'home', label: 'ホーム', size: 26, color: '#ff9f4a', font: JP, onTap: () => { this.dead = true; app.goHome(); } });
-    const nextBtn = nxt && new Btn({ x: 600, y: 470, w: 560, h: 100, icon: 'play', label: 'つぎの レッスン  Next lesson', size: 36, font: JP, color: '#58c46a', onTap: () => goLesson(nxt) });
-    this.ui = nextBtn ? [homeBtn, nextBtn] : [new Btn({ x: 480, y: 470, w: 600, h: 100, icon: 'home', label: 'ホームへ  Home', size: 38, font: JP, color: '#58c46a', onTap: () => { this.dead = true; app.goHome(); } })];
-    if (celebrate) this.ui = [new Btn({ x: 480, y: 470, w: 600, h: 100, label: '🎉 おいわい！  ホーム', size: 36, font: JP, color: '#ff9f4a', onTap: () => { this.dead = true; app.eng.go(new CelebrateScene(app, celebrate)); } })];
+    const toHome = () => { this.dead = true; app.goHome(); };
+    const wide = (label, ic, color, onTap) => new Btn({ x: X - 280, y: 462, w: 560, h: 100, icon: ic, label, size: 38, font: JP, color, onTap });
+    this.ui = nxt ? [new Btn({ x: X - 390, y: 462, w: 200, h: 100, icon: 'home', label: 'まちへ', size: 28, color: '#226788', font: JP, onTap: toHome }),
+      new Btn({ x: X - 170, y: 462, w: 560, h: 100, icon: 'play', label: 'つぎの レッスン', size: 40, font: JP, color: '#5bd16f', onTap: () => goLesson(nxt) })]
+      : [wide('ホームへ', 'home', '#5bd16f', toHome)];
+    if (celebrate) this.ui = [wide('おいわい！', 'sparkle', '#d96731', () => { this.dead = true; app.eng.go(new CelebrateScene(app, celebrate)); })];
+    const n = this.results.length, ok = this.results.filter(Boolean).length, sr = this.storiesRead || 0;
+    const nStars = isCp ? Math.max(1, Math.round((cpRes?.pct ?? 0) / 34)) : n ? Math.max(1, Math.round((ok / n) * 3)) : 3;
     this.promptDraw = c => {
-      panel(c, 400, 60, 760, 390);
-      const msg = this.stopped === 'tired' ? 'すこし やすもう 😴' : this.stopped === 'time' ? 'きょうは ここまで！ 🌙' : 'できたね！ 🎉';
-      text(c, msg, 780, 105, { size: 50, color: '#23394b', font: JP });
-      const n = this.results.length, ok = this.results.filter(Boolean).length, sr = this.storiesRead || 0;
-      const nStars = isCp ? Math.max(1, Math.round((cpRes?.pct ?? 0) / 34)) : n ? Math.max(1, Math.round((ok / n) * 3)) : 3;
-      starRow(c, 780, 185, nStars, 3, 80, (this.t - (this.finT ?? (this.finT = this.t))) * 2.2);
+      const msg = this.stopped === 'tired' ? 'すこし やすもう' : this.stopped === 'time' ? 'きょうは ここまで！' : 'できたね！';
+      text(c, msg, X, 132, { size: 52, color: INK, font: JP, weight: '900' });
+      starRow(c, X, 226, nStars, 3, 94, (this.t - (this.finT ?? (this.finT = this.t))) * 2.2);
       const parts = [];
       if (cpRes) parts.push(`${cpRes.ok} / ${cpRes.n} せいかい`); else if (n) parts.push(`${ok} / ${n} せいかい`);
-      if (sr) parts.push(`えほん ${sr}かい よんだ`);
-      text(c, parts.join('  ·  '), 780, 250, { size: 28, color: INK, font: JP, weight: '900' });
+      if (sr) parts.push(`えほん ${sr}さつ よんだ`);
+      text(c, parts.join('　　'), X, 306, { size: 27, color: INK, font: JP, weight: '900' });
       if (au && !isCp) {
-        const ui = unitInfo(au.id);
-        text(c, `Unit ${au.id}  ${ui.ja}`, 780, 296, { size: 22, color: INK2, font: JP, weight: '900' });
-        if (this.spec.kind === 'practice' && !unitDone && !us.passed) {
-          // gold = secure. All gold unlocks the next unit: this is why practice lessons happen
-          const gs = au.newGpcs.map(g => C.gpcs[g]).filter(g => g && !['suffix', 'silent'].includes(g.type)).slice(0, 8), tw = 58;
-          gs.forEach((g, i) => { const got = (app.state.items['gpc:' + g.id]?.rung || 0) >= M.K.mastered, tx = 780 + (i - (gs.length - 1) / 2) * (tw + 10) - tw / 2;
-            slab(c, tx, 314, tw, 50, { r: 12, face: got ? '#ffd24a' : '#eef3f8', lip: got ? '#e8a915' : '#c9d4df', depth: 5 });
-            text(c, gLabel(g), tx + tw / 2, 336, { size: gLabel(g).length > 2 ? 18 : 26, color: got ? '#7a5200' : INK2 }); });
-          text(c, 'つぎの ユニットまで　' + why, 780, 398, { size: 24, color: '#b36b00', font: JP, weight: '900' });
-        } else {
-          for (let k = 0; k < total; k++) { c.fillStyle = k < doneN ? '#58c46a' : '#d5dde4'; c.beginPath(); c.arc(780 + (k - (total - 1) / 2) * 34, 330, 11, 0, 7); c.fill(); }
-          if (unitDone) { const nu = C.unitById[au.id + 1]; text(c, '🎊 ユニット クリア！ Unit complete!', 780, 378, { size: 30, color: '#b36b00', font: JP, weight: '900' });
-            if (nu) text(c, `つぎは：${unitInfo(nu.id).ja}`, 780, 418, { size: 22, color: INK2, font: JP, weight: '900' }); }
-          else if (this.stopped && app.state.bookmark) text(c, 'つぎは この つづきから！  To be continued', 780, 378, { size: 28, color: '#2d4a5e', font: JP, weight: '900' });
-          else if (newSounds.length) text(c, 'きょうの おと： ' + newSounds.join('  '), 780, 378, { size: 28, color: '#2d4a5e', font: JP, weight: '900' });
-          else if (this.spec.kind === 'practice') text(c, 'おもいだせたね！ これからも ちょっとずつ', 780, 378, { size: 24, color: INK2, font: JP, weight: '900' });
-          else text(c, total > doneN ? `あと ${total - doneN} レッスンで ユニット クリア` : why, 780, 378, { size: 22, color: INK2, font: JP, weight: '900' });
-        }
+        const line = (str, y, size, color = INK) => { c.font = `900 ${size}px ${JP}`; text(c, str, X, y, { size: Math.min(size, size * 800 / c.measureText(str).width), color, font: JP, weight: '900' }); };
+        c.fillStyle = '#dff0ec'; c.beginPath(); c.roundRect(X - 440, 332, 880, 112, 24); c.fill();
+        const practice = this.spec.kind === 'practice' && !unitDone && !us.passed;
+        const gs = practice ? [...new Map(au.newGpcs.map(g => C.gpcs[g]).filter(g => g && !['suffix', 'silent'].includes(g.type)).map(g => [g.id, g])).values()].slice(0, 6) : [];
+        const lbl = `ユニット ${au.id}　${unitInfo(au.id).ja}`; c.font = `900 22px ${JP}`;
+        // the unit, with its lessons as dots or, in practice, its sounds as tiles that turn gold
+        const dots = gs.length ? gs.length * 54 : total * 28, lw = c.measureText(lbl).width, x0 = X - (lw + 28 + dots) / 2;
+        text(c, lbl, x0, 364, { size: 22, color: '#3e646a', font: JP, weight: '900', align: 'left' });
+        if (gs.length) gs.forEach((g, i) => { const got = (app.state.items['gpc:' + g.id]?.rung || 0) >= M.K.mastered, tx = x0 + lw + 28 + i * 54;
+          slab(c, tx, 344, 48, 42, { r: 10, face: got ? '#ffd24a' : '#ffffff', lip: got ? '#e8a915' : '#b9cfd0', depth: 4 });
+          text(c, gLabel(g), tx + 24, 363, { size: gLabel(g).length > 2 ? 15 : 23, color: got ? '#7a5200' : INK2 }); });
+        else for (let k = 0; k < total; k++) { c.fillStyle = k < doneN ? '#10806e' : '#b7d4cf'; c.beginPath(); c.arc(x0 + lw + 38 + k * 28, 364, 9, 0, 7); c.fill(); }
+        const next = C.unitById[au.id + 1];
+        if (practice) line('つぎの ユニットまで　' + why, 412, 25, '#9c4a16');
+        else if (unitDone) line(next ? `ユニット クリア！　つぎは ${unitInfo(next.id).ja}` : 'ユニット クリア！', 412, 27, '#9c4a16');
+        else if (this.stopped && app.state.bookmark) line('つぎは この つづきから！', 412, 27);
+        else if (newSounds.length) line('きょうの おと　' + [...new Set(newSounds)].join('　'), 412, 28);
+        else if (this.spec.kind === 'practice') line('おもいだせたね！ これからも ちょっとずつ', 412, 25);
+        else line(total > doneN ? `あと ${total - doneN}かいで ユニット クリア` : why, 412, 26);
       }
-      if (this.sticker) { const k = this.sticker.k; c.save(); c.translate(500, 150); c.scale(k, k); c.rotate(-0.12);
-        c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 50, 0, 7); c.fill(); c.strokeStyle = '#ffd24a'; c.lineWidth = 6; c.stroke();
-        text(c, this.sticker.s, 0, 3, { size: 56, font: FONT }); c.restore();
-        if (k > 0.9) text(c, 'シール ゲット！', 500, 218, { size: 18, color: '#b36b00', font: JP, weight: '900' }); }
-      gemObjs.forEach(o => { c.save(); c.translate(o.x + 40, o.y); c.scale(o.s * 0.5, o.s * 0.5); c.fillStyle = '#7be0ad'; c.beginPath(); c.moveTo(0, -60); c.lineTo(55, -15); c.lineTo(35, 55); c.lineTo(-35, 55); c.lineTo(-55, -15); c.closePath(); c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); text(c, o.g, 0, 0, { size: o.g.length > 1 ? 52 : 68, color: '#175d3b' }); c.restore(); });
+      if (this.sticker) { const k = this.sticker.k; c.save(); c.translate(1186, 178); c.scale(k, k); c.rotate(0.1);
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 60, 0, 7); c.fill(); c.strokeStyle = '#ffd24a'; c.lineWidth = 7; c.stroke();
+        text(c, this.sticker.s, 0, 4, { size: 66, font: FONT }); c.restore();
+        if (k > 0.9) text(c, 'シール ゲット！', 1186, 266, { size: 20, color: '#9c4a16', font: JP, weight: '900' }); }
+      if (gemObjs.length) text(c, 'おぼえた おと', 462, 118, { size: 18, color: '#3e646a', font: JP, weight: '900' });
+      gemObjs.forEach(o => { c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s); slab(c, -36, -34, 72, 70, { r: 16, face: '#ffd24a', lip: '#e8a915', depth: 6 }); text(c, o.g, 0, 0, { size: o.g.length > 2 ? 26 : o.g.length > 1 ? 34 : 42, color: '#6b4700' }); c.restore(); });
     };
-    this.sfx('win'); this.parts.burst(780, 200, 40);
-    if (this.sticker) app.eng.tween(this.sticker, { k: 1 }, 600, 'back', 700).then(() => { this.sfx('gem'); this.parts.burst(500, 150, 16); });
-    for (const o of gemObjs) { this.sfx('gem'); await Promise.all([app.eng.tween(o, { y: o.ty, s: 1 }, 600, 'back'), app.eng.wait(250)]); this.parts.burst(o.x + 40, o.ty, 14); }
+    this.sfx('win'); this.parts.burst(X, 200, 40);
+    if (this.sticker) app.eng.tween(this.sticker, { k: 1 }, 600, 'back', 700).then(() => { this.sfx('gem'); this.parts.burst(1186, 178, 16); });
+    for (const o of gemObjs) { this.sfx('gem'); await Promise.all([app.eng.tween(o, { y: o.ty, s: 1 }, 600, 'back'), app.eng.wait(250)]); this.parts.burst(o.x, o.ty, 14); }
   }
 }
 

@@ -112,6 +112,12 @@ Read [HANDOVER.md](HANDOVER.md) before making changes. The next step is watching
 
 ## Evidence log
 
+### Visual pass, 22 December
+
+- Every screen was photographed before and after, at 1366×598 and 1366×768. The gallery finds no overlapping or cut-off buttons in 100 screens. The last row of tricky words used to be cut off and locked game text ran out of its card.
+- Same or different is now two ducks who each say a word. The answers show a matching pair and a mixed pair, with no red or green, so neither answer looks wrong. Answers in one question share one text size.
+- Full screen uses the whole height. The visual pass changed no lesson content, questions or scoring.
+
 ### Milestone 10: release checks, 22 December
 
 - The full Node suite and 14 Chrome walkthroughs pass. The route check plays whole units from every stage (0, 1, 8, 13, 19, 25, 34 and 38) through the real buttons at 92% accuracy. It ran online and again with the server switched off. It met 18 activity types.
