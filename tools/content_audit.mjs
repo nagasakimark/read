@@ -35,6 +35,9 @@ for(const g of C.gpcList){
 for(const [word] of [...SYLL_BANK,...C.meta.sFinalBank])audio('b:'+word);
 for(const w of C.trickyList)audio('w:'+w.id);
 for(const s of C.sentences)audio('sent:'+s.text);
+for(const v of C.vocabList)audio('w:'+v.id);
+for(const t of C.talkList){audio('sent:'+t.q);audio('sent:'+t.a);}
+for(const l of 'abcdefghijklmnopqrstuvwxyz')audio('name:'+l);
 for(const [id,choices] of Object.entries(BLEND_ALTERNATIVES)){
   const w=C.words[id];
   for(const other of choices){
@@ -60,7 +63,7 @@ function exerciseSample(steps,lesson){
       for(const keys of [q.prompt.audio,q.prompt.talk,q.prompt.after])
         for(const key of keys||[])audio(key);
       if(q.options){
-        const labels=q.options.map(o=>o.label??o.pic??o.word);
+        const labels=q.options.map(o=>o.label??o.pic??o.ja??o.word);
         check(labels.length>=2 && labels.every(Boolean) && new Set(labels).size===labels.length,'Ambiguous options '+tag);
         check(Number.isInteger(q.answer)&&!!q.options[q.answer],'Invalid answer '+tag);
       }
@@ -95,7 +98,7 @@ for(const u of C.units){
     C.sentences.filter(s=>s.unit===u.id).length,...[1,2,3,4].map(n=>reads.filter(r=>r.read===n).length)]);
 }
 for(const s of C.storyList){
-  for(const read of [1,2,3])check(allReads.some(r=>r.story===s.id&&r.read===read),'Missing reading '+s.id+' '+read);
+  for(const read of s.long?[1,3]:[1,2,3])check(allReads.some(r=>r.story===s.id&&r.read===read),'Missing reading '+s.id+' '+read);
   check(s.pages.length && s.questions.length,'Incomplete book '+s.id);
   for(const page of s.pages)audio('sent:'+page.text);
   for(const q of s.questions){

@@ -122,3 +122,8 @@ export function sentenceTip(s){
   if(/\buse\b/i.test(s))t.push('use = “yooz”');
   return t.filter(Boolean).join(' · ');
 }
+
+// The names of the letters: how to say each one, and a tip where American and British differ.
+const NAME_CUES={a:'ay, as in day',b:'bee',c:'see',d:'dee',e:'ee, as in see',f:'eff',g:'jee, as in jeep',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee, as in pea',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double-you',x:'ex',y:'why',z:'zee'};
+const NAME_TIPS={z:'American: zee, not zed.',r:'American: let the r be heard at the end.',h:'Aitch, with no h at the start.',v:'Teeth on the lip, so that it is not heard as b.'};
+export const LETTER_NAMES=new Map(Object.entries(NAME_CUES).map(([l,c])=>[l,[c,NAME_TIPS[l]||'']]));

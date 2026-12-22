@@ -41,6 +41,14 @@ export const UNIT_INFO = {
   36: { ja: 'つづりの きまり', en: 'Spelling rules', ex: 'hopping', hi: '..xxxxx' },
   37: { ja: 'tion ture', en: 'Long endings', ex: 'station', hi: '...xxxx' },
   38: { ja: 'すらすら よもう', en: 'Reading bridge', ex: 'story', hi: '' },
+  39: { ja: 'わたしの こと', en: 'About me', ex: '', hi: '', ic: '🙋' },
+  40: { ja: 'わたしの いちにち', en: 'My day', ex: '', hi: '', ic: '⏰' },
+  41: { ja: 'がっこう', en: 'My school', ex: '', hi: '', ic: '🏫' },
+  42: { ja: 'たべものと かいもの', en: 'Food and shopping', ex: '', hi: '', ic: '🍔' },
+  43: { ja: 'わたしたちの まち', en: 'Our town', ex: '', hi: '', ic: '🏯' },
+  44: { ja: 'にほんの いちねん', en: 'The year in Japan', ex: '', hi: '', ic: '🌸' },
+  45: { ja: 'せかいと どうぶつ', en: 'The world', ex: '', hi: '', ic: '🌏' },
+  46: { ja: 'おもいでと ゆめ', en: 'Memories and dreams', ex: '', hi: '', ic: '🌟' },
 };
 export const STAGE_INFO = {
   0: { ja: 'おとあそび', en: 'Sound games' },
@@ -51,6 +59,7 @@ export const STAGE_INFO = {
   5: { ja: 'マジック e と つづり', en: 'Magic e & spellings' },
   6: { ja: 'ながい ことば', en: 'Long words' },
   7: { ja: 'すらすら よもう', en: 'Reading bridge' },
+  8: { ja: 'ひとりで よもう', en: 'Reading on my own' },
 };
 export const unitInfo = id => UNIT_INFO[id] || { ja: '', en: 'Unit ' + id, ex: '', hi: '' };
 
@@ -74,6 +83,7 @@ export function needLine(C, n) {
   const letters = n.sounds.filter(id => !['suffix', 'silent'].includes(C.gpcs[id]?.type));
   if (letters.length) return quote(letters) + 'を れんしゅうしよう！';
   if (n.sounds.length || n.patterns.length) return 'つづりを れんしゅうしよう！';
+  if (n.words) return `ことばを あと ${n.words}こ おぼえよう！`;
   if (n.review) return quote([n.review]) + 'を おもいだそう！';
   if (n.books) return `ほんを ひとりで あと ${n.books}さつ！`;
   if (n.quizzes) return 'おはなしの クイズに こたえよう！';

@@ -1,4 +1,4 @@
-// THE COURSE MAP: the complete teaching order from first sounds to comfortable reading (Stages 0-7, Units 0-38).
+// THE COURSE MAP: the complete teaching order from first sounds to comfortable reading (Stages 0-8, Units 0-46).
 // This is the single source of truth for scope & sequence. docs/COURSE_PLAN.md is GENERATED from it
 // (tools/build_course_doc.mjs) and tools/validate.mjs cross-checks it against the authored content in
 // units.mjs / gpcs.mjs / words.mjs / stories.mjs. Order follows docs/BLUEPRINT.md ("hybrid order"); every
@@ -42,6 +42,10 @@ export const STAGES = [
     exit: 'Rising rate on unpractised text; reads less-controlled texts with comprehension.',
     why: 'No new GPCs. After decoding is secure, vocabulary and knowledge limit comprehension (Castles et al.), so the filter switches from "% decodable" to "% of words known orally".',
     risk: 'Vocabulary, not code, holds Japanese EFL readers back; connected speech/weak forms are practised in listening only.' },
+  { id: 8, name: 'Reading on my own', ja: 'ひとりで よもう', units: [39, 40, 41, 42, 43, 44, 45, 46], strands: 'P○ A— T○ V● F● C●',
+    exit: 'Reads a new text of 80-150 words alone and says what it was about; knows the everyday words of Let\'s Try and New Horizon.',
+    why: 'Once the code is known, vocabulary and grammar limit understanding. Words are met in sound and meaning first, then read in sentences and in longer books.',
+    risk: 'A child can sound out a book without understanding it, so every word has a Japanese meaning and every reading ends with questions.' },
 ];
 
 // ---- Special lesson variants by unit kind: how the standard 9-step template changes (see COURSE_PLAN.md)
@@ -57,6 +61,7 @@ export const KINDS = {
   altpron: { label: 'Alternative pronunciation of a known spelling', template: '"Try the other sound": decode → check against a word you know → if it is not a word, try the other sound. Needs oral vocabulary.', activities: ['try-other-sound (new)', 'sort (new)', 'blend-choose', 'story'] },
   syllable: { label: 'Syllables', template: 'Chop the word, label syllable types, then blend chunk by chunk.', activities: ['syllable-chop (new)', 'blend-choose', 'spell-tiles', 'story'] },
   morph: { label: 'Morphology', template: 'Word sums and word builders: prefix + base + suffix; meaning first, then spelling-change rules.', activities: ['word-sum (new)', 'affix-builder (new)', 'spelling-rule-sort (new)', 'dictation', 'story'] },
+  topic: { label: 'Words for meaning and longer books', template: 'Meet a word with its Japanese and sound, match it, hear it, use it in a sentence, answer an everyday question, then read a book of 80-150 words that uses it.', activities: ['vocab-match', 'vocab-hear', 'vocab-gap', 'reply', 'dictation', 'story'] },
   bridge: { label: 'Bridge to independent reading', template: 'Repeated reading, unpractised-passage fluency (personal curve), knowledge-themed text sets, listening library.', activities: ['fluency-passage (new)', 'record-compare (new)', 'story', 'comprehension'] },
 };
 
@@ -109,6 +114,15 @@ export const COURSE = [
   U(37, 6, 'morph', '-tion, -sion, -ture and further affixes', '-tion -sion -ture', { gpcs: [['tion', 'tion', 'ʃən', 'station'], ['sion', 'sion', 'ʒən', 'vision'], ['ture', 'ture', 'tʃɚ', 'picture']], pack: '—', words: ['station', 'vision', 'picture'], prereq: [36] }),
   // ---------------- Stage 7
   U(38, 7, 'bridge', 'Fluency and reading-for-meaning bridge', 'すらすら よもう', { concepts: ['no new GPCs', 'repeated reading, unpractised passages, personal fluency curve', 'knowledge-themed text sets and listening library', 'filter switches from % decodable to % known words'], pack: 'Connected speech and weak forms in listening only', words: [], prereq: [37] }),
+  // ---------------- Stage 8
+  U(39, 8, 'topic', "About me: family, likes, can and can’t", "わたしの こと", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["I'm", "don't", "can't", "it's", "want", "favorite", "birthday", "color"], prereq: [38] }),
+  U(40, 8, 'topic', "My day: time, how often, daily routine", "わたしの いちにち", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["breakfast", "always", "usually", "sometimes", "never", "every", "today", "walk"], prereq: [39] }),
+  U(41, 8, 'topic', "School: days, subjects, places", "わたしの がっこう", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "our", "or"], prereq: [40] }),
+  U(42, 8, 'topic', "Food and shopping: want, how much, taste", "たべものと かいもの", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["chicken", "salad", "soup", "sandwich", "hamburger", "juice", "tomato", "potato"], prereq: [41] }),
+  U(43, 8, 'topic', "Our town: places, directions, jobs", "わたしたちの まち", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["where", "hospital", "museum", "restaurant", "supermarket", "bookstore", "castle", "temple"], prereq: [42] }),
+  U(44, 8, 'topic', "The year in Japan: months, seasons, festivals", "にほんの いちねん", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["January", "February", "April", "July", "August", "September", "October", "November"], prereq: [43] }),
+  U(45, 8, 'topic', "The world: animals, countries, the earth", "せかいと どうぶつ", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["lion", "bear", "monkey", "gorilla", "kangaroo", "koala", "penguin", "octopus"], prereq: [44] }),
+  U(46, 8, 'topic', "Memories and dreams: past tense and the future", "おもいでと ゆめ", { concepts: ['no new GPCs', 'words for meaning, everyday questions, three longer books'], pack: '—', words: ["ate", "bought", "thought", "heard", "won", "yesterday", "memory", "trip"], prereq: [45] }),
 ];
 
 // ---- Stage checkpoints (DR thresholds): short mixed assessments inside the app; they inform placement/teacher view,

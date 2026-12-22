@@ -126,6 +126,25 @@
    "exit": "Rising rate on unpractised text; reads less-controlled texts with comprehension.",
    "why": "No new GPCs. After decoding is secure, vocabulary and knowledge limit comprehension (Castles et al.), so the filter switches from \"% decodable\" to \"% of words known orally\".",
    "risk": "Vocabulary, not code, holds Japanese EFL readers back; connected speech/weak forms are practised in listening only."
+  },
+  {
+   "id": 8,
+   "name": "Reading on my own",
+   "ja": "ひとりで よもう",
+   "units": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "strands": "P○ A— T○ V● F● C●",
+   "exit": "Reads a new text of 80-150 words alone and says what it was about; knows the everyday words of Let's Try and New Horizon.",
+   "why": "Once the code is known, vocabulary and grammar limit understanding. Words are met in sound and meaning first, then read in sentences and in longer books.",
+   "risk": "A child can sound out a book without understanding it, so every word has a Japanese meaning and every reading ends with questions."
   }
  ],
  "kinds": {
@@ -255,6 +274,18 @@
     "word-sum (new)",
     "affix-builder (new)",
     "spelling-rule-sort (new)",
+    "dictation",
+    "story"
+   ]
+  },
+  "topic": {
+   "label": "Words for meaning and longer books",
+   "template": "Meet a word with its Japanese and sound, match it, hear it, use it in a sentence, answer an everyday question, then read a book of 80-150 words that uses it.",
+   "activities": [
+    "vocab-match",
+    "vocab-hear",
+    "vocab-gap",
+    "reply",
     "dictation",
     "story"
    ]
@@ -2101,6 +2132,238 @@
    "tricky": [],
    "prereq": [
     37
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 39,
+   "stage": 8,
+   "kind": "topic",
+   "title": "About me: family, likes, can and can’t",
+   "ja": "わたしの こと",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "I'm",
+    "don't",
+    "can't",
+    "it's",
+    "want",
+    "favorite",
+    "birthday",
+    "color"
+   ],
+   "tricky": [],
+   "prereq": [
+    38
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 40,
+   "stage": 8,
+   "kind": "topic",
+   "title": "My day: time, how often, daily routine",
+   "ja": "わたしの いちにち",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "breakfast",
+    "always",
+    "usually",
+    "sometimes",
+    "never",
+    "every",
+    "today",
+    "walk"
+   ],
+   "tricky": [],
+   "prereq": [
+    39
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 41,
+   "stage": 8,
+   "kind": "topic",
+   "title": "School: days, subjects, places",
+   "ja": "わたしの がっこう",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "our",
+    "or"
+   ],
+   "tricky": [],
+   "prereq": [
+    40
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 42,
+   "stage": 8,
+   "kind": "topic",
+   "title": "Food and shopping: want, how much, taste",
+   "ja": "たべものと かいもの",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "chicken",
+    "salad",
+    "soup",
+    "sandwich",
+    "hamburger",
+    "juice",
+    "tomato",
+    "potato"
+   ],
+   "tricky": [],
+   "prereq": [
+    41
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 43,
+   "stage": 8,
+   "kind": "topic",
+   "title": "Our town: places, directions, jobs",
+   "ja": "わたしたちの まち",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "where",
+    "hospital",
+    "museum",
+    "restaurant",
+    "supermarket",
+    "bookstore",
+    "castle",
+    "temple"
+   ],
+   "tricky": [],
+   "prereq": [
+    42
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 44,
+   "stage": 8,
+   "kind": "topic",
+   "title": "The year in Japan: months, seasons, festivals",
+   "ja": "にほんの いちねん",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "January",
+    "February",
+    "April",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November"
+   ],
+   "tricky": [],
+   "prereq": [
+    43
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 45,
+   "stage": 8,
+   "kind": "topic",
+   "title": "The world: animals, countries, the earth",
+   "ja": "せかいと どうぶつ",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "lion",
+    "bear",
+    "monkey",
+    "gorilla",
+    "kangaroo",
+    "koala",
+    "penguin",
+    "octopus"
+   ],
+   "tricky": [],
+   "prereq": [
+    44
+   ],
+   "activities": [],
+   "status": "authored"
+  },
+  {
+   "id": 46,
+   "stage": 8,
+   "kind": "topic",
+   "title": "Memories and dreams: past tense and the future",
+   "ja": "おもいでと ゆめ",
+   "gpcs": [],
+   "concepts": [
+    "no new GPCs",
+    "words for meaning, everyday questions, three longer books"
+   ],
+   "pack": "—",
+   "words": [
+    "ate",
+    "bought",
+    "thought",
+    "heard",
+    "won",
+    "yesterday",
+    "memory",
+    "trip"
+   ],
+   "tricky": [],
+   "prereq": [
+    45
    ],
    "activities": [],
    "status": "authored"

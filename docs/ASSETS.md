@@ -6,10 +6,10 @@ Nothing here blocks the lessons. Every place that needs a picture has one, and a
 
 | What | For | Count | Now | Before release |
 |---|---|---:|---|---|
-| Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | 554 | 22 drawn for the app, the rest Noto Emoji | keep |
-| Book pages | following the story | 589 | 16 painted, 573 Noto Emoji | wanted. Start with Units 1 to 10, where the text is shortest |
+| Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | 592 | 22 drawn for the app, the rest Noto Emoji | keep |
+| Book pages | following the story | 805 | 16 painted, 789 Noto Emoji | wanted. Start with Units 1 to 10, where the text is shortest |
 | Backdrop and game cards | one place that every screen belongs to | 6 | hill.webp and hillsoft.webp come from the painted book pages, cards.webp shows the four games | done |
-| Lesson stickers | a word from each finished lesson | 236 | Noto Emoji | keep |
+| Lesson stickers | a word from each finished lesson | 292 | Noto Emoji | keep |
 
 **Words without a picture** 808 real words have none, such as *in*, *was* and *think*. They are practised by listening and spelling and are never offered as a picture answer. The 342 made-up words have none on purpose, so that a child has to read them. `tools/test_vocabulary.mjs` checks both.
 
@@ -25,7 +25,7 @@ Nothing here blocks the lessons. Every place that needs a picture has one, and a
 | oops | try again, kindly | painted | done |
 | pointing | where to look or tap | painted, with a tapping hand | done |
 | reading | read along | painted | done |
-| 8 hats | which unit was finished (1, 4, 7, 10, 16, 22, 31, 38) | drawn | done |
+| 8 hats | which unit was finished (1, 4, 7, 10, 16, 22, 31, 46) | drawn | done |
 
 ## Mouth shapes
 

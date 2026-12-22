@@ -15,6 +15,7 @@ export const VISIT={
 };
 // Seconds per question. Estimates, not measurements of children.
 const SECONDS={revisit:16,retrieval:16,weak:22,oldpat:22,minpair:13,blend:17,patterns:18,spell:24,readmatch:14,
+  vocab:12,gap:18,reply:20,
   chain:19,pseudo:15,syllchop:17,wordsum:17,affix:24,samediff:12,beats:13,initial:15,syllable:12};
 export const PLAY_SECONDS=70;
 export function stepSeconds(C,step){
@@ -23,10 +24,14 @@ export function stepSeconds(C,step){
     case 'meet': return 25+MEET_Q*15+(C.gpcs[step.gpc]?.type==='single' && !step.reteach?25:0);      // a new letter is traced twice
     case 'heart': return step.words.length*((step.intro?15:0)+34);
     case 'dictation': return 45;
+    case 'words': return step.words.length*(6+2*11);
+    case 'names': return step.letters.length*(step.intro?13:9)+(step.intro?18:0);
+    case 'gap': return step.texts.length*SECONDS.gap;
+    case 'reply': return step.talk.length*SECONDS.reply;
     case 'concept': return step.n*15;
     case 'story': {
       const book=C.stories[step.story];
-      return 15+book.pages.length*(step.read===4?7:12)+(step.read===1?36:0)+
+      return 15+book.pages.length*(step.read===4?7:12)*(book.long?1.6:1)+(step.read===1?36:0)+
         (step.read===3?Math.min(3,book.questions?.length||0)*18:0);
     }
     default: return (step.n||0)*(SECONDS[step.type]||16);

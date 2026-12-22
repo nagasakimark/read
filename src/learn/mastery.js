@@ -17,7 +17,7 @@ export const K = {
 };
 export const CONSTRUCTED = new Set(['spell-tiles', 'word-chain', 'dictation', 'heart-build']);
 
-export const keys = { gpc: id => 'gpc:' + id, tricky: id => 'tr:' + id, pack: id => 'pack:' + id, oral: id => 'oral:' + id };
+export const keys = { gpc: id => 'gpc:' + id, tricky: id => 'tr:' + id, pack: id => 'pack:' + id, oral: id => 'oral:' + id, voc: id => 'voc:' + id, name: id => 'name:' + id };
 
 // ------------------------------------------------------------------ separate strands
 // Reading, spelling and remembering develop at different rates. The rungs pool
@@ -29,6 +29,8 @@ const STRAND_OF = {
   'blend-choose':'blend', 'read-match':'blend', 'syllable-chop':'blend',
   'dictation':'blend',      // arranges whole written words
   'spell-tiles':'spell', 'word-chain':'spell', 'heart-build':'spell',
+  'vocab-match':'blend', 'vocab-hear':'recog', 'vocab-gap':'blend', 'reply':'blend',      // whole words for meaning
+  'name-pick':'recog', 'case-match':'recog',
   'word-sum':'spell', 'affix-build':'spell', 'pseudo':'transfer'
 };
 export const strandOfAct = act => STRAND_OF[act] || null;
@@ -143,6 +145,10 @@ export function computeRung(it) {
     if (secure(a) || secure(a.filter(x => !isSpelling(x)))) return 4;
     return sum(lastN(a, () => true, 5)) >= 3 ? 2 : (a.length ? 1 : 0);
   }
+  if (it.kind === 'voc' || it.kind === 'name') {      // a word for meaning, or a letter name: two of the last three
+    const l3 = lastN(a, () => true, 3);
+    return l3.length >= 2 && sum(l3) >= 2 ? 4 : a.length ? 1 : 0;
+  }
   // pack / oral items: accuracy over the last 10 (reported to teachers; not a hard gate)
   const l10 = lastN(a, () => true, 10);
   if (l10.length >= 8 && sum(l10) / l10.length >= 0.8) return 4;
@@ -186,7 +192,7 @@ export function record(state, id, kind, r) {
   // Reteaching replays the sound itself. Misspelling a known sound is handled by
   // the weak-skill step instead, or it would crowd new sounds out of every warm-up.
   const direct = x => !isSpelling(x) && !x.i;
-  if (!r.ok && !['oral', 'pack', 'comp'].includes(kind) && direct(it.a.at(-1))) {
+  if (!r.ok && !['oral', 'pack', 'comp', 'voc', 'name'].includes(kind) && direct(it.a.at(-1))) {
     const recentErr = lastN(it.a, direct, 4).filter(x => !x.ok).length;
     const delayedFail = prev >= K.mastered && it.rung < K.mastered;
     if ((recentErr >= 2 || delayedFail) && !state.reteach.includes(id)) state.reteach.push(id);
@@ -223,6 +229,9 @@ export function unmetSkipped(C, state, maxUnit) {
   ]).filter(x => !state.items[x.id]?.a.length).map(x => ({ ...x, a: [], rung: 0, last: null, hl: K.hlStart }));
 }
 
+/** Topic units: how many more words to know before the unit is finished. Four in five are enough. */
+export const wordsToGo = (state, u) => u.vocab ? Math.max(0, Math.ceil(u.vocab.length * 0.8) - u.vocab.filter(w => rungOf(state, keys.voc(w)) >= K.mastered).length) : 0;
+
 /** Blueprint gate_open: new GPCs at rung>=4, story accuracy + questions, no decayed earlier GPC. */
 export function gateStatus(C, state, uid, now = Date.now()) {
   const u = C.unitById[uid];
@@ -240,6 +249,7 @@ export function gateStatus(C, state, uid, now = Date.now()) {
     const it = state.items['pat:' + pt];
     if (!it || it.rung < K.mastered) reasons.push(`${pt}: rung ${it?.rung ?? 0}/${K.mastered}`);
   }
+  if (wordsToGo(state, u)) reasons.push(`words for meaning: ${wordsToGo(state, u)} to go`);
   if (u.stories.length) {
     const us = unitState(state, uid);
     const goodReads = u.stories.filter(s => us.stories[s]?.decoded === true).length;
@@ -282,6 +292,7 @@ export function gateNeeds(C, state, uid, now = Date.now()) {
   return {
     lessons: u.lessons.filter(l => !us.lessonsDone[l.id]).length,
     sounds: u.oral ? [] : u.newGpcs.filter(g => low(keys.gpc(g))),
+    words: wordsToGo(state, u),
     patterns: u.oral ? [] : (u.newPatterns || []).filter(p => low('pat:' + p)),
     books: Math.max(0, Math.min(2, u.stories.length) - books.filter(b => b.decoded === true).length),
     quizzes: u.stories.length ? Math.max(0, u.mastery.questionsCorrect - books.filter(b => b.q === true).length) : 0,

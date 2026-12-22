@@ -16,7 +16,8 @@ export function stickerList(C) {
   const spare = C.gpcList.flatMap(g => (g.bank || []).map(([t, pic]) => ({ pic, text: t, key: 'b:' + t, g: [] }))).filter(x => single(x.pic));
   const later = C.wordList.filter(w => single(w.pic)).map(w => ({ pic: w.pic, text: w.t, key: 'w:' + w.id, g: w.g, u: w.u }));
   for (const u of C.units) for (const l of u.lessons) {
-    const own = words(u.id).filter(w => !used.has(w.pic));
+    const topic = u.vocab?.map(id => C.vocab[id]).filter(v => single(v.pic) && (!l.words || l.words.includes(v.id))).map(v => ({ pic: v.pic, text: v.t, key: 'w:' + v.id, g: [] }));
+    const own = (topic || words(u.id)).filter(w => !used.has(w.pic));
     const pick = own.find(w => w.g.some(g => (l.newGpcs || []).includes(g))) || own[0]
       || spare.find(w => !used.has(w.pic)) || later.filter(w => w.u <= u.id).reverse().find(w => !used.has(w.pic)) || later.find(w => !used.has(w.pic));
     used.add(pick.pic);

@@ -87,7 +87,7 @@ with sync_playwright() as pw:
       };
       return [...samples.keys()];
     }''')
-    assert len(acts)==17,acts
+    assert len(acts)==23,acts
     if os.getenv('RECOVERY'):
         p.evaluate('''()=>{
           app.audio.play=async()=>window.fail?'unavailable':'played';

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {loadCurriculumNode} from '../src/learn/loader.node.js';
 import {tokenize} from '../src/learn/curriculum.js';
-import {SOUNDS,wordTip,rhymer,extraVowel,sentenceTip} from './recording_cues.mjs';
+import {SOUNDS,LETTER_NAMES,wordTip,rhymer,extraVowel,sentenceTip} from './recording_cues.mjs';
 import {SYLL_BANK} from '../src/learn/questions.js';
 const C=loadCurriculumNode(), read=f=>fs.readFileSync(f,'utf8').replaceAll('\r','');
 const manifest=JSON.parse(read('audio/manifest.json')), voice=JSON.parse(read('audio_src/voice.json'));
@@ -30,6 +30,10 @@ for(const b of C.storyList){
   for(const q of b.questions||[])use('sent:'+q.q,b.unit,`${b.id} “${b.title}” question`);
 }
 
+for(const v of C.vocabList)use(word(v.id),v.u,'word for meaning, Unit '+v.u);
+for(const t of C.talkList){use('sent:'+t.q,t.u,'everyday question, Unit '+t.u);use('sent:'+t.a,t.u,'everyday answer, Unit '+t.u);}
+for(const l of LETTER_NAMES.keys())use('name:'+l,7,'letter names, from Unit 7');
+
 const byFile=new Map();
 for(const [k,f] of Object.entries(manifest))if(!k.startsWith('ja:'))add(byFile,f,k);
 const names={gpc:'letter sound',word:'word',silly:'made-up word',sentence:'sentence'};
@@ -45,6 +49,9 @@ for(const [file,set] of byFile){
     row={kind:'letter sound',say:ph.map(p=>'/'+(sayAs[p]?.ipa||p)+'/').join(' + '),ipa:ph.map(p=>sayAs[p]?.ipa||p).join(''),
       note:ph.length>1?'Say the sounds together, as in the example words.':long?'Hold it for about one second. No “uh” after it.':'Short and clipped. No “uh” after it.',
       example:(g.bank||g.vbank||g.fbank||[]).map(b=>b[0]).join(', ')};
+  }else if(kind==='name'){
+    id='name_'+text;
+    row={kind:'letter name',say:text.toUpperCase()+' '+text,ipa:voice[key],note:'The name of the letter, not its sound. Falling tone.',example:''};
   }else{
     const ipa=voice[keys.find(k=>voice[k])]||'', silly=kind!=='sent' && C.words[text.toLowerCase()]?.tier==='silly';
     const plain=ipa.replace(/[ˈˌ\s.,!?"“”;:’'-]/g,'');
@@ -53,13 +60,13 @@ for(const [file,set] of byFile){
     if(kind!=='sent'&&(!plain||id==='w_undefined'))id='w_'+file.replace(/^\w_|[.]mp3$/g,'');
     row={kind:kind==='sent'?names.sentence:silly?names.silly:names.word,say:text,ipa,plain,
       note:silly?'Not a real word. Follow the sounds exactly.':kind==='sent'?'Natural and unhurried. Pause at full stops.':'One word, falling tone.',
-      example:silly||kind==='sent'?'':C.words[text.toLowerCase()]?.ja||''};
+      example:silly||kind==='sent'?'':C.words[text.toLowerCase()]?.ja||C.vocab[text.toLowerCase()]?.ja||''};
   }
   const old=rows.get(id);
   if(!old)rows.set(id,{id,lang:'en-US',...row,unit:99,context:new Set(),files:[],keys:[],spelled:new Set()});
   const r=rows.get(id);
   r.files.push('audio/'+file);r.keys.push(...keys);
-  if(kind!=='gpc')r.spelled.add(text);
+  if(kind!=='gpc'&&kind!=='name')r.spelled.add(text);
   for(const k of keys){r.unit=Math.min(r.unit,first.get(k)??99);for(const c of uses.get(k)||[])r.context.add(c);}
 }
 // Japanese: Mikan's lines, then the tips and notes held in the course.
@@ -86,11 +93,12 @@ const rhyme=rhymer(real);
 for(const r of rows.values()){
   r.cue=r.tip=r.more='';
   if(r.kind==='letter sound')[r.cue,r.more,r.tip]=SOUNDS[r.id.slice(6)];
+  else if(r.kind==='letter name')[r.cue,r.tip]=LETTER_NAMES.get(r.id.slice(5));
   else if(r.kind==='made-up word')r.cue=rhyme(r.say,r.ipa);
   else if(r.kind==='sentence')r.tip=sentenceTip(r.say);
   else if(added.has(r.say)){r.cue=added.get(r.say);r.tip='Say the extra vowel on purpose. It is the wrong choice in a listening question.';}
   else if(r.kind==='word')r.tip=wordTip(r.say,r.ipa,[...r.spelled]);
-  if(['letter sound','made-up word'].includes(r.kind)&&!r.cue)throw new Error('No cue for '+r.id+' '+r.say+' '+r.ipa);
+  if(['letter sound','letter name','made-up word'].includes(r.kind)&&!r.cue)throw new Error('No cue for '+r.id+' '+r.say+' '+r.ipa);
 }
 const list=[...rows.values()].map(r=>{
   const alias=[...r.spelled].filter(s=>s.toLowerCase()!==r.say.toLowerCase()).sort();
@@ -98,7 +106,7 @@ const list=[...rows.values()].map(r=>{
   return {id:r.id,lang:r.lang,kind:r.kind,unit:r.unit===99?null:r.unit,say:r.say,cue:r.cue,more:r.more,tip:r.tip,ipa:r.ipa,note:r.note,example:r.example,
     context:[...r.context].slice(0,6),alsoSpelled:alias,files:r.files.sort(),keys:r.keys.sort(),script};
 });
-const order={'letter sound':0,word:1,'made-up word':2,sentence:3,Mikan:4};
+const order={'letter sound':0,'letter name':.5,word:1,'made-up word':2,sentence:3,Mikan:4};
 list.sort((a,b)=>order[a.kind]-order[b.kind]||(a.unit??99)-(b.unit??99)||a.id.localeCompare(b.id));
 
 const statusFile='recordings/status.json', status=fs.existsSync(statusFile)?JSON.parse(read(statusFile)):{};
@@ -114,7 +122,7 @@ const cell=v=>/[",\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
 const head=['ID','Status','Language','Type','Unit','Say','Hint','Sounds (IPA)','How','Meaning or example','Heard in','Also spelled','Files'];
 const csv='\ufeff'+[head,...list.map(r=>[r.id,stateOf(r),r.lang,r.kind,r.unit??'',r.kind==='letter sound'?plain(r.cue):r.say,plain(r.kind==='letter sound'?r.more:r.cue),r.ipa,r.tip||r.note,r.example,r.context.join('; '),r.alsoSpelled.join(', '),r.files.join(' ')])].map(r=>r.map(x=>cell(String(x))).join(',')).join('\n')+'\n';
 const kinds=Object.keys(order).map(k=>{const rs=list.filter(r=>r.kind===k);
-  const per={'letter sound':6,word:4,'made-up word':5,sentence:8,Mikan:9}[k];
+  const per={'letter sound':6,'letter name':4,word:4,'made-up word':5,sentence:8,Mikan:9}[k];
   return {k,n:rs.length,files:rs.reduce((t,r)=>t+r.files.length,0),min:Math.round(rs.length*per/60)};});
 const tally=STATES.concat('text only').map(s=>[s,list.filter(r=>stateOf(r)===s).length]).filter(x=>x[1]);
 const doc=`# Recording list

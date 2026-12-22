@@ -19,7 +19,10 @@ IPA = {'s':'s','m':'m','t':'t','a':'æ','i':'ɪ','n':'n','p':'p','o':'ɑː','d':
   'sh':'ʃ','ch':'tʃ','th':'θ','dh':'ð','ng':'ŋ','ee':'iː','oo':'uː','ai':'eɪ','oa':'oʊ','igh':'aɪ','ow':'aʊ','oi':'ɔɪ','uu':'ʊ','ar':'ɑːɹ','or':'ɔːɹ','ur':'ɜː','air':'ɛɹ','ear':'ɪɹ','aw':'ɔː','schwa':'ə','zh':'ʒ'}
 VOWEL = {'a','i','o','e','u','ee','oo','ai','oa','igh','ow','oi','uu','ar','or','ur','air','ear','aw','schwa'}
 # Same spelling, two words: say the one this course teaches.
-SAY = {'live':'lˈɪv','use':'jˈuːz','read':'ɹˈiːd','wind':'wˈɪnd','a':'ʌ','the':'ðə','I':'ˈaɪ','bow':'bˈoʊ'}
+SAY = {'live':'lˈɪv','use':'jˈuːz','read':'ɹˈiːd','wind':'wˈɪnd','a':'ʌ','the':'ðə','I':'ˈaɪ','bow':'bˈoʊ','thirteen':'θɜːtˈiːn'}
+
+# Letter names, American: zee, not zed.
+NAMES = dict(a='ˈeɪ', b='bˈiː', c='sˈiː', d='dˈiː', e='ˈiː', f='ˈɛf', g='dʒˈiː', h='ˈeɪtʃ', i='ˈaɪ', j='dʒˈeɪ', k='kˈeɪ', l='ˈɛl', m='ˈɛm', n='ˈɛn', o='ˈoʊ', p='pˈiː', q='kjˈuː', r='ˈɑːɹ', s='ˈɛs', t='tˈiː', u='jˈuː', v='vˈiː', w='dˈʌbəljˌuː', x='ˈɛks', y='wˈaɪ', z='zˈiː')
 
 def from_sounds(ph):
     out, done = [], False
@@ -30,7 +33,7 @@ def from_sounds(ph):
 
 def script(voice):
     words, tricky, gpcs, packs = cur('words'), cur('tricky'), cur('gpcs'), cur('packs')
-    say = lambda t: ''.join(sum(voice.phonemize(t), []))
+    say = lambda t: ''.join(sum(voice.phonemize(t), [])).replace('nˌæɡɐsˈæki', 'nˌɑːɡəsˈɑːki')      # as it is said in Nagasaki, not in the voice's dictionary
     want = {}
     base = {b: a for p in packs if p.get('epen') for a, b in p['sets']}
     W = {w['id']: w for w in words}
@@ -49,6 +52,18 @@ def script(voice):
         for k in ('bank', 'fbank', 'vbank'):
             for b in g.get(k) or []: want.setdefault('w:' + b[0], SAY.get(b[0]) or say(b[0]))
     for b in cur('meta')['sFinalBank']: want.setdefault('w:' + b[0], say(b[0]))
+    topics = cur('topics')
+    for v in topics['vocab']: want.setdefault('w:' + v['t'], SAY.get(v['t']) or say(v['t']))
+    for t in topics['talk']:
+        for s in (t['q'], t['a']): want['sent:' + s] = say(s)
+    for k, phon in NAMES.items(): want['name:' + k] = phon
+    # every word a child can tap in a book, with its endings
+    ready = {k[2:].lower() for k in want if k.startswith('w:')}
+    for st in cur('stories'):
+        for p in st['pages']:
+            for raw in re.findall(r"[A-Za-z][A-Za-z']*", p['text'].replace('’', "'")):
+                raw = raw.rstrip("'"); low = raw.lower()
+                if low not in ready: ready.add(low); want['w:' + low] = SAY.get(low) or say(raw if raw != raw.capitalize() else low)
     for w in EXTRA: want.setdefault('w:' + w, say(w))
     for s in cur('sentences'): want['sent:' + s['text']] = say(s['text'])
     for st in cur('stories'):
@@ -67,7 +82,7 @@ def start():
 
 def clip(job):
     k, kind, phon, f = job
-    a = voice.phoneme_ids_to_audio(voice.phonemes_to_ids(list(phon)), Config(length_scale=1.2 if kind == 'w' else 1.12))
+    a = voice.phoneme_ids_to_audio(voice.phonemes_to_ids(list(phon)), Config(length_scale=1.2 if kind in ('w', 'name') else 1.12))
     a = a[0] if isinstance(a, tuple) else a
     a = np.asarray(a, np.float32); a = a / max(1e-6, np.abs(a).max()) * .9
     i = np.where(np.abs(a) > .012)[0]; a = np.concatenate([np.zeros(330, np.float32), a[max(0, i[0] - 220):i[-1] + 900]])
@@ -86,7 +101,7 @@ def main():
     jobs = []
     for k in todo:
         kind, text = k.split(':', 1); phon = want[k]
-        if kind == 'w' and phon[-1] not in '.!?': phon += '.'
+        if kind in ('w', 'name') and phon[-1] not in '.!?': phon += '.'
         name = slug(text)
         if len(name) > 100: name = name[:90] + '_' + hashlib.sha1(text.encode()).hexdigest()[:6]
         f = f'{kind}_{name}.mp3'
@@ -100,7 +115,7 @@ def main():
             if n % 100 == 0: print(n, '/', len(jobs), flush=True); save()
     # aliases: b:<word>, and lower-case lookups for names
     for k in list(manifest):
-        if k[:2] in ('w:', 'b:', ) and 'w:' + k[2:] not in want and k[2:] not in {x[2:].lower() for x in want}: del manifest[k]
+        if k[:2] in ('w:', 'b:') and 'w:' + k[2:] not in want and k[2:] not in {x[2:].lower() for x in want}: del manifest[k]
         elif k.startswith('sent:') and k not in want: del manifest[k]
     for k in want:
         if k.startswith('w:'):

@@ -1,0 +1,2761 @@
+{
+ "vocab": [
+  {
+   "id": "i'm",
+   "t": "I'm",
+   "ja": "わたしは 〜です",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "don't",
+   "t": "don't",
+   "ja": "〜しない",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "can't",
+   "t": "can't",
+   "ja": "〜できない",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "it's",
+   "t": "it's",
+   "ja": "それは 〜です",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "want",
+   "t": "want",
+   "ja": "ほしい",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "favorite",
+   "t": "favorite",
+   "ja": "いちばん すきな",
+   "pic": "💖",
+   "u": 39
+  },
+  {
+   "id": "birthday",
+   "t": "birthday",
+   "ja": "たんじょうび",
+   "pic": "🎂",
+   "u": 39
+  },
+  {
+   "id": "color",
+   "t": "color",
+   "ja": "いろ",
+   "pic": "🎨",
+   "u": 39
+  },
+  {
+   "id": "music",
+   "t": "music",
+   "ja": "おんがく",
+   "pic": "🎵",
+   "u": 39
+  },
+  {
+   "id": "our",
+   "t": "our",
+   "ja": "わたしたちの",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "family",
+   "t": "family",
+   "ja": "かぞく",
+   "pic": "👨‍👩‍👧‍👦",
+   "u": 39
+  },
+  {
+   "id": "father",
+   "t": "father",
+   "ja": "おとうさん",
+   "pic": "👨",
+   "u": 39
+  },
+  {
+   "id": "grandfather",
+   "t": "grandfather",
+   "ja": "おじいさん",
+   "pic": "👴",
+   "u": 39
+  },
+  {
+   "id": "grandmother",
+   "t": "grandmother",
+   "ja": "おばあさん",
+   "pic": "👵",
+   "u": 39
+  },
+  {
+   "id": "soccer",
+   "t": "soccer",
+   "ja": "サッカー",
+   "pic": "⚽",
+   "u": 39
+  },
+  {
+   "id": "baseball",
+   "t": "baseball",
+   "ja": "やきゅう",
+   "pic": "⚾",
+   "u": 39
+  },
+  {
+   "id": "basketball",
+   "t": "basketball",
+   "ja": "バスケットボール",
+   "pic": "🏀",
+   "u": 39
+  },
+  {
+   "id": "tennis",
+   "t": "tennis",
+   "ja": "テニス",
+   "pic": "🎾",
+   "u": 39
+  },
+  {
+   "id": "ball",
+   "t": "ball",
+   "ja": "ボール",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "because",
+   "t": "because",
+   "ja": "〜だから",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "very",
+   "t": "very",
+   "ja": "とても",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "great",
+   "t": "great",
+   "ja": "すばらしい",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "bad",
+   "t": "bad",
+   "ja": "わるい・へたな",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "small",
+   "t": "small",
+   "ja": "ちいさい",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "tall",
+   "t": "tall",
+   "ja": "せが たかい",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "young",
+   "t": "young",
+   "ja": "わかい",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "friendly",
+   "t": "friendly",
+   "ja": "ひとなつっこい",
+   "pic": "",
+   "u": 39
+  },
+  {
+   "id": "brave",
+   "t": "brave",
+   "ja": "ゆうかんな",
+   "pic": "🦸",
+   "u": 39
+  },
+  {
+   "id": "breakfast",
+   "t": "breakfast",
+   "ja": "あさごはん",
+   "pic": "🥣",
+   "u": 40
+  },
+  {
+   "id": "always",
+   "t": "always",
+   "ja": "いつも",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "usually",
+   "t": "usually",
+   "ja": "たいてい",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "sometimes",
+   "t": "sometimes",
+   "ja": "ときどき",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "never",
+   "t": "never",
+   "ja": "ぜったい〜しない",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "every",
+   "t": "every",
+   "ja": "まい〜・ぜんぶの",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "today",
+   "t": "today",
+   "ja": "きょう",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "walk",
+   "t": "walk",
+   "ja": "あるく",
+   "pic": "🚶",
+   "u": 40
+  },
+  {
+   "id": "egg",
+   "t": "egg",
+   "ja": "たまご",
+   "pic": "🥚",
+   "u": 40
+  },
+  {
+   "id": "seven",
+   "t": "seven",
+   "ja": "7",
+   "pic": "7️⃣",
+   "u": 40
+  },
+  {
+   "id": "eight",
+   "t": "eight",
+   "ja": "8",
+   "pic": "8️⃣",
+   "u": 40
+  },
+  {
+   "id": "eleven",
+   "t": "eleven",
+   "ja": "11",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "twelve",
+   "t": "twelve",
+   "ja": "12",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "thirteen",
+   "t": "thirteen",
+   "ja": "13",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "thirty",
+   "t": "thirty",
+   "ja": "30",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "twenty",
+   "t": "twenty",
+   "ja": "20",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "o'clock",
+   "t": "o'clock",
+   "ja": "〜じ",
+   "pic": "🕐",
+   "u": 40
+  },
+  {
+   "id": "study",
+   "t": "study",
+   "ja": "べんきょうする",
+   "pic": "📖",
+   "u": 40
+  },
+  {
+   "id": "watch",
+   "t": "watch",
+   "ja": "みる・うでどけい",
+   "pic": "⌚",
+   "u": 40
+  },
+  {
+   "id": "tv",
+   "t": "TV",
+   "ja": "テレビ",
+   "pic": "📺",
+   "u": 40
+  },
+  {
+   "id": "homework",
+   "t": "homework",
+   "ja": "しゅくだい",
+   "pic": "📝",
+   "u": 40
+  },
+  {
+   "id": "before",
+   "t": "before",
+   "ja": "〜の まえに",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "practice",
+   "t": "practice",
+   "ja": "れんしゅうする",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "talk",
+   "t": "talk",
+   "ja": "はなす",
+   "pic": "💬",
+   "u": 40
+  },
+  {
+   "id": "listen",
+   "t": "listen",
+   "ja": "きく",
+   "pic": "👂",
+   "u": 40
+  },
+  {
+   "id": "busy",
+   "t": "busy",
+   "ja": "いそがしい",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "tired",
+   "t": "tired",
+   "ja": "つかれた",
+   "pic": "😩",
+   "u": 40
+  },
+  {
+   "id": "hungry",
+   "t": "hungry",
+   "ja": "おなかが すいた",
+   "pic": "🤤",
+   "u": 40
+  },
+  {
+   "id": "let's",
+   "t": "let's",
+   "ja": "〜しよう",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "doesn't",
+   "t": "doesn't",
+   "ja": "〜しない",
+   "pic": "",
+   "u": 40
+  },
+  {
+   "id": "monday",
+   "t": "Monday",
+   "ja": "げつようび",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "tuesday",
+   "t": "Tuesday",
+   "ja": "かようび",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "wednesday",
+   "t": "Wednesday",
+   "ja": "すいようび",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "thursday",
+   "t": "Thursday",
+   "ja": "もくようび",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "friday",
+   "t": "Friday",
+   "ja": "きんようび",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "saturday",
+   "t": "Saturday",
+   "ja": "どようび",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "or",
+   "t": "or",
+   "ja": "または",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "english",
+   "t": "English",
+   "ja": "えいご",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "science",
+   "t": "science",
+   "ja": "りか",
+   "pic": "🔬",
+   "u": 41
+  },
+  {
+   "id": "classroom",
+   "t": "classroom",
+   "ja": "きょうしつ",
+   "pic": "🏫",
+   "u": 41
+  },
+  {
+   "id": "library",
+   "t": "library",
+   "ja": "としょかん",
+   "pic": "📚",
+   "u": 41
+  },
+  {
+   "id": "playground",
+   "t": "playground",
+   "ja": "こうてい",
+   "pic": "🛝",
+   "u": 41
+  },
+  {
+   "id": "notebook",
+   "t": "notebook",
+   "ja": "ノート",
+   "pic": "📓",
+   "u": 41
+  },
+  {
+   "id": "eraser",
+   "t": "eraser",
+   "ja": "けしゴム",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "ruler",
+   "t": "ruler",
+   "ja": "じょうぎ",
+   "pic": "📏",
+   "u": 41
+  },
+  {
+   "id": "sorry",
+   "t": "sorry",
+   "ja": "ごめんね",
+   "pic": "🙇",
+   "u": 41
+  },
+  {
+   "id": "isn't",
+   "t": "isn't",
+   "ja": "〜ではない",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "where",
+   "t": "where",
+   "ja": "どこ",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "easy",
+   "t": "easy",
+   "ja": "かんたんな",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "difficult",
+   "t": "difficult",
+   "ja": "むずかしい",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "interesting",
+   "t": "interesting",
+   "ja": "おもしろい",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "different",
+   "t": "different",
+   "ja": "ちがう",
+   "pic": "",
+   "u": 41
+  },
+  {
+   "id": "question",
+   "t": "question",
+   "ja": "しつもん",
+   "pic": "❓",
+   "u": 41
+  },
+  {
+   "id": "orange",
+   "t": "orange",
+   "ja": "オレンジ",
+   "pic": "🍊",
+   "u": 41
+  },
+  {
+   "id": "children",
+   "t": "children",
+   "ja": "こどもたち",
+   "pic": "🧒👧",
+   "u": 41
+  },
+  {
+   "id": "computer",
+   "t": "computer",
+   "ja": "コンピューター",
+   "pic": "💻",
+   "u": 41
+  },
+  {
+   "id": "answer",
+   "t": "answer",
+   "ja": "こたえ",
+   "pic": "✅",
+   "u": 41
+  },
+  {
+   "id": "chicken",
+   "t": "chicken",
+   "ja": "とりにく・にわとり",
+   "pic": "🍗",
+   "u": 42
+  },
+  {
+   "id": "salad",
+   "t": "salad",
+   "ja": "サラダ",
+   "pic": "🥗",
+   "u": 42
+  },
+  {
+   "id": "soup",
+   "t": "soup",
+   "ja": "スープ",
+   "pic": "🍲",
+   "u": 42
+  },
+  {
+   "id": "sandwich",
+   "t": "sandwich",
+   "ja": "サンドイッチ",
+   "pic": "🥪",
+   "u": 42
+  },
+  {
+   "id": "hamburger",
+   "t": "hamburger",
+   "ja": "ハンバーガー",
+   "pic": "🍔",
+   "u": 42
+  },
+  {
+   "id": "juice",
+   "t": "juice",
+   "ja": "ジュース",
+   "pic": "🧃",
+   "u": 42
+  },
+  {
+   "id": "tomato",
+   "t": "tomato",
+   "ja": "トマト",
+   "pic": "🍅",
+   "u": 42
+  },
+  {
+   "id": "potato",
+   "t": "potato",
+   "ja": "じゃがいも",
+   "pic": "🥔",
+   "u": 42
+  },
+  {
+   "id": "carrot",
+   "t": "carrot",
+   "ja": "にんじん",
+   "pic": "🥕",
+   "u": 42
+  },
+  {
+   "id": "onion",
+   "t": "onion",
+   "ja": "たまねぎ",
+   "pic": "🧅",
+   "u": 42
+  },
+  {
+   "id": "buy",
+   "t": "buy",
+   "ja": "かう",
+   "pic": "🛒",
+   "u": 42
+  },
+  {
+   "id": "please",
+   "t": "please",
+   "ja": "おねがいします",
+   "pic": "🙏",
+   "u": 42
+  },
+  {
+   "id": "yen",
+   "t": "yen",
+   "ja": "えん",
+   "pic": "💴",
+   "u": 42
+  },
+  {
+   "id": "hundred",
+   "t": "hundred",
+   "ja": "100",
+   "pic": "💯",
+   "u": 42
+  },
+  {
+   "id": "expensive",
+   "t": "expensive",
+   "ja": "ねだんが たかい",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "delicious",
+   "t": "delicious",
+   "ja": "とても おいしい",
+   "pic": "😋",
+   "u": 42
+  },
+  {
+   "id": "sweet",
+   "t": "sweet",
+   "ja": "あまい",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "salty",
+   "t": "salty",
+   "ja": "しょっぱい",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "spicy",
+   "t": "spicy",
+   "ja": "からい",
+   "pic": "🌶️",
+   "u": 42
+  },
+  {
+   "id": "i'd",
+   "t": "I'd",
+   "ja": "わたしは 〜したい",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "fruit",
+   "t": "fruit",
+   "ja": "くだもの",
+   "pic": "🍇",
+   "u": 42
+  },
+  {
+   "id": "strawberry",
+   "t": "strawberry",
+   "ja": "いちご",
+   "pic": "🍓",
+   "u": 42
+  },
+  {
+   "id": "cherry",
+   "t": "cherry",
+   "ja": "さくらんぼ",
+   "pic": "🍒",
+   "u": 42
+  },
+  {
+   "id": "lemon",
+   "t": "lemon",
+   "ja": "レモン",
+   "pic": "🍋",
+   "u": 42
+  },
+  {
+   "id": "chocolate",
+   "t": "chocolate",
+   "ja": "チョコレート",
+   "pic": "🍫",
+   "u": 42
+  },
+  {
+   "id": "sugar",
+   "t": "sugar",
+   "ja": "さとう",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "taste",
+   "t": "taste",
+   "ja": "あじが する",
+   "pic": "👅",
+   "u": 42
+  },
+  {
+   "id": "put",
+   "t": "put",
+   "ja": "おく・いれる",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "inside",
+   "t": "inside",
+   "ja": "なかに",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "into",
+   "t": "into",
+   "ja": "〜の なかへ",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "over",
+   "t": "over",
+   "ja": "〜の うえを",
+   "pic": "",
+   "u": 42
+  },
+  {
+   "id": "hospital",
+   "t": "hospital",
+   "ja": "びょういん",
+   "pic": "🏥",
+   "u": 43
+  },
+  {
+   "id": "museum",
+   "t": "museum",
+   "ja": "はくぶつかん・びじゅつかん",
+   "pic": "🏛️",
+   "u": 43
+  },
+  {
+   "id": "restaurant",
+   "t": "restaurant",
+   "ja": "レストラン",
+   "pic": "🍴",
+   "u": 43
+  },
+  {
+   "id": "supermarket",
+   "t": "supermarket",
+   "ja": "スーパー",
+   "pic": "🛒",
+   "u": 43
+  },
+  {
+   "id": "bookstore",
+   "t": "bookstore",
+   "ja": "ほんやさん",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "castle",
+   "t": "castle",
+   "ja": "おしろ",
+   "pic": "🏯",
+   "u": 43
+  },
+  {
+   "id": "temple",
+   "t": "temple",
+   "ja": "おてら",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "shrine",
+   "t": "shrine",
+   "ja": "じんじゃ",
+   "pic": "⛩️",
+   "u": 43
+  },
+  {
+   "id": "tram",
+   "t": "tram",
+   "ja": "ろめんでんしゃ",
+   "pic": "🚋",
+   "u": 43
+  },
+  {
+   "id": "street",
+   "t": "street",
+   "ja": "とおり",
+   "pic": "🛣️",
+   "u": 43
+  },
+  {
+   "id": "nagasaki",
+   "t": "Nagasaki",
+   "ja": "ながさき",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "straight",
+   "t": "straight",
+   "ja": "まっすぐ",
+   "pic": "⬆️",
+   "u": 43
+  },
+  {
+   "id": "next",
+   "t": "next",
+   "ja": "つぎの・となりの",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "stairs",
+   "t": "stairs",
+   "ja": "かいだん",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "mountain",
+   "t": "mountain",
+   "ja": "やま",
+   "pic": "⛰️",
+   "u": 43
+  },
+  {
+   "id": "river",
+   "t": "river",
+   "ja": "かわ",
+   "pic": "🏞️",
+   "u": 43
+  },
+  {
+   "id": "wall",
+   "t": "wall",
+   "ja": "かべ",
+   "pic": "🧱",
+   "u": 43
+  },
+  {
+   "id": "heart",
+   "t": "heart",
+   "ja": "ハート・しんぞう",
+   "pic": "❤️",
+   "u": 43
+  },
+  {
+   "id": "glasses",
+   "t": "glasses",
+   "ja": "めがね",
+   "pic": "👓",
+   "u": 43
+  },
+  {
+   "id": "beautiful",
+   "t": "beautiful",
+   "ja": "うつくしい",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "famous",
+   "t": "famous",
+   "ja": "ゆうめいな",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "welcome",
+   "t": "welcome",
+   "ja": "ようこそ",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "together",
+   "t": "together",
+   "ja": "いっしょに",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "police",
+   "t": "police",
+   "ja": "けいさつ",
+   "pic": "🚓",
+   "u": 43
+  },
+  {
+   "id": "officer",
+   "t": "officer",
+   "ja": "おまわりさん",
+   "pic": "👮",
+   "u": 43
+  },
+  {
+   "id": "firefighter",
+   "t": "firefighter",
+   "ja": "しょうぼうし",
+   "pic": "🧑‍🚒",
+   "u": 43
+  },
+  {
+   "id": "doctor",
+   "t": "doctor",
+   "ja": "いしゃ",
+   "pic": "🧑‍⚕️",
+   "u": 43
+  },
+  {
+   "id": "nurse",
+   "t": "nurse",
+   "ja": "かんごし",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "baker",
+   "t": "baker",
+   "ja": "パンやさん",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "driver",
+   "t": "driver",
+   "ja": "うんてんしゅ",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "artist",
+   "t": "artist",
+   "ja": "がか・アーティスト",
+   "pic": "🧑‍🎨",
+   "u": 43
+  },
+  {
+   "id": "story",
+   "t": "story",
+   "ja": "おはなし",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "tell",
+   "t": "tell",
+   "ja": "つたえる・はなす",
+   "pic": "",
+   "u": 43
+  },
+  {
+   "id": "noodles",
+   "t": "noodles",
+   "ja": "めん",
+   "pic": "🍜",
+   "u": 43
+  },
+  {
+   "id": "january",
+   "t": "January",
+   "ja": "1がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "february",
+   "t": "February",
+   "ja": "2がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "april",
+   "t": "April",
+   "ja": "4がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "july",
+   "t": "July",
+   "ja": "7がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "august",
+   "t": "August",
+   "ja": "8がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "september",
+   "t": "September",
+   "ja": "9がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "october",
+   "t": "October",
+   "ja": "10がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "november",
+   "t": "November",
+   "ja": "11がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "december",
+   "t": "December",
+   "ja": "12がつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "month",
+   "t": "month",
+   "ja": "つき・〜かげつ",
+   "pic": "📅",
+   "u": 44
+  },
+  {
+   "id": "spring",
+   "t": "spring",
+   "ja": "はる",
+   "pic": "🌸",
+   "u": 44
+  },
+  {
+   "id": "fall",
+   "t": "fall",
+   "ja": "あき・おちる",
+   "pic": "🍂",
+   "u": 44
+  },
+  {
+   "id": "cloudy",
+   "t": "cloudy",
+   "ja": "くもり",
+   "pic": "☁️",
+   "u": 44
+  },
+  {
+   "id": "snowy",
+   "t": "snowy",
+   "ja": "ゆきの ふる",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "warm",
+   "t": "warm",
+   "ja": "あたたかい",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "japan",
+   "t": "Japan",
+   "ja": "にほん",
+   "pic": "🗾",
+   "u": 44
+  },
+  {
+   "id": "island",
+   "t": "island",
+   "ja": "しま",
+   "pic": "🏝️",
+   "u": 44
+  },
+  {
+   "id": "didn't",
+   "t": "didn't",
+   "ja": "〜しなかった",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "season",
+   "t": "season",
+   "ja": "きせつ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "festival",
+   "t": "festival",
+   "ja": "おまつり",
+   "pic": "🎊",
+   "u": 44
+  },
+  {
+   "id": "fireworks",
+   "t": "fireworks",
+   "ja": "はなび",
+   "pic": "🎆",
+   "u": 44
+  },
+  {
+   "id": "dragon",
+   "t": "dragon",
+   "ja": "りゅう",
+   "pic": "🐉",
+   "u": 44
+  },
+  {
+   "id": "halloween",
+   "t": "Halloween",
+   "ja": "ハロウィン",
+   "pic": "🎃",
+   "u": 44
+  },
+  {
+   "id": "nervous",
+   "t": "nervous",
+   "ja": "きんちょうした",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "job",
+   "t": "job",
+   "ja": "しごと・やくめ",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "christmas",
+   "t": "Christmas",
+   "ja": "クリスマス",
+   "pic": "🎄",
+   "u": 44
+  },
+  {
+   "id": "held",
+   "t": "held",
+   "ja": "もった・おさえた",
+   "pic": "",
+   "u": 44
+  },
+  {
+   "id": "lion",
+   "t": "lion",
+   "ja": "ライオン",
+   "pic": "🦁",
+   "u": 45
+  },
+  {
+   "id": "bear",
+   "t": "bear",
+   "ja": "くま",
+   "pic": "🐻",
+   "u": 45
+  },
+  {
+   "id": "monkey",
+   "t": "monkey",
+   "ja": "さる",
+   "pic": "🐵",
+   "u": 45
+  },
+  {
+   "id": "gorilla",
+   "t": "gorilla",
+   "ja": "ゴリラ",
+   "pic": "🦍",
+   "u": 45
+  },
+  {
+   "id": "kangaroo",
+   "t": "kangaroo",
+   "ja": "カンガルー",
+   "pic": "🦘",
+   "u": 45
+  },
+  {
+   "id": "koala",
+   "t": "koala",
+   "ja": "コアラ",
+   "pic": "🐨",
+   "u": 45
+  },
+  {
+   "id": "penguin",
+   "t": "penguin",
+   "ja": "ペンギン",
+   "pic": "🐧",
+   "u": 45
+  },
+  {
+   "id": "octopus",
+   "t": "octopus",
+   "ja": "たこ",
+   "pic": "🐙",
+   "u": 45
+  },
+  {
+   "id": "butterfly",
+   "t": "butterfly",
+   "ja": "ちょう",
+   "pic": "🦋",
+   "u": 45
+  },
+  {
+   "id": "animal",
+   "t": "animal",
+   "ja": "どうぶつ",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "its",
+   "t": "its",
+   "ja": "それの",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "kenya",
+   "t": "Kenya",
+   "ja": "ケニア",
+   "pic": "🇰🇪",
+   "u": 45
+  },
+  {
+   "id": "america",
+   "t": "America",
+   "ja": "アメリカ",
+   "pic": "🇺🇸",
+   "u": 45
+  },
+  {
+   "id": "australia",
+   "t": "Australia",
+   "ja": "オーストラリア",
+   "pic": "🇦🇺",
+   "u": 45
+  },
+  {
+   "id": "china",
+   "t": "China",
+   "ja": "ちゅうごく",
+   "pic": "🇨🇳",
+   "u": 45
+  },
+  {
+   "id": "india",
+   "t": "India",
+   "ja": "インド",
+   "pic": "🇮🇳",
+   "u": 45
+  },
+  {
+   "id": "italy",
+   "t": "Italy",
+   "ja": "イタリア",
+   "pic": "🇮🇹",
+   "u": 45
+  },
+  {
+   "id": "brazil",
+   "t": "Brazil",
+   "ja": "ブラジル",
+   "pic": "🇧🇷",
+   "u": 45
+  },
+  {
+   "id": "country",
+   "t": "country",
+   "ja": "くに",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "fifty",
+   "t": "fifty",
+   "ja": "50",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "visit",
+   "t": "visit",
+   "ja": "おとずれる",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "language",
+   "t": "language",
+   "ja": "ことば・げんご",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "ocean",
+   "t": "ocean",
+   "ja": "うみ・たいよう",
+   "pic": "🌊",
+   "u": 45
+  },
+  {
+   "id": "earth",
+   "t": "earth",
+   "ja": "ちきゅう",
+   "pic": "🌏",
+   "u": 45
+  },
+  {
+   "id": "plastic",
+   "t": "plastic",
+   "ja": "プラスチック",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "love",
+   "t": "love",
+   "ja": "だいすき",
+   "pic": "💕",
+   "u": 45
+  },
+  {
+   "id": "dangerous",
+   "t": "dangerous",
+   "ja": "きけんな",
+   "pic": "⚠️",
+   "u": 45
+  },
+  {
+   "id": "amazing",
+   "t": "amazing",
+   "ja": "びっくりするほど すごい",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "hour",
+   "t": "hour",
+   "ja": "〜じかん",
+   "pic": "⏳",
+   "u": 45
+  },
+  {
+   "id": "their",
+   "t": "their",
+   "ja": "かれらの",
+   "pic": "",
+   "u": 45
+  },
+  {
+   "id": "recycle",
+   "t": "recycle",
+   "ja": "リサイクルする",
+   "pic": "♻️",
+   "u": 45
+  },
+  {
+   "id": "ate",
+   "t": "ate",
+   "ja": "たべた",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "bought",
+   "t": "bought",
+   "ja": "かった",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "thought",
+   "t": "thought",
+   "ja": "おもった",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "heard",
+   "t": "heard",
+   "ja": "きいた",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "won",
+   "t": "won",
+   "ja": "かった（しょうり）",
+   "pic": "🏆",
+   "u": 46
+  },
+  {
+   "id": "yesterday",
+   "t": "yesterday",
+   "ja": "きのう",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "memory",
+   "t": "memory",
+   "ja": "おもいで",
+   "pic": "📷",
+   "u": 46
+  },
+  {
+   "id": "angry",
+   "t": "angry",
+   "ja": "おこった",
+   "pic": "😠",
+   "u": 46
+  },
+  {
+   "id": "piano",
+   "t": "piano",
+   "ja": "ピアノ",
+   "pic": "🎹",
+   "u": 46
+  },
+  {
+   "id": "something",
+   "t": "something",
+   "ja": "なにか",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "deer",
+   "t": "deer",
+   "ja": "しか",
+   "pic": "🦌",
+   "u": 46
+  },
+  {
+   "id": "woman",
+   "t": "woman",
+   "ja": "おんなの ひと",
+   "pic": "👩",
+   "u": 46
+  },
+  {
+   "id": "everyone",
+   "t": "everyone",
+   "ja": "みんな",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "past",
+   "t": "past",
+   "ja": "〜の よこを とおって",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "other",
+   "t": "other",
+   "ja": "ほかの",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "finish",
+   "t": "finish",
+   "ja": "おわる・ゴール",
+   "pic": "🏁",
+   "u": 46
+  },
+  {
+   "id": "wonderful",
+   "t": "wonderful",
+   "ja": "すばらしい",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "exciting",
+   "t": "exciting",
+   "ja": "わくわくする",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "popular",
+   "t": "popular",
+   "ja": "にんきの ある",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "enjoyed",
+   "t": "enjoyed",
+   "ja": "たのしんだ",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "learn",
+   "t": "learn",
+   "ja": "まなぶ・おぼえる",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "student",
+   "t": "student",
+   "ja": "せいと",
+   "pic": "🧑‍🎓",
+   "u": 46
+  },
+  {
+   "id": "junior",
+   "t": "junior",
+   "ja": "ちゅうがっこうの",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "future",
+   "t": "future",
+   "ja": "しょうらい",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "scientist",
+   "t": "scientist",
+   "ja": "かがくしゃ",
+   "pic": "🧑‍🔬",
+   "u": 46
+  },
+  {
+   "id": "energy",
+   "t": "energy",
+   "ja": "エネルギー",
+   "pic": "⚡",
+   "u": 46
+  },
+  {
+   "id": "tomorrow",
+   "t": "tomorrow",
+   "ja": "あした",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "someday",
+   "t": "someday",
+   "ja": "いつか",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "astronaut",
+   "t": "astronaut",
+   "ja": "うちゅうひこうし",
+   "pic": "🧑‍🚀",
+   "u": 46
+  },
+  {
+   "id": "special",
+   "t": "special",
+   "ja": "とくべつな",
+   "pic": "",
+   "u": 46
+  },
+  {
+   "id": "programmer",
+   "t": "programmer",
+   "ja": "プログラマー",
+   "pic": "",
+   "u": 46
+  }
+ ],
+ "talk": [
+  {
+   "id": "t39_1",
+   "u": 39,
+   "q": "What color do you like?",
+   "ja": "なにいろが すき？",
+   "a": "I like red.",
+   "wrong": [
+    "I'm ten.",
+    "It's sunny."
+   ],
+   "aJa": "あかが すき。"
+  },
+  {
+   "id": "t39_2",
+   "u": 39,
+   "q": "Can you swim?",
+   "ja": "およげる？",
+   "a": "No, I can't.",
+   "wrong": [
+    "I like blue.",
+    "It's a fish."
+   ],
+   "aJa": "ううん、およげない。"
+  },
+  {
+   "id": "t39_3",
+   "u": 39,
+   "q": "Who is this?",
+   "ja": "この ひとは だれ？",
+   "a": "This is my grandmother.",
+   "wrong": [
+    "It's my birthday.",
+    "I play tennis."
+   ],
+   "aJa": "わたしの おばあさんです。"
+  },
+  {
+   "id": "t39_4",
+   "u": 39,
+   "q": "Do you play baseball?",
+   "ja": "やきゅうを する？",
+   "a": "Yes, I do.",
+   "wrong": [
+    "It's a ball.",
+    "He is tall."
+   ],
+   "aJa": "うん、するよ。"
+  },
+  {
+   "id": "t39_5",
+   "u": 39,
+   "q": "Why do you like May?",
+   "ja": "なぜ 5がつが すきなの？",
+   "a": "Because my birthday is in May.",
+   "wrong": [
+    "It's my father.",
+    "I can't swim."
+   ],
+   "aJa": "たんじょうびが あるから。"
+  },
+  {
+   "id": "t39_6",
+   "u": 39,
+   "q": "How old are you?",
+   "ja": "なんさい？",
+   "a": "I'm ten.",
+   "wrong": [
+    "I'm very happy.",
+    "It's small."
+   ],
+   "aJa": "10さいです。"
+  },
+  {
+   "id": "t40_1",
+   "u": 40,
+   "q": "What do you eat for breakfast?",
+   "ja": "あさごはんに なにを たべる？",
+   "a": "I usually eat eggs.",
+   "wrong": [
+    "I walk to school.",
+    "It's twenty."
+   ],
+   "aJa": "たいてい たまごを たべる。"
+  },
+  {
+   "id": "t40_2",
+   "u": 40,
+   "q": "Do you walk to school?",
+   "ja": "がっこうへ あるいて いく？",
+   "a": "Yes, every day.",
+   "wrong": [
+    "It's breakfast.",
+    "I like eggs."
+   ],
+   "aJa": "うん、まいにち。"
+  },
+  {
+   "id": "t40_3",
+   "u": 40,
+   "q": "What time is it?",
+   "ja": "いま なんじ？",
+   "a": "It's eight o'clock.",
+   "wrong": [
+    "I'm eight.",
+    "I watch TV."
+   ],
+   "aJa": "8じです。"
+  },
+  {
+   "id": "t40_4",
+   "u": 40,
+   "q": "What time do you get up?",
+   "ja": "なんじに おきる？",
+   "a": "I get up at seven.",
+   "wrong": [
+    "It's seven books.",
+    "I study with Ken."
+   ],
+   "aJa": "7じに おきる。"
+  },
+  {
+   "id": "t40_5",
+   "u": 40,
+   "q": "How are you?",
+   "ja": "げんき？",
+   "a": "I'm tired.",
+   "wrong": [
+    "I'm Ken.",
+    "I'm from the city."
+   ],
+   "aJa": "つかれているよ。"
+  },
+  {
+   "id": "t40_6",
+   "u": 40,
+   "q": "Let's play soccer!",
+   "ja": "サッカーを しよう！",
+   "a": "Yes, let's!",
+   "wrong": [
+    "I'm twelve.",
+    "It's homework."
+   ],
+   "aJa": "うん、しよう！"
+  },
+  {
+   "id": "t41_1",
+   "u": 41,
+   "q": "What day is it today?",
+   "ja": "きょうは なんようび？",
+   "a": "It's Friday.",
+   "wrong": [
+    "It's a ruler.",
+    "It's difficult."
+   ],
+   "aJa": "きんようびです。"
+  },
+  {
+   "id": "t41_2",
+   "u": 41,
+   "q": "What do you have on Monday?",
+   "ja": "げつようびに なにが ある？",
+   "a": "I have English and math.",
+   "wrong": [
+    "I have a dog.",
+    "I'm in the library."
+   ],
+   "aJa": "えいごと さんすうが ある。"
+  },
+  {
+   "id": "t41_3",
+   "u": 41,
+   "q": "Where is your notebook?",
+   "ja": "ノートは どこ？",
+   "a": "It's in the classroom.",
+   "wrong": [
+    "It's Thursday.",
+    "It's interesting."
+   ],
+   "aJa": "きょうしつに あるよ。"
+  },
+  {
+   "id": "t41_4",
+   "u": 41,
+   "q": "Do you have a ruler?",
+   "ja": "じょうぎを もってる？",
+   "a": "Yes. Here you are.",
+   "wrong": [
+    "I like science.",
+    "It isn't Friday."
+   ],
+   "aJa": "うん。はい、どうぞ。"
+  },
+  {
+   "id": "t41_5",
+   "u": 41,
+   "q": "Is this question easy?",
+   "ja": "この しつもんは かんたん？",
+   "a": "No, it's difficult.",
+   "wrong": [
+    "It's a computer.",
+    "Yes, on Tuesday."
+   ],
+   "aJa": "ううん、むずかしい。"
+  },
+  {
+   "id": "t41_6",
+   "u": 41,
+   "q": "Why do you like science?",
+   "ja": "なぜ りかが すき？",
+   "a": "Because it's interesting.",
+   "wrong": [
+    "It's in the library.",
+    "I'm sorry."
+   ],
+   "aJa": "おもしろいから。"
+  },
+  {
+   "id": "t42_1",
+   "u": 42,
+   "q": "What do you want?",
+   "ja": "なにが ほしい？",
+   "a": "I want a sandwich.",
+   "wrong": [
+    "I can swim.",
+    "It's Monday."
+   ],
+   "aJa": "サンドイッチが ほしい。"
+  },
+  {
+   "id": "t42_2",
+   "u": 42,
+   "q": "Do you like onions?",
+   "ja": "たまねぎは すき？",
+   "a": "No, I don't.",
+   "wrong": [
+    "Yes, I can.",
+    "It's a carrot."
+   ],
+   "aJa": "ううん、すきじゃない。"
+  },
+  {
+   "id": "t42_3",
+   "u": 42,
+   "q": "How much is it?",
+   "ja": "いくら？",
+   "a": "It's three hundred yen.",
+   "wrong": [
+    "It's delicious.",
+    "I'm eleven."
+   ],
+   "aJa": "300えんです。"
+  },
+  {
+   "id": "t42_4",
+   "u": 42,
+   "q": "How is the soup?",
+   "ja": "スープの あじは どう？",
+   "a": "It's spicy.",
+   "wrong": [
+    "It's a spoon.",
+    "It's eight o'clock."
+   ],
+   "aJa": "からいよ。"
+  },
+  {
+   "id": "t42_5",
+   "u": 42,
+   "q": "What would you like?",
+   "ja": "なにに なさいますか？",
+   "a": "I'd like a salad, please.",
+   "wrong": [
+    "I'm in the shop.",
+    "It's over the hill."
+   ],
+   "aJa": "サラダを ください。"
+  },
+  {
+   "id": "t42_6",
+   "u": 42,
+   "q": "What is inside?",
+   "ja": "なかに なにが あるの？",
+   "a": "It's a strawberry.",
+   "wrong": [
+    "It's expensive.",
+    "I buy it."
+   ],
+   "aJa": "いちごだよ。"
+  },
+  {
+   "id": "t43_1",
+   "u": 43,
+   "q": "Where is the museum?",
+   "ja": "はくぶつかんは どこ？",
+   "a": "It's by the shrine.",
+   "wrong": [
+    "It's thirty yen.",
+    "I'm hungry."
+   ],
+   "aJa": "じんじゃの そばです。"
+  },
+  {
+   "id": "t43_2",
+   "u": 43,
+   "q": "Where do you want to go?",
+   "ja": "どこへ いきたい？",
+   "a": "I want to go to the castle.",
+   "wrong": [
+    "I want a tomato.",
+    "It's a tram."
+   ],
+   "aJa": "おしろへ いきたい。"
+  },
+  {
+   "id": "t43_3",
+   "u": 43,
+   "q": "Where is the station?",
+   "ja": "えきは どこですか？",
+   "a": "Go straight and turn right.",
+   "wrong": [
+    "I go on Sunday.",
+    "It's delicious."
+   ],
+   "aJa": "まっすぐ いって みぎに まがって。"
+  },
+  {
+   "id": "t43_4",
+   "u": 43,
+   "q": "What is your town famous for?",
+   "ja": "あなたの まちは なにで ゆうめい？",
+   "a": "It has a beautiful river.",
+   "wrong": [
+    "I have glasses.",
+    "It's next Monday."
+   ],
+   "aJa": "うつくしい かわが あるよ。"
+  },
+  {
+   "id": "t43_5",
+   "u": 43,
+   "q": "What do you want to be?",
+   "ja": "なにに なりたい？",
+   "a": "I want to be a nurse.",
+   "wrong": [
+    "I want some noodles.",
+    "He is an officer."
+   ],
+   "aJa": "かんごしに なりたい。"
+  },
+  {
+   "id": "t43_6",
+   "u": 43,
+   "q": "Who drives the tram?",
+   "ja": "ろめんでんしゃを うんてんするのは？",
+   "a": "The driver does.",
+   "wrong": [
+    "It's on the wall.",
+    "The baker is tall."
+   ],
+   "aJa": "うんてんしゅさんだよ。"
+  },
+  {
+   "id": "t44_1",
+   "u": 44,
+   "q": "When is your birthday?",
+   "ja": "たんじょうびは いつ？",
+   "a": "It's in October.",
+   "wrong": [
+    "It's cloudy.",
+    "I'm tired."
+   ],
+   "aJa": "10がつです。"
+  },
+  {
+   "id": "t44_2",
+   "u": 44,
+   "q": "What month is it?",
+   "ja": "なんがつ？",
+   "a": "It's February.",
+   "wrong": [
+    "It's Tuesday.",
+    "It's a festival."
+   ],
+   "aJa": "2がつです。"
+  },
+  {
+   "id": "t44_3",
+   "u": 44,
+   "q": "How is the weather?",
+   "ja": "てんきは どう？",
+   "a": "It's cloudy and warm.",
+   "wrong": [
+    "It's in April.",
+    "I'm nervous."
+   ],
+   "aJa": "くもりで あたたかい。"
+  },
+  {
+   "id": "t44_4",
+   "u": 44,
+   "q": "What season do you like?",
+   "ja": "どの きせつが すき？",
+   "a": "I like spring.",
+   "wrong": [
+    "I like November snacks.",
+    "It's an island."
+   ],
+   "aJa": "はるが すき。"
+  },
+  {
+   "id": "t44_5",
+   "u": 44,
+   "q": "What do you do at Christmas?",
+   "ja": "クリスマスに なにを する？",
+   "a": "I eat cake with my family.",
+   "wrong": [
+    "It's in July.",
+    "I like dragons."
+   ],
+   "aJa": "かぞくと ケーキを たべる。"
+  },
+  {
+   "id": "t44_6",
+   "u": 44,
+   "q": "Did you see the fireworks?",
+   "ja": "はなびを みた？",
+   "a": "Yes, they were beautiful.",
+   "wrong": [
+    "Yes, I do.",
+    "No, it's a drum."
+   ],
+   "aJa": "うん、きれいだった。"
+  },
+  {
+   "id": "t45_1",
+   "u": 45,
+   "q": "What animal do you like?",
+   "ja": "どの どうぶつが すき？",
+   "a": "I like koalas.",
+   "wrong": [
+    "I like Monday.",
+    "It's in the ocean."
+   ],
+   "aJa": "コアラが すき。"
+  },
+  {
+   "id": "t45_2",
+   "u": 45,
+   "q": "Can penguins fly?",
+   "ja": "ペンギンは とべる？",
+   "a": "No, but they can swim.",
+   "wrong": [
+    "Yes, it's a bird.",
+    "They are monkeys."
+   ],
+   "aJa": "ううん、でも およげるよ。"
+  },
+  {
+   "id": "t45_3",
+   "u": 45,
+   "q": "Where do you want to go?",
+   "ja": "どこへ いきたい？",
+   "a": "I want to visit Brazil.",
+   "wrong": [
+    "I want fifty eggs.",
+    "It's a language."
+   ],
+   "aJa": "ブラジルへ いきたい。"
+  },
+  {
+   "id": "t45_4",
+   "u": 45,
+   "q": "Why do you want to go to Italy?",
+   "ja": "なぜ イタリアへ いきたいの？",
+   "a": "Because I want to eat pizza.",
+   "wrong": [
+    "Because it's Friday.",
+    "It's my bag."
+   ],
+   "aJa": "ピザを たべたいから。"
+  },
+  {
+   "id": "t45_5",
+   "u": 45,
+   "q": "What can we do for the earth?",
+   "ja": "ちきゅうの ために なにが できる？",
+   "a": "We can recycle plastic.",
+   "wrong": [
+    "We can see the moon.",
+    "It's one hour."
+   ],
+   "aJa": "プラスチックを リサイクルできる。"
+  },
+  {
+   "id": "t45_6",
+   "u": 45,
+   "q": "Is it dangerous?",
+   "ja": "それは きけん？",
+   "a": "Yes. Don't go near it!",
+   "wrong": [
+    "Yes, it's an hour.",
+    "No, I'm a street."
+   ],
+   "aJa": "うん。ちかづかないで！"
+  },
+  {
+   "id": "t46_1",
+   "u": 46,
+   "q": "What did you do yesterday?",
+   "ja": "きのう なにを した？",
+   "a": "I went to the park.",
+   "wrong": [
+    "I go tomorrow.",
+    "It's a deer."
+   ],
+   "aJa": "こうえんに いった。"
+  },
+  {
+   "id": "t46_2",
+   "u": 46,
+   "q": "What did you eat?",
+   "ja": "なにを たべた？",
+   "a": "I ate a hamburger.",
+   "wrong": [
+    "I eat every day.",
+    "It was sunny."
+   ],
+   "aJa": "ハンバーガーを たべた。"
+  },
+  {
+   "id": "t46_3",
+   "u": 46,
+   "q": "How was the trip?",
+   "ja": "りょこうは どうだった？",
+   "a": "It was wonderful.",
+   "wrong": [
+    "I want a map.",
+    "I'm a student."
+   ],
+   "aJa": "すばらしかった。"
+  },
+  {
+   "id": "t46_4",
+   "u": 46,
+   "q": "What is your best memory?",
+   "ja": "いちばんの おもいでは？",
+   "a": "It's our school trip.",
+   "wrong": [
+    "It's tomorrow.",
+    "It's a big map."
+   ],
+   "aJa": "がっこうの りょこうだよ。"
+  },
+  {
+   "id": "t46_5",
+   "u": 46,
+   "q": "What do you want to do in junior high school?",
+   "ja": "ちゅうがっこうで なにを したい？",
+   "a": "I want to join the soccer team.",
+   "wrong": [
+    "I was six.",
+    "I ate lunch."
+   ],
+   "aJa": "サッカーぶに はいりたい。"
+  },
+  {
+   "id": "t46_6",
+   "u": 46,
+   "q": "What do you want to be?",
+   "ja": "なにに なりたい？",
+   "a": "I want to be a scientist.",
+   "wrong": [
+    "I thought about it.",
+    "It was exciting."
+   ],
+   "aJa": "かがくしゃに なりたい。"
+  }
+ ],
+ "gaps": [
+  {
+   "unit": 39,
+   "text": "My favorite color is blue.",
+   "pic": "🔵",
+   "ja": "いちばん すきな いろは あおです。",
+   "word": "favorite"
+  },
+  {
+   "unit": 39,
+   "text": "I don't like milk.",
+   "pic": "🥛",
+   "ja": "ぎゅうにゅうは すきじゃない。",
+   "word": "don't"
+  },
+  {
+   "unit": 39,
+   "text": "My birthday is in May.",
+   "pic": "🎂",
+   "ja": "たんじょうびは 5がつです。",
+   "word": "birthday"
+  },
+  {
+   "unit": 39,
+   "text": "My father is a teacher.",
+   "pic": "👨‍🏫",
+   "ja": "おとうさんは せんせいです。",
+   "word": "father"
+  },
+  {
+   "unit": 39,
+   "text": "I play soccer with my friend.",
+   "pic": "⚽",
+   "ja": "ともだちと サッカーを する。",
+   "word": "soccer"
+  },
+  {
+   "unit": 39,
+   "text": "This is my family.",
+   "pic": "👨‍👩‍👧‍👦",
+   "ja": "これは わたしの かぞくです。",
+   "word": "family"
+  },
+  {
+   "unit": 39,
+   "text": "I am happy because it is sunny.",
+   "pic": "☀️",
+   "ja": "はれているから うれしい。",
+   "word": "because"
+  },
+  {
+   "unit": 39,
+   "text": "My brother is very tall.",
+   "pic": "📏",
+   "ja": "おにいさんは とても せが たかい。",
+   "word": "tall"
+  },
+  {
+   "unit": 39,
+   "text": "The brave girl can climb the tree.",
+   "pic": "🌳",
+   "ja": "ゆうかんな おんなのこは きに のぼれる。",
+   "word": "brave"
+  },
+  {
+   "unit": 40,
+   "text": "I eat breakfast at seven.",
+   "pic": "🥣",
+   "ja": "7じに あさごはんを たべる。",
+   "word": "breakfast"
+  },
+  {
+   "unit": 40,
+   "text": "He never drinks milk.",
+   "pic": "🥛",
+   "ja": "かれは ぜったい ぎゅうにゅうを のまない。",
+   "word": "never"
+  },
+  {
+   "unit": 40,
+   "text": "I walk to school every day.",
+   "pic": "🚶",
+   "ja": "まいにち あるいて がっこうへ いく。",
+   "word": "walk"
+  },
+  {
+   "unit": 40,
+   "text": "It is eight o'clock.",
+   "pic": "🕗",
+   "ja": "8じです。",
+   "word": "o'clock"
+  },
+  {
+   "unit": 40,
+   "text": "We study at eleven.",
+   "pic": "📖",
+   "ja": "11じに べんきょうする。",
+   "word": "study"
+  },
+  {
+   "unit": 40,
+   "text": "She likes to watch TV.",
+   "pic": "📺",
+   "ja": "かのじょは テレビを みるのが すき。",
+   "word": "watch"
+  },
+  {
+   "unit": 40,
+   "text": "I do my homework before dinner.",
+   "pic": "📝",
+   "ja": "ばんごはんの まえに しゅくだいを する。",
+   "word": "before"
+  },
+  {
+   "unit": 40,
+   "text": "The dog is hungry.",
+   "pic": "🐶",
+   "ja": "いぬは おなかが すいている。",
+   "word": "hungry"
+  },
+  {
+   "unit": 40,
+   "text": "I was tired after the game.",
+   "pic": "😩",
+   "ja": "しあいの あと つかれていた。",
+   "word": "tired"
+  },
+  {
+   "unit": 41,
+   "text": "We have English on Friday.",
+   "pic": "🔤",
+   "ja": "きんようびに えいごが ある。",
+   "word": "English"
+  },
+  {
+   "unit": 41,
+   "text": "I like science.",
+   "pic": "🔬",
+   "ja": "りかが すき。",
+   "word": "science"
+  },
+  {
+   "unit": 41,
+   "text": "Is it Monday or Tuesday?",
+   "pic": "📅",
+   "ja": "げつようび？ それとも かようび？",
+   "word": "or"
+  },
+  {
+   "unit": 41,
+   "text": "The library is big.",
+   "pic": "📚",
+   "ja": "としょかんは おおきい。",
+   "word": "library"
+  },
+  {
+   "unit": 41,
+   "text": "I have a new notebook.",
+   "pic": "📓",
+   "ja": "あたらしい ノートを もっている。",
+   "word": "notebook"
+  },
+  {
+   "unit": 41,
+   "text": "We run in the playground.",
+   "pic": "🛝",
+   "ja": "こうていで はしる。",
+   "word": "playground"
+  },
+  {
+   "unit": 41,
+   "text": "This question is easy.",
+   "pic": "❓",
+   "ja": "この しつもんは かんたんだ。",
+   "word": "easy"
+  },
+  {
+   "unit": 41,
+   "text": "The children look at the moon.",
+   "pic": "🌕",
+   "ja": "こどもたちが つきを みている。",
+   "word": "children"
+  },
+  {
+   "unit": 41,
+   "text": "Math is difficult for me.",
+   "pic": "➕",
+   "ja": "さんすうは わたしには むずかしい。",
+   "word": "difficult"
+  },
+  {
+   "unit": 42,
+   "text": "I want a hamburger and juice.",
+   "pic": "🍔🧃",
+   "ja": "ハンバーガーと ジュースが ほしい。",
+   "word": "hamburger"
+  },
+  {
+   "unit": 42,
+   "text": "The soup is hot.",
+   "pic": "🍲",
+   "ja": "スープは あつい。",
+   "word": "soup"
+  },
+  {
+   "unit": 42,
+   "text": "Rabbits like carrots.",
+   "pic": "🐰🥕",
+   "ja": "うさぎは にんじんが すき。",
+   "word": "carrots"
+  },
+  {
+   "unit": 42,
+   "text": "This pizza is delicious.",
+   "pic": "🍕",
+   "ja": "この ピザは とても おいしい。",
+   "word": "delicious"
+  },
+  {
+   "unit": 42,
+   "text": "The bag is five hundred yen.",
+   "pic": "👜",
+   "ja": "かばんは 500えんです。",
+   "word": "hundred"
+  },
+  {
+   "unit": 42,
+   "text": "I want to buy a cap.",
+   "pic": "🧢",
+   "ja": "ぼうしを かいたい。",
+   "word": "buy"
+  },
+  {
+   "unit": 42,
+   "text": "Lemons taste sour.",
+   "pic": "🍋",
+   "ja": "レモンは すっぱい あじが する。",
+   "word": "taste"
+  },
+  {
+   "unit": 42,
+   "text": "Put the cherry on the cake.",
+   "pic": "🍒🍰",
+   "ja": "ケーキに さくらんぼを のせて。",
+   "word": "Put"
+  },
+  {
+   "unit": 42,
+   "text": "There is chocolate inside.",
+   "pic": "🍫",
+   "ja": "なかに チョコレートが ある。",
+   "word": "inside"
+  },
+  {
+   "unit": 43,
+   "text": "Where is the hospital?",
+   "pic": "🏥",
+   "ja": "びょういんは どこですか。",
+   "word": "hospital"
+  },
+  {
+   "unit": 43,
+   "text": "We eat at a restaurant.",
+   "pic": "🍴",
+   "ja": "レストランで たべる。",
+   "word": "restaurant"
+  },
+  {
+   "unit": 43,
+   "text": "The old castle is on a hill.",
+   "pic": "🏯",
+   "ja": "ふるい おしろは おかの うえに ある。",
+   "word": "castle"
+  },
+  {
+   "unit": 43,
+   "text": "Go straight and turn left.",
+   "pic": "⬆️⬅️",
+   "ja": "まっすぐ いって ひだりに まがって。",
+   "word": "straight"
+  },
+  {
+   "unit": 43,
+   "text": "The river is beautiful.",
+   "pic": "🏞️",
+   "ja": "かわは うつくしい。",
+   "word": "beautiful"
+  },
+  {
+   "unit": 43,
+   "text": "My house is next to the park.",
+   "pic": "🏠🌳",
+   "ja": "わたしの いえは こうえんの となり。",
+   "word": "next"
+  },
+  {
+   "unit": 43,
+   "text": "The police officer helps us.",
+   "pic": "👮",
+   "ja": "おまわりさんが たすけてくれる。",
+   "word": "officer"
+  },
+  {
+   "unit": 43,
+   "text": "The doctor looks at my foot.",
+   "pic": "🧑‍⚕️",
+   "ja": "おいしゃさんが あしを みる。",
+   "word": "doctor"
+  },
+  {
+   "unit": 43,
+   "text": "Dad tells me a story.",
+   "pic": "📖",
+   "ja": "おとうさんが おはなしを してくれる。",
+   "word": "story"
+  },
+  {
+   "unit": 44,
+   "text": "My birthday is in July.",
+   "pic": "🎂",
+   "ja": "たんじょうびは 7がつです。",
+   "word": "July"
+  },
+  {
+   "unit": 44,
+   "text": "School starts in April.",
+   "pic": "🏫",
+   "ja": "がっこうは 4がつに はじまる。",
+   "word": "April"
+  },
+  {
+   "unit": 44,
+   "text": "It is cold in January.",
+   "pic": "🥶",
+   "ja": "1がつは さむい。",
+   "word": "January"
+  },
+  {
+   "unit": 44,
+   "text": "Spring is warm.",
+   "pic": "🌸",
+   "ja": "はるは あたたかい。",
+   "word": "warm"
+  },
+  {
+   "unit": 44,
+   "text": "It is cloudy today.",
+   "pic": "☁️",
+   "ja": "きょうは くもり。",
+   "word": "cloudy"
+  },
+  {
+   "unit": 44,
+   "text": "Japan has many islands.",
+   "pic": "🏝️",
+   "ja": "にほんには しまが たくさん ある。",
+   "word": "islands"
+  },
+  {
+   "unit": 44,
+   "text": "We saw the fireworks.",
+   "pic": "🎆",
+   "ja": "はなびを みた。",
+   "word": "fireworks"
+  },
+  {
+   "unit": 44,
+   "text": "I was nervous before the test.",
+   "pic": "😬",
+   "ja": "テストの まえ きんちょうした。",
+   "word": "nervous"
+  },
+  {
+   "unit": 44,
+   "text": "The festival is in summer.",
+   "pic": "🎊",
+   "ja": "おまつりは なつに ある。",
+   "word": "festival"
+  },
+  {
+   "unit": 45,
+   "text": "The penguin can't fly.",
+   "pic": "🐧",
+   "ja": "ペンギンは とべない。",
+   "word": "penguin"
+  },
+  {
+   "unit": 45,
+   "text": "A butterfly is on the flower.",
+   "pic": "🦋🌷",
+   "ja": "ちょうが はなに とまっている。",
+   "word": "butterfly"
+  },
+  {
+   "unit": 45,
+   "text": "The bear looks for its baby.",
+   "pic": "🐻",
+   "ja": "くまが あかちゃんを さがしている。",
+   "word": "its"
+  },
+  {
+   "unit": 45,
+   "text": "I want to visit Italy.",
+   "pic": "🇮🇹",
+   "ja": "イタリアを おとずれたい。",
+   "word": "visit"
+  },
+  {
+   "unit": 45,
+   "text": "India is a big country.",
+   "pic": "🇮🇳",
+   "ja": "インドは おおきな くにです。",
+   "word": "country"
+  },
+  {
+   "unit": 45,
+   "text": "Kangaroos live in Australia.",
+   "pic": "🦘",
+   "ja": "カンガルーは オーストラリアに すんでいる。",
+   "word": "Australia"
+  },
+  {
+   "unit": 45,
+   "text": "Whales live in the ocean.",
+   "pic": "🐋",
+   "ja": "くじらは うみに すんでいる。",
+   "word": "ocean"
+  },
+  {
+   "unit": 45,
+   "text": "We recycle plastic.",
+   "pic": "♻️",
+   "ja": "プラスチックを リサイクルする。",
+   "word": "recycle"
+  },
+  {
+   "unit": 45,
+   "text": "The children love their dog.",
+   "pic": "🐶",
+   "ja": "こどもたちは じぶんたちの いぬが だいすき。",
+   "word": "their"
+  },
+  {
+   "unit": 46,
+   "text": "I ate two apples.",
+   "pic": "🍎🍎",
+   "ja": "りんごを ふたつ たべた。",
+   "word": "ate"
+  },
+  {
+   "unit": 46,
+   "text": "We bought a new ball.",
+   "pic": "🏀",
+   "ja": "あたらしい ボールを かった。",
+   "word": "bought"
+  },
+  {
+   "unit": 46,
+   "text": "She won the race.",
+   "pic": "🏆",
+   "ja": "かのじょは レースに かった。",
+   "word": "won"
+  },
+  {
+   "unit": 46,
+   "text": "Everyone enjoyed the game.",
+   "pic": "🎮",
+   "ja": "みんな ゲームを たのしんだ。",
+   "word": "enjoyed"
+  },
+  {
+   "unit": 46,
+   "text": "The other team was very fast.",
+   "pic": "⚽",
+   "ja": "ほかの チームは とても はやかった。",
+   "word": "other"
+  },
+  {
+   "unit": 46,
+   "text": "The game was exciting.",
+   "pic": "🤩",
+   "ja": "しあいは わくわくした。",
+   "word": "exciting"
+  },
+  {
+   "unit": 46,
+   "text": "I want to be an astronaut.",
+   "pic": "🧑‍🚀",
+   "ja": "うちゅうひこうしに なりたい。",
+   "word": "astronaut"
+  },
+  {
+   "unit": 46,
+   "text": "I will join the tennis team.",
+   "pic": "🎾",
+   "ja": "テニスぶに はいる。",
+   "word": "tennis"
+  },
+  {
+   "unit": 46,
+   "text": "Let's meet tomorrow.",
+   "pic": "👋",
+   "ja": "あした あおう。",
+   "word": "tomorrow"
+  }
+ ]
+}

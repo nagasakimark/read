@@ -3,7 +3,7 @@
 > GENERATED from `curriculum/src/course.mjs` by `tools/build_course_doc.mjs`. Edit the data, not this file.
 > Teaching order and pedagogy follow `docs/BLUEPRINT.md`. Every threshold marked **DR** is a design recommendation to validate with real children.
 
-Status: **39 of 39 units authored** (Units 0-38); the other 0 are specified here and unlock as they are written. Audio and pictures are placeholders (eSpeak voice, emoji) until recordings and artwork replace them; practice games are planned (section 9).
+Status: **39 of 47 units authored** (Units 0-38); the other 8 are specified here and unlock as they are written. Audio and pictures are placeholders (eSpeak voice, emoji) until recordings and artwork replace them; practice games are planned (section 9).
 
 ## 1. Pedagogy: the principles that decide the order
 
@@ -40,6 +40,7 @@ Strands: **P** phonics, **A** phonemic awareness, **T** tricky words, **V** voca
 | 5 | Split digraphs, alternative spellings and pronunciations (おなじ おと ちがう つづり) | 23-31 | P● A○ T○ V● F● C● | Chooses between alternatives when reading ("tries the other sound") and when spelling; reads short chapter-like texts. |
 | 6 | Multisyllable words and morphology (ながい ことば) | 32-37 | P● A○ T○ V● F● C● | Decodes 2–3 syllable words; uses prefixes/suffixes to read and spell; handles schwa with "say it, then fix it". |
 | 7 | Fluency and reading-for-meaning bridge (すらすら よもう) | 38 | P◐ A— T— V● F● C● | Rising rate on unpractised text; reads less-controlled texts with comprehension. |
+| 8 | Reading on my own (ひとりで よもう) | 39-46 | P○ A— T○ V● F● C● | Reads a new text of 80-150 words alone and says what it was about; knows the everyday words of Let's Try and New Horizon. |
 
 ## 4. The course, stage by stage
 
@@ -100,7 +101,7 @@ Example words: U8: ship, shop, fish, dish, chin, chip, much, such | U9: thin, th
 | 13 | Initial l-clusters (l の ならび) | Adjacent consonants (no new GPCs) | — | bl cl fl gl pl sl | r/l inside clusters | here, when | authored |
 | 14 | Initial r-clusters (r の ならび) | Adjacent consonants (no new GPCs) | — | br cr dr fr gr tr | r/l (fly/fry), b/v | out, little | authored |
 | 15 | Three-consonant onsets + -ing (3つの しいん と -ing) | Inflection (-ing, -ed) | — | CCCVC: str spl scr shr thr (thr only after th is secure); suffix -ing (base + ing; ng already known) | Three-consonant onsets; -ing is not "ingu" | were, your | authored |
-| 16 | Suffix -ed + compound words (-ed と ふたつの ことば) | Inflection (-ing, -ed) | ed /t/ jumped; ed /d/ filled; ed /ɪd/ landed | -ed says /t/ /d/ or /ɪd/; compound words made of closed syllables | -ed is not "edo" / "to" | — | authored |
+| 16 | Suffix -ed + compound words (-ed と ふたつの ことば) | Inflection (-ing, -ed) | ed /t/ jumped; ed /d/ filled; ed /ɪd/ landed | -ed says /t/ /d/ or /ɪd/; compound words made of closed syllables | -ed is not "edo" / "to" | two, who | authored |
 
 Example words: U11: hand, tent, jump, desk, milk, gift, best, lunch | U12: stop, spin, swim, snap, skip, step | U13: black, clap, flag, glad, plan, slip | U14: frog, drum, crab, trip, grin, brush | U15: strap, split, scrub, shrink, jumping, singing | U16: jumped, filled, landed, sunset, desktop, catfish
 
@@ -112,12 +113,12 @@ Example words: U11: hand, tent, jump, desk, milk, gift, best, lunch | U12: stop,
 
 | Unit | Teaches | Kind | New GPCs (IPA) | Concepts | Contrast pack | Tricky words | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 17 | ee, oo (long) (ee oo) | Vowel sound, one spelling | ee /iː/ tree; oo /uː/ moon | — | i/ee (ship/sheep); length is a native strength | — | authored |
-| 18 | ai, oa (ai oa) | Vowel sound, one spelling | ai /eɪ/ rain; oa /oʊ/ boat | — | Glide: "rain" is not "reen", "boat" is not "booto" | — | authored |
-| 19 | igh, ow (cow), oi (igh ow oi) | Vowel sound, one spelling | igh /aɪ/ night; ow /aʊ/ cow; oi /ɔɪ/ coin | — | Diphthongs /aɪ/ /aʊ/ /ɔɪ/ | — | authored |
-| 20 | oo (short), ar, or (oo ar or) | Vowel sound, one spelling | oo /ʊ/ book; ar /ɑr/ car; or /ɔr/ fork | — | oo/oo (book/moon); rhotic vowels (accent en-US) | — | authored |
-| 21 | ur, er, air, ear (ur er air ear) | Vowel sound, one spelling | ur /ɜr/ turn; er /ɚ/ letter; air /ɛr/ hair; ear /ɪr/ hear | — | Rhotic vowels; final -er is not "aa" | — | authored |
-| 22 | y as /i/ and /aɪ/; simple code review (y と ふくしゅう) | Vowel sound, one spelling | y /i/ happy; y /aɪ/ my | consolidation of the simple code | — | — | authored |
+| 17 | ee, oo (long) (ee oo) | Vowel sound, one spelling | ee /iː/ tree; oo /uː/ moon | — | i/ee (ship/sheep); length is a native strength | could, would, should | authored |
+| 18 | ai, oa (ai oa) | Vowel sound, one spelling | ai /eɪ/ rain; oa /oʊ/ boat | — | Glide: "rain" is not "reen", "boat" is not "booto" | again | authored |
+| 19 | igh, ow (cow), oi (igh ow oi) | Vowel sound, one spelling | igh /aɪ/ night; ow /aʊ/ cow; oi /ɔɪ/ coin | — | Diphthongs /aɪ/ /aʊ/ /ɔɪ/ | friend | authored |
+| 20 | oo (short), ar, or (oo ar or) | Vowel sound, one spelling | oo /ʊ/ book; ar /ɑr/ car; or /ɔr/ fork | — | oo/oo (book/moon); rhotic vowels (accent en-US) | door, four | authored |
+| 21 | ur, er, air, ear (ur er air ear) | Vowel sound, one spelling | ur /ɜr/ turn; er /ɚ/ letter; air /ɛr/ hair; ear /ɪr/ hear | — | Rhotic vowels; final -er is not "aa" | mother, brother, water | authored |
+| 22 | y as /i/ and /aɪ/; simple code review (y と ふくしゅう) | Vowel sound, one spelling | y /i/ happy; y /aɪ/ my | consolidation of the simple code | — | many, any | authored |
 
 Example words: U17: see, tree, green, sheep, moon, food, spoon | U18: rain, train, tail, boat, coat, road | U19: night, light, high, cow, down, coin, oil | U20: book, look, foot, car, star, park, fork, corn | U21: turn, hurt, burn, letter, sister, hair, fair, ear, hear | U22: happy, funny, sunny, my, fly, sky
 
@@ -129,14 +130,14 @@ Example words: U17: see, tree, green, sheep, moon, food, spoon | U18: rain, trai
 
 | Unit | Teaches | Kind | New GPCs (IPA) | Concepts | Contrast pack | Tricky words | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 23 | a_e, i_e (a_e i_e) | Split digraph | a_e /eɪ/ cake; i_e /aɪ/ five; e /∅/ cake | split digraph (use this one term only) | One term: split digraph | — | authored |
-| 24 | o_e, u_e, e_e (o_e u_e e_e) | Split digraph | o_e /oʊ/ home; u_e /ju:/ cute; u_e /uː/ rule; e_e /iː/ these | — | /oʊ/, /ju:/ | — | authored |
+| 23 | a_e, i_e (a_e i_e) | Split digraph | a_e /eɪ/ cake; i_e /aɪ/ five; e /∅/ cake | split digraph (use this one term only) | One term: split digraph | people | authored |
+| 24 | o_e, u_e, e_e (o_e u_e e_e) | Split digraph | o_e /oʊ/ home; u_e /ju:/ cute; u_e /uː/ rule; e_e /iː/ these | — | /oʊ/, /ju:/ | eye | authored |
 | 25 | ay (a long spelling for /eɪ/) (ay) | Alternative spelling of a known sound | ay /eɪ/ day | choosing a spelling: ai / ay / a_e | Choosing a spelling | — | authored |
-| 26 | Spellings of /iː/: ea, e, ey (ea e ey) | Alternative spelling of a known sound | ea /iː/ eat; e /iː/ me; ey /iː/ key | he / we / me / be become decodable | — | — | authored |
+| 26 | Spellings of /iː/: ea, e, ey (ea e ey) | Alternative spelling of a known sound | ea /iː/ eat; e /iː/ me; ey /iː/ key | he / we / me / be become decodable | — | once | authored |
 | 27 | Spellings of /oʊ/ and /aɪ/: ow, o, oe; ie, i (ow o oe ie i) | Alternative spelling of a known sound | ow /oʊ/ snow; o /oʊ/ go; oe /oʊ/ toe; ie /aɪ/ pie; i /aɪ/ hi | go / no / so become decodable | — | — | authored |
 | 28 | Spellings of /uː/ and /ɜr/: ew, ue; ir, wor (ew ue ir wor) | Alternative spelling of a known sound | ew /uː/ new; ue /uː/ blue; ir /ɜr/ bird; wor /wɜr/ word | — | — | — | authored |
 | 29 | ou, oy, aw, au (ou oy aw au) | Alternative spelling of a known sound | ou /aʊ/ out; oy /ɔɪ/ toy; aw /ɔ/ saw; au /ɔ/ sauce | aw/au vowel is accent-dependent: check with the recorded voice | — | — | authored |
-| 30 | Alternative pronunciations: "try the other sound" (ちがう よみかた) | Alternative pronunciation of a known spelling | ea /ɛ/ head; ie /iː/ field; c /s/ city; g /dʒ/ giant; ch /k/ school | ea (bread/eat), ow (snow/cow), ie (pie/field), soft c/g before e i y | — | — | authored |
+| 30 | Alternative pronunciations: "try the other sound" (ちがう よみかた) | Alternative pronunciation of a known spelling | ea /ɛ/ head; ie /iː/ field; c /s/ city; g /dʒ/ giant; ch /k/ school | ea (bread/eat), ow (snow/cow), ie (pie/field), soft c/g before e i y | — | laugh | authored |
 | 31 | Consonant spellings: ph wh tch dge kn wr mb -ve (ph wh tch dge kn wr mb) | Alternative spelling of a known sound | ph /f/ phone; wh /w/ when; tch /tʃ/ catch; dge /dʒ/ bridge; kn /n/ knee; wr /r/ write; mb /m/ lamb; ve /v/ give | give / have become decodable | — | — | authored |
 
 Example words: U23: cake, name, game, five, nine, bike, like | U24: home, nose, cute, tube, these | U25: day, play, say, stay | U26: eat, sea, read, he, we, me, be, key | U27: snow, go, no, so, toe, pie, tie, hi | U28: new, blue, clue, bird, girl, word, work | U29: out, house, toy, boy, saw, paw, sauce | U30: bread, head, ice, city, giant, page, school | U31: phone, when, catch, bridge, knee, write, lamb, give, have
@@ -170,6 +171,25 @@ Example words: U32: rabbit, napkin, robot, tiger, cupcake | U33: apple, table, l
 
 Example words: U38: —
 
+### Stage 8: Reading on my own
+
+**Why this order:** Once the code is known, vocabulary and grammar limit understanding. Words are met in sound and meaning first, then read in sentences and in longer books.
+
+**Main risk for Japanese learners:** A child can sound out a book without understanding it, so every word has a Japanese meaning and every reading ends with questions.
+
+| Unit | Teaches | Kind | New GPCs (IPA) | Concepts | Contrast pack | Tricky words | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 39 | About me: family, likes, can and can’t (わたしの こと) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 40 | My day: time, how often, daily routine (わたしの いちにち) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 41 | School: days, subjects, places (わたしの がっこう) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 42 | Food and shopping: want, how much, taste (たべものと かいもの) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 43 | Our town: places, directions, jobs (わたしたちの まち) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 44 | The year in Japan: months, seasons, festivals (にほんの いちねん) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 45 | The world: animals, countries, the earth (せかいと どうぶつ) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+| 46 | Memories and dreams: past tense and the future (おもいでと ゆめ) | Words for meaning and longer books | — | no new GPCs; words for meaning, everyday questions, three longer books | — | — | planned |
+
+Example words: U39: I'm, don't, can't, it's, want, favorite, birthday, color | U40: breakfast, always, usually, sometimes, never, every, today, walk | U41: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, our, or | U42: chicken, salad, soup, sandwich, hamburger, juice, tomato, potato | U43: where, hospital, museum, restaurant, supermarket, bookstore, castle, temple | U44: January, February, April, July, August, September, October, November | U45: lion, bear, monkey, gorilla, kangaroo, koala, penguin, octopus | U46: ate, bought, thought, heard, won, yesterday, memory, trip
+
 ## 5. Lesson variants by unit kind
 
 Every lesson follows the nine-step template in the blueprint (meet, listen, recall, blend, spell, read, play with pseudo-words, heart word, story). The kind decides which activities appear. Activities marked **(new)** do not exist in the engine yet.
@@ -187,6 +207,7 @@ Every lesson follows the nine-step template in the blueprint (meet, listen, reca
 | Alternative pronunciation of a known spelling (`altpron`) | "Try the other sound": decode → check against a word you know → if it is not a word, try the other sound. Needs oral vocabulary. | try-other-sound (new), sort (new), blend-choose, story |
 | Syllables (`syllable`) | Chop the word, label syllable types, then blend chunk by chunk. | syllable-chop (new), blend-choose, spell-tiles, story |
 | Morphology (`morph`) | Word sums and word builders: prefix + base + suffix; meaning first, then spelling-change rules. | word-sum (new), affix-builder (new), spelling-rule-sort (new), dictation, story |
+| Words for meaning and longer books (`topic`) | Meet a word with its Japanese and sound, match it, hear it, use it in a sentence, answer an everyday question, then read a book of 80-150 words that uses it. | vocab-match, vocab-hear, vocab-gap, reply, dictation, story |
 | Bridge to independent reading (`bridge`) | Repeated reading, unpractised-passage fluency (personal curve), knowledge-themed text sets, listening library. | fluency-passage (new), record-compare (new), story, comprehension |
 
 ## 6. Mastery ladder (per GPC)

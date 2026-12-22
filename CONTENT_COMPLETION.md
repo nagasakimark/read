@@ -1,5 +1,7 @@
 # Read • From self-study prototype to content freeze
 
+The course now goes on to Unit 46. That work has its own list, [A1_PLAN.md](A1_PLAN.md). The counts below describe Units 0–38.
+
 **Goal** A Japanese child can start without English reading skills, learn with Mikan, recover from mistakes, stop and return, and finish by reading unfamiliar decodable texts independently. No teacher, account or adult explanation should be required for ordinary play.
 
 **Milestones 1 to 9 complete · 27 of 30 original criteria checked.** The 30 top-level checkboxes are unchanged. Indented steps show the evidence behind each criterion. This count is not a percentage of the app.

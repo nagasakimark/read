@@ -1,7 +1,7 @@
 """Play whole units from every stage through the real buttons. OFFLINE=1 does it with the network gone."""
 from smoke_lib import *
 import sys
-UNITS=[int(u) for u in sys.argv[1:]] or [0,1,8,13,19,25,34,38]
+UNITS=[int(u) for u in sys.argv[1:]] or [0,1,8,13,19,25,34,38,39,43,46]
 with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome',args=['--autoplay-policy=no-user-gesture-required'])
     site=Site(); errors=[]; failed=[]; off=bool(os.getenv('OFFLINE'))

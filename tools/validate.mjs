@@ -75,10 +75,23 @@ for (const s of C.storyList) {
   s.pages.forEach((p, i) => { const r = checkText(`story ${s.id} p${i + 1}`, p.text, s.unit, s.focus, s.pats); if (r) { content += r.content; hit += r.hit; } });
   if (content && hit / content < 0.3) warn(`story ${s.id}: only ${hit}/${content} content words use focus GPCs (blueprint DR: >=30%)`);
   if (!s.questions?.length) err(`story ${s.id}: no comprehension question`);
-  const stg = C.unitById[s.unit]?.stage ?? 1, maxPages = stg <= 3 ? 6 : 8, maxWords = stg <= 3 ? 8 : stg <= 5 ? 11 : 14;
+  const stg = C.unitById[s.unit]?.stage ?? 1, maxPages = stg <= 3 ? 6 : stg < 8 ? 8 : 10, maxWords = stg <= 3 ? 8 : stg <= 5 ? 11 : stg < 8 ? 14 : 18;
+  if (s.long) {
+    const n = s.pages.reduce((t, p) => t + tokenize(p.text).length, 0);
+    if (n < 80 || n > 150) err(`story ${s.id}: ${n} words, not 80-150`);
+    for (const p of s.pages) if (p.text.length > 95) err(`story ${s.id}: page too long for the book: "${p.text}"`);
+  }
   if (s.pages.length > maxPages) warn(`story ${s.id}: ${s.pages.length} pages is long for Stage ${stg}`);
   for (const p of s.pages) if (tokenize(p.text).length > maxWords) warn(`story ${s.id}: sentence over ${maxWords} words: "${p.text}"`);
 }
+// ---- topic units: words, everyday questions and gaps
+for (const w of C.vocabList) {
+  if (C.words[w.id] || C.tricky[w.id]) err(`topic word ${w.id} is already taught as a word to sound out`);
+  if (!w.ja || /[一-龯]/.test(w.ja)) err(`topic word ${w.id}: Japanese in kana needed`);
+}
+if (new Set(C.vocabList.map(w => w.id)).size !== C.vocabList.length) err('a topic word is taught twice');
+for (const t of C.talkList) for (const s of [t.q, t.a, ...t.wrong]) checkText(`talk ${t.id} "${s}"`, s, t.u);
+for (const g of C.gapList) if (!new RegExp('(^|[^A-Za-z])' + g.word.replace("'", "['’]") + '($|[^A-Za-z])').test(g.text)) err(`gap "${g.text}" has no "${g.word}"`);
 for (const s of C.sentences) checkText(`sentence "${s.text}"`, s.text, s.unit);
 
 // ---- contrast packs: all words exist, are decodable by pack unit, differ by exactly one GPC
@@ -157,7 +170,7 @@ for (const w of C.wordList.filter(w => w.tier !== 'silly')) {
     if (at !== ct) warn(`course: unit ${au.id} tricky words differ (authored [${at}] vs course [${ct}])`);
   }
   for (const [g, u] of Object.entries(gpcUnit)) if (!seenG.has(g)) err(`course: authored GPC ${g} (unit ${u}) missing from course map`);
-  const authoredN = UNITS.length;
+  const authoredN = C.units.length;
   if (authoredN < COURSE.length) warn(`course: ${COURSE.length - authoredN} of ${COURSE.length} units are planned only (units ${authoredN}-${COURSE.length - 1})`);
 }
 

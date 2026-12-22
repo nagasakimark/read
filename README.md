@@ -26,7 +26,7 @@ See `docs/BUILD_LOG.md` for status against the blueprint and `tools/recorder.htm
 
 ## Course plan
 
-`docs/COURSE_PLAN.md` is generated from `curriculum/src/course.mjs` (`node tools/build_course_doc.mjs`). It lists all 39 units and which are authored.
+`docs/COURSE_PLAN.md` is generated from `curriculum/src/course.mjs` (`node tools/build_course_doc.mjs`). It lists all 47 units. Units 39–46 teach words for meaning and longer books, and follow [A1_PLAN.md](A1_PLAN.md).
 
 ## Nagasaki adventure
 

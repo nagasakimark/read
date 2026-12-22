@@ -8,6 +8,52 @@ const MAX_NEW = 2;   // blueprint pseudocode: maxNew = 2 (Stage 0-1)
 
 /** Describe a lesson as an ordered list of steps. State is read for review/reteach decisions only. */
 export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
+  const steps = C.unitById[lessonSpec.unit]?.vocab ? planTopic(C, state, lessonSpec) : planLetters(C, state, lessonSpec, rng, now);
+  return addNames(state, lessonSpec, steps, now);
+}
+
+/** Units 39 on: words for meaning, everyday questions and a longer book. One sound review keeps the code alive. */
+function planTopic(C, state, spec) {
+  // After the course these lessons are the only review, so sounds take a larger share.
+  const u = C.unitById[spec.unit], after = spec.kind === 'practice' && M.isUnitPassed(state, u.id), steps = [{ type: 'retrieval', n: after ? 8 : spec.kind === 'practice' ? 4 : 2, keep: true }];
+  if (spec.kind === 'topic') {
+    steps.push({ type: 'vocab', n: 2 });
+    for (let i = 0, left = spec.words.length; left > 0;) { const n = left % 3 && left > 3 ? 4 : Math.min(3, left); steps.push({ type: 'words', words: spec.words.slice(i, i + n), intro: true }); i += n; left -= n; }
+    steps.push({ type: 'gap', texts: spec.gaps }, { type: 'reply', talk: spec.talk }, { type: 'dictation', n: 1 });
+  } else {
+    // The books of this unit, or in extra practice whatever the unit still needs.
+    steps.push({ type: 'vocab', n: spec.kind === 'practice' || !(spec.stories?.length > 1) ? 10 : 5 });
+    const us = M.unitState(state, u.id), books = spec.kind !== 'practice' ? spec.stories || [] : after ? [{ id: oldestBook(C, state), read: 1 }]
+      : u.stories.flatMap(id => [...(us.stories[id]?.decoded ? [] : [{ id, read: 1 }]), ...(us.stories[id]?.q === true ? [] : [{ id, read: 3 }])]).slice(0, 2);
+    for (const s of books) steps.push({ type: 'story', story: s.id, read: s.read, ...(after ? { unit: C.stories[s.id].unit } : {}) });
+    const talk = C.talkList.filter(t => t.u === u.id).sort((a, b) => (state.items['talk:' + a.id]?.last || 0) - (state.items['talk:' + b.id]?.last || 0));
+    steps.push({ type: 'reply', talk: talk.slice(0, 2).map(t => t.id) });
+    if (books.length < 2) steps.push({ type: 'dictation', n: 1 });
+  }
+  steps.push({ type: 'close' });
+  addWeak(C, state, spec, steps); addPattern(C, state, spec, steps);
+  return steps;
+}
+function oldestBook(C, state) {
+  const last = b => Math.max(0, ...Object.values(state.units[b.unit]?.stories?.[b.id]?.reads || {}));
+  return C.storyList.filter(b => M.isUnitPassed(state, b.unit)).sort((a, b) => last(a) - last(b) || b.unit - a.unit)[0].id;
+}
+
+/** Letter names: a new set of four in each lesson from Unit 7 until all are met, then two in review. */
+export const NAMES_FROM = 7;
+function addNames(state, spec, steps, now) {
+  if (spec.unit < NAMES_FROM || !['teach', 'consolidate', 'practice', 'topic', 'topicread'].includes(spec.kind)) return steps;
+  const met = metNames(state), next = Q.NAME_SETS.find(set => set.some(l => !met.includes(l)));
+  const step = next ? { type: 'names', letters: next, intro: true, keep: true } : ['teach', 'topic'].includes(spec.kind) ? null : { type: 'names', letters: weakNames(state, now), keep: true };
+  if (step?.letters.length) steps.splice(steps.findLastIndex(s => ['revisit', 'retrieval', 'weak', 'oldpat'].includes(s.type)) + 1, 0, step);
+  return steps;
+}
+const metNames = state => [...new Set([...(state.names || []), ...Object.keys(state.items).filter(k => k.startsWith('name:')).map(k => k.slice(5))])];
+// Known names rest for three weeks, so a child who has them all is not asked in every lesson.
+const weakNames = (state, now) => metNames(state).map(l => state.items['name:' + l] || { id: 'name:' + l, rung: 0, last: 0 })
+  .filter(i => i.rung < 4 || now - i.last > 21 * 24 * M.HOUR).sort((a, b) => a.rung - b.rung || a.last - b.last).slice(0, 2).map(i => i.id.slice(5));
+
+function planLetters(C, state, lessonSpec, rng, now) {
   const steps=planRaw(C,state,lessonSpec,rng,now);
   const u=C.unitById[lessonSpec.unit];
   const index=u.lessons.findIndex(l=>l.id===lessonSpec.id);
@@ -38,10 +84,10 @@ export function planLesson(C, state, lessonSpec, rng, now = Date.now()) {
 
 // One weak skill per visit, after the warm-up and before anything new.
 export function weakStep(C,state,spec){
-  if(['oral','checkpoint'].includes(spec.kind))return null;
+  if(['oral','checkpoint','topicread'].includes(spec.kind))return null;
   const skill=M.weakSkills(C,state,spec.unit).find(w=>!spec.newGpcs?.includes(w.id.slice(4)) &&
     !spec.newTricky?.includes(w.id.slice(3)) && canDrill(C,w,spec.unit));
-  return skill?{type:'weak',id:skill.id,strand:skill.strand,n:3,keep:true}:null;
+  return skill?{type:'weak',id:skill.id,strand:skill.strand,n:C.unitById[spec.unit]?.vocab?2:3,keep:true}:null;
 }
 function addWeak(C,state,spec,steps){
   const step=weakStep(C,state,spec);
@@ -51,14 +97,14 @@ function addWeak(C,state,spec,steps){
 }
 // Clusters, syllables and word parts: bring back the one left longest.
 function addPattern(C,state,spec,steps){
-  if(!['teach','consolidate','practice'].includes(spec.kind))return;
+  if(!['teach','consolidate','practice','topic'].includes(spec.kind))return;
   const last=p=>state.items['pat:'+p]?.last||0;
   // Word parts have few units left after them, so from Unit 34 they get a turn of their own.
   const parts=p=>/^(af|sy):/.test(p);
   const old=C.units.filter(u=>u.id<spec.unit-1).flatMap(u=>u.newPatterns||[]).sort((a,b)=>last(a)-last(b));
   if(!old.length)return;
   const at=steps.findLastIndex(s=>['revisit','retrieval','weak'].includes(s.type))+1;
-  const pick=[old.find(p=>!parts(p)),...old.filter(parts).slice(0,spec.unit>=36?3:1)].filter(Boolean);
+  const pick=spec.kind==='topic'?old.filter(parts).slice(0,steps.some(s=>s.type==='weak')?1:2):[old.find(p=>!parts(p)),...old.filter(parts).slice(0,spec.unit>=36?3:1)].filter(Boolean);
   steps.splice(at,0,...pick.map(pat=>({type:'oldpat',pat,n:1,keep:true})));
 }
 // Teaching lessons have no book of their own. Finish with an earlier one, the
@@ -364,7 +410,15 @@ export function stepQuestions(C, state, step, rng, ctx) {
       const id='pat:'+step.pat, it=state.items[id];
       const words=rng.shuffle(drillWords(C,id,'spell',unit)).sort((a,b)=>ctx.used.has(a.id)-ctx.used.has(b.id));
       const strand=M.strandOf(it,'spell').n<=M.strandOf(it,'blend').n?'spell':'blend';
-      for(const w of words){const q=drill(C,id,strand,w,unit,rng);if(q){ctx.used.add(w.id);out.push(q);break;}}
+      const recent=(it?.a||[]).slice(-2).map(a=>a.act);      // not the activity of the last two turns, where there is a choice
+      let pick=null;
+      search:for(const s of [strand,strand==='spell'?'blend':'spell'])for(const w of words){
+        const q=drill(C,id,s,w,unit,rng);
+        if(!q)continue;
+        pick??=[q,w];
+        if(!recent.includes(q.act)){pick=[q,w];break search;}
+      }
+      if(pick){ctx.used.add(pick[1].id);out.push(pick[0]);}
       break;
     }
     case 'patterns':
@@ -428,6 +482,24 @@ export function stepQuestions(C, state, step, rng, ctx) {
       const top = pool.filter(s => s.unit === pool[0]?.unit && !ctx.used.has(s.text));
       const s = rng.pick(top.length ? top : pool);
       if (s) { ctx.used.add(s.text); push(Q.dictation(C, s.text, unit, rng, s.pic)); }
+      break;
+    }
+    case 'words': for (const id of step.words) push(Q.vocabMatch(C, id, unit, rng)); for (const id of rng.shuffle(step.words)) push(Q.vocabHear(C, id, unit, rng)); break;
+    case 'gap': for (const t of step.texts) push(Q.vocabGap(C, t, unit, rng)); break;
+    case 'reply': for (const t of step.talk) push(Q.reply(C, t, rng)); break;
+    case 'names': {
+      const start = step.letters.some(l => state.items['name:' + l]?.a.length % 2) ? 1 : 0;
+      if (!step.intro) { push(Q.namePick(C, step.letters[0], rng, start === 0)); if (step.letters[1]) push(rng.chance(.5) ? Q.caseMatch(C, step.letters[1], rng, start === 1) : Q.namePick(C, step.letters[1], rng, start === 1)); break; }
+      step.letters.forEach((l, i) => push(Q.namePick(C, l, rng, (i + start) % 2 === 0)));
+      rng.shuffle(step.letters).slice(0, 2).forEach((l, i) => push(Q.caseMatch(C, l, rng, i === 1)));
+      break;
+    }
+    case 'vocab': {
+      // Half for words not yet known, the rest for the ones asked least and left longest. Reading and hearing take turns.
+      const all = C.vocabList.filter(w => w.u <= unit && state.items['voc:' + w.id]?.a.length).map(w => state.items['voc:' + w.id]);
+      const weak = all.filter(i => i.rung < 4).sort((a, b) => a.last - b.last), due = all.filter(i => i.rung >= 4).sort((a, b) => Math.min(3, a.a.length) - Math.min(3, b.a.length) || a.last - b.last);
+      const half = Math.max(Math.ceil(step.n / 2), step.n - due.length), met = [...weak.slice(0, half), ...due].slice(0, step.n);
+      met.forEach(it => { const id = it.id.slice(4); push(it.a.at(-1).act === 'vocab-match' ? Q.vocabHear(C, id, unit, rng) : Q.vocabMatch(C, id, unit, rng)); });
       break;
     }
     case 'beats': for (let i = 0; i < step.n; i++) push(Q.wordBeats(C, unit, rng, ctx.used)); break;

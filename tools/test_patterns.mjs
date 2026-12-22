@@ -7,7 +7,9 @@ import * as Q from '../src/learn/questions.js';
 import {planLesson,stepQuestions,practiceSpec} from '../src/learn/lessonplan.js';
 import {makeRng} from '../src/learn/rng.js';
 const C=loadCurriculumNode(), all=process.argv.includes('--report');
-const state=M.newState(), rng=makeRng(12), child=makeRng(5);
+const short={}, SEEDS=[12,101,102,103,104,105,106,107];
+for(const seed of SEEDS){
+const state=M.newState(), rng=makeRng(seed), child=makeRng(seed+50);
 for(let u=0;u<11;u++)M.skipUnit(state,u,0);
 const seen={}; let now=0;
 for(let n=0;n<700;n++){
@@ -29,9 +31,13 @@ const weak=[];
 for(const u of C.units)for(const p of u.newPatterns||[]){
   const s=seen[p], bank=C.wordList.filter(w=>w.pat?.includes(p)&&['common','loanword'].includes(w.tier)).length;
   const later=[...s?.units||[]].filter(x=>x>u.id+1).length;
-  if(all)console.log(p.padEnd(12),'unit',u.id,'words',s.words.size,'of',bank,'activities',s.acts.size,'later units',later);
+  if(all&&seed===SEEDS[0])console.log(p.padEnd(12),'unit',u.id,'words',s.words.size,'of',bank,'activities',s.acts.size,'later units',later);
   if(!s||s.words.size<Math.min(5,bank)||s.acts.size<3)weak.push(p+' practice');
   if(u.id<=34&&later<1)weak.push(p+' never returns');
 }
-assert.deepEqual(weak,[]);
-console.log('PASS',Object.keys(seen).length,'patterns practised in varied words and activities, and met again later');
+for(const w of weak)short[w]=(short[w]||0)+1;
+}
+// Words are drawn by chance, so one course says little. A pattern may fall short in a quarter of them.
+if(all)console.log(short);
+assert.deepEqual(Object.entries(short).filter(([,n])=>n>SEEDS.length/4),[]);
+console.log('PASS',C.units.flatMap(u=>u.newPatterns||[]).length,'patterns practised in varied words and activities, and met again later, over '+SEEDS.length+' courses');

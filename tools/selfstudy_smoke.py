@@ -99,12 +99,12 @@ with sync_playwright() as pw:
     p.wait_for_function("app.audio.log.includes('ja:blend-choose_help')")
     print('PASS a recorded Japanese line plays with an example and with help')
 
-    # Finish the course in the browser: the last lesson of Unit 38, celebration, graduation, then review and the shelf.
+    # Finish the course in the browser: the last lesson of Unit 46, celebration, graduation, then review and the shelf.
     ctx2=b.new_context(viewport={'width':1366,'height':598},service_workers='block')
     p=open_page(ctx2,errors); begin(p,site.url); p.evaluate(BOT)
-    p.evaluate(SEED,38)
+    p.evaluate(SEED,46)
     p.evaluate('bot({stop:s=>s.constructor.name==="CelebrateScene" && s.t>1.6})',None)
-    shot(p,'last-unit'); assert p.evaluate('app.state.units[38].passed && app.eng.scene.graduate')
+    shot(p,'last-unit'); assert p.evaluate('app.state.units[46].passed && app.eng.scene.graduate')
     p.evaluate('app.eng.scene.ui[0].onTap()'); p.wait_for_function('app.eng.scene.constructor.name==="GraduationScene"')
     p.wait_for_timeout(500); shot(p,'graduation')
     assert p.evaluate('!!app.state.graduated && app.state.hat')=='grad'
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     assert p.evaluate('app.eng.scene.next.after'); shot(p,'town-review')
     done=p.evaluate('app.state.stats.sessions')
     p.evaluate('n=>bot({stop:s=>app.state.stats.sessions>n && s.finT && s.t-s.finT>.5})',done); shot(p,'review-done')
-    print('PASS Unit 38 to graduation, with review after it')
+    print('PASS Unit 46 to graduation, with review after it')
     p.evaluate('app.openLibrary()'); shot(p,'shelf')
     p.evaluate('app.eng.scene.ui[1].onTap()'); shot(p,'book-choice')
     p.evaluate('app.eng.scene.ui[1].onTap()'); p.wait_for_function('app.eng.scene.book')

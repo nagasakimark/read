@@ -11,7 +11,7 @@ SETUP='''async()=>{
   app.audio.play=async()=>'played'; app.audio.sfx=()=>{};
   const seed=(units,extra)=>{const s=M.newState({color:'green'});s.seenIntro=true;s.seenActs={};const now=Date.now();
     for(const u of app.C.units){if(u.id>=units)break;const x=M.unitState?M.unitState(s,u.id):(s.units[u.id]={lessonsDone:{},stories:{}});
-      for(const l of u.lessons)x.lessonsDone[l.id]=now;x.passed=true;x.passedAt=now;
+      for(const l of u.lessons)x.lessonsDone[l.id]=now;x.passed=true;x.passedAt=now;for(const v of u.vocab||[])s.items['voc:'+v]={id:'voc:'+v,kind:'voc',rung:4,hl:900,last:now,a:[{t:now,ok:1,ev:'recall',act:'vocab-match',o:3}]};
       for(const g of u.newGpcs)s.items['gpc:'+g]={id:'gpc:'+g,kind:'gpc',rung:4,hl:900,last:now,a:[{t:now,ok:1,ev:'recall',act:'recall-flash',o:4}]};
       for(const b of u.stories||[])x.stories[b]={reads:{1:now},decoded:b.endsWith('a')||b.endsWith('b'),q:true};}
     for(const t of app.C.trickyList)if(t.release<units)s.items['tr:'+t.id]={id:'tr:'+t.id,kind:'tricky',rung:4,hl:900,last:now,a:[{t:now,ok:1,ev:'recall',act:'heart-build',o:4}]};
@@ -34,8 +34,8 @@ SETUP='''async()=>{
   add('10-town-new',()=>{seed(0);app.goHome();});
   add('11-town',()=>{seed(9);app.goHome();});
   add('12-town-practice',()=>{seed(9,s=>{const u=s.units[9]={lessonsDone:{},stories:{}};for(const l of app.C.unitById[9].lessons)u.lessonsDone[l.id]=1;});app.goHome();});
-  add('13-town-complete',()=>{seed(39,s=>{s.graduated=1;s.hat='grad'});app.goHome();});
-  for(const st of [0,1,3,5,6,7])add('14-course-'+st,()=>{seed(st?app.C.course.stages[st].units[0]+(st<7?2:0):0);app.goHome();const h=app.eng.scene;h.course=true;h.page=st;h.build();});
+  add('13-town-complete',()=>{seed(47,s=>{s.graduated=1;s.hat='grad'});app.goHome();});
+  for(const st of [0,1,3,5,6,7,8])add('14-course-'+st,()=>{seed(st?app.C.course.stages[st].units[0]+(st<7?2:0):0);app.goHome();const h=app.eng.scene;h.course=true;h.page=st;h.build();});
   add('15-course-locked',()=>{seed(3);app.goHome();const h=app.eng.scene;h.course=true;h.build();h.tapNode(h.nodes.at(-1));});
   add('20-stickers',()=>{seed(9);app.eng.go(new R.StickerScene(app,0));});
   add('21-hats',()=>{seed(12);app.eng.go(new R.StickerScene(app,1));});
@@ -48,6 +48,21 @@ SETUP='''async()=>{
   for(const g of ['catch','ladder','dragon','beast'])add('28-mini-'+g,()=>{seed(9);app.eng.go(new G.MiniScene(app,g));},1500);
   const acts=['same-different','syllable','initial-sound','recall-flash','listen-pick','minimal-pair','blend-choose','read-match','pseudo','tricky-choose','spell-tiles','heart-build','word-chain','dictation','syllable-chop','word-sum','affix-build'];
   for(const a of acts){add('30-'+a,()=>activity(a));add('31-'+a+'-wrong',()=>activity(a,{wrong:true}),900);}
+  for(const a of ['vocab-match','vocab-hear','vocab-gap','reply','name-pick','case-match']){add('34-'+a,()=>activity(a));add('35-'+a+'-wrong',()=>activity(a,{wrong:true}),900);}
+  const Qs=await im('learn/questions.js');
+  const one=(name,q)=>add('36-'+name,()=>{guides(seed(47));app.state.seenActs[q.act]=1;lesson('L46_1',async function(){await this.ask(q);});});
+  const longest=f=>(a,b)=>f(b).length-f(a).length;
+  one('gap-longest',Qs.vocabGap(app.C,[...app.C.gapList].sort(longest(g=>g.text))[0].text,46,V.makeRng(1)));
+  one('reply-longest',Qs.reply(app.C,[...app.C.talkList].sort(longest(t=>t.q+t.a))[0].id,V.makeRng(1)));
+  one('match-longest',Qs.vocabMatch(app.C,[...app.C.vocabList].sort(longest(v=>v.ja))[0].id,46,V.makeRng(1)));
+  one('hear-longest',Qs.vocabHear(app.C,[...app.C.vocabList].sort(longest(v=>v.t))[0].id,46,V.makeRng(1)));
+  one('match-nopic',Qs.vocabMatch(app.C,app.C.vocabList.find(v=>!v.pic&&v.u===40).id,46,V.makeRng(1)));
+  add('41-words',()=>{seed(39);lesson('L39_1',async function(){await this.wordsIntro(app.C.lessons.L39_1.words.slice(0,4));});},1500);
+  add('41-words-long',()=>{seed(45);lesson('L45_2',async function(){await this.wordsIntro([...app.C.vocabList].sort(longest(v=>v.t)).slice(0,4).map(v=>v.id));});},1500);
+  add('41-words-three',()=>{seed(40);lesson('L40_1',async function(){await this.wordsIntro([...app.C.vocabList].sort(longest(v=>v.ja)).slice(0,3).map(v=>v.id));});},1500);
+  add('41-names',()=>{seed(7);lesson('L7_1',async function(){await this.namesIntro(['a','g','q','w']);});},1500);
+  add('48-class-word',()=>{seed(9);const s=new S.ClassScene(app);s.unit=43;app.eng.go(s);s.i=2;s.rebuild();});
+  add('14-course-8-new',()=>{seed(39);app.goHome();const h=app.eng.scene;h.course=true;h.page=8;h.build();});
   add('32-same-different-demo',()=>activity('same-different',{demo:true}));
   add('32-spell-demo',()=>activity('spell-tiles',{demo:true}));
   add('33-recall-late',()=>activity('recall-flash',{from:23}));
@@ -73,13 +88,18 @@ SETUP='''async()=>{
   const quiz=(id,k)=>()=>{guides(seed(9));lesson({id:'x',unit:9,kind:'lesson',newGpcs:[]},async function(){const b=app.C.stories[id];const {storyClue}=await im('game/coaching.js');const i=b.questions.findIndex(k);await this.storyQ(b.questions[i],storyClue(b,i),b);});};
   add('55-quiz-picture',quiz('s19c',q=>q.type==='literal'));add('56-quiz-line',quiz('s19c',q=>q.line!=null));
   add('57-quiz-clue',()=>{quiz('s19c',q=>q.type==='literal')();window.after=()=>app.eng.scene.ui.find(u=>u.label==='わからない').onTap();});
+  {const long=app.C.storyList.filter(b=>b.long), page1=()=>app.eng.scene.ui.find(u=>u.label?.startsWith('ひらく')).onTap(), most=[...long].sort((a,b)=>Math.max(...b.pages.map(p=>p.text.length))-Math.max(...a.pages.map(p=>p.text.length)))[0];
+   for(const b of long)add('58-long-'+b.id,book(b.id,1),500);
+   add('58-page-longest',()=>{const n=most.pages.findIndex(p=>p.text.length===Math.max(...most.pages.map(p=>p.text.length)));book(most.id,1,()=>{page1();const s=app.eng.scene;setTimeout(()=>{s.book.page=n;},400);})();},1300);
+   for(const b of long)b.questions.forEach((q,i)=>{add('59-q-'+b.id+'-'+i,()=>{guides(seed(47));lesson({id:'x',unit:b.unit,kind:'lesson',newGpcs:[]},async function(){const {storyClue}=await im('game/coaching.js');await this.storyQ(q,storyClue(b,i),b);});window.after=()=>app.eng.scene.ui.find(u=>u.label==='わからない').onTap();});});}
   const finish=(id,over={})=>()=>{seed(9,s=>{const u=s.units[9]={lessonsDone:{},stories:{}};if(over.almost)for(const l of app.C.unitById[9].lessons)if(l.id!==id)u.lessonsDone[l.id]=1;});const spec=id==='P9'?P.practiceSpec(9):app.C.lessons[id];
     if(id==='P9')for(const l of app.C.unitById[9].lessons)app.state.units[9].lessonsDone[l.id]=1;
     lesson(spec,async function(){this.results=Array(18).fill(true).fill(false,0,2);this.stopped=over.stopped||null;if(over.stopped)app.state.bookmark={lesson:spec.id,plan:'[]',step:0};await this.finish();});};
   add('60-finish',finish('L9_1'),1800);add('61-finish-last',finish('L9_5',{almost:true}),1800);add('62-finish-practice',finish('P9'),1800);add('63-finish-time',finish('L9_2',{stopped:'time'}),1500);add('64-finish-tired',finish('L9_2',{stopped:'tired'}),1500);
+  add('60-finish-topic',()=>{seed(39);lesson('L39_1',async function(){this.results=Array(18).fill(true);await this.finish();});},1800);
   add('70-celebrate-unit',()=>{seed(8);app.eng.go(new R.CelebrateScene(app,{unit:7,stage:null,hat:'party',stickers:R.stickerList(app.C).filter(s=>s.unit===7).map(s=>s.pic)}));},2300);
   add('71-celebrate-stage',()=>{seed(17);app.eng.go(new R.CelebrateScene(app,{unit:16,stage:3,hat:'tophat',stickers:R.stickerList(app.C).filter(s=>s.unit===16).map(s=>s.pic)}));},2300);
-  add('72-graduation',()=>{seed(39);app.eng.go(new R.GraduationScene(app));},1500);
+  add('72-graduation',()=>{seed(47);app.eng.go(new R.GraduationScene(app));},1500);
   for(const g of ['pond','trail','race']){add('80-'+g+'-guide',()=>{seed(9);app.eng.go(new Outing(app,g,O.pool(app,8)));},1600);
     add('81-'+g,()=>{guides(seed(9));app.eng.go(new Outing(app,g,O.pool(app,8)));},2600);}
   add('82-hop',()=>{guides(seed(9));app.eng.go(new Outing(app,'hop',O.pool(app,8)));},3000);

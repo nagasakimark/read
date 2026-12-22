@@ -108,6 +108,7 @@ export class TraceScene {
   leave() { this.app.audio.stop(); }
   sound(ch) { const l = ch.toLowerCase(), C = this.app.C, g = l === 'q' ? C.gpcs.qu : C.gpcList.find(x => x.g === l && x.type === 'single'); return 'gpc:' + g.id; }
   say() { if (!this.speaking) { this.speaking = true; this.app.audio.play([this.sound(this.ch)]).finally(() => { this.speaking = false; }); } }
+  sayName() { if (!this.speaking) { this.speaking = this.naming = true; this.app.audio.play(['name:' + this.ch.toLowerCase()]).finally(() => { this.speaking = this.naming = false; }); } }
   open(ch) { this.ch = ch; this.tracer = null; this.build(); if (ch) this.say(); }
   build(keep) {
     const { app } = this, T = 14 - Math.round(view.top * .5), all = Object.keys(LETTERS).filter(k => this.big === (k < 'a')).sort();
@@ -128,6 +129,10 @@ export class TraceScene {
     this.ui = [homeBtn(() => this.open(null)), ...traceSide(this, this.tracer, () => this.say(), () => this.open(to(1))),
       new Btn({ x: 42, y: 266, w: 255, h: 300, customDraw() {}, onTap: () => this.tracer.show() })];
     this.ui[0].icon = 'back';
+    // Two buttons here: the sound of the letter, and its name.
+    const two = [['おと', () => this.say(), () => this.speaking && !this.naming], ['なまえ', () => this.sayName(), () => this.naming]].map(([ja, onTap, on], k) =>
+      new Btn({ x: 1112 + k * 110, y: 126, w: 104, h: 150, shadow: false, customDraw: (c, u) => { speaker(c, 52, 52 + u.press * 3, 42, on(), this.t); text(c, ja, 52, 126, { size: 24, font: JP, weight: '900', color: INK }); }, onTap }));
+    this.ui.splice(1, 1, ...two);
   }
   pointerDown(x, y, id) { this.tracer?.down(x, y, id); }
   pointerMove(x, y, id) { this.tracer?.move(x, y, id); }

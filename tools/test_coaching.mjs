@@ -203,6 +203,13 @@ console.log('PASS all placement recommendations, uncommitted preview and repeate
 
 const audio=JSON.parse(fs.readFileSync('audio/manifest.json'));
 let clues=0;
+// In the longer books every main word of the answer stands in the clue, except where the text says it another way.
+const SAID={'fall':'october','an officer':'police'};
+function longEvidence(book,q,clue){
+  const has=' '+clue.lines.join(' ').toLowerCase().replace(/[^a-z' ]/g,'')+' ', a=q.answer[1].toLowerCase();
+  const need=(SAID[a]||a).replace(/[^a-z' ]/g,'').split(' ').filter(w=>!['a','an','the','his','her','my','in','on'].includes(w));
+  for(const w of need)assert(has.includes(' '+w)||has.includes(' '+w.replace(/s$/,'')),book.id+' '+q.q+' '+w+' |'+has);
+}
 for(const book of Object.values(C.stories)){
   for(const [index,q] of book.questions.entries()){
     const clue=storyClue(book,index);
@@ -210,6 +217,7 @@ for(const book of Object.values(C.stories)){
     for(const line of clue.lines)assert(audio['sent:'+line],book.id+' '+line);
     // Later questions are checked against their pages in tools/test_books.mjs.
     if(q.type!=='literal'){clues++;continue;}
+    if(book.long){longEvidence(book,q,clue);clues++;continue;}
     const answer=({s1a:'sam',s15b:'jumping'})[book.id] ||
       (q.answer[1]==='helped'?'help':q.answer[1].toLowerCase());
     const words=clue.lines.join(' ').toLowerCase().replace(/[^a-z ]/g,'');
@@ -263,7 +271,7 @@ for(const unit of C.units)for(const lesson of unit.lessons){
   }
 }
 console.log('Checked corrections across',sampled.size,'activities');
-assert.equal(sampled.size,17);
+assert.equal(sampled.size,23);
 for(const kind of ['lesson','checkpoint'])for(const result of [{ok:false},{ok:true,assisted:true},{ok:true}]){
   const scene=Object.create(LessonScene.prototype), turns=[];
   Object.assign(scene,{app:{C,state:newState(),rng:random},ctx:{unit:6,used:new Set(),now:1},

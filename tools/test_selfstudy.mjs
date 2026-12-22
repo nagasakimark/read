@@ -35,11 +35,12 @@ console.log('PASS old and damaged records keep what can be read');
       const p=rng.next();
       for(const g of u.newGpcs)s.items['gpc:'+g]={id:'gpc:'+g,kind:'gpc',rung:rng.next()<p?4:2,hl:500,last:Date.now(),a:[]};
       for(const g of u.newPatterns||[])s.items['pat:'+g]={id:'pat:'+g,kind:'pat',rung:rng.next()<p?4:2,hl:500,last:Date.now(),a:[]};
+      for(const w of u.vocab||[])s.items['voc:'+w]={id:'voc:'+w,kind:'voc',rung:rng.next()<p?4:1,hl:500,last:Date.now(),a:[]};
       for(const b of u.stories)recordStory(s,u.id,b,1,{decoded:rng.next()<p,helpRate:0});
       for(const b of u.stories)if(rng.next()<p)recordStory(s,u.id,b,3,{qOk:true});
       if(i%5===0&&u.id>1)s.items['gpc:s']={id:'gpc:s',kind:'gpc',rung:4,hl:12,last:Date.now()-90*864e5,a:[]};
       const open=gateStatus(C,s,u.id).open, need=gateNeeds(C,s,u.id);
-      const closed=!!(need.lessons||need.sounds.length||need.patterns.length||need.books||need.quizzes||need.review);
+      const closed=!!(need.lessons||need.sounds.length||need.words||need.patterns.length||need.books||need.quizzes||need.review);
       assert.equal(open,!closed,u.id+JSON.stringify(need));
       if(closed){const line=needLine(C,need);assert.match(line,/[ぁ-ん]/);assert(!line.includes('undefined')&&line.length<24,line);shown.add(line.replace(/「.*」/,'「x」'));n++;}
     }
@@ -51,7 +52,7 @@ console.log('PASS old and damaged records keep what can be read');
 {
   const rng=makeRng(77);let shown=0,steps=0;
   const kinds=new Set();
-  for(const unit of [2,8,14,20,27,33,37])for(const lesson of [...C.unitById[unit].lessons,practiceSpec(unit)]){
+  for(const unit of [2,8,14,20,27,33,37,40,45])for(const lesson of [...C.unitById[unit].lessons,practiceSpec(unit)]){
     const state=newState();for(let v=0;v<unit;v++)skipUnit(state,v);
     for(const step of planLesson(C,state,lesson,rng)){
       if(['close','concept','story','meet','heart'].includes(step.type))continue;
@@ -67,7 +68,7 @@ console.log('PASS old and damaged records keep what can be read');
       const rest=asked.slice(firstPair+1), at=rest.findIndex(q=>q.model);
       if(at<0)continue;
       shown++;kinds.add(step.type);
-      assert(rest.length>at+1||['chain','dictation'].includes(step.type)||rest[at].act==='pseudo',step.type+' ends on an example');
+      assert(rest.length>at+1||['chain','dictation'].includes(step.type)||rest[at].act==='pseudo',step.type+' ends on an example '+asked.map(q=>q.act+(q.model?'*':'')));
     }
   }
   assert(shown>steps*.7,shown+' of '+steps);

@@ -7,6 +7,9 @@ export function audioOrder(C, manifest, unit, ahead = 1) {
   for (const g of C.gpcList) if (unit < 2 || g.unit <= unit + ahead) for (const [w] of [...(g.bank || []), ...(g.fbank || []), ...(g.vbank || [])]) keys.push('b:' + w);
   for (const t of C.trickyList) if (t.release <= unit + ahead) keys.push('w:' + t.id);
   for (const w of C.wordList) if (near(w.u)) keys.push('w:' + w.id);
+  for (const v of C.vocabList) if (v.u <= unit + ahead && v.u >= unit - 2) keys.push('w:' + v.id);
+  for (const t of C.talkList) if (near(t.u)) keys.push('sent:' + t.q, 'sent:' + t.a);
+  if (unit + ahead >= 7) for (const l of 'abcdefghijklmnopqrstuvwxyz') keys.push('name:' + l);
   for (const p of C.packs) if (p.unit <= unit + ahead || unit < 2) for (const w of p.sets.flat()) keys.push('w:' + w, 'b:' + w);
   for (const s of C.sentences) if (near(s.unit)) keys.push('sent:' + s.text);
   for (const b of C.storyList) if (near(b.unit)) {

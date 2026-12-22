@@ -313,6 +313,7 @@ export class HomeScene {
       if (planned) text(c, 'soon', n.x, n.y, { size: 18, color: '#8a9aa7', font: UIF, weight: '800' });
       else if (!open && !passed) icon(c, 'lock', n.x, n.y, 38, { color: '#fff', color2: '#a8b4bf' });
       else if (n.id === 0) icon(c, 'listen', n.x, n.y, 46, { color: ink });
+      else if (info.ic) picText(c, info.ic, n.x, n.y, 52);
       else if (info.ex) drawExample(c, info, n.x, n.y + 2, 34, 78, hot, ink, FONT);
       else icon(c, 'book', n.x, n.y, 44, { color: ink });
       if (passed) { c.fillStyle = '#35b454'; c.beginPath(); c.arc(n.x + 36, n.y - 36, 17, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke(); icon(c, 'check', n.x + 36, n.y - 36, 17, { color: '#fff' }); }
@@ -349,13 +350,14 @@ export class HomeScene {
   drawNextCard(c, x, y) {
     const w = this.where; if (!w) return; const C = this.app.C;
     const cw = 326, ch = 108; panel(c, x, y, cw, ch, { r: 26 });
-    const kindTxt = w.kind === 'teach' && !w.newGpcs.length ? ['ことばの れんしゅう', 'New words'] : { teach: ['あたらしい おと', 'New sounds'], consolidate: ['ふくしゅう', 'Review'], story: ['おはなし', 'Story time'], oral: ['おとあそび', 'Sound games'], practice: w.after ? ['ふくしゅう', 'Review'] : ['もうすこし！', 'Practice to unlock'] }[w.kind] || ['レッスン', 'Lesson'];
+    const kindTxt = w.kind === 'teach' && !w.newGpcs.length ? ['ことばの れんしゅう', 'New words'] : { teach: ['あたらしい おと', 'New sounds'], consolidate: ['ふくしゅう', 'Review'], story: ['おはなし', 'Story time'], oral: ['おとあそび', 'Sound games'], practice: w.after ? ['ふくしゅう', 'Review'] : ['もうすこし！', 'Practice to unlock'], topic: ['あたらしい ことば', 'New words'], topicread: ['ながい おはなし', 'A longer book'] }[w.kind] || ['レッスン', 'Lesson'];
     c.fillStyle = '#ff9f4a'; c.beginPath(); c.roundRect(x + 14, y + 13, 46, 26, 13); c.fill(); text(c, 'つぎ', x + 37, y + 27, { size: 16, color: '#fff', font: JP, weight: '900' });
     text(c, kindTxt[0], x + 70, y + 27, { size: 22, color: INK, font: JP, weight: '900', align: 'left' });
     c.font = `900 22px ${JP}`; const kw = c.measureText(kindTxt[0]).width; c.font = `800 14px ${UIF}`;
     if (70 + kw + 14 + c.measureText(kindTxt[1]).width < cw - 16) text(c, kindTxt[1], x + cw - 16, y + 28, { size: 14, color: INK2, font: UIF, weight: '800', align: 'right' });
     const cy = y + 72;
     if (w.after) icon(c, 'replay', x + 40, cy, 40, { color: '#42b4f5' });
+    else if (unitInfo(w.unit).ic) picText(c, w.kind === 'topicread' ? '📖' : unitInfo(w.unit).ic, x + 40, cy, 42);
     else if (w.kind === 'practice') {
       // one tile per sound in this unit: gold = secure; that is what unlocks the next unit
       const tiles = w.unitGpcs.slice(0, 8), tw = Math.min(40, (cw - 30) / tiles.length - 6);
@@ -494,7 +496,8 @@ export class ClassScene {
   enter() { this.rebuild(); }
   items() {
     const C = this.app.C, u = C.unitById[this.unit];
-    if (this.tab === 'sounds') return u.newGpcs.length ? u.newGpcs.map(g => ({ id: g })) : C.gpcsUpTo(0).map(g => ({ id: g.id }));
+    if (this.tab === 'sounds' && !u.vocab) return u.newGpcs.length ? u.newGpcs.map(g => ({ id: g })) : C.gpcsUpTo(0).map(g => ({ id: g.id }));
+    if (u.vocab) return u.vocab.map(id => ({ v: C.vocab[id] }));
     return C.wordsAt(this.unit, { names: false, functionWords: false }).filter(w => w.u === this.unit || w.g.some(g => u.newGpcs.includes(g))).map(w => ({ w }));
   }
   rebuild() {
@@ -514,6 +517,7 @@ export class ClassScene {
     const { app } = this, it = this.items()[this.i]; if (!it) return; const C = app.C;
     if (it.id) { this.mouth = C.phonemes[C.gpcs[it.id].ph[0]]?.mouth || null; await app.audio.play(['gpc:' + it.id]); this.mouth = null; return; }
     const my = this.run = (this.run || 0) + 1;
+    if (it.v) return app.audio.play(['w:' + it.v.id]);
     for (let k = 0; k < it.w.g.length; k++) { if (this.run !== my) return; this.hl = k; this.mouth = C.phonemes[C.gpcs[it.w.g[k]].ph[0]]?.mouth || null; await app.audio.play(['gpc:' + it.w.g[k]], { gap: 0.1 }); }
     this.hl = -1; this.mouth = null; await app.audio.play(['w:' + it.w.id]);
   }
@@ -525,6 +529,8 @@ export class ClassScene {
     if (!it) return drawUI(c, this.ui);
     if (it.id) { const g = app.C.gpcs[it.id]; text(c, gLabel(g), 580, 330, { size: gLabel(g).length > 1 ? 300 : 380, color: '#ff5a3c' }); drawMonster(c, 940, 400, 220, { color: app.colorHex, mouth: this.mouth, t: this.t, mood: this.mouth ? 'idle' : 'happy' });
       const b = (g.bank || g.fbank || [])[0]; if (b) text(c, b[1], 940, 200, { size: 90 }); }
+    else if (it.v) { const v = it.v; c.font = `bold 170px ${FONT}`; const size = Math.min(170, 170 * 880 / c.measureText(v.t).width);
+      if (v.pic) picText2(c, v.pic, 683, 196); text(c, v.t, 683, v.pic ? 340 : 270, { size, color: INK }); text(c, v.ja, 683, v.pic ? 462 : 420, { size: 40, color: INK2, font: JP, weight: '800' }); }
     else { const w = it.w; c.font = `bold 190px ${FONT}`; const labels = w.g.map(g => app.C.gpcs[g].g); const ws = labels.map(l => c.measureText(l).width); const tw = ws.reduce((a, b) => a + b, 0); let x = 520 - tw / 2;
       labels.forEach((l, i) => { text(c, l, x + ws[i] / 2, 320, { size: 190, color: this.hl === i ? '#ff5a3c' : '#23394b' }); x += ws[i]; });
       if (w.pic) picText2(c, w.pic, 960, 200); drawMonster(c, 960, 430, 170, { color: app.colorHex, mouth: this.mouth, t: this.t }); }

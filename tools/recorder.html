@@ -67,7 +67,7 @@ const put = async t => { takes.set(t.id, t); await store('readwrite', s => s.put
 navigator.storage?.persist?.();
 
 // ---- Sets, in an order that is easy to read aloud: books page by page.
-const SETS = [['letter sound', 'Letter sounds', 5], ['word', 'Words', 2.2], ['made-up word', 'Made-up words', 3], ['sentence', 'Sentences', 4.8], ['Mikan', 'Japanese', 6]];
+const SETS = [['letter sound', 'Letter sounds', 5], ['letter name', 'Letter names', 2.2], ['word', 'Words', 2.2], ['made-up word', 'Made-up words', 3], ['sentence', 'Sentences', 4.8], ['Mikan', 'Japanese', 6]];
 const collate = new Intl.Collator('en', { numeric: true });
 const sorted = Object.fromEntries(SETS.map(([k]) => [k, list.filter(r => r.kind === k).sort((a, b) => k === 'letter sound' ? 0 : (a.unit ?? 99) - (b.unit ?? 99) || (k === 'sentence' ? collate.compare(a.context[0], b.context[0]) : 0))]));
 const finished = r => takes.has(r.id) && !takes.get(r.id).stale || !takes.has(r.id) && status[r.id] && status[r.id].status !== 'revision needed';

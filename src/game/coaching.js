@@ -39,6 +39,8 @@ export function correction(q, picked) {
       case 'minimal-pair':
         if(q.hint)return [q.hint,'Yours first, then the answer.'];
         return [chosen.word+' と '+target.word+' を ききくらべよう。','Yours first, then the answer.'];
+      case 'vocab-match':
+        return [q.prompt.text+' は「'+target.ja+'」だよ。','Look at the meaning again.'];
       case 'read-match':
         return [chosen.word+' と '+target.word+' を ききくらべよう。','Yours first, then the answer.'];
       case 'syllable-chop':
@@ -77,6 +79,18 @@ export function correction(q, picked) {
     }
     case 'read-match':
       return [q.prompt.text+' の えを さがそう。','Listen and find the picture.'];
+    case 'vocab-match':
+      return [q.prompt.text+' は「'+target.ja+'」だよ。','Look at the meaning.'];
+    case 'vocab-hear':
+      return ['もういちど きいて、'+target.label+' を さがそう。','Listen and find '+target.label+'.'];
+    case 'vocab-gap':
+      return ['にほんごを よんで、'+target.label+' を いれよう。','Read the Japanese. Use '+target.label+'.'];
+    case 'reply':
+      return ['しつもんに あう こたえは どれかな？','Which answer fits the question?'];
+    case 'name-pick':
+      return [target.label+' の なまえを きこう。','Listen to the name of '+target.label+'.'];
+    case 'case-match':
+      return [q.prompt.text+' と '+target.label+' は おなじ もじだよ。',q.prompt.text+' and '+target.label+' are the same letter.'];
     case 'word-chain':
       return [(q.pos+1)+'ばんめを '+target.label+' に かえよう。','Change just this part.'];
     case 'syllable-chop':
@@ -134,7 +148,7 @@ const evidencePages={
 };
 export function storyClue(book,index){
   const own=book.questions[index]?.pages;
-  if(own){const pages=own.slice(-3);return {page:pages[0],pages,lines:pages.map(n=>book.pages[n-1].text)};}
+  if(own){const pages=own.slice(book.long?-2:-3);return {page:pages[0],pages,lines:pages.map(n=>book.pages[n-1].text)};}
   const page=evidencePages[book.id]?.[index];
   if(!book.pages[page-1])return null;
   const pages=book.id==='s9b'?[1,3]:[page];

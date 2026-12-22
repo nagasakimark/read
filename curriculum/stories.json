@@ -12833,5 +12833,3754 @@
     ]
    }
   ]
+ },
+ {
+  "id": "s39a",
+  "unit": 39,
+  "title": "My Name Is Meg",
+  "topic": "family",
+  "long": true,
+  "pages": [
+   {
+    "text": "Hi! I'm Meg. I live in a small town by the sea.",
+    "pic": "👧🌊"
+   },
+   {
+    "text": "My birthday is in May. I like May because it is sunny.",
+    "pic": "🎂☀️",
+    "line": "My birthday is in May."
+   },
+   {
+    "text": "This is my family. My father is tall, and my mother is very kind.",
+    "pic": "👨‍👩‍👧‍👦",
+    "line": "This is my family."
+   },
+   {
+    "text": "I have one brother. His name is Dan. He is six.",
+    "pic": "👦",
+    "line": "I have one brother."
+   },
+   {
+    "text": "Dan likes baseball, but he can't catch the ball yet.",
+    "pic": "⚾"
+   },
+   {
+    "text": "I don't play baseball. I like music. I can sing.",
+    "pic": "🎵",
+    "line": "I don't play baseball."
+   },
+   {
+    "text": "My favorite color is blue. It's the color of the sea.",
+    "pic": "🔵🌊",
+    "line": "My favorite color is blue."
+   },
+   {
+    "text": "My grandmother sings with me. She is great!",
+    "pic": "👵🎶",
+    "line": "My grandmother sings with me."
+   },
+   {
+    "text": "We are a happy family. Do you like music too?",
+    "pic": "😊🎵",
+    "line": "We are a happy family."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who is six?",
+    "ja": "6さいなのは だれ？",
+    "type": "literal",
+    "answer": [
+     "👦",
+     "Dan",
+     "ダン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Meg",
+      "メグ"
+     ],
+     [
+      "👵",
+      "grandmother",
+      "おばあさん"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What does Meg like?",
+    "ja": "メグが すきなのは？",
+    "type": "literal",
+    "answer": [
+     "🎵",
+     "music",
+     "おんがく"
+    ],
+    "distractors": [
+     [
+      "⚾",
+      "baseball",
+      "やきゅう"
+     ],
+     [
+      "🎾",
+      "tennis",
+      "テニス"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Why does Meg like May?",
+    "ja": "なぜ 5がつが すきなの？",
+    "type": "cause",
+    "answer": [
+     "☀️",
+     "It is sunny.",
+     "はれるから"
+    ],
+    "distractors": [
+     [
+      "🎵",
+      "She can sing.",
+      "うたえるから"
+     ],
+     [
+      "⚾",
+      "Dan plays baseball.",
+      "やきゅうが あるから"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "メグの すきな いろが わかるのは？",
+    "type": "line",
+    "line": 7,
+    "others": [
+     2,
+     6
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     8,
+     6
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s39b",
+  "unit": 39,
+  "title": "The New Boy",
+  "topic": "school",
+  "long": true,
+  "pages": [
+   {
+    "text": "A new boy is in my class. His name is Sam.",
+    "pic": "👦🏫",
+    "line": "A new boy is in my class."
+   },
+   {
+    "text": "Sam is from a big city. He is tall, but he is very shy.",
+    "pic": "🏙️",
+    "line": "Sam is from a big city."
+   },
+   {
+    "text": "He sits alone at lunch. He looks sad.",
+    "pic": "😔🍱",
+    "line": "He sits alone at lunch."
+   },
+   {
+    "text": "\"Hi, I'm Ken,\" I say. \"Do you like soccer?\"",
+    "pic": "👋⚽",
+    "line": "\"Hi, I'm Ken,\" I say."
+   },
+   {
+    "text": "\"Yes, I do,\" says Sam. \"It's my favorite game!\"",
+    "pic": "⚽💖",
+    "line": "\"Yes, I do,\" says Sam."
+   },
+   {
+    "text": "We run out and play soccer. Sam is fast. He is great!",
+    "pic": "🏃⚽",
+    "line": "We run out and play soccer."
+   },
+   {
+    "text": "\"Can you play basketball too?\" I ask. \"No, I can't,\" he says.",
+    "pic": "🏀",
+    "line": "\"Can you play basketball too?\""
+   },
+   {
+    "text": "\"Don't be sad. I'm bad at basketball too,\" I say. We laugh.",
+    "pic": "😄🏀",
+    "line": "\"Don't be sad. I'm bad at basketball too,\" I say."
+   },
+   {
+    "text": "Now Sam is not shy. He is my friend.",
+    "pic": "🤝",
+    "line": "Now Sam is not shy."
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is Sam's favorite game?",
+    "ja": "サムの いちばん すきな あそびは？",
+    "type": "literal",
+    "answer": [
+     "⚽",
+     "soccer",
+     "サッカー"
+    ],
+    "distractors": [
+     [
+      "🏀",
+      "basketball",
+      "バスケットボール"
+     ],
+     [
+      "⚾",
+      "baseball",
+      "やきゅう"
+     ]
+    ],
+    "pages": [
+     4,
+     5
+    ]
+   },
+   {
+    "q": "Where is Sam from?",
+    "ja": "サムは どこから きた？",
+    "type": "literal",
+    "answer": [
+     "🏙️",
+     "a big city",
+     "おおきな まち"
+    ],
+    "distractors": [
+     [
+      "🌊",
+      "the sea",
+      "うみ"
+     ],
+     [
+      "🏫",
+      "my class",
+      "わたしの クラス"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "How does Sam feel at the end?",
+    "ja": "さいごに サムは どんな きもち？",
+    "type": "feeling",
+    "answer": [
+     "😊",
+     "happy with a friend",
+     "ともだちが できて うれしい"
+    ],
+    "distractors": [
+     [
+      "😔",
+      "sad and alone",
+      "ひとりで かなしい"
+     ],
+     [
+      "😡",
+      "mad at Ken",
+      "ケンに おこっている"
+     ]
+    ],
+    "pages": [
+     9
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "ひとりぼっちだと わかるのは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     6
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 9,
+    "others": [
+     3,
+     5
+    ],
+    "pages": [
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s39c",
+  "unit": 39,
+  "title": "My Grandfather Is Great",
+  "topic": "family",
+  "long": true,
+  "pages": [
+   {
+    "text": "My grandfather is old, but he is very strong.",
+    "pic": "👴💪"
+   },
+   {
+    "text": "He gets up with the sun and feeds his hens.",
+    "pic": "🌅🐔"
+   },
+   {
+    "text": "When he was young, he was a tennis player.",
+    "pic": "🎾"
+   },
+   {
+    "text": "He was small, but he was brave and fast.",
+    "pic": "🏃"
+   },
+   {
+    "text": "He has a big gold cup at home.",
+    "pic": "🏆"
+   },
+   {
+    "text": "Now he can't run fast because his leg is bad.",
+    "pic": "🦵"
+   },
+   {
+    "text": "So he helps me. He throws the ball, and I hit it back.",
+    "pic": "🎾👦",
+    "line": "So he helps me."
+   },
+   {
+    "text": "\"Don't stop!\" he shouts. \"You are getting better!\"",
+    "pic": "📣",
+    "line": "\"Don't stop!\" he shouts."
+   },
+   {
+    "text": "He is my favorite teacher.",
+    "pic": "👴💖"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What was he when he was young?",
+    "ja": "わかい とき なにを していた？",
+    "type": "literal",
+    "answer": [
+     "🎾",
+     "a tennis player",
+     "テニスの せんしゅ"
+    ],
+    "distractors": [
+     [
+      "👨‍🏫",
+      "a teacher",
+      "せんせい"
+     ],
+     [
+      "🎤",
+      "a singer",
+      "かしゅ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What does he have at home?",
+    "ja": "いえに あるものは？",
+    "type": "literal",
+    "answer": [
+     "🏆",
+     "a big gold cup",
+     "おおきな きんの カップ"
+    ],
+    "distractors": [
+     [
+      "🎸",
+      "a guitar",
+      "ギター"
+     ],
+     [
+      "🚲",
+      "a new bike",
+      "あたらしい じてんしゃ"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "Why can't he run fast now?",
+    "ja": "いま はやく はしれないのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🦵",
+     "His leg is bad.",
+     "あしが わるいから"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "He is sleepy.",
+      "ねむいから"
+     ],
+     [
+      "🐔",
+      "He feeds his hens.",
+      "にわとりが いるから"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "おじいさんが まごに おしえているのは？",
+    "type": "line",
+    "line": 7,
+    "others": [
+     2,
+     5
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 8,
+    "others": [
+     1,
+     5
+    ],
+    "ref": 7,
+    "pages": [
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s40a",
+  "unit": 40,
+  "title": "Ken's Busy Day",
+  "topic": "home",
+  "long": true,
+  "pages": [
+   {
+    "text": "Ken always gets up at seven. He is sleepy.",
+    "pic": "⏰😪",
+    "line": "Ken always gets up at seven."
+   },
+   {
+    "text": "He eats breakfast. Today it is eggs and toast.",
+    "pic": "🍳🍞"
+   },
+   {
+    "text": "He walks to school with Dan. They talk about soccer.",
+    "pic": "🚶💬",
+    "line": "He walks to school with Dan."
+   },
+   {
+    "text": "After school, Ken has soccer practice. He runs and runs.",
+    "pic": "⚽🏃",
+    "line": "After school, Ken has soccer practice."
+   },
+   {
+    "text": "When he gets home at six, he is tired and hungry.",
+    "pic": "🏠😩"
+   },
+   {
+    "text": "\"Do your homework before dinner,\" says his mother.",
+    "pic": "👩📝"
+   },
+   {
+    "text": "Ken sits at his desk. He opens his book and reads one page.",
+    "pic": "📖",
+    "line": "Ken sits at his desk."
+   },
+   {
+    "text": "Then the room is silent. His mother looks in.",
+    "pic": "🚪👀",
+    "line": "Then the room is silent."
+   },
+   {
+    "text": "Ken is asleep on his book! It was a very busy day.",
+    "pic": "😴📚",
+    "line": "Ken is asleep on his book!"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What does Ken eat for breakfast?",
+    "ja": "あさごはんは なに？",
+    "type": "literal",
+    "answer": [
+     "🍳",
+     "eggs and toast",
+     "たまごと トースト"
+    ],
+    "distractors": [
+     [
+      "🍚",
+      "rice and fish",
+      "ごはんと さかな"
+     ],
+     [
+      "🍜",
+      "soup",
+      "スープ"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Who walks to school with Ken?",
+    "ja": "ケンと がっこうへ いくのは？",
+    "type": "literal",
+    "answer": [
+     "👦",
+     "Dan",
+     "ダン"
+    ],
+    "distractors": [
+     [
+      "👩",
+      "his mother",
+      "おかあさん"
+     ],
+     [
+      "👧",
+      "Meg",
+      "メグ"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Why is the room silent?",
+    "ja": "へやが しずかなのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "😴",
+     "Ken is asleep.",
+     "ケンが ねているから"
+    ],
+    "distractors": [
+     [
+      "⚽",
+      "Ken is playing soccer.",
+      "サッカーを しているから"
+     ],
+     [
+      "🍽️",
+      "Ken is eating.",
+      "たべているから"
+     ]
+    ],
+    "pages": [
+     8,
+     9
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "つかれて かえってきたのは？",
+    "type": "line",
+    "line": 5,
+    "others": [
+     3,
+     7
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     2,
+     8
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s40b",
+  "unit": 40,
+  "title": "Grandmother Never Sleeps Late",
+  "topic": "family",
+  "long": true,
+  "pages": [
+   {
+    "text": "My grandmother never sleeps late. She gets up at five every day.",
+    "pic": "👵⏰",
+    "line": "My grandmother never sleeps late."
+   },
+   {
+    "text": "First she walks in the park. It is still dark.",
+    "pic": "🚶🌙",
+    "line": "First she walks in the park."
+   },
+   {
+    "text": "At six she makes rice and fish for breakfast.",
+    "pic": "🍚🐟"
+   },
+   {
+    "text": "Sometimes I help her, but I usually drop the eggs!",
+    "pic": "🥚💥"
+   },
+   {
+    "text": "She doesn't get mad. She just smiles.",
+    "pic": "😊",
+    "line": "She doesn't get mad."
+   },
+   {
+    "text": "Before lunch, she works in her garden. She talks to her flowers.",
+    "pic": "🌷💬",
+    "line": "Before lunch, she works in her garden."
+   },
+   {
+    "text": "\"Do they listen to you?\" I ask. \"Yes, always,\" she says.",
+    "pic": "👂🌷",
+    "line": "\"Do they listen to you?\""
+   },
+   {
+    "text": "When she watches TV after lunch, she never sees the end.",
+    "pic": "📺"
+   },
+   {
+    "text": "Why? Because she is asleep by two o'clock!",
+    "pic": "😴🕑"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who talks to flowers?",
+    "ja": "おはなに はなしかけるのは？",
+    "type": "literal",
+    "answer": [
+     "👵",
+     "grandmother",
+     "おばあさん"
+    ],
+    "distractors": [
+     [
+      "👨",
+      "father",
+      "おとうさん"
+     ],
+     [
+      "👦",
+      "Ken",
+      "ケン"
+     ]
+    ],
+    "pages": [
+     1,
+     6
+    ]
+   },
+   {
+    "q": "What do I usually drop?",
+    "ja": "わたしが よく おとすのは？",
+    "type": "literal",
+    "answer": [
+     "🥚",
+     "eggs",
+     "たまご"
+    ],
+    "distractors": [
+     [
+      "🍚",
+      "rice",
+      "ごはん"
+     ],
+     [
+      "🌷",
+      "flowers",
+      "はな"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Why does she never see the end?",
+    "ja": "テレビを さいごまで みないのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "😴",
+     "She is asleep.",
+     "ねてしまうから"
+    ],
+    "distractors": [
+     [
+      "🌷",
+      "She works in the garden.",
+      "にわしごとを するから"
+     ],
+     [
+      "🐟",
+      "She makes fish.",
+      "さかなを やくから"
+     ]
+    ],
+    "pages": [
+     8,
+     9
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "おこらないと わかるのは？",
+    "type": "line",
+    "line": 5,
+    "others": [
+     2,
+     8
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     3,
+     6
+    ],
+    "pages": [
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s40c",
+  "unit": 40,
+  "title": "The Clock That Stopped",
+  "topic": "school",
+  "long": true,
+  "pages": [
+   {
+    "text": "There is a big old clock in our school. It is always right.",
+    "pic": "🕰️🏫",
+    "line": "There is a big old clock in our school."
+   },
+   {
+    "text": "Today it says eleven o'clock. We have lunch at twelve. We are hungry.",
+    "pic": "🕚🤤",
+    "line": "Today it says eleven o'clock."
+   },
+   {
+    "text": "We study math. We wait. The clock still says eleven.",
+    "pic": "➕🕚",
+    "line": "We study math. We wait."
+   },
+   {
+    "text": "\"Is it lunch time?\" asks Meg. \"Not yet,\" says our teacher.",
+    "pic": "🙋👨‍🏫",
+    "line": "\"Is it lunch time?\" asks Meg."
+   },
+   {
+    "text": "We read. We sing. I look again. It still says eleven!",
+    "pic": "📖🎶",
+    "line": "We read. We sing."
+   },
+   {
+    "text": "\"The clock doesn't work!\" I shout. \"It stopped!\"",
+    "pic": "😲🕰️",
+    "line": "\"The clock doesn't work!\""
+   },
+   {
+    "text": "Our teacher looks at his watch. It's twelve twenty!",
+    "pic": "⌚",
+    "line": "Our teacher looks at his watch."
+   },
+   {
+    "text": "\"Let's run!\" he says. \"Lunch ends at twelve thirty!\"",
+    "pic": "🏃🍱",
+    "line": "\"Let's run!\" he says."
+   },
+   {
+    "text": "We eat very fast. Now we always check the time.",
+    "pic": "🍱⏱️",
+    "line": "We eat very fast."
+   }
+  ],
+  "questions": [
+   {
+    "q": "What does the teacher look at?",
+    "ja": "せんせいが みたものは？",
+    "type": "literal",
+    "answer": [
+     "⌚",
+     "his watch",
+     "うでどけい"
+    ],
+    "distractors": [
+     [
+      "📺",
+      "the TV",
+      "テレビ"
+     ],
+     [
+      "📱",
+      "his phone",
+      "でんわ"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What do we study?",
+    "ja": "なにを べんきょうした？",
+    "type": "literal",
+    "answer": [
+     "➕",
+     "math",
+     "さんすう"
+    ],
+    "distractors": [
+     [
+      "🎨",
+      "art",
+      "ずこう"
+     ],
+     [
+      "🎵",
+      "music",
+      "おんがく"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What was wrong?",
+    "ja": "なにが おかしかった？",
+    "type": "infer",
+    "answer": [
+     "🕰️",
+     "The clock stopped.",
+     "とけいが とまっていた"
+    ],
+    "distractors": [
+     [
+      "👨‍🏫",
+      "The teacher was sick.",
+      "せんせいが びょうきだった"
+     ],
+     [
+      "🍱",
+      "There was no lunch.",
+      "おべんとうが なかった"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "とけいが こわれたと きづいたのは？",
+    "type": "line",
+    "line": 6,
+    "others": [
+     1,
+     8
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 9,
+    "others": [
+     1,
+     5
+    ],
+    "pages": [
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s41a",
+  "unit": 41,
+  "title": "A Week at School",
+  "topic": "school",
+  "long": true,
+  "pages": [
+   {
+    "text": "On Monday we have English. We sing a song. It's fun.",
+    "pic": "🔤🎶",
+    "line": "On Monday we have English."
+   },
+   {
+    "text": "On Tuesday we have science. We look at plants in the playground.",
+    "pic": "🔬🌱",
+    "line": "On Tuesday we have science."
+   },
+   {
+    "text": "Wednesday is my favorite day because we have music.",
+    "pic": "🎵💖"
+   },
+   {
+    "text": "On Thursday we go to the library. I always get two books.",
+    "pic": "📚",
+    "line": "On Thursday we go to the library."
+   },
+   {
+    "text": "Friday is difficult for me. We have a long math test.",
+    "pic": "➕😓",
+    "line": "Friday is difficult for me."
+   },
+   {
+    "text": "On Saturday I don't go to school. I sleep late!",
+    "pic": "😴",
+    "line": "On Saturday I don't go to school."
+   },
+   {
+    "text": "But on Sunday I look out of the window and think.",
+    "pic": "🪟🤔"
+   },
+   {
+    "text": "I want to see my friends. I want to play.",
+    "pic": "👫⚽",
+    "line": "I want to see my friends."
+   },
+   {
+    "text": "Home is nice, but our school isn't bad!",
+    "pic": "🏫😊"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What do we have on Tuesday?",
+    "ja": "かようびに あるのは？",
+    "type": "literal",
+    "answer": [
+     "🔬",
+     "science",
+     "りか"
+    ],
+    "distractors": [
+     [
+      "🎵",
+      "music",
+      "おんがく"
+     ],
+     [
+      "🔤",
+      "English",
+      "えいご"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Where do I get books?",
+    "ja": "ほんを かりるのは どこ？",
+    "type": "literal",
+    "answer": [
+     "📚",
+     "the library",
+     "としょかん"
+    ],
+    "distractors": [
+     [
+      "🛝",
+      "the playground",
+      "こうてい"
+     ],
+     [
+      "🪟",
+      "the window",
+      "まど"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Why is Friday difficult?",
+    "ja": "きんようびが たいへんなのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "➕",
+     "a long math test",
+     "さんすうの テストが あるから"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "I sleep late.",
+      "ねぼうするから"
+     ],
+     [
+      "🎶",
+      "I sing a song.",
+      "うたを うたうから"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "いちばん すきな ひが わかるのは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     6
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 6,
+    "others": [
+     2,
+     9
+    ],
+    "ref": 5,
+    "pages": [
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s41b",
+  "unit": 41,
+  "title": "The Lost Eraser",
+  "topic": "school",
+  "long": true,
+  "pages": [
+   {
+    "text": "Beth has a new eraser. It is small and looks like a cake.",
+    "pic": "🍰👧",
+    "line": "Beth has a new eraser."
+   },
+   {
+    "text": "After lunch she opens her bag. The eraser isn't there!",
+    "pic": "🎒😲",
+    "line": "After lunch she opens her bag."
+   },
+   {
+    "text": "She looks under her desk. She looks in her notebook.",
+    "pic": "📓👀",
+    "line": "She looks under her desk."
+   },
+   {
+    "text": "\"Is it in the library?\" asks Tom. They run to the library.",
+    "pic": "📚🏃",
+    "line": "\"Is it in the library?\" asks Tom."
+   },
+   {
+    "text": "It isn't there. They look in the playground. No eraser!",
+    "pic": "🛝❌",
+    "line": "It isn't there. They look in the playground."
+   },
+   {
+    "text": "Beth is sad because it was her favorite eraser.",
+    "pic": "😢"
+   },
+   {
+    "text": "Then Dan comes back to the classroom. His face is red.",
+    "pic": "😳🏫",
+    "line": "Then Dan comes back to the classroom."
+   },
+   {
+    "text": "\"I'm sorry,\" he says. \"I was hungry, and it looked like a cake.\"",
+    "pic": "🙇🍰",
+    "line": "\"I'm sorry,\" he says."
+   },
+   {
+    "text": "There are teeth marks on the eraser! Beth laughs and laughs.",
+    "pic": "🦷😂",
+    "line": "There are teeth marks on the eraser!"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What does the eraser look like?",
+    "ja": "けしゴムは なにに にている？",
+    "type": "literal",
+    "answer": [
+     "🍰",
+     "a cake",
+     "ケーキ"
+    ],
+    "distractors": [
+     [
+      "📓",
+      "a notebook",
+      "ノート"
+     ],
+     [
+      "🍎",
+      "an apple",
+      "りんご"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "Who comes back to the classroom?",
+    "ja": "きょうしつに もどってきたのは？",
+    "type": "literal",
+    "answer": [
+     "👦",
+     "Dan",
+     "ダン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Beth",
+      "ベス"
+     ],
+     [
+      "👨‍🏫",
+      "a teacher",
+      "せんせい"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "Why did Dan take the eraser?",
+    "ja": "ダンは なぜ けしゴムを とった？",
+    "type": "cause",
+    "answer": [
+     "🤤",
+     "He was hungry.",
+     "おなかが すいていたから"
+    ],
+    "distractors": [
+     [
+      "😡",
+      "He was mad.",
+      "おこっていたから"
+     ],
+     [
+      "✏️",
+      "He had no eraser.",
+      "けしゴムが なかったから"
+     ]
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "ダンが あやまっているのは？",
+    "type": "line",
+    "line": 8,
+    "others": [
+     4,
+     6
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     7,
+     9
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s41c",
+  "unit": 41,
+  "title": "Why Is the Sky Blue?",
+  "topic": "nature",
+  "long": true,
+  "pages": [
+   {
+    "text": "Look up. What color is the sky? On a sunny day it is blue.",
+    "pic": "🌤️🔵",
+    "line": "Look up. What color is the sky?"
+   },
+   {
+    "text": "But why? This is an interesting question.",
+    "pic": "🤔❓"
+   },
+   {
+    "text": "The sun's light looks white, but it has many colors in it.",
+    "pic": "☀️"
+   },
+   {
+    "text": "You can see the colors in a rainbow: red, orange, yellow, green and blue.",
+    "pic": "🌈"
+   },
+   {
+    "text": "The light comes down from the sun and hits the air.",
+    "pic": "☀️⬇️"
+   },
+   {
+    "text": "The air sends the blue light all around. So the sky looks blue.",
+    "pic": "🔵🌍",
+    "line": "The air sends the blue light all around."
+   },
+   {
+    "text": "When the sun is low, the light has a long way to go.",
+    "pic": "🌇"
+   },
+   {
+    "text": "The blue light is lost on the way. We see red and orange.",
+    "pic": "🔴🟠",
+    "line": "The blue light is lost on the way."
+   },
+   {
+    "text": "Look at the sky before dinner today. What colors can you see?",
+    "pic": "🌆👀",
+    "line": "Look at the sky before dinner today."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Where can you see many colors?",
+    "ja": "いろいろな いろが みえるのは？",
+    "type": "literal",
+    "answer": [
+     "🌈",
+     "in a rainbow",
+     "にじ"
+    ],
+    "distractors": [
+     [
+      "🌙",
+      "in the moon",
+      "つき"
+     ],
+     [
+      "🌳",
+      "in a tree",
+      "き"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What hits the air?",
+    "ja": "くうきに ぶつかるのは？",
+    "type": "literal",
+    "answer": [
+     "☀️",
+     "the light",
+     "ひかり"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "the rain",
+      "あめ"
+     ],
+     [
+      "🐦",
+      "a bird",
+      "とり"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "Why does the sky look blue?",
+    "ja": "そらが あおく みえるのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🔵",
+     "The air sends blue light around.",
+     "あおい ひかりが ひろがるから"
+    ],
+    "distractors": [
+     [
+      "🌊",
+      "The sea is blue.",
+      "うみが あおいから"
+     ],
+     [
+      "🎨",
+      "The sun is blue.",
+      "たいようが あおいから"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "たいようの ひかりに いろいろな いろが あると わかるのは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     7
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 9,
+    "others": [
+     2,
+     5
+    ],
+    "pages": [
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s42a",
+  "unit": 42,
+  "title": "Too Many Tomatoes",
+  "topic": "food",
+  "long": true,
+  "pages": [
+   {
+    "text": "My father wants to make soup. \"Please buy three tomatoes,\" he says.",
+    "pic": "👨🍅",
+    "line": "My father wants to make soup."
+   },
+   {
+    "text": "I go to the shop. The tomatoes are small and red.",
+    "pic": "🛒🍅",
+    "line": "I go to the shop."
+   },
+   {
+    "text": "\"How much are they?\" I ask. \"Ten yen each,\" says the man.",
+    "pic": "💴",
+    "line": "\"How much are they?\""
+   },
+   {
+    "text": "That isn't expensive. I have five hundred yen.",
+    "pic": "💰😊"
+   },
+   {
+    "text": "I say, \"Thirty, please!\" The man looks at me and smiles.",
+    "pic": "3️⃣0️⃣",
+    "line": "I say, \"Thirty, please!\""
+   },
+   {
+    "text": "He gives me a big bag. It is heavy. I walk home slowly.",
+    "pic": "🛍️🚶",
+    "line": "He gives me a big bag."
+   },
+   {
+    "text": "\"Thirty tomatoes!\" says my father. \"I said three!\"",
+    "pic": "👨😲",
+    "line": "\"Thirty tomatoes!\" says my father."
+   },
+   {
+    "text": "We make soup, salad and pizza. We eat tomatoes every day.",
+    "pic": "🍲🥗🍕",
+    "line": "We make soup, salad and pizza."
+   },
+   {
+    "text": "They are delicious, but now I don't want to see a tomato!",
+    "pic": "😋🍅"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What does my father want to make?",
+    "ja": "おとうさんが つくりたいものは？",
+    "type": "literal",
+    "answer": [
+     "🍲",
+     "soup",
+     "スープ"
+    ],
+    "distractors": [
+     [
+      "🍰",
+      "cake",
+      "ケーキ"
+     ],
+     [
+      "🍞",
+      "bread",
+      "パン"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "How much is one tomato?",
+    "ja": "トマト 1つは いくら？",
+    "type": "literal",
+    "answer": [
+     "🔟",
+     "ten yen",
+     "10えん"
+    ],
+    "distractors": [
+     [
+      "💯",
+      "one hundred yen",
+      "100えん"
+     ],
+     [
+      "💴",
+      "five hundred yen",
+      "500えん"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What went wrong?",
+    "ja": "なにを まちがえた？",
+    "type": "infer",
+    "answer": [
+     "3️⃣",
+     "I got thirty, not three.",
+     "3こなのに 30こ かった"
+    ],
+    "distractors": [
+     [
+      "🥔",
+      "I got potatoes.",
+      "じゃがいもを かった"
+     ],
+     [
+      "💸",
+      "I lost the bag.",
+      "ふくろを なくした"
+     ]
+    ],
+    "pages": [
+     5,
+     7
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "おとうさんが びっくりしたのは？",
+    "type": "line",
+    "line": 7,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 6,
+    "others": [
+     1,
+     9
+    ],
+    "ref": 5,
+    "pages": [
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s42b",
+  "unit": 42,
+  "title": "The Rainbow Lunch",
+  "topic": "food",
+  "long": true,
+  "pages": [
+   {
+    "text": "Kim makes lunch for her mother. She wants it to be a rainbow.",
+    "pic": "👧🌈",
+    "line": "Kim makes lunch for her mother."
+   },
+   {
+    "text": "First she puts in rice. Then she puts a red tomato on top.",
+    "pic": "🍚🍅",
+    "line": "First she puts in rice."
+   },
+   {
+    "text": "The carrot is orange. The egg is yellow. The beans are green.",
+    "pic": "🥕🥚",
+    "line": "The carrot is orange."
+   },
+   {
+    "text": "\"I need blue food,\" says Kim. That is difficult!",
+    "pic": "🔵🤔",
+    "line": "\"I need blue food,\" says Kim."
+   },
+   {
+    "text": "She looks in the kitchen. There is no blue food.",
+    "pic": "🍽️👀",
+    "line": "She looks in the kitchen."
+   },
+   {
+    "text": "She sees her blue cup. But you can't eat a cup!",
+    "pic": "🥤❌",
+    "line": "She sees her blue cup."
+   },
+   {
+    "text": "Then she gets a blue napkin. She wraps the lunch box in it.",
+    "pic": "🟦🍱",
+    "line": "Then she gets a blue napkin."
+   },
+   {
+    "text": "\"Here you are,\" says Kim. \"It's a rainbow lunch!\"",
+    "pic": "🌈🍱",
+    "line": "\"Here you are,\" says Kim."
+   },
+   {
+    "text": "Her mother eats it all. \"Delicious! But I can't eat the blue part!\"",
+    "pic": "👩😋",
+    "line": "Her mother eats it all."
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is orange?",
+    "ja": "オレンジいろの ものは？",
+    "type": "literal",
+    "answer": [
+     "🥕",
+     "the carrot",
+     "にんじん"
+    ],
+    "distractors": [
+     [
+      "🥚",
+      "the egg",
+      "たまご"
+     ],
+     [
+      "🍚",
+      "the rice",
+      "ごはん"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Who is the lunch for?",
+    "ja": "おべんとうは だれの？",
+    "type": "literal",
+    "answer": [
+     "👩",
+     "her mother",
+     "おかあさん"
+    ],
+    "distractors": [
+     [
+      "👨",
+      "her father",
+      "おとうさん"
+     ],
+     [
+      "👧",
+      "Kim",
+      "キム"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "How does Kim make the lunch blue?",
+    "ja": "どうやって あおを いれた？",
+    "type": "infer",
+    "answer": [
+     "🟦",
+     "She wraps it in a napkin.",
+     "あおい ナプキンで つつんだ"
+    ],
+    "distractors": [
+     [
+      "🥤",
+      "She puts in a cup.",
+      "コップを いれた"
+     ],
+     [
+      "🫐",
+      "She finds blue food.",
+      "あおい たべものを みつけた"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "あおい たべものを さがしているのは？",
+    "type": "line",
+    "line": 4,
+    "others": [
+     2,
+     8
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 9,
+    "others": [
+     4,
+     7
+    ],
+    "pages": [
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s42c",
+  "unit": 42,
+  "title": "Chocolate Comes from a Tree",
+  "topic": "food",
+  "long": true,
+  "pages": [
+   {
+    "text": "Do you like chocolate? It is sweet and delicious.",
+    "pic": "🍫😋",
+    "line": "Do you like chocolate?"
+   },
+   {
+    "text": "But chocolate comes from a tree! The tree grows in hot places.",
+    "pic": "🌳☀️",
+    "line": "But chocolate comes from a tree!"
+   },
+   {
+    "text": "The tree has big hard fruit. There are white beans inside.",
+    "pic": "🌳⚪",
+    "line": "The tree has big hard fruit."
+   },
+   {
+    "text": "People dry the beans in the sun. They turn brown.",
+    "pic": "☀️🟤",
+    "line": "People dry the beans in the sun."
+   },
+   {
+    "text": "The beans don't taste sweet. They taste bad!",
+    "pic": "👅😖",
+    "line": "The beans don't taste sweet."
+   },
+   {
+    "text": "Then people bake the beans and crush them.",
+    "pic": "🔥🟤"
+   },
+   {
+    "text": "They mix in sugar and milk. Now it is soft and sweet.",
+    "pic": "🥛",
+    "line": "They mix in sugar and milk."
+   },
+   {
+    "text": "When it gets cold, it is hard. Then it goes to the shops.",
+    "pic": "🧊🛒",
+    "line": "When it gets cold, it is hard."
+   },
+   {
+    "text": "So your chocolate was fruit on a tree. Isn't that interesting?",
+    "pic": "🍫🌳",
+    "line": "So your chocolate was fruit on a tree."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Where does chocolate come from?",
+    "ja": "チョコレートは なにから できる？",
+    "type": "literal",
+    "answer": [
+     "🌳",
+     "a tree",
+     "き"
+    ],
+    "distractors": [
+     [
+      "🐄",
+      "a cow",
+      "うし"
+     ],
+     [
+      "🌊",
+      "the sea",
+      "うみ"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What color are the beans at first?",
+    "ja": "はじめの まめは なにいろ？",
+    "type": "literal",
+    "answer": [
+     "⚪",
+     "white",
+     "しろ"
+    ],
+    "distractors": [
+     [
+      "🟤",
+      "brown",
+      "ちゃいろ"
+     ],
+     [
+      "🔵",
+      "blue",
+      "あお"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Why do people mix in sugar?",
+    "ja": "さとうを いれるのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "😖",
+     "The beans taste bad.",
+     "まめが まずいから"
+    ],
+    "distractors": [
+     [
+      "🧊",
+      "The beans are cold.",
+      "まめが つめたいから"
+     ],
+     [
+      "⚪",
+      "The beans are white.",
+      "まめが しろいから"
+     ]
+    ],
+    "pages": [
+     5,
+     7
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "まめが あまくないと わかるのは？",
+    "type": "line",
+    "line": 5,
+    "others": [
+     2,
+     4
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     9
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s43a",
+  "unit": 43,
+  "title": "Where Is the Museum?",
+  "topic": "places",
+  "long": true,
+  "pages": [
+   {
+    "text": "Phil is in a new town. He wants to go to the museum.",
+    "pic": "🧑🏛️",
+    "line": "Phil is in a new town."
+   },
+   {
+    "text": "\"Where is the museum?\" he asks a police officer.",
+    "pic": "👮❓"
+   },
+   {
+    "text": "\"Go straight and turn left at the hospital,\" she says.",
+    "pic": "⬅️🏥"
+   },
+   {
+    "text": "Phil goes straight. He turns right at the hospital. That is wrong!",
+    "pic": "➡️🏥",
+    "line": "Phil goes straight. He turns right at the hospital."
+   },
+   {
+    "text": "He sees a temple, a castle and a bookstore, but no museum.",
+    "pic": "🏯📚"
+   },
+   {
+    "text": "When he stops, he is hot and tired. \"Where am I?\" he thinks.",
+    "pic": "😓❓",
+    "line": "When he stops, he is hot and tired."
+   },
+   {
+    "text": "An old man stops. \"Can I help you? Let's go together,\" he says.",
+    "pic": "👴🤝",
+    "line": "An old man stops."
+   },
+   {
+    "text": "They walk over a beautiful bridge. The museum is next to it.",
+    "pic": "🌉🏛️",
+    "line": "They walk over a beautiful bridge."
+   },
+   {
+    "text": "The old man opens the door. \"Welcome!\" he says. \"I work here!\"",
+    "pic": "🚪😄",
+    "line": "The old man opens the door."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who does Phil ask first?",
+    "ja": "フィルが さいしょに きいたのは？",
+    "type": "literal",
+    "answer": [
+     "👮",
+     "a police officer",
+     "おまわりさん"
+    ],
+    "distractors": [
+     [
+      "👴",
+      "an old man",
+      "おじいさん"
+     ],
+     [
+      "🧑‍⚕️",
+      "a doctor",
+      "いしゃ"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What is next to the bridge?",
+    "ja": "はしの となりに あるのは？",
+    "type": "literal",
+    "answer": [
+     "🏛️",
+     "the museum",
+     "はくぶつかん"
+    ],
+    "distractors": [
+     [
+      "🏥",
+      "the hospital",
+      "びょういん"
+     ],
+     [
+      "🏯",
+      "the castle",
+      "おしろ"
+     ]
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "Why did Phil get lost?",
+    "ja": "フィルが まよったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "➡️",
+     "He turned right.",
+     "みぎに まがったから"
+    ],
+    "distractors": [
+     [
+      "😴",
+      "He was asleep.",
+      "ねていたから"
+     ],
+     [
+      "🌉",
+      "The bridge was shut.",
+      "はしが とおれなかったから"
+     ]
+    ],
+    "pages": [
+     3,
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "おじいさんが てつだってくれたのは？",
+    "type": "line",
+    "line": 7,
+    "others": [
+     5,
+     6
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 7,
+    "others": [
+     2,
+     9
+    ],
+    "ref": 6,
+    "pages": [
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s43b",
+  "unit": 43,
+  "title": "The Night Workers",
+  "topic": "people",
+  "long": true,
+  "pages": [
+   {
+    "text": "It is night. You are asleep, but many people are at work.",
+    "pic": "🌙💤"
+   },
+   {
+    "text": "A nurse walks from bed to bed. She helps the sick people.",
+    "pic": "🏥🛏️",
+    "line": "A nurse walks from bed to bed."
+   },
+   {
+    "text": "A firefighter sits by the phone. He is ready to go.",
+    "pic": "🧑‍🚒☎️",
+    "line": "A firefighter sits by the phone."
+   },
+   {
+    "text": "A police officer drives up and down the street.",
+    "pic": "👮🚓"
+   },
+   {
+    "text": "A baker makes bread for your breakfast. His hands are white.",
+    "pic": "🍞👐",
+    "line": "A baker makes bread for your breakfast."
+   },
+   {
+    "text": "A driver takes fish to the supermarket. The fish is very fresh.",
+    "pic": "🚚🐟",
+    "line": "A driver takes fish to the supermarket."
+   },
+   {
+    "text": "An artist can't sleep. She paints the moon.",
+    "pic": "🧑‍🎨🌕",
+    "line": "An artist can't sleep."
+   },
+   {
+    "text": "When the sun comes up, they go home. \"Good night,\" they say.",
+    "pic": "🌅🏠",
+    "line": "When the sun comes up, they go home."
+   },
+   {
+    "text": "Then you get up and say, \"Good morning!\"",
+    "pic": "👋☀️"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who makes bread?",
+    "ja": "パンを つくるのは？",
+    "type": "literal",
+    "answer": [
+     "🧑‍🍳",
+     "a baker",
+     "パンやさん"
+    ],
+    "distractors": [
+     [
+      "🧑‍🚒",
+      "a firefighter",
+      "しょうぼうし"
+     ],
+     [
+      "👮",
+      "an officer",
+      "おまわりさん"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What does the driver take?",
+    "ja": "うんてんしゅが はこぶのは？",
+    "type": "literal",
+    "answer": [
+     "🐟",
+     "fish",
+     "さかな"
+    ],
+    "distractors": [
+     [
+      "🍞",
+      "bread",
+      "パン"
+     ],
+     [
+      "🌕",
+      "the moon",
+      "つき"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Why do they say \"Good night\" in the morning?",
+    "ja": "あさなのに 「おやすみ」と いうのは なぜ？",
+    "type": "infer",
+    "answer": [
+     "🛏️",
+     "Now they can sleep.",
+     "これから ねるから"
+    ],
+    "distractors": [
+     [
+      "🌙",
+      "It is still dark.",
+      "まだ くらいから"
+     ],
+     [
+      "☀️",
+      "You are asleep.",
+      "あなたが ねているから"
+     ]
+    ],
+    "pages": [
+     1,
+     8
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "でんわを まっているのは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     2,
+     7
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     4,
+     8
+    ],
+    "pages": [
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s43c",
+  "unit": 43,
+  "title": "Our Town, Nagasaki",
+  "topic": "places",
+  "long": true,
+  "pages": [
+   {
+    "text": "This is Nagasaki. It is a famous town by the sea.",
+    "pic": "🌊🏘️"
+   },
+   {
+    "text": "There are many hills. People walk up long, long stairs.",
+    "pic": "⛰️🚶",
+    "line": "There are many hills."
+   },
+   {
+    "text": "You can ride a small tram down the street.",
+    "pic": "🚋"
+   },
+   {
+    "text": "There is an old stone bridge over the river. It looks like glasses!",
+    "pic": "🌉👓",
+    "line": "There is an old stone bridge over the river."
+   },
+   {
+    "text": "Children look for a heart stone in the wall by the river.",
+    "pic": "❤️🧱"
+   },
+   {
+    "text": "At a restaurant you can eat hot noodles with shrimp.",
+    "pic": "🍜🦐"
+   },
+   {
+    "text": "At night, people go up the mountain because the lights are beautiful.",
+    "pic": "🌃⛰️"
+   },
+   {
+    "text": "People come from many places to see them.",
+    "pic": "👫🧳"
+   },
+   {
+    "text": "Where do you live? Do you have a famous place in your town?",
+    "pic": "🏠❓",
+    "line": "Where do you live?"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What looks like glasses?",
+    "ja": "めがねに みえるのは？",
+    "type": "literal",
+    "answer": [
+     "🌉",
+     "the stone bridge",
+     "いしの はし"
+    ],
+    "distractors": [
+     [
+      "🚋",
+      "the tram",
+      "ろめんでんしゃ"
+     ],
+     [
+      "⛰️",
+      "the mountain",
+      "やま"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What do children look for?",
+    "ja": "こどもたちが さがすのは？",
+    "type": "literal",
+    "answer": [
+     "❤️",
+     "a heart stone",
+     "ハートの いし"
+    ],
+    "distractors": [
+     [
+      "🦐",
+      "a shrimp",
+      "えび"
+     ],
+     [
+      "👓",
+      "glasses",
+      "めがね"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "Why do people go up the mountain at night?",
+    "ja": "よる やまに のぼるのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🌃",
+     "The lights are beautiful.",
+     "あかりが きれいだから"
+    ],
+    "distractors": [
+     [
+      "🍜",
+      "The noodles are hot.",
+      "めんが あついから"
+     ],
+     [
+      "🚋",
+      "The tram is small.",
+      "でんしゃが ちいさいから"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "おかや かいだんが おおいと わかるのは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     3,
+     6
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 7,
+    "others": [
+     1,
+     4
+    ],
+    "ref": 6,
+    "pages": [
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s44a",
+  "unit": 44,
+  "title": "Twelve Months",
+  "topic": "nature",
+  "long": true,
+  "pages": [
+   {
+    "text": "In January we eat rice cakes. It is cold, but we are happy.",
+    "pic": "🍡🥶",
+    "line": "In January we eat rice cakes."
+   },
+   {
+    "text": "In February it is snowy. We throw beans and shout!",
+    "pic": "❄️📣",
+    "line": "In February it is snowy."
+   },
+   {
+    "text": "In April the cherry trees are pink. We start a new school year.",
+    "pic": "🌸🏫",
+    "line": "In April the cherry trees are pink."
+   },
+   {
+    "text": "In July we write wishes to the stars. We hang them up.",
+    "pic": "🎋⭐",
+    "line": "In July we write wishes to the stars."
+   },
+   {
+    "text": "I like August because there are fireworks in the night sky. Bang!",
+    "pic": "🎆",
+    "line": "I like August because there are fireworks in the night sky."
+   },
+   {
+    "text": "In October the trees turn red. The days are warm, but the nights are cool.",
+    "pic": "🍁",
+    "line": "In October the trees turn red."
+   },
+   {
+    "text": "In November we bake sweet potatoes. They are delicious.",
+    "pic": "🍠😋",
+    "line": "In November we bake sweet potatoes."
+   },
+   {
+    "text": "In December it is Christmas. Then the year ends.",
+    "pic": "🎄🎁",
+    "line": "In December it is Christmas."
+   },
+   {
+    "text": "A year goes by fast. What month is your favorite?",
+    "pic": "📅💖",
+    "line": "A year goes by fast."
+   }
+  ],
+  "questions": [
+   {
+    "q": "When do we throw beans?",
+    "ja": "まめを まくのは いつ？",
+    "type": "literal",
+    "answer": [
+     "2️⃣",
+     "in February",
+     "2がつ"
+    ],
+    "distractors": [
+     [
+      "4️⃣",
+      "in April",
+      "4がつ"
+     ],
+     [
+      "8️⃣",
+      "in August",
+      "8がつ"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What do we bake in November?",
+    "ja": "11がつに やくものは？",
+    "type": "literal",
+    "answer": [
+     "🍠",
+     "sweet potatoes",
+     "さつまいも"
+    ],
+    "distractors": [
+     [
+      "🍡",
+      "rice cakes",
+      "おもち"
+     ],
+     [
+      "🍪",
+      "cookies",
+      "クッキー"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What season is it when the trees turn red?",
+    "ja": "きが あかくなるのは どの きせつ？",
+    "type": "infer",
+    "answer": [
+     "🍂",
+     "fall",
+     "あき"
+    ],
+    "distractors": [
+     [
+      "🌸",
+      "spring",
+      "はる"
+     ],
+     [
+      "⛄",
+      "winter",
+      "ふゆ"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "あたらしい がくねんが はじまるのは？",
+    "type": "line",
+    "line": 3,
+    "others": [
+     1,
+     5
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     2,
+     8
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s44b",
+  "unit": 44,
+  "title": "The Dragon Dance",
+  "topic": "places",
+  "long": true,
+  "pages": [
+   {
+    "text": "It was October in Nagasaki. The big festival was here.",
+    "pic": "🎊🍂",
+    "line": "It was October in Nagasaki."
+   },
+   {
+    "text": "Ken had a job in the festival. He was in the dragon dance.",
+    "pic": "👦🐉",
+    "line": "Ken had a job in the festival."
+   },
+   {
+    "text": "The dragon was long and green. Ten people held it up.",
+    "pic": "🐉🔟",
+    "line": "The dragon was long and green."
+   },
+   {
+    "text": "It wanted to catch a gold ball. It ran after it, round and round.",
+    "pic": "🟡🐉",
+    "line": "It wanted to catch a gold ball."
+   },
+   {
+    "text": "Ken practiced every day in summer. His arms were so tired!",
+    "pic": "☀️💪",
+    "line": "Ken practiced every day in summer."
+   },
+   {
+    "text": "Now the drums started. Ken was very nervous.",
+    "pic": "🥁😬",
+    "line": "Now the drums started."
+   },
+   {
+    "text": "The dragon jumped. It turned. \"Again! Again!\" the people shouted.",
+    "pic": "📣🐉",
+    "line": "The dragon jumped. It turned."
+   },
+   {
+    "text": "So the dragon came back, and it danced again.",
+    "pic": "🐉🎊"
+   },
+   {
+    "text": "His grandfather smiled. \"When I was young, I was in the dragon too.\"",
+    "pic": "👴😊"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What did the dragon want to catch?",
+    "ja": "りゅうが つかまえたいのは？",
+    "type": "literal",
+    "answer": [
+     "🟡",
+     "a gold ball",
+     "きんの たま"
+    ],
+    "distractors": [
+     [
+      "🥁",
+      "a drum",
+      "たいこ"
+     ],
+     [
+      "🐟",
+      "a fish",
+      "さかな"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "When was the festival?",
+    "ja": "おまつりは いつ？",
+    "type": "literal",
+    "answer": [
+     "🔟",
+     "in October",
+     "10がつ"
+    ],
+    "distractors": [
+     [
+      "4️⃣",
+      "in April",
+      "4がつ"
+     ],
+     [
+      "8️⃣",
+      "in August",
+      "8がつ"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "Why did the dragon dance again?",
+    "ja": "もういちど おどったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "📣",
+     "The people shouted.",
+     "みんなが よんだから"
+    ],
+    "distractors": [
+     [
+      "😬",
+      "Ken was nervous.",
+      "きんちょうしたから"
+     ],
+     [
+      "🟡",
+      "It lost the ball.",
+      "たまを なくしたから"
+     ]
+    ],
+    "pages": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "なつに がんばったと わかるのは？",
+    "type": "line",
+    "line": 5,
+    "others": [
+     3,
+     8
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 6,
+    "others": [
+     1,
+     8
+    ],
+    "ref": 5,
+    "pages": [
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s44c",
+  "unit": 44,
+  "title": "Snow in a Box",
+  "topic": "nature",
+  "long": true,
+  "pages": [
+   {
+    "text": "Sue lived on a warm island in Japan. It never snowed there.",
+    "pic": "🏝️👧",
+    "line": "Sue lived on a warm island in Japan."
+   },
+   {
+    "text": "\"What is snow like?\" she asked. \"It's cold and soft,\" said her father.",
+    "pic": "❄️❓",
+    "line": "\"What is snow like?\" she asked."
+   },
+   {
+    "text": "In January they took a long trip north. Sue looked out of the train window.",
+    "pic": "🚆👀",
+    "line": "In January they took a long trip north."
+   },
+   {
+    "text": "The sky was cloudy. Then she saw it. The mountains were white!",
+    "pic": "☁️🏔️",
+    "line": "The sky was cloudy."
+   },
+   {
+    "text": "Sue jumped off the train. She put snow on her hand.",
+    "pic": "🧤❄️",
+    "line": "Sue jumped off the train."
+   },
+   {
+    "text": "\"Look, it went away!\" she shouted. \"My hand is just wet!\"",
+    "pic": "💧😲",
+    "line": "\"Look, it went away!\" she shouted."
+   },
+   {
+    "text": "They made a snowman. Sue put her hat on him.",
+    "pic": "⛄🎩",
+    "line": "They made a snowman."
+   },
+   {
+    "text": "Before they went home, she put some snow in a box for her friend.",
+    "pic": "📦❄️"
+   },
+   {
+    "text": "At home she opened the box. There was no snow, just water. Sue laughed.",
+    "pic": "📦💧",
+    "line": "At home she opened the box."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Where did Sue live?",
+    "ja": "スーは どこに すんでいた？",
+    "type": "literal",
+    "answer": [
+     "🏝️",
+     "on a warm island",
+     "あたたかい しま"
+    ],
+    "distractors": [
+     [
+      "🏔️",
+      "on a mountain",
+      "やま"
+     ],
+     [
+      "🏙️",
+      "in a big city",
+      "おおきな まち"
+     ]
+    ],
+    "pages": [
+     1
+    ]
+   },
+   {
+    "q": "What did they make?",
+    "ja": "みんなで つくったのは？",
+    "type": "literal",
+    "answer": [
+     "⛄",
+     "a snowman",
+     "ゆきだるま"
+    ],
+    "distractors": [
+     [
+      "📦",
+      "a box",
+      "はこ"
+     ],
+     [
+      "🎂",
+      "a cake",
+      "ケーキ"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "Why was there water in the box?",
+    "ja": "はこに みずが あったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "☀️",
+     "The snow melted.",
+     "ゆきが とけたから"
+    ],
+    "distractors": [
+     [
+      "🌧️",
+      "It rained.",
+      "あめが ふったから"
+     ],
+     [
+      "🥤",
+      "Her friend spilled it.",
+      "ともだちが こぼしたから"
+     ]
+    ],
+    "pages": [
+     8,
+     9
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "ゆきを ともだちに あげようと したのは？",
+    "type": "line",
+    "line": 8,
+    "others": [
+     2,
+     5
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "What happened last?",
+    "ja": "さいごの ぶんは どれ？",
+    "type": "order",
+    "line": 9,
+    "others": [
+     3,
+     7
+    ],
+    "pages": [
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s45a",
+  "unit": 45,
+  "title": "Amazing Animals",
+  "topic": "animals",
+  "long": true,
+  "pages": [
+   {
+    "text": "Animals are amazing. Let's look at some of them.",
+    "pic": "🐾👀"
+   },
+   {
+    "text": "The blue whale is the biggest animal in the ocean. Its heart is huge.",
+    "pic": "🐋❤️",
+    "line": "The blue whale is the biggest animal in the ocean."
+   },
+   {
+    "text": "A kangaroo has strong legs. It can jump very far.",
+    "pic": "🦘",
+    "line": "A kangaroo has strong legs."
+   },
+   {
+    "text": "An octopus has eight arms and three hearts.",
+    "pic": "🐙❤️"
+   },
+   {
+    "text": "A butterfly can taste with its feet.",
+    "pic": "🦋🦶"
+   },
+   {
+    "text": "A panda is big, but a new baby panda is pink and very small.",
+    "pic": "🐼👶"
+   },
+   {
+    "text": "A koala is asleep for about twenty hours a day.",
+    "pic": "🐨😴"
+   },
+   {
+    "text": "Penguins can't fly, but when they swim, they are very fast.",
+    "pic": "🐧🏊"
+   },
+   {
+    "text": "What animal is the most amazing? Tell your friend why.",
+    "pic": "🐾💬",
+    "line": "What animal is the most amazing?"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who has three hearts?",
+    "ja": "しんぞうが 3つ あるのは？",
+    "type": "literal",
+    "answer": [
+     "🐙",
+     "an octopus",
+     "たこ"
+    ],
+    "distractors": [
+     [
+      "🐼",
+      "a panda",
+      "パンダ"
+     ],
+     [
+      "🐧",
+      "a penguin",
+      "ペンギン"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What is pink?",
+    "ja": "ピンクいろなのは？",
+    "type": "literal",
+    "answer": [
+     "🐼",
+     "a baby panda",
+     "パンダの あかちゃん"
+    ],
+    "distractors": [
+     [
+      "🐨",
+      "a koala",
+      "コアラ"
+     ],
+     [
+      "🐋",
+      "a whale",
+      "くじら"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "What does a koala do most of the day?",
+    "ja": "コアラは いちにちの ほとんど なにを している？",
+    "type": "infer",
+    "answer": [
+     "😴",
+     "It sleeps.",
+     "ねている"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "It swims.",
+      "およいでいる"
+     ],
+     [
+      "🏃",
+      "It runs.",
+      "はしっている"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "あしで あじが わかるのは？",
+    "type": "line",
+    "line": 5,
+    "others": [
+     2,
+     8
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     6,
+     9
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s45b",
+  "unit": 45,
+  "title": "A Letter from Kenya",
+  "topic": "places",
+  "long": true,
+  "pages": [
+   {
+    "text": "Hi! I'm Rose. I live in Kenya. It is a beautiful country.",
+    "pic": "👋🇰🇪",
+    "line": "Hi! I'm Rose. I live in Kenya."
+   },
+   {
+    "text": "I have a sister. We get up at six and walk to school.",
+    "pic": "🚶🏫",
+    "line": "I have a sister."
+   },
+   {
+    "text": "There are fifty children in my class. We sing every morning.",
+    "pic": "🎶🧒",
+    "line": "There are fifty children in my class."
+   },
+   {
+    "text": "I speak English at school, but I speak a different language at home.",
+    "pic": "💬🏠"
+   },
+   {
+    "text": "I like Sunday because my mother makes beans and rice. It's my favorite food.",
+    "pic": "🍛",
+    "line": "I like Sunday because my mother makes beans and rice."
+   },
+   {
+    "text": "Near my town there is a big park. You can see lions, and sometimes a giraffe!",
+    "pic": "🦁🦒",
+    "line": "Near my town there is a big park."
+   },
+   {
+    "text": "But don't get out of the car. Lions are dangerous!",
+    "pic": "🚙⚠️",
+    "line": "But don't get out of the car."
+   },
+   {
+    "text": "I want to visit Japan because I want to see snow.",
+    "pic": "🗾❄️"
+   },
+   {
+    "text": "What animals can you see in your town? Please write back soon.",
+    "pic": "✉️",
+    "line": "What animals can you see in your town?"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who walks to school with Rose?",
+    "ja": "ローズと がっこうへ いくのは？",
+    "type": "literal",
+    "answer": [
+     "👧",
+     "a sister",
+     "しまい"
+    ],
+    "distractors": [
+     [
+      "👩",
+      "her mother",
+      "おかあさん"
+     ],
+     [
+      "👨‍🏫",
+      "her teacher",
+      "せんせい"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What is Rose's favorite food?",
+    "ja": "ローズの いちばん すきな たべものは？",
+    "type": "literal",
+    "answer": [
+     "🍛",
+     "beans and rice",
+     "まめと ごはん"
+    ],
+    "distractors": [
+     [
+      "🍜",
+      "noodles",
+      "めん"
+     ],
+     [
+      "🍞",
+      "bread",
+      "パン"
+     ]
+    ],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "q": "Why does Rose want to visit Japan?",
+    "ja": "にほんに いきたいのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "❄️",
+     "She wants to see snow.",
+     "ゆきが みたいから"
+    ],
+    "distractors": [
+     [
+      "🦁",
+      "She wants to see lions.",
+      "ライオンが みたいから"
+     ],
+     [
+      "🍣",
+      "She wants to eat fish.",
+      "さかなが たべたいから"
+     ]
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "くるまから おりては いけないのは？",
+    "type": "line",
+    "line": 7,
+    "others": [
+     3,
+     5
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "What happened first?",
+    "ja": "さいしょの ぶんは どれ？",
+    "type": "order",
+    "line": 1,
+    "others": [
+     4,
+     6
+    ],
+    "pages": [
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s45c",
+  "unit": 45,
+  "title": "One Plastic Bag",
+  "topic": "nature",
+  "long": true,
+  "pages": [
+   {
+    "text": "A boy got a drink in a plastic bag. He didn't need the bag.",
+    "pic": "👦🛍️",
+    "line": "A boy got a drink in a plastic bag."
+   },
+   {
+    "text": "He dropped it in the street.",
+    "pic": "🛣️🛍️"
+   },
+   {
+    "text": "The wind took the bag. It went down the river to the ocean.",
+    "pic": "🌬️🌊",
+    "line": "The wind took the bag."
+   },
+   {
+    "text": "A turtle was hungry. It saw the bag and took a big bite.",
+    "pic": "🐢🛍️",
+    "line": "A turtle was hungry."
+   },
+   {
+    "text": "The bag was bad for the turtle. It was very sick.",
+    "pic": "🐢🤒",
+    "line": "The bag was bad for the turtle."
+   },
+   {
+    "text": "A girl found the turtle on the beach. A vet helped it.",
+    "pic": "👧🏖️",
+    "line": "A girl found the turtle on the beach."
+   },
+   {
+    "text": "\"Many bags go into the ocean every year,\" said the vet.",
+    "pic": "🧑‍⚕️🌊"
+   },
+   {
+    "text": "The girl told her friends. Now they use their own bags.",
+    "pic": "👫👜",
+    "line": "The girl told her friends."
+   },
+   {
+    "text": "They pick up plastic every Saturday. Can you help the earth too?",
+    "pic": "♻️🌏",
+    "line": "They pick up plastic every Saturday."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who helped the turtle?",
+    "ja": "カメを たすけたのは？",
+    "type": "literal",
+    "answer": [
+     "🧑‍⚕️",
+     "a vet",
+     "じゅうい"
+    ],
+    "distractors": [
+     [
+      "👦",
+      "the boy",
+      "おとこのこ"
+     ],
+     [
+      "👮",
+      "an officer",
+      "おまわりさん"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "What took the bag?",
+    "ja": "ふくろを はこんだのは？",
+    "type": "literal",
+    "answer": [
+     "🌬️",
+     "the wind",
+     "かぜ"
+    ],
+    "distractors": [
+     [
+      "🐢",
+      "the turtle",
+      "カメ"
+     ],
+     [
+      "🚚",
+      "a truck",
+      "トラック"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "Why was the turtle sick?",
+    "ja": "カメが びょうきに なったのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🛍️",
+     "It ate the bag.",
+     "ふくろを たべたから"
+    ],
+    "distractors": [
+     [
+      "🥶",
+      "It was cold.",
+      "さむかったから"
+     ],
+     [
+      "🏖️",
+      "It lost the beach.",
+      "すなはまを なくしたから"
+     ]
+    ],
+    "pages": [
+     4,
+     5
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "ともだちに つたえたのは？",
+    "type": "line",
+    "line": 8,
+    "others": [
+     1,
+     6
+    ],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 3,
+    "others": [
+     5,
+     7
+    ],
+    "ref": 2,
+    "pages": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s46a",
+  "unit": 46,
+  "title": "The Deer and the Map",
+  "topic": "animals",
+  "long": true,
+  "pages": [
+   {
+    "text": "Yesterday our teacher asked, \"What is your best memory?\"",
+    "pic": "👩‍🏫❓"
+   },
+   {
+    "text": "I thought about our school trip. We went to a famous old town.",
+    "pic": "🚌🏯",
+    "line": "I thought about our school trip."
+   },
+   {
+    "text": "We visited a big temple and saw a very old tree.",
+    "pic": "🌳👀"
+   },
+   {
+    "text": "Then we went to a park with many deer.",
+    "pic": "🦌🌳"
+   },
+   {
+    "text": "When I opened my lunch, a deer looked at me.",
+    "pic": "🍱🦌"
+   },
+   {
+    "text": "It didn't want my lunch. It ate my map! Everyone laughed.",
+    "pic": "🗺️😂",
+    "line": "It didn't want my lunch."
+   },
+   {
+    "text": "We had no map, so we asked a woman for help.",
+    "pic": "👩❓"
+   },
+   {
+    "text": "She walked to the bus with us. She was wonderful.",
+    "pic": "🚶🚌",
+    "line": "She walked to the bus with us."
+   },
+   {
+    "text": "I didn't have a map, but I had a great memory.",
+    "pic": "📷😊"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What did the deer eat?",
+    "ja": "しかが たべたのは？",
+    "type": "literal",
+    "answer": [
+     "🗺️",
+     "my map",
+     "ちず"
+    ],
+    "distractors": [
+     [
+      "🍱",
+      "my lunch",
+      "おべんとう"
+     ],
+     [
+      "🍃",
+      "a tree",
+      "き"
+     ]
+    ],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "q": "Who walked to the bus with us?",
+    "ja": "バスまで いっしょに あるいてくれたのは？",
+    "type": "literal",
+    "answer": [
+     "👩",
+     "a woman",
+     "おんなの ひと"
+    ],
+    "distractors": [
+     [
+      "👩‍🏫",
+      "our teacher",
+      "せんせい"
+     ],
+     [
+      "🦌",
+      "a deer",
+      "しか"
+     ]
+    ],
+    "pages": [
+     7,
+     8
+    ]
+   },
+   {
+    "q": "Why did we ask for help?",
+    "ja": "なぜ たすけを たのんだ？",
+    "type": "cause",
+    "answer": [
+     "🗺️",
+     "We had no map.",
+     "ちずが なかったから"
+    ],
+    "distractors": [
+     [
+      "🤤",
+      "We were hungry.",
+      "おなかが すいたから"
+     ],
+     [
+      "🌧️",
+      "It was raining.",
+      "あめが ふっていたから"
+     ]
+    ],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "りょこうの ことを おもいだしたのは？",
+    "type": "line",
+    "line": 2,
+    "others": [
+     5,
+     8
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 4,
+    "others": [
+     1,
+     7
+    ],
+    "ref": 3,
+    "pages": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s46b",
+  "unit": 46,
+  "title": "The Last Race",
+  "topic": "school",
+  "long": true,
+  "pages": [
+   {
+    "text": "It was sports day. I was nervous because I was in the last race.",
+    "pic": "🏃😬",
+    "line": "It was sports day."
+   },
+   {
+    "text": "\"Don't think about winning,\" said my friend. \"Just run!\"",
+    "pic": "👦💬",
+    "line": "\"Don't think about winning,\" said my friend."
+   },
+   {
+    "text": "Bang! I ran as fast as I could. I was first!",
+    "pic": "🏃🥇",
+    "line": "Bang! I ran as fast as I could."
+   },
+   {
+    "text": "Then I heard a cry. A boy was down. He held his leg.",
+    "pic": "😣🦵",
+    "line": "Then I heard a cry."
+   },
+   {
+    "text": "I stopped. The other runners ran past me.",
+    "pic": "✋🏃"
+   },
+   {
+    "text": "I helped him up. \"Let's go together,\" I said.",
+    "pic": "🤝",
+    "line": "I helped him up."
+   },
+   {
+    "text": "We walked to the finish. We were last.",
+    "pic": "🚶🏁",
+    "line": "We walked to the finish."
+   },
+   {
+    "text": "But everyone stood up and clapped for us!",
+    "pic": "👏😊"
+   },
+   {
+    "text": "I didn't win the race, but it was a wonderful day.",
+    "pic": "🌟"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who was down?",
+    "ja": "たおれていたのは？",
+    "type": "literal",
+    "answer": [
+     "👦",
+     "a boy",
+     "おとこのこ"
+    ],
+    "distractors": [
+     [
+      "👨‍🏫",
+      "a teacher",
+      "せんせい"
+     ],
+     [
+      "👧",
+      "my sister",
+      "いもうと"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "What did he hold?",
+    "ja": "かれが おさえていたのは？",
+    "type": "literal",
+    "answer": [
+     "🦵",
+     "his leg",
+     "あし"
+    ],
+    "distractors": [
+     [
+      "✋",
+      "his hand",
+      "て"
+     ],
+     [
+      "🧢",
+      "his cap",
+      "ぼうし"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Why did everyone clap?",
+    "ja": "みんなが はくしゅしたのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🤝",
+     "I helped the boy.",
+     "おとこのこを たすけたから"
+    ],
+    "distractors": [
+     [
+      "🥇",
+      "I was first.",
+      "1いだったから"
+     ],
+     [
+      "🏃",
+      "I ran past him.",
+      "おいぬいたから"
+     ]
+    ],
+    "pages": [
+     6,
+     8
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "レースに かてなかったけど うれしいのは？",
+    "type": "line",
+    "line": 9,
+    "others": [
+     3,
+     5
+    ],
+    "pages": [
+     9
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 5,
+    "others": [
+     1,
+     8
+    ],
+    "ref": 4,
+    "pages": [
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s46c",
+  "unit": 46,
+  "title": "When I Grow Up",
+  "topic": "people",
+  "long": true,
+  "pages": [
+   {
+    "text": "Next year we will be junior high school students.",
+    "pic": "🧑‍🎓🏫"
+   },
+   {
+    "text": "Kate wants to join the brass band. She practices hard every day.",
+    "pic": "🎺",
+    "line": "Kate wants to join the brass band."
+   },
+   {
+    "text": "Ben wants to be a scientist because he wants to make clean energy.",
+    "pic": "🧑‍🔬⚡"
+   },
+   {
+    "text": "Sue will be a doctor on a small island. They need one there.",
+    "pic": "🧑‍⚕️🏝️",
+    "line": "Sue will be a doctor on a small island."
+   },
+   {
+    "text": "\"What about you?\" they asked me. I didn't know what to say.",
+    "pic": "🤔",
+    "line": "\"What about you?\" they asked me."
+   },
+   {
+    "text": "I like drawing. I like cooking. I like many things!",
+    "pic": "🎨🍳",
+    "line": "I like drawing. I like cooking."
+   },
+   {
+    "text": "\"That's fine,\" said our teacher. \"You have time. Try them all.\"",
+    "pic": "👩‍🏫😊",
+    "line": "\"That's fine,\" said our teacher."
+   },
+   {
+    "text": "So tomorrow I will learn something new. When I find my dream, I will know!",
+    "pic": "🌅",
+    "line": "So tomorrow I will learn something new."
+   },
+   {
+    "text": "The future is like a book. I can read it one page at a time.",
+    "pic": "📖✨",
+    "line": "The future is like a book."
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who wants to be a scientist?",
+    "ja": "かがくしゃに なりたいのは？",
+    "type": "literal",
+    "answer": [
+     "👦",
+     "Ben",
+     "ベン"
+    ],
+    "distractors": [
+     [
+      "👧",
+      "Kate",
+      "ケイト"
+     ],
+     [
+      "👧🏻",
+      "Sue",
+      "スー"
+     ]
+    ],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "q": "What will Kate join?",
+    "ja": "ケイトが はいりたいのは？",
+    "type": "literal",
+    "answer": [
+     "🎺",
+     "the brass band",
+     "ブラスバンド"
+    ],
+    "distractors": [
+     [
+      "⚽",
+      "the soccer team",
+      "サッカーぶ"
+     ],
+     [
+      "🎨",
+      "the art club",
+      "びじゅつぶ"
+     ]
+    ],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "q": "Why will Sue go to an island?",
+    "ja": "スーが しまへ いくのは なぜ？",
+    "type": "cause",
+    "answer": [
+     "🧑‍⚕️",
+     "They need a doctor.",
+     "いしゃが ひつようだから"
+    ],
+    "distractors": [
+     [
+      "🏊",
+      "She wants to swim.",
+      "およぎたいから"
+     ],
+     [
+      "🎺",
+      "She plays in a band.",
+      "バンドを するから"
+     ]
+    ],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "q": "Which part tells you?",
+    "ja": "ほんの ように すこしずつ すすむと わかるのは？",
+    "type": "line",
+    "line": 9,
+    "others": [
+     1,
+     6
+    ],
+    "pages": [
+     9
+    ]
+   },
+   {
+    "q": "What happened next?",
+    "ja": "この つぎは どうなった？",
+    "type": "order",
+    "line": 7,
+    "others": [
+     2,
+     4
+    ],
+    "ref": 6,
+    "pages": [
+     6,
+     7
+    ]
+   }
+  ]
  }
 ]

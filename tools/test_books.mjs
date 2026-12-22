@@ -38,7 +38,7 @@ for(const b of C.storyList){
         }
       }
     }else{
-      const all=[q.answer,...q.distractors], ja=all.map(o=>o[2]||C.words[o[1]]?.ja||BANK_JA[o[1]]||BANK_JA[o[1].toLowerCase()]);
+      const all=[q.answer,...q.distractors], ja=all.map(o=>o[2]||C.words[o[1]]?.ja||C.vocab[o[1]]?.ja||BANK_JA[o[1]]||BANK_JA[o[1].toLowerCase()]);
       assert.equal(new Set(all.map(o=>o[0])).size,3,at+' repeats a picture');
       if(q.type!=='literal')assert(ja.every(x=>x&&!/[一-龯]/.test(x)) && new Set(ja).size===3,at+' '+ja);
     }
@@ -46,7 +46,7 @@ for(const b of C.storyList){
   assert.deepEqual([...kinds].sort(),['literal','text','think'],b.id+' lacks a kind of question: '+[...kinds]);
 }
 const total=Object.values(count).reduce((a,b)=>a+b,0);
-assert(total>=350 && total<=450,total+' questions');
+assert(total>=500 && total<=620,total+' questions');
 
 // Each reading asks one of each kind, and rereading brings the ones not yet right.
 for(const b of C.storyList){

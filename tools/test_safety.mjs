@@ -14,7 +14,7 @@ for(const t of C.trickyList)assert(!isUnsafe(t.t),t.id);
 for(const s of [...C.sentences.map(s=>s.text),...C.storyList.flatMap(b=>[b.title,...b.pages.map(p=>p.text),...b.questions.map(q=>q.q)])])
   for(const {key} of tokenize(s))assert(!isUnsafe(key),s);
 let n=0;
-for(let unit=1;unit<=38;unit++)for(const w of C.wordList)if(w.u<=unit && w.tier!=='epen')
+for(let unit=1;unit<=46;unit++)for(const w of C.wordList)if(w.u<=unit && w.tier!=='epen')
   for(const m of C.mutations(w.id,unit)){n++;assert(!isUnsafe(m.text),w.id+' at unit '+unit);}
 let asked=0;
 for(let seed=0;seed<6;seed++){
@@ -32,7 +32,7 @@ for(let seed=0;seed<6;seed++){
   }
 }
 let links=0;
-for(let unit=2;unit<=38;unit++){
+for(let unit=2;unit<=46;unit++){
   const rng=makeRng(unit);
   for(let i=0;i<60;i++)for(const q of Q.wordChains(C,unit,rng,4)){
     links++;assert(q.options.length>=2,unit+' '+q.to+' has one choice');

@@ -5543,5 +5543,1675 @@
    "storyAccuracy": 0.9,
    "questionsCorrect": 2
   }
+ },
+ {
+  "id": 39,
+  "stage": 8,
+  "name": "about me",
+  "ja": "わたしの こと",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   38
+  ],
+  "packs": [],
+  "vocab": [
+   "i'm",
+   "don't",
+   "can't",
+   "it's",
+   "want",
+   "favorite",
+   "birthday",
+   "color",
+   "music",
+   "our",
+   "family",
+   "father",
+   "grandfather",
+   "grandmother",
+   "soccer",
+   "baseball",
+   "basketball",
+   "tennis",
+   "ball",
+   "because",
+   "very",
+   "great",
+   "bad",
+   "small",
+   "tall",
+   "young",
+   "friendly",
+   "brave"
+  ],
+  "lessons": [
+   {
+    "id": "L39_1",
+    "unit": 39,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "i'm",
+     "don't",
+     "can't",
+     "it's",
+     "want",
+     "favorite",
+     "birthday",
+     "color",
+     "music",
+     "our"
+    ],
+    "gaps": [
+     "My favorite color is blue.",
+     "I don't like milk.",
+     "My birthday is in May."
+    ],
+    "talk": [
+     "t39_1",
+     "t39_2"
+    ]
+   },
+   {
+    "id": "L39_2",
+    "unit": 39,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "family",
+     "father",
+     "grandfather",
+     "grandmother",
+     "soccer",
+     "baseball",
+     "basketball",
+     "tennis",
+     "ball"
+    ],
+    "gaps": [
+     "My father is a teacher.",
+     "I play soccer with my friend.",
+     "This is my family."
+    ],
+    "talk": [
+     "t39_3",
+     "t39_4"
+    ]
+   },
+   {
+    "id": "L39_3",
+    "unit": 39,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "because",
+     "very",
+     "great",
+     "bad",
+     "small",
+     "tall",
+     "young",
+     "friendly",
+     "brave"
+    ],
+    "gaps": [
+     "I am happy because it is sunny.",
+     "My brother is very tall.",
+     "The brave girl can climb the tree."
+    ],
+    "talk": [
+     "t39_5",
+     "t39_6"
+    ]
+   },
+   {
+    "id": "L39_4",
+    "unit": 39,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s39a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L39_5",
+    "unit": 39,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s39a",
+      "read": 3
+     },
+     {
+      "id": "s39b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L39_6",
+    "unit": 39,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s39b",
+      "read": 3
+     },
+     {
+      "id": "s39c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L39_7",
+    "unit": 39,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s39c",
+      "read": 3
+     },
+     {
+      "id": "s39a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s39a",
+   "s39b",
+   "s39c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 40,
+  "stage": 8,
+  "name": "my day",
+  "ja": "わたしの いちにち",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   39
+  ],
+  "packs": [],
+  "vocab": [
+   "breakfast",
+   "always",
+   "usually",
+   "sometimes",
+   "never",
+   "every",
+   "today",
+   "walk",
+   "egg",
+   "seven",
+   "eight",
+   "eleven",
+   "twelve",
+   "thirteen",
+   "thirty",
+   "twenty",
+   "o'clock",
+   "study",
+   "watch",
+   "tv",
+   "homework",
+   "before",
+   "practice",
+   "talk",
+   "listen",
+   "busy",
+   "tired",
+   "hungry",
+   "let's",
+   "doesn't"
+  ],
+  "lessons": [
+   {
+    "id": "L40_1",
+    "unit": 40,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "breakfast",
+     "always",
+     "usually",
+     "sometimes",
+     "never",
+     "every",
+     "today",
+     "walk",
+     "egg"
+    ],
+    "gaps": [
+     "I eat breakfast at seven.",
+     "He never drinks milk.",
+     "I walk to school every day."
+    ],
+    "talk": [
+     "t40_1",
+     "t40_2"
+    ]
+   },
+   {
+    "id": "L40_2",
+    "unit": 40,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "seven",
+     "eight",
+     "eleven",
+     "twelve",
+     "thirteen",
+     "thirty",
+     "twenty",
+     "o'clock",
+     "study",
+     "watch",
+     "tv"
+    ],
+    "gaps": [
+     "It is eight o'clock.",
+     "We study at eleven.",
+     "She likes to watch TV."
+    ],
+    "talk": [
+     "t40_3",
+     "t40_4"
+    ]
+   },
+   {
+    "id": "L40_3",
+    "unit": 40,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "homework",
+     "before",
+     "practice",
+     "talk",
+     "listen",
+     "busy",
+     "tired",
+     "hungry",
+     "let's",
+     "doesn't"
+    ],
+    "gaps": [
+     "I do my homework before dinner.",
+     "The dog is hungry.",
+     "I was tired after the game."
+    ],
+    "talk": [
+     "t40_5",
+     "t40_6"
+    ]
+   },
+   {
+    "id": "L40_4",
+    "unit": 40,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s40a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L40_5",
+    "unit": 40,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s40a",
+      "read": 3
+     },
+     {
+      "id": "s40b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L40_6",
+    "unit": 40,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s40b",
+      "read": 3
+     },
+     {
+      "id": "s40c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L40_7",
+    "unit": 40,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s40c",
+      "read": 3
+     },
+     {
+      "id": "s40a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s40a",
+   "s40b",
+   "s40c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 41,
+  "stage": 8,
+  "name": "my school",
+  "ja": "わたしの がっこう",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   40
+  ],
+  "packs": [],
+  "vocab": [
+   "monday",
+   "tuesday",
+   "wednesday",
+   "thursday",
+   "friday",
+   "saturday",
+   "or",
+   "english",
+   "science",
+   "classroom",
+   "library",
+   "playground",
+   "notebook",
+   "eraser",
+   "ruler",
+   "sorry",
+   "isn't",
+   "where",
+   "easy",
+   "difficult",
+   "interesting",
+   "different",
+   "question",
+   "orange",
+   "children",
+   "computer",
+   "answer"
+  ],
+  "lessons": [
+   {
+    "id": "L41_1",
+    "unit": 41,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "monday",
+     "tuesday",
+     "wednesday",
+     "thursday",
+     "friday",
+     "saturday",
+     "or",
+     "english",
+     "science"
+    ],
+    "gaps": [
+     "We have English on Friday.",
+     "I like science.",
+     "Is it Monday or Tuesday?"
+    ],
+    "talk": [
+     "t41_1",
+     "t41_2"
+    ]
+   },
+   {
+    "id": "L41_2",
+    "unit": 41,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "classroom",
+     "library",
+     "playground",
+     "notebook",
+     "eraser",
+     "ruler",
+     "sorry",
+     "isn't",
+     "where"
+    ],
+    "gaps": [
+     "The library is big.",
+     "I have a new notebook.",
+     "We run in the playground."
+    ],
+    "talk": [
+     "t41_3",
+     "t41_4"
+    ]
+   },
+   {
+    "id": "L41_3",
+    "unit": 41,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "easy",
+     "difficult",
+     "interesting",
+     "different",
+     "question",
+     "orange",
+     "children",
+     "computer",
+     "answer"
+    ],
+    "gaps": [
+     "This question is easy.",
+     "The children look at the moon.",
+     "Math is difficult for me."
+    ],
+    "talk": [
+     "t41_5",
+     "t41_6"
+    ]
+   },
+   {
+    "id": "L41_4",
+    "unit": 41,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s41a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L41_5",
+    "unit": 41,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s41a",
+      "read": 3
+     },
+     {
+      "id": "s41b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L41_6",
+    "unit": 41,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s41b",
+      "read": 3
+     },
+     {
+      "id": "s41c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L41_7",
+    "unit": 41,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s41c",
+      "read": 3
+     },
+     {
+      "id": "s41a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s41a",
+   "s41b",
+   "s41c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 42,
+  "stage": 8,
+  "name": "food and shopping",
+  "ja": "たべものと かいもの",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   41
+  ],
+  "packs": [],
+  "vocab": [
+   "chicken",
+   "salad",
+   "soup",
+   "sandwich",
+   "hamburger",
+   "juice",
+   "tomato",
+   "potato",
+   "carrot",
+   "onion",
+   "buy",
+   "please",
+   "yen",
+   "hundred",
+   "expensive",
+   "delicious",
+   "sweet",
+   "salty",
+   "spicy",
+   "i'd",
+   "fruit",
+   "strawberry",
+   "cherry",
+   "lemon",
+   "chocolate",
+   "sugar",
+   "taste",
+   "put",
+   "inside",
+   "into",
+   "over"
+  ],
+  "lessons": [
+   {
+    "id": "L42_1",
+    "unit": 42,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "chicken",
+     "salad",
+     "soup",
+     "sandwich",
+     "hamburger",
+     "juice",
+     "tomato",
+     "potato",
+     "carrot",
+     "onion"
+    ],
+    "gaps": [
+     "I want a hamburger and juice.",
+     "The soup is hot.",
+     "Rabbits like carrots."
+    ],
+    "talk": [
+     "t42_1",
+     "t42_2"
+    ]
+   },
+   {
+    "id": "L42_2",
+    "unit": 42,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "buy",
+     "please",
+     "yen",
+     "hundred",
+     "expensive",
+     "delicious",
+     "sweet",
+     "salty",
+     "spicy",
+     "i'd"
+    ],
+    "gaps": [
+     "This pizza is delicious.",
+     "The bag is five hundred yen.",
+     "I want to buy a cap."
+    ],
+    "talk": [
+     "t42_3",
+     "t42_4"
+    ]
+   },
+   {
+    "id": "L42_3",
+    "unit": 42,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "fruit",
+     "strawberry",
+     "cherry",
+     "lemon",
+     "chocolate",
+     "sugar",
+     "taste",
+     "put",
+     "inside",
+     "into",
+     "over"
+    ],
+    "gaps": [
+     "Lemons taste sour.",
+     "Put the cherry on the cake.",
+     "There is chocolate inside."
+    ],
+    "talk": [
+     "t42_5",
+     "t42_6"
+    ]
+   },
+   {
+    "id": "L42_4",
+    "unit": 42,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s42a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L42_5",
+    "unit": 42,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s42a",
+      "read": 3
+     },
+     {
+      "id": "s42b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L42_6",
+    "unit": 42,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s42b",
+      "read": 3
+     },
+     {
+      "id": "s42c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L42_7",
+    "unit": 42,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s42c",
+      "read": 3
+     },
+     {
+      "id": "s42a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s42a",
+   "s42b",
+   "s42c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 43,
+  "stage": 8,
+  "name": "our town",
+  "ja": "わたしたちの まち",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   42
+  ],
+  "packs": [],
+  "vocab": [
+   "hospital",
+   "museum",
+   "restaurant",
+   "supermarket",
+   "bookstore",
+   "castle",
+   "temple",
+   "shrine",
+   "tram",
+   "street",
+   "nagasaki",
+   "straight",
+   "next",
+   "stairs",
+   "mountain",
+   "river",
+   "wall",
+   "heart",
+   "glasses",
+   "beautiful",
+   "famous",
+   "welcome",
+   "together",
+   "police",
+   "officer",
+   "firefighter",
+   "doctor",
+   "nurse",
+   "baker",
+   "driver",
+   "artist",
+   "story",
+   "tell",
+   "noodles"
+  ],
+  "lessons": [
+   {
+    "id": "L43_1",
+    "unit": 43,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "hospital",
+     "museum",
+     "restaurant",
+     "supermarket",
+     "bookstore",
+     "castle",
+     "temple",
+     "shrine",
+     "tram",
+     "street",
+     "nagasaki"
+    ],
+    "gaps": [
+     "Where is the hospital?",
+     "We eat at a restaurant.",
+     "The old castle is on a hill."
+    ],
+    "talk": [
+     "t43_1",
+     "t43_2"
+    ]
+   },
+   {
+    "id": "L43_2",
+    "unit": 43,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "straight",
+     "next",
+     "stairs",
+     "mountain",
+     "river",
+     "wall",
+     "heart",
+     "glasses",
+     "beautiful",
+     "famous",
+     "welcome",
+     "together"
+    ],
+    "gaps": [
+     "Go straight and turn left.",
+     "The river is beautiful.",
+     "My house is next to the park."
+    ],
+    "talk": [
+     "t43_3",
+     "t43_4"
+    ]
+   },
+   {
+    "id": "L43_3",
+    "unit": 43,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "police",
+     "officer",
+     "firefighter",
+     "doctor",
+     "nurse",
+     "baker",
+     "driver",
+     "artist",
+     "story",
+     "tell",
+     "noodles"
+    ],
+    "gaps": [
+     "The police officer helps us.",
+     "The doctor looks at my foot.",
+     "Dad tells me a story."
+    ],
+    "talk": [
+     "t43_5",
+     "t43_6"
+    ]
+   },
+   {
+    "id": "L43_4",
+    "unit": 43,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s43a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L43_5",
+    "unit": 43,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s43a",
+      "read": 3
+     },
+     {
+      "id": "s43b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L43_6",
+    "unit": 43,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s43b",
+      "read": 3
+     },
+     {
+      "id": "s43c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L43_7",
+    "unit": 43,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s43c",
+      "read": 3
+     },
+     {
+      "id": "s43a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s43a",
+   "s43b",
+   "s43c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 44,
+  "stage": 8,
+  "name": "the year in Japan",
+  "ja": "にほんの いちねん",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   43
+  ],
+  "packs": [],
+  "vocab": [
+   "january",
+   "february",
+   "april",
+   "july",
+   "august",
+   "september",
+   "october",
+   "november",
+   "december",
+   "month",
+   "spring",
+   "fall",
+   "cloudy",
+   "snowy",
+   "warm",
+   "japan",
+   "island",
+   "didn't",
+   "season",
+   "festival",
+   "fireworks",
+   "dragon",
+   "halloween",
+   "nervous",
+   "job",
+   "christmas",
+   "held"
+  ],
+  "lessons": [
+   {
+    "id": "L44_1",
+    "unit": 44,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "january",
+     "february",
+     "april",
+     "july",
+     "august",
+     "september",
+     "october",
+     "november",
+     "december",
+     "month"
+    ],
+    "gaps": [
+     "My birthday is in July.",
+     "School starts in April.",
+     "It is cold in January."
+    ],
+    "talk": [
+     "t44_1",
+     "t44_2"
+    ]
+   },
+   {
+    "id": "L44_2",
+    "unit": 44,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "spring",
+     "fall",
+     "cloudy",
+     "snowy",
+     "warm",
+     "japan",
+     "island",
+     "didn't",
+     "season"
+    ],
+    "gaps": [
+     "Spring is warm.",
+     "It is cloudy today.",
+     "Japan has many islands."
+    ],
+    "talk": [
+     "t44_3",
+     "t44_4"
+    ]
+   },
+   {
+    "id": "L44_3",
+    "unit": 44,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "festival",
+     "fireworks",
+     "dragon",
+     "halloween",
+     "nervous",
+     "job",
+     "christmas",
+     "held"
+    ],
+    "gaps": [
+     "We saw the fireworks.",
+     "I was nervous before the test.",
+     "The festival is in summer."
+    ],
+    "talk": [
+     "t44_5",
+     "t44_6"
+    ]
+   },
+   {
+    "id": "L44_4",
+    "unit": 44,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s44a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L44_5",
+    "unit": 44,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s44a",
+      "read": 3
+     },
+     {
+      "id": "s44b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L44_6",
+    "unit": 44,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s44b",
+      "read": 3
+     },
+     {
+      "id": "s44c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L44_7",
+    "unit": 44,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s44c",
+      "read": 3
+     },
+     {
+      "id": "s44a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s44a",
+   "s44b",
+   "s44c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 45,
+  "stage": 8,
+  "name": "the world and animals",
+  "ja": "せかいと どうぶつ",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   44
+  ],
+  "packs": [],
+  "vocab": [
+   "lion",
+   "bear",
+   "monkey",
+   "gorilla",
+   "kangaroo",
+   "koala",
+   "penguin",
+   "octopus",
+   "butterfly",
+   "animal",
+   "its",
+   "kenya",
+   "america",
+   "australia",
+   "china",
+   "india",
+   "italy",
+   "brazil",
+   "country",
+   "fifty",
+   "visit",
+   "language",
+   "ocean",
+   "earth",
+   "plastic",
+   "love",
+   "dangerous",
+   "amazing",
+   "hour",
+   "their",
+   "recycle"
+  ],
+  "lessons": [
+   {
+    "id": "L45_1",
+    "unit": 45,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "lion",
+     "bear",
+     "monkey",
+     "gorilla",
+     "kangaroo",
+     "koala",
+     "penguin",
+     "octopus",
+     "butterfly",
+     "animal",
+     "its"
+    ],
+    "gaps": [
+     "The penguin can't fly.",
+     "A butterfly is on the flower.",
+     "The bear looks for its baby."
+    ],
+    "talk": [
+     "t45_1",
+     "t45_2"
+    ]
+   },
+   {
+    "id": "L45_2",
+    "unit": 45,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "kenya",
+     "america",
+     "australia",
+     "china",
+     "india",
+     "italy",
+     "brazil",
+     "country",
+     "fifty",
+     "visit",
+     "language"
+    ],
+    "gaps": [
+     "I want to visit Italy.",
+     "India is a big country.",
+     "Kangaroos live in Australia."
+    ],
+    "talk": [
+     "t45_3",
+     "t45_4"
+    ]
+   },
+   {
+    "id": "L45_3",
+    "unit": 45,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "ocean",
+     "earth",
+     "plastic",
+     "love",
+     "dangerous",
+     "amazing",
+     "hour",
+     "their",
+     "recycle"
+    ],
+    "gaps": [
+     "Whales live in the ocean.",
+     "We recycle plastic.",
+     "The children love their dog."
+    ],
+    "talk": [
+     "t45_5",
+     "t45_6"
+    ]
+   },
+   {
+    "id": "L45_4",
+    "unit": 45,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s45a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L45_5",
+    "unit": 45,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s45a",
+      "read": 3
+     },
+     {
+      "id": "s45b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L45_6",
+    "unit": 45,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s45b",
+      "read": 3
+     },
+     {
+      "id": "s45c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L45_7",
+    "unit": 45,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s45c",
+      "read": 3
+     },
+     {
+      "id": "s45a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s45a",
+   "s45b",
+   "s45c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
+ },
+ {
+  "id": 46,
+  "stage": 8,
+  "name": "memories and dreams",
+  "ja": "おもいでと ゆめ",
+  "newGpcs": [],
+  "suffixGpcs": [],
+  "newPatterns": [],
+  "newTricky": [],
+  "prereqs": [
+   45
+  ],
+  "packs": [],
+  "vocab": [
+   "ate",
+   "bought",
+   "thought",
+   "heard",
+   "won",
+   "yesterday",
+   "memory",
+   "angry",
+   "piano",
+   "something",
+   "deer",
+   "woman",
+   "everyone",
+   "past",
+   "other",
+   "finish",
+   "wonderful",
+   "exciting",
+   "popular",
+   "enjoyed",
+   "learn",
+   "student",
+   "junior",
+   "future",
+   "scientist",
+   "energy",
+   "tomorrow",
+   "someday",
+   "astronaut",
+   "special",
+   "programmer"
+  ],
+  "lessons": [
+   {
+    "id": "L46_1",
+    "unit": 46,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "ate",
+     "bought",
+     "thought",
+     "heard",
+     "won",
+     "yesterday",
+     "memory",
+     "angry",
+     "piano",
+     "something",
+     "deer",
+     "woman"
+    ],
+    "gaps": [
+     "I ate two apples.",
+     "We bought a new ball.",
+     "She won the race."
+    ],
+    "talk": [
+     "t46_1",
+     "t46_2"
+    ]
+   },
+   {
+    "id": "L46_2",
+    "unit": 46,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "everyone",
+     "past",
+     "other",
+     "finish",
+     "wonderful",
+     "exciting",
+     "popular",
+     "enjoyed",
+     "learn"
+    ],
+    "gaps": [
+     "Everyone enjoyed the game.",
+     "The other team was very fast.",
+     "The game was exciting."
+    ],
+    "talk": [
+     "t46_3",
+     "t46_4"
+    ]
+   },
+   {
+    "id": "L46_3",
+    "unit": 46,
+    "kind": "topic",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [],
+    "words": [
+     "student",
+     "junior",
+     "future",
+     "scientist",
+     "energy",
+     "tomorrow",
+     "someday",
+     "astronaut",
+     "special",
+     "programmer"
+    ],
+    "gaps": [
+     "I want to be an astronaut.",
+     "I will join the tennis team.",
+     "Let's meet tomorrow."
+    ],
+    "talk": [
+     "t46_5",
+     "t46_6"
+    ]
+   },
+   {
+    "id": "L46_4",
+    "unit": 46,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s46a",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L46_5",
+    "unit": 46,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s46a",
+      "read": 3
+     },
+     {
+      "id": "s46b",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L46_6",
+    "unit": 46,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s46b",
+      "read": 3
+     },
+     {
+      "id": "s46c",
+      "read": 1
+     }
+    ]
+   },
+   {
+    "id": "L46_7",
+    "unit": 46,
+    "kind": "topicread",
+    "newGpcs": [],
+    "newTricky": [],
+    "stories": [
+     {
+      "id": "s46c",
+      "read": 3
+     },
+     {
+      "id": "s46a",
+      "read": 4
+     }
+    ]
+   }
+  ],
+  "stories": [
+   "s46a",
+   "s46b",
+   "s46c"
+  ],
+  "mastery": {
+   "rungRequired": 4,
+   "storyAccuracy": 0.9,
+   "questionsCorrect": 2
+  }
  }
 ]

@@ -19,7 +19,7 @@ for(const s of C.storyList){
   for(const q of s.questions)audio('sent:'+q.q);
 }
 for(const id of ids)assert.equal(available(pool(app,0),id),false);
-for(let unit=1;unit<=38;unit++){
+for(let unit=1;unit<=46;unit++){
   const p=pool(app,unit);
   const checks=bookChecks(C,unit,rng);
   assert.equal(checks.length,2);

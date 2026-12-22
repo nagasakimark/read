@@ -8,6 +8,8 @@ export const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'ee', 'oo', 'ai', 'oa', 
   'a_e', 'i_e', 'o_e', 'u_e', 'e_e', 'ay', 'ea_i', 'e_open', 'ey', 'ow_ou', 'o_open', 'oe', 'ie', 'i_open', 'ew', 'ue', 'u_e_oo', 'ir', 'wor', 'ou', 'oy', 'aw', 'au', 'ea_e', 'ie_i', 'a_open']);
 /** Stage 5: the letter e of a split digraph is its own tile with no sound of its own. */
 export const isSilent = g => g?.type === 'silent';
+/** From this unit, books may use regular endings on known words without listing each one. */
+export const FORMS_FROM = 39;
 const PUNCT = /^[\s.,!?;:"'“”‘’()]+|[\s.,!?;:"'“”‘’()]+$/g;
 
 /** Split text into tokens: {raw (as written), key (lowercase, punctuation stripped)} */
@@ -37,6 +39,12 @@ export class Curriculum {
     this.storyList = d.stories;
     this.sentences = d.sentences;
     this.units = d.units;
+    // Units 39 on: words taught for their meaning, everyday questions, sentences with a gap.
+    this.vocabList = d.topics?.vocab || [];
+    this.vocab = Object.fromEntries(this.vocabList.map(w => [w.id, w]));
+    this.talkList = d.topics?.talk || [];
+    this.talk = Object.fromEntries(this.talkList.map(t => [t.id, t]));
+    this.gapList = d.topics?.gaps || [];
     this.unitById = Object.fromEntries(d.units.map(u => [u.id, u]));
     this.lessons = Object.fromEntries(d.units.flatMap(u => u.lessons.map(l => [l.id, l])));
   }
@@ -63,7 +71,23 @@ export class Curriculum {
     if (w && w.u <= unit && w.tier !== 'silly' && w.tier !== 'epen') return { kind: 'word', word: w };
     const t = this.tricky[key];
     if (t && t.release <= unit) return { kind: 'tricky', tricky: t };
-    return { kind: w || t ? 'future' : 'unknown' };
+    const v = this.vocab[key];
+    if (v && v.u <= unit) return { kind: 'vocab', vocab: v };
+    if (unit >= FORMS_FROM) { const base = this.baseOf(key, unit); if (base) return { kind: 'form', base }; }
+    return { kind: w || t || v ? 'future' : 'unknown' };
+  }
+  /** The known word behind a regular ending taught in Units 16, 34 and 36: walks, cities, stopped, making, bigger, Ken's. */
+  baseOf(key, unit) {
+    const known = k => k.length > 1 && [this.words[k]?.tier !== 'silly' && this.words[k]?.tier !== 'epen' && this.words[k]?.u <= unit, this.tricky[k]?.release <= unit, this.vocab[k]?.u <= unit].some(Boolean);
+    const own = key.match(/^(.+)'s$/) || key.match(/^(.+s)'$/);
+    if (own) return known(own[1]) ? own[1] : null;
+    for (const [end, stems] of [['s', x => [x]], ['es', x => [x]], ['ies', x => [x + 'y']], ['ed', x => [x, x + 'e']], ['ied', x => [x + 'y']], ['ing', x => [x, x + 'e']], ['er', x => [x, x + 'e']], ['est', x => [x, x + 'e']], ['iest', x => [x + 'y']], ['ier', x => [x + 'y']]]) {
+      if (!key.endsWith(end) || key.length < end.length + 2) continue;
+      const cut = key.slice(0, -end.length), tries = stems(cut);
+      if (/^(ed|ing|er|est)$/.test(end) && /([^aeiou])\1$/.test(cut)) tries.push(cut.slice(0, -1));
+      const hit = tries.find(known); if (hit) return hit;
+    }
+    return null;
   }
 
   /** Decodability of a text at a unit (blueprint: 100% in Stages 1-3). */
@@ -73,7 +97,7 @@ export class Curriculum {
     let ok = 0;
     for (const t of toks) {
       const c = this.classify(t.key, unit);
-      if (c.kind === 'word' || c.kind === 'tricky') ok++; else bad.push({ token: t.key, why: c.kind });
+      if (['word', 'tricky', 'vocab', 'form'].includes(c.kind)) ok++; else bad.push({ token: t.key, why: c.kind });
     }
     return { total: toks.length, ok, pct: toks.length ? ok / toks.length : 1, bad };
   }

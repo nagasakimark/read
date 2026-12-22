@@ -27,9 +27,13 @@ with sync_playwright() as pw:
         p.evaluate('''async()=>{const M=await import('./src/learn/mastery.js');const s=M.newState();s.seenIntro=true;app.replaceState(s);app.goHome();}''')
         press(*at(p,"app.eng.scene.ui.find(u=>u.label==='もじを かく')")); p.wait_for_function("app.eng.scene.constructor.name==='TraceScene'")
         press(*at(p,'app.eng.scene.ui[3+8]')); p.wait_for_function("app.eng.scene.ch==='i'")
-        assert not p.evaluate("app.eng.scene.ui[2].enabled"); letter(p,draw)
-        assert p.evaluate('app.state.traced.i')==1 and p.evaluate("app.eng.scene.ui[2].enabled"); shot(p,'trace-i-%d'%size[0])
-        press(*at(p,'app.eng.scene.ui[2]')); p.wait_for_function("app.eng.scene.ch==='j'")
+        assert not p.evaluate("app.eng.scene.ui[3].enabled"); letter(p,draw)
+        assert p.evaluate('app.state.traced.i')==1 and p.evaluate("app.eng.scene.ui[3].enabled"); shot(p,'trace-i-%d'%size[0])
+        press(*at(p,'app.eng.scene.ui[3]')); p.wait_for_function("app.eng.scene.ch==='j'")
+        # Two buttons: the sound of the letter, then its name.
+        for i,k in ((1,'gpc:j'),(2,'name:j')):
+            p.wait_for_function('!app.eng.scene.speaking',timeout=15000); press(*at(p,'app.eng.scene.ui[%d]'%i)); p.wait_for_timeout(120)
+            assert p.evaluate('app.audio.log.at(-1)')==k,k
         press(*at(p,'app.eng.scene.ui[0]')); p.wait_for_function("app.eng.scene.ch===null")
         # In a lesson: meet s, write it, then the questions begin. No evidence is recorded.
         p.evaluate('''async()=>{const {LessonScene}=await import('./src/game/lesson.js');app.audio.play=async()=>'played';

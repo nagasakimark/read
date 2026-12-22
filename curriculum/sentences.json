@@ -1098,5 +1098,365 @@
   "unit": 38,
   "text": "We take a picture of the world.",
   "pic": "📷"
+ },
+ {
+  "unit": 39,
+  "text": "My favorite color is blue.",
+  "pic": "🔵"
+ },
+ {
+  "unit": 39,
+  "text": "I don't like milk.",
+  "pic": "🥛"
+ },
+ {
+  "unit": 39,
+  "text": "My birthday is in May.",
+  "pic": "🎂"
+ },
+ {
+  "unit": 39,
+  "text": "My father is a teacher.",
+  "pic": "👨‍🏫"
+ },
+ {
+  "unit": 39,
+  "text": "I play soccer with my friend.",
+  "pic": "⚽"
+ },
+ {
+  "unit": 39,
+  "text": "This is my family.",
+  "pic": "👨‍👩‍👧‍👦"
+ },
+ {
+  "unit": 39,
+  "text": "I am happy because it is sunny.",
+  "pic": "☀️"
+ },
+ {
+  "unit": 39,
+  "text": "My brother is very tall.",
+  "pic": "📏"
+ },
+ {
+  "unit": 39,
+  "text": "The brave girl can climb the tree.",
+  "pic": "🌳"
+ },
+ {
+  "unit": 40,
+  "text": "I eat breakfast at seven.",
+  "pic": "🥣"
+ },
+ {
+  "unit": 40,
+  "text": "He never drinks milk.",
+  "pic": "🥛"
+ },
+ {
+  "unit": 40,
+  "text": "I walk to school every day.",
+  "pic": "🚶"
+ },
+ {
+  "unit": 40,
+  "text": "It is eight o'clock.",
+  "pic": "🕗"
+ },
+ {
+  "unit": 40,
+  "text": "We study at eleven.",
+  "pic": "📖"
+ },
+ {
+  "unit": 40,
+  "text": "She likes to watch TV.",
+  "pic": "📺"
+ },
+ {
+  "unit": 40,
+  "text": "I do my homework before dinner.",
+  "pic": "📝"
+ },
+ {
+  "unit": 40,
+  "text": "The dog is hungry.",
+  "pic": "🐶"
+ },
+ {
+  "unit": 40,
+  "text": "I was tired after the game.",
+  "pic": "😩"
+ },
+ {
+  "unit": 41,
+  "text": "We have English on Friday.",
+  "pic": "🔤"
+ },
+ {
+  "unit": 41,
+  "text": "I like science.",
+  "pic": "🔬"
+ },
+ {
+  "unit": 41,
+  "text": "Is it Monday or Tuesday?",
+  "pic": "📅"
+ },
+ {
+  "unit": 41,
+  "text": "The library is big.",
+  "pic": "📚"
+ },
+ {
+  "unit": 41,
+  "text": "I have a new notebook.",
+  "pic": "📓"
+ },
+ {
+  "unit": 41,
+  "text": "We run in the playground.",
+  "pic": "🛝"
+ },
+ {
+  "unit": 41,
+  "text": "This question is easy.",
+  "pic": "❓"
+ },
+ {
+  "unit": 41,
+  "text": "The children look at the moon.",
+  "pic": "🌕"
+ },
+ {
+  "unit": 41,
+  "text": "Math is difficult for me.",
+  "pic": "➕"
+ },
+ {
+  "unit": 42,
+  "text": "I want a hamburger and juice.",
+  "pic": "🍔🧃"
+ },
+ {
+  "unit": 42,
+  "text": "The soup is hot.",
+  "pic": "🍲"
+ },
+ {
+  "unit": 42,
+  "text": "Rabbits like carrots.",
+  "pic": "🐰🥕"
+ },
+ {
+  "unit": 42,
+  "text": "This pizza is delicious.",
+  "pic": "🍕"
+ },
+ {
+  "unit": 42,
+  "text": "The bag is five hundred yen.",
+  "pic": "👜"
+ },
+ {
+  "unit": 42,
+  "text": "I want to buy a cap.",
+  "pic": "🧢"
+ },
+ {
+  "unit": 42,
+  "text": "Lemons taste sour.",
+  "pic": "🍋"
+ },
+ {
+  "unit": 42,
+  "text": "Put the cherry on the cake.",
+  "pic": "🍒🍰"
+ },
+ {
+  "unit": 42,
+  "text": "There is chocolate inside.",
+  "pic": "🍫"
+ },
+ {
+  "unit": 43,
+  "text": "Where is the hospital?",
+  "pic": "🏥"
+ },
+ {
+  "unit": 43,
+  "text": "We eat at a restaurant.",
+  "pic": "🍴"
+ },
+ {
+  "unit": 43,
+  "text": "The old castle is on a hill.",
+  "pic": "🏯"
+ },
+ {
+  "unit": 43,
+  "text": "Go straight and turn left.",
+  "pic": "⬆️⬅️"
+ },
+ {
+  "unit": 43,
+  "text": "The river is beautiful.",
+  "pic": "🏞️"
+ },
+ {
+  "unit": 43,
+  "text": "My house is next to the park.",
+  "pic": "🏠🌳"
+ },
+ {
+  "unit": 43,
+  "text": "The police officer helps us.",
+  "pic": "👮"
+ },
+ {
+  "unit": 43,
+  "text": "The doctor looks at my foot.",
+  "pic": "🧑‍⚕️"
+ },
+ {
+  "unit": 43,
+  "text": "Dad tells me a story.",
+  "pic": "📖"
+ },
+ {
+  "unit": 44,
+  "text": "My birthday is in July.",
+  "pic": "🎂"
+ },
+ {
+  "unit": 44,
+  "text": "School starts in April.",
+  "pic": "🏫"
+ },
+ {
+  "unit": 44,
+  "text": "It is cold in January.",
+  "pic": "🥶"
+ },
+ {
+  "unit": 44,
+  "text": "Spring is warm.",
+  "pic": "🌸"
+ },
+ {
+  "unit": 44,
+  "text": "It is cloudy today.",
+  "pic": "☁️"
+ },
+ {
+  "unit": 44,
+  "text": "Japan has many islands.",
+  "pic": "🏝️"
+ },
+ {
+  "unit": 44,
+  "text": "We saw the fireworks.",
+  "pic": "🎆"
+ },
+ {
+  "unit": 44,
+  "text": "I was nervous before the test.",
+  "pic": "😬"
+ },
+ {
+  "unit": 44,
+  "text": "The festival is in summer.",
+  "pic": "🎊"
+ },
+ {
+  "unit": 45,
+  "text": "The penguin can't fly.",
+  "pic": "🐧"
+ },
+ {
+  "unit": 45,
+  "text": "A butterfly is on the flower.",
+  "pic": "🦋🌷"
+ },
+ {
+  "unit": 45,
+  "text": "The bear looks for its baby.",
+  "pic": "🐻"
+ },
+ {
+  "unit": 45,
+  "text": "I want to visit Italy.",
+  "pic": "🇮🇹"
+ },
+ {
+  "unit": 45,
+  "text": "India is a big country.",
+  "pic": "🇮🇳"
+ },
+ {
+  "unit": 45,
+  "text": "Kangaroos live in Australia.",
+  "pic": "🦘"
+ },
+ {
+  "unit": 45,
+  "text": "Whales live in the ocean.",
+  "pic": "🐋"
+ },
+ {
+  "unit": 45,
+  "text": "We recycle plastic.",
+  "pic": "♻️"
+ },
+ {
+  "unit": 45,
+  "text": "The children love their dog.",
+  "pic": "🐶"
+ },
+ {
+  "unit": 46,
+  "text": "I ate two apples.",
+  "pic": "🍎🍎"
+ },
+ {
+  "unit": 46,
+  "text": "We bought a new ball.",
+  "pic": "🏀"
+ },
+ {
+  "unit": 46,
+  "text": "She won the race.",
+  "pic": "🏆"
+ },
+ {
+  "unit": 46,
+  "text": "Everyone enjoyed the game.",
+  "pic": "🎮"
+ },
+ {
+  "unit": 46,
+  "text": "The other team was very fast.",
+  "pic": "⚽"
+ },
+ {
+  "unit": 46,
+  "text": "The game was exciting.",
+  "pic": "🤩"
+ },
+ {
+  "unit": 46,
+  "text": "I want to be an astronaut.",
+  "pic": "🧑‍🚀"
+ },
+ {
+  "unit": 46,
+  "text": "I will join the tennis team.",
+  "pic": "🎾"
+ },
+ {
+  "unit": 46,
+  "text": "Let's meet tomorrow.",
+  "pic": "👋"
  }
 ]

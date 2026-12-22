@@ -3,11 +3,11 @@ import { shade, rr } from './engine.js';
 
 const HATS = ['none', 'cap', 'crown', 'party', 'flower', 'tophat', 'star', 'halo', 'grad'];
 /** The unit that opens each hat. They are spread over the course so there is always a next one. */
-export const HAT_UNIT = [null, 1, 4, 7, 10, 16, 22, 31, 38];
+export const HAT_UNIT = [null, 1, 4, 7, 10, 16, 22, 31, 46];
 export const hatFor = unitsPassed => HATS[Math.min(unitsPassed, HATS.length - 1)];
 export const HAT_LIST = HATS;
 /** The child can choose which open hat to wear (state.hat). hatFloor keeps hats won under the older rule. */
-export const hatsUnlocked = st => Math.max(st?.hatFloor || 0, HAT_UNIT.filter(u => u != null && st?.units?.[u]?.passed).length);
+export const hatsUnlocked = st => st?.graduated ? HATS.length - 1 : Math.max(st?.hatFloor || 0, HAT_UNIT.filter(u => u != null && st?.units?.[u]?.passed).length);
 export const hatOf = st => { const i = HATS.indexOf(st?.hat); return i >= 0 && i <= hatsUnlocked(st) ? st.hat : HATS[hatsUnlocked(st)]; };
 
 /** mood: idle|happy|oops|think. mouth: phoneme mouth pose or null. t: time in seconds for idle motion. */

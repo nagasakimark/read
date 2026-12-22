@@ -278,6 +278,64 @@ export function dictation(C, text, unit, rng, pic = '') {
     sim: { steps: bank.map((_, i) => tray.length - i) }, credits: [] };
 }
 
+// ------------------------------------------------------------------ words for meaning (Units 39 on)
+const vocCredit = id => [{ id: keys.voc(id), kind: 'voc' }];
+const near = (a, b) => (a[0].toLowerCase() === b[0].toLowerCase() ? 0 : 2) + Math.abs(a.length - b.length);
+const parts = w => w.ja.replace(/ /g, '').split('・');
+const alike = (a, b) => (a.pic && a.pic === b.pic) || parts(a).some(p => parts(b).includes(p));
+/** Other words from this unit and the one before, never one with the same meaning. */
+function vocLures(C, w, unit, rng, by) {
+  const pool = rng.shuffle(C.vocabList.filter(x => x.u <= unit && x.u >= w.u - 1 && x.id !== w.id && !alike(x, w)));
+  const apart = list => list.reduce((out, x) => out.length < 2 && !out.some(o => alike(o, x)) ? [...out, x] : out, []);
+  return apart(by ? pool.sort((a, b) => by(a.t, w.t) - by(b.t, w.t)) : pool.sort((a, b) => (!!a.pic !== !!w.pic) - (!!b.pic !== !!w.pic)));
+}
+const meaning = w => ({ ...(w.pic ? { pic: w.pic } : {}), ja: w.ja, word: w.id });
+/** Read a word and choose what it means. */
+export function vocabMatch(C, id, unit, rng) {
+  const w = C.vocab[id], { options, answer } = place(rng, meaning(w), vocLures(C, w, unit, rng).map(meaning));
+  return { type: 'choice', act: 'vocab-match', ev: 'recall', skill: 'voc', item: keys.voc(id), voc: id,
+    prompt: { text: w.t, audio: [], after: ['w:' + id] }, options, answer, opts: options.length, credits: vocCredit(id) };
+}
+/** Hear a word and find it in print. */
+export function vocabHear(C, id, unit, rng) {
+  const w = C.vocab[id], { options, answer } = place(rng, { label: w.t, voc: id }, vocLures(C, w, unit, rng, near).map(x => ({ label: x.t, voc: x.id })));
+  return { type: 'choice', act: 'vocab-hear', ev: 'recog', skill: 'voc', item: keys.voc(id), voc: id,
+    prompt: { audio: ['w:' + id], replay: true }, options, answer, opts: options.length, credits: vocCredit(id) };
+}
+/** A sentence with one word missing. The Japanese settles which word it is. */
+export function vocabGap(C, text, unit, rng) {
+  const g = C.gapList.find(x => x.text === text), base = C.classify(g.word.toLowerCase(), 99), id = base.kind === 'form' ? base.base : g.word.toLowerCase(), w = C.vocab[id];
+  if (!w) return null;
+  const lures = vocLures(C, w, unit, rng).map(x => ({ label: x.t }));
+  const { options, answer } = place(rng, { label: g.word }, lures);
+  return { type: 'choice', act: 'vocab-gap', ev: 'apply', skill: 'voc', item: 'gap:' + text, voc: id,
+    prompt: { blank: g, audio: [], after: ['sent:' + text] }, options, answer, opts: options.length, credits: vocCredit(id) };
+}
+/** An everyday question: choose the answer that fits. */
+export function reply(C, id, rng) {
+  const t = C.talk[id], { options, answer } = place(rng, { label: t.a, line: true }, t.wrong.map(x => ({ label: x, line: true })));
+  return { type: 'choice', act: 'reply', ev: 'apply', skill: 'voc', item: 'talk:' + id, talk: id,
+    prompt: { ask: t, audio: ['sent:' + t.q], replay: true, after: ['sent:' + t.a] }, options, answer, opts: options.length, credits: [{ id: 'talk:' + id, kind: 'voc' }] };
+}
+
+// ------------------------------------------------------------------ letter names
+export const NAME_SETS = ['abcd', 'efgh', 'ijkl', 'mnop', 'qrst', 'uvw', 'xyz'].map(s => [...s]);
+// Names that sound alike to a Japanese ear, or that are mixed up with romaji.
+const NAME_LURES = { a: 'eih', b: 'vdp', c: 'zes', d: 'bte', e: 'iab', f: 'sxm', g: 'jzd', h: 'eax', i: 'aey', j: 'gkz', k: 'jqa', l: 'rnm', m: 'nlf', n: 'mlr', o: 'uqw', p: 'btv', q: 'ukw', r: 'laj', s: 'fxc', t: 'pdc', u: 'qwo', v: 'bzf', w: 'uvy', x: 'sfk', y: 'iwu', z: 'cgv' };
+/** Hear a name and tap the letter. Capitals and small letters take turns. */
+export function namePick(C, ch, rng, big = false, n = 3) {
+  const f = x => big ? x.toUpperCase() : x, { options, answer } = place(rng, { label: f(ch) }, rng.sample([...NAME_LURES[ch]], n - 1).map(x => ({ label: f(x) })));
+  return { type: 'choice', act: 'name-pick', ev: 'recall', skill: 'name', item: keys.name(ch), letter: ch, big,
+    prompt: { audio: ['name:' + ch], replay: true }, options, answer, opts: options.length, credits: [{ id: keys.name(ch), kind: 'name' }] };
+}
+/** The capital and the small letter belong together. */
+export function caseMatch(C, ch, rng, big = false) {
+  const LOOK = { a: 'eog', b: 'dph', c: 'oea', d: 'bqp', e: 'cao', f: 'tlj', g: 'qpj', h: 'nbk', i: 'ljt', j: 'ilg', k: 'xhf', l: 'itj', m: 'nwu', n: 'mhu', o: 'cae', p: 'qbg', q: 'pgd', r: 'nst', s: 'zcr', t: 'fli', u: 'nvw', v: 'wuy', w: 'vmu', x: 'kzy', y: 'vgx', z: 'sxn' };
+  const f = x => big ? x.toUpperCase() : x, { options, answer } = place(rng, { label: f(ch) }, rng.sample([...LOOK[ch]], 2).map(x => ({ label: f(x) })));
+  return { type: 'choice', act: 'case-match', ev: 'recog', skill: 'name', item: keys.name(ch), letter: ch, big,
+    prompt: { text: big ? ch : ch.toUpperCase(), audio: [], after: ['name:' + ch] }, options, answer, opts: options.length, credits: [{ id: keys.name(ch), kind: 'name' }] };
+}
+
 // ------------------------------------------------------------------ Stage 6: syllables and morphemes
 /** Where does the word break into syllables? Options differ only in where the cut falls. */
 export function syllableChop(C, wordId, unit, rng) {
@@ -364,6 +422,7 @@ export function applyResult(state, C, q, res, now, record) {
       const ok = res.tokOk ? !!res.tokOk[i] : !!res.ok;
       const c = C.classify(k, 99);
       if (c.kind === 'word') { for (const g of dedupe(c.word.g)) if (!SILENT_IDS.has(g)) record(state, keys.gpc(g), 'gpc', { ...base, ok }); for (const pt of c.word.pat || []) record(state, 'pat:' + pt, 'pat', { ...base, ok }); }
+      else if (c.kind === 'vocab') record(state, keys.voc(c.vocab.id), 'voc', { ...base, ok });
       else if (c.kind === 'tricky') record(state, keys.tricky(c.tricky.id), 'tricky', { ...base, ok });
     });
     return;

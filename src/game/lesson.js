@@ -50,6 +50,14 @@ const INSTR = {
   heart: ['とくべつな ことば。まるごと おぼえよう！', 'A tricky word. Learn it by heart.'],
   syl: ['おとの かたまりを かぞえよう', 'Count the beats in each word.'],
   morph: ['ことばは パーツで できているよ', 'Words are built from parts.'],
+  words: ['あたらしい ことばだよ。タップで きけるよ', 'New words. Tap to hear them.'],
+  names: ['もじには なまえが あるよ。おとと ちがうよ！', 'Letters have names too.'],
+  'vocab-match': ['ことばを よもう。いみは どれかな？', 'Read the word. What does it mean?'],
+  'vocab-hear': ['きいた ことばを タップ！', 'Listen. Tap the word you hear.'],
+  'vocab-gap': ['にほんごを よんで、あう ことばを いれよう', 'Which word is missing?'],
+  reply: ['しつもんを よもう。こたえは どれかな？', 'Read the question. Choose the answer.'],
+  'name-pick': ['もじの なまえを きいて タップ！', 'Listen for the letter name.'],
+  'case-match': ['おなじ もじは どれかな？', 'Match the big and small letters.'],
 };
 
 const faceOfCol = hex => hex;
@@ -229,6 +237,8 @@ export class LessonScene {
       else if (step.type === 'concept') await this.concept(step);
       else {
         if (step.type === 'heart' && step.intro) for (const w of step.words) await this.heartIntro(w);
+        if (step.type === 'words' && step.intro) await this.wordsIntro(step.words);
+        if (step.type === 'names' && step.intro) await this.namesIntro(step.letters);
         await this.runQuestions(step);
       }
     }
@@ -375,6 +385,52 @@ export class LessonScene {
     this.alive(); this.stopSpeak(); this.ui = []; this.mood = 'idle';
     this.promptDraw = this.replayIntro = null;
     M.getItem(app.state, M.keys.tricky(id), 'tricky').first ??= Date.now();
+  }
+
+  /** Three or four cards, said one after another. A tap says one again. The arrow opens once all have been heard. */
+  async introCards(instr, items, face) {
+    this.mood = 'happy'; this.instr = instr; this.zone = 0; this.introFailed = false;
+    const heard = new Set(), n = items.length, gap = 24, w = Math.min(290, (944 - gap * (n - 1)) / n), x0 = BOARD.cx - (n * w + gap * (n - 1)) / 2;
+    let attempt = 0, now = -1, done = false;
+    const say = async list => {
+      const id = ++attempt; this.introFailed = false; this.app.audio.muted = false; this.app.audio.unlock();
+      for (const i of list) {
+        now = i; const ok = await this.speak(items[i].key);
+        if (this.dead || id !== attempt) return;
+        if (!ok) { now = -1; this.introFailed = true; return; }
+        heard.add(i); if (list.length > 1) await this.eng.wait(260);
+        if (this.dead || id !== attempt) return;
+      }
+      now = -1;
+    };
+    const all = () => say(heard.size < n ? items.map((_, i) => i).filter(i => !heard.has(i)) : items.map((_, i) => i));
+    const cards = items.map((it, i) => new Btn({ x: x0 + i * (w + gap), y: 104, w, h: 328, shadow: false,
+      customDraw: (c, u) => { const off = cardFace(c, 0, 0, u.w, u.h, 'idle', u.press, now === i); face(c, it, u.w, off);
+        speaker(c, u.w - 34, off + 34, 21, now === i && this.speaking, this.t); }, onTap: () => say([i]) }));
+    const next = new Btn({ x: 1118, y: 458, w: 204, h: 104, icon: 'play', size: 54, color: '#5bd16f', onTap: () => { if (heard.size === n) done = true; } });
+    this.ui = [...cards, next, new Btn({ x: 42, y: 266, w: 255, h: 300, customDraw: c => speaker(c, 205, 245, 31, this.speaking, this.t), onTap: all })];
+    this.promptDraw = () => { next.enabled = heard.size === n; next.pop = next.enabled ? 1 + Math.sin(this.t * 6) * .03 : 1; };
+    all();
+    await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
+    attempt++; this.introFailed = false; this.alive(); this.stopSpeak(); this.sfx('pop'); this.promptDraw = null; this.ui = []; this.mood = 'idle';
+  }
+  async wordsIntro(ids) {
+    const { C, state } = this.app;
+    await this.introCards('words', ids.map(id => ({ ...C.vocab[id], key: 'w:' + id })), (c, v, w, off) => {
+      if (v.pic) picText(c, v.pic, w / 2, off + 108, 108, w - 60);
+      c.font = `bold 58px ${FONT}`; const size = Math.min(58, 58 * (w - 30) / c.measureText(v.t).width);
+      text(c, v.t, w / 2, off + (v.pic ? 214 : 130), { size, color: INK });
+      drawJa(c, v.ja, w / 2, off + (v.pic ? 276 : 226), w - 28, v.pic ? 25 : 30);
+    });
+    for (const id of ids) M.getItem(state, M.keys.voc(id), 'voc').first ??= Date.now();
+  }
+  async namesIntro(letters) {
+    const { state } = this.app;
+    await this.introCards('names', letters.map(l => ({ l, key: 'name:' + l })), (c, { l }, w, off) => {
+      text(c, l.toUpperCase(), w / 2, off + 122, { size: 132, color: '#d8472b' });
+      text(c, l, w / 2, off + 250, { size: 104, color: INK });
+    });
+    state.names = [...new Set([...(state.names || []), ...letters])]; this.app.save();
   }
 
   // ------------------------------------------------------------------ questions
@@ -525,7 +581,7 @@ export class LessonScene {
     const heard = !!(p.talk?.length || p.audio?.length), duo = q.act === 'same-different' && p.oral;
     // Where the listen button goes: alone in the middle, or left of what it belongs to.
     const shows = q.type === 'chain' || p.pic || p.monster || p.talk;
-    const at = p.talk ? [434, Y, 46] : shows ? [q.type === 'chain' ? 470 : X - 118, Y, 58] : [X, Y - 6, 74];
+    const at = p.ask ? [442, Y, 50] : p.talk ? [434, Y, 46] : shows ? [q.type === 'chain' ? 470 : X - 118, Y, 58] : [X, Y - 6, 74];
     const replay = new Btn({ x: at[0] - at[2] - 8, y: at[1] - at[2] - 8, w: at[2] * 2 + 16, h: at[2] * 2 + 16, shadow: false, visible: heard,
       customDraw: (c, u) => speaker(c, at[2] + 8, at[2] + 8 + u.press * 3, at[2], this.speaking, this.t), onTap: () => this.playPrompt(q) });
     // The two ducks replay the pair in order, whichever one is tapped.
@@ -540,6 +596,21 @@ export class LessonScene {
         const fin = p.position === 'final', mid = p.position === 'inside', x0 = X + 184;
         for (let i = 0; i < 4; i++) { const on = mid ? (i === 1 || i === 2) : fin ? i === 3 : i === 0; c.fillStyle = on ? '#e2603f' : '#b7d4cf'; c.beginPath(); c.roundRect(x0 + i * 46, 166, 38, 38, 10); c.fill(); }
         text(c, mid ? 'なかの おと' : fin ? 'おわりの おと' : 'はじめの おと', x0 + 88, 234, { size: 25, color: INK, font: JP, weight: '900' });
+      } else if (p.ask) {
+        const t = p.ask; c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(512, 112, 790, 164, 28); c.fill();
+        drawSegments(c, [{ s: t.q }], 907, 176, 52, INK, INK, 750); drawJa(c, t.ja, 907, 240, 740, 26);
+      } else if (p.blank) {
+        // The sentence with a space in it. The word drops in once it is right.
+        const g = p.blank, at = g.text.search(new RegExp('(?<![A-Za-z])' + g.word + '(?![A-Za-z])')), a = g.text.slice(0, at), b = g.text.slice(at + g.word.length);
+        c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(X - 472, 106, 944, 176, 28); c.fill();
+        let size = 56, hole = 190; c.font = `bold 56px ${FONT}`; const wa = c.measureText(a).width, wb = c.measureText(b).width, k = Math.min(1, 900 / (wa + wb + hole + 16));
+        size *= k; hole *= k; let x = X - (wa * k + wb * k + hole + 16 * k) / 2;
+        text(c, a, x, 172, { size, color: INK, align: 'left' }); x += wa * k + 8 * k;
+        c.fillStyle = state.revealed ? '#e1f8de' : '#fff3cf'; c.beginPath(); c.roundRect(x, 172 - size * .72, hole, size * 1.4, 14); c.fill();
+        c.lineWidth = 3; c.strokeStyle = state.revealed ? '#52bd68' : '#e59a16'; if (!state.revealed) c.setLineDash([9, 7]); c.stroke(); c.setLineDash([]);
+        if (state.revealed) { c.font = `bold ${size}px ${FONT}`; const m = c.measureText(g.word).width; text(c, g.word, x + hole / 2, 172, { size: Math.min(size, size * (hole - 12) / m), color: '#1d7a37' }); }
+        text(c, b, x + hole + 8 * k, 172, { size, color: INK, align: 'left' });
+        drawJa(c, g.ja, X, 246, 880, 28);
       } else if (p.text) {
         c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(X - 240, 112, 480, 164, 28); c.fill();
         let sz = p.text.length > 4 ? 96 : 118; c.font = `bold ${sz}px ${FONT}`; const mw = c.measureText(p.text).width; if (mw > 430) sz = Math.floor(sz * 430 / mw);
@@ -634,6 +705,9 @@ export class LessonScene {
     if(q.act==='listen-pick' && q.options[picked]?.gpc)
       return this.speak(['gpc:'+q.options[picked].gpc,'gpc:'+q.gpc],{gap:.55});
     if (q.act === 'listen-pick') return this.speak('gpc:' + q.gpc);
+    if (q.act === 'vocab-hear' && chosen) return this.speak(['w:' + chosen.voc, 'w:' + q.voc], { gap: .55 });
+    if (q.act === 'name-pick' && chosen) return this.speak(['name:' + chosen.label.toLowerCase(), 'name:' + q.letter], { gap: .55 });
+    if (q.act === 'reply') return this.speak(['sent:' + q.prompt.ask.q, 'sent:' + right.label], { gap: .4 });
     if(q.act==='minimal-pair' && q.options[picked]?.word)
       return this.speak(['w:'+q.options[picked].word,'w:'+right.word],{gap:.55,rate:.9});
     if (q.act === 'read-match') return this.speak('w:' + q.word);
@@ -644,7 +718,7 @@ export class LessonScene {
 
   askChoice(q) {
     const { app } = this; const n = q.options.length;
-    const hasPic = q.options.some(o => o.pic), isTile = !hasPic;
+    const lines = q.options.some(o => o.line), hasPic = q.options.some(o => o.pic || (o.ja && !o.label));
     const naming = (q.act === 'initial-sound' || q.act === 'recall-flash') && q.options.every(o => o.word);
     const long = q.options.some(o => (o.label || '').length > 3);
     const two = q.act === 'same-different', gap = n > 3 ? 20 : 28;
@@ -656,18 +730,21 @@ export class LessonScene {
       let sz = most > 3 ? 78 : most > 1 ? 96 : 118; c.font = `bold ${sz}px ${FONT}`; const mw = Math.max(...ls.map(l => c.measureText(l).width)); return (same = Math.min(sz, Math.floor(sz * room / mw))); };
     const state = { revealed: false, filled: false };
     let first = null, done = false, ready = false, tStart = 0;
-    const opts = q.options.map((o, i) => new Btn({ x: x0 + i * (cw + gap), y: y0, w: cw, h: ch, shadow: false, idx: i, st: 'idle', shake: 0, glow: 0,
+    const opts = q.options.map((o, i) => new Btn({ ...(lines ? { x: BOARD.cx - 440, y: 312 + i * 86, w: 880, h: 78 } : { x: x0 + i * (cw + gap), y: y0, w: cw, h: ch }), shadow: false, idx: i, st: 'idle', shake: 0, glow: 0,
       customDraw: (c, u) => {
         const dx = Math.sin(u.shake * 40) * 10 * u.shake;
         c.translate(dx, 0);
         const off = cardFace(c, 0, 0, u.w, u.h, u.st === 'right' ? 'right' : u.st === 'wrong' ? 'wrong' : 'idle', u.press, u.glow > 0 && u.st !== 'right');
         const bodyH = u.h - 8;
         if (o.pic) {
-          const ja = o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]);
+          const ja = o.ja || o.word && (app.C.words[o.word]?.ja || BANK_JA[o.word]);
           picText(c, o.pic, u.w / 2, off + (ja ? bodyH / 2 - 16 : bodyH / 2), ja ? 104 : 120, u.w - 34);
-          if (ja) text(c, ja, u.w / 2, off + bodyH - 34, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' });
+          if (o.ja) drawJa(c, ja, u.w / 2, off + bodyH - 38, u.w - 24, 27);
+          else if (ja) text(c, ja, u.w / 2, off + bodyH - 34, { size: ja.length > 7 ? 22 : 28, color: INK2, font: JP, weight: '800' });
           if (naming && o.word) speaker(c, 38, off + 38, 25, false, 0);
         }
+        else if (!o.label && o.ja) drawJa(c, o.ja, u.w / 2, off + bodyH / 2, u.w - 28, 40, INK);
+        else if (o.line) { const sz = fit(c, u.w - 90); text(c, o.label, u.w / 2, off + bodyH / 2 + 2, { size: Math.min(40, sz), color: INK }); }
         else if (o.icon === 'same' || o.icon === 'diff') {
           // Two of a kind, or two that do not match. No red or green: neither answer looks wrong.
           const same = o.icon === 'same', y = off + 92;
@@ -932,8 +1009,8 @@ export class LessonScene {
     this.instr = 'storyq'; this.fb=null; this.coachReplay=null;
     const { app } = this, lines=q.line!=null;      // choose a sentence, or a picture
     const opts = app.rng.shuffle(lines
-      ? [q.line,...q.others].map(n=>({text:book.pages[n-1].text,ok:n===q.line}))
-      : [q.answer,...q.distractors].map((o,i)=>({pic:o[0],word:o[1],ja:o[2]||app.C.words[o[1]]?.ja||BANK_JA[o[1]],ok:i===0})));
+      ? [q.line,...q.others].map(n=>({text:book.pages[n-1].line??book.pages[n-1].text,ok:n===q.line}))
+      : [q.answer,...q.distractors].map((o,i)=>({pic:o[0],word:o[1],ja:o[2]||app.C.words[o[1]]?.ja||app.C.vocab[o[1]]?.ja||BANK_JA[o[1]],ok:i===0})));
     if(lines)this.instr='storyline';
     let first = null, done = false;
     this.cur = { type: 'choice', act: 'story-q', answer: opts.findIndex(o => o.ok) };
@@ -985,6 +1062,7 @@ export class LessonScene {
     const strip=(c,label,rows,y,h)=>{
       c.fillStyle='#fff3cd';c.beginPath();c.roundRect(374,y,940,h,18);c.fill();
       if(label)text(c,label,392,y+h/2,{size:20,color:INK2,font:UIF,weight:'800',align:'left'});
+      rows=rows.flatMap(twoRows);
       const gap=rows.length>2?32:40, fs=Math.min(rows.length>2?28:34,(h-12)/rows.length*.92);
       rows.forEach((line,i)=>drawSegments(c,[{s:line}],BOARD.cx,y+h/2+(i-(rows.length-1)/2)*Math.min(gap,(h-10)/rows.length),fs,INK,INK,760));
     };
@@ -993,9 +1071,11 @@ export class LessonScene {
       speaker(c,424,qy+(below?18:22),below?32:44,this.speaking && !showing,this.t);
       drawSegments(c,[{s:q.q}],BOARD.cx+20,qy,big,INK,INK,790);
       if(q.ja)text(c,q.ja,BOARD.cx+20,qy+big*.95,{size:below?22:26,color:INK2,font:JP,weight:'800'});
-      const y=lines?190:194, h=lines?80:104;
-      if(showing)strip(c,'p. '+clue.pages.join(', '),clue.lines,y,h);
-      else if(q.ref)strip(c,'',[book.pages[q.ref-1].text],y,h);
+      const deep=showing && clue.lines.flatMap(twoRows).length>2, y=lines?deep?182:190:deep?188:194, h=lines?deep?104:80:deep?122:104;
+      // Two pages and three answers leave little room: then only the sentences that can be compared are shown.
+      const said=lines && deep && clue.pages.length>1 ? clue.pages.map(n=>book.pages[n-1].line??book.pages[n-1].text) : clue?.lines;
+      if(showing)strip(c,'p. '+clue.pages.join(', '),said,y,h);
+      else if(q.ref)strip(c,'',[book.pages[q.ref-1].line??book.pages[q.ref-1].text],y,h);
     };
     // The question is also written in Japanese, so it can be answered without its sound.
     await this.requirePrompt(()=>this.speak(['sent:' + q.q]),()=>{});
@@ -1170,6 +1250,7 @@ export class LessonScene {
         if (practice) line('つぎの ユニットまで　' + why, 412, 25, '#9c4a16');
         else if (unitDone) line(next ? `ユニット クリア！　つぎは ${unitInfo(next.id).ja}` : 'ユニット クリア！', 412, 27, '#9c4a16');
         else if (this.stopped && app.state.bookmark) line('つぎは この つづきから！', 412, 27);
+        else if (this.spec.words?.length) line('きょうの ことば　' + this.spec.words.map(w => C.vocab[w].t).join('　'), 412, 28);
         else if (newSounds.length) line('きょうの おと　' + [...new Set(newSounds)].join('　'), 412, 28);
         else if (this.spec.kind === 'practice') line('おもいだせたね！ これからも ちょっとずつ', 412, 25);
         else line(total > doneN ? `あと ${total - doneN}かいで ユニット クリア` : why, 412, 26);
@@ -1185,6 +1266,18 @@ export class LessonScene {
     if (this.sticker) app.eng.tween(this.sticker, { k: 1 }, 600, 'back', 700).then(() => { this.sfx('gem'); this.parts.burst(1186, 178, 16); });
     for (const o of gemObjs) { this.sfx('gem'); await Promise.all([app.eng.tween(o, { y: o.ty, s: 1 }, 600, 'back'), app.eng.wait(250)]); this.parts.burst(o.x, o.ty, 14); }
   }
+}
+
+/** A long clue goes on two rows, split at the space nearest its middle. */
+const twoRows=s=>{if(s.length<46)return [s];const m=[...s.matchAll(/ /g)].map(x=>x.index).sort((a,b)=>Math.abs(a-s.length/2)-Math.abs(b-s.length/2))[0];return [s.slice(0,m),s.slice(m+1)];};
+/** Japanese in one or two centred rows, never wider than its card. */
+function drawJa(c, ja, x, y, room, size, color = INK2) {
+  const wide = (s, z) => { c.font = `800 ${z}px ${JP}`; return c.measureText(s).width; };
+  let rows = [ja];
+  if (wide(ja, size) > room) { const cut = [...ja.matchAll(/[ ・]/g)].map(m => m.index).sort((a, b) => Math.abs(a - ja.length / 2) - Math.abs(b - ja.length / 2))[0];
+    if (cut != null) rows = [ja.slice(0, cut + (ja[cut] === '・' ? 1 : 0)), ja.slice(cut + 1)]; }
+  const z = Math.min(size, Math.floor(size * room / Math.max(...rows.map(r => wide(r, size)))));
+  rows.forEach((r, i) => text(c, r, x, y + (i - (rows.length - 1) / 2) * z * 1.2, { size: z, color, font: JP, weight: '800' }));
 }
 
 // Give a modelled introduction one new turn, never an open-ended retry loop.
@@ -1235,6 +1328,15 @@ export function freshPractice(C,queue,step,ctx,rng){
   const unit=step.type==='revisit'?Math.max(0,ctx.unit-1):ctx.unit;
   const used=new Set(queue.map(item=>item.word||item.tricky||item.target));
   if(q.act==='recall-flash')return introRetry(C,q,unit,rng);
+  if(q.skill==='voc'||q.skill==='name'){
+    // Another one of the same kind. A word or a letter comes from this block, since the others may not have been met.
+    const at=x=>x.u??x.unit, last=list=>rng.shuffle(list.slice()).sort((a,b)=>at(b)-at(a))[0], met=x=>at(x)<=unit;
+    const again=f=>rng.pick([...new Set(queue.map(f).filter(x=>x&&x!==f(q)))]);
+    if(q.act==='vocab-gap'){const g=last(C.gapList.filter(g=>met(g)&&!queue.some(x=>x.item==='gap:'+g.text)));return g&&Q.vocabGap(C,g.text,unit,rng);}
+    if(q.act==='reply'){const t=last(C.talkList.filter(t=>met(t)&&!queue.some(x=>x.talk===t.id)));return t&&Q.reply(C,t.id,rng);}
+    if(q.skill==='name'){const l=again(x=>x.letter);return l?(q.act==='name-pick'?Q.namePick:Q.caseMatch)(C,l,rng,q.big):null;}
+    const id=again(x=>x.voc);return id?(q.act==='vocab-hear'?Q.vocabHear:Q.vocabMatch)(C,id,unit,rng):null;
+  }
   if(q.act==='listen-pick'){
     const id=rng.pick(q.options.filter(o=>o.gpc!==q.gpc && !queue.some(x=>x.gpc===o.gpc)).map(o=>o.gpc));
     return id?Q.listenPick(C,id,unit,rng):introRetry(C,q,unit,rng);

@@ -15,14 +15,14 @@ import {BANK_JA} from '../src/game/bankja.js';
 const C=loadCurriculumNode(), manifest=JSON.parse(fs.readFileSync('audio/manifest.json'));
 for(const [key,file] of Object.entries(manifest))if(/^[wb]:/.test(key))manifest[key.toLowerCase()]??=file;
 const unique=(list,tag)=>assert.equal(new Set(list).size,list.length,tag+' '+list.join(', '));
-const caption=id=>C.words[id]?.ja || BANK_JA[id];
+const caption=id=>C.words[id]?.ja || C.vocab[id.toLowerCase()]?.ja || BANK_JA[id];
 const clean=s=>s.toLowerCase().trim();
 const key=q=>q.target||q.word||q.tricky||q.gpc||q.prompt.audio?.join(' / ')||q.item;
 function inspect(q){
   const tag=q.act+' '+key(q);
   if(q.options){
     assert(q.options.length>=2 && q.options[q.answer],tag);
-    unique(q.options.map(o=>clean(o.pic||o.label)),tag);
+    unique(q.options.map(o=>clean(o.pic||o.label||o.ja)),tag);
     for(const o of q.options){
       if(o.audio)assert(manifest[o.audio],o.audio);
       if(o.pic && o.word)assert(caption(o.word),tag+' missing '+o.word);
@@ -42,8 +42,8 @@ for(const book of C.storyList){
     if(q.type!=='literal')continue;      // the rest are checked in test_books.mjs
     const opts=[q.answer,...q.distractors];
     unique(opts.map(o=>o[0]),book.id);
-    unique(opts.map(o=>caption(o[1])),book.id);
-    for(const [pic,w] of opts)assert(pic && caption(w),book.id+' '+w);
+    unique(opts.map(o=>o[2]||caption(o[1])),book.id);
+    for(const [pic,w,ja] of opts)assert(pic && (ja||caption(w)),book.id+' '+w);
   }
 }
 for(const pack of C.packs)for(const set of pack.sets){
@@ -137,7 +137,7 @@ async function traceCourse(assisted){
     }
   }
   if(assisted)assert(!Object.values(state.items).some(i=>i.a.length),'Assisted progress counted');
-  assert.equal(families.size,17);
+  assert.equal(families.size,23);
   for(const [act,f] of families){
     assert(f.intro && f.solo && f.review,act+' '+JSON.stringify(f));
     if(!assisted)activityRows.push('| '+[act,f.intro,f.solo,f.review].join(' | ')+' |');

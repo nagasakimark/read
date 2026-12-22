@@ -10,6 +10,7 @@ import { TRICKY } from '../curriculum/src/tricky.mjs';
 import { PACKS } from '../curriculum/src/packs.mjs';
 import { STORIES, SENTENCES } from '../curriculum/src/stories.mjs';
 import { QUESTIONS, LITERAL_JA } from '../curriculum/src/questions.mjs';
+import { TOPICS } from '../curriculum/src/topics.mjs';
 import { UNITS } from '../curriculum/src/units.mjs';
 import { STAGES, KINDS, COURSE, CHECKPOINTS, REVIEW_POINTS, THEMES } from '../curriculum/src/course.mjs';
 
@@ -58,6 +59,29 @@ const words = WORDS.map(([t, g, pic, ja, tier, uo, morph]) => {
 
 const tricky = TRICKY.map(([t, parts, release, decodableFrom, noteEn, noteJa]) =>
   ({ id: t.toLowerCase(), t, parts, release, decodableFrom, noteEn, noteJa }));
+
+// ---- Units 39 on: words for meaning, everyday questions and longer books (topics.mjs)
+const cells = (line, n) => { const f = line.split('|').map(x => x.trim()); if (f.length !== n) throw Error(n + ' parts needed: ' + line); return f; };
+const topicWords = TOPICS.map(t => t.words.map(l => l.split(' ; ').map(x => { const [w, ja, pic] = cells(x, 3); return { id: w.toLowerCase(), t: w, ja, pic, u: t.id }; })));
+const vocab = topicWords.flat(2);
+const talk = TOPICS.flatMap(t => t.talk.map((l, i) => { const [q, ja, a, x, y, aJa] = cells(l, 6); return { id: `t${t.id}_${i + 1}`, u: t.id, q, ja, a, wrong: [x, y], aJa }; }));
+const gaps = TOPICS.flatMap(t => t.lines.map((l, i) => { const [text, pic, ja, word] = cells(l, 4); return { unit: t.id, text, pic, ja, word }; }));
+// The part of a page shown as an answer: its first sentence, or two when the first is very short or is followed by "he says".
+const firstSentence = s => { const bits = s.match(/.*?[.!?]["”]?(?=\s|$)/g).map(x => x.trim()); let n = 1;
+  while (n < bits.length && (/^[a-z]/.test(bits[n]) || bits.slice(0, n).join(' ').split(' ').length < 4)) n++;
+  return bits.slice(0, n).join(' '); };
+const topicBooks = TOPICS.flatMap(t => t.books.map(b => ({ id: b.id, unit: t.id, title: b.title, topic: b.topic, long: true,
+  pages: b.pages.map(([text, pic]) => ({ text, pic, ...(firstSentence(text) !== text ? { line: firstSentence(text) } : {}) })), questions: [], qs: b.qs })));
+const topicUnits = TOPICS.map((t, k) => {
+  const [a, b, c] = t.books.map(x => x.id), L = (n, kind, extra) => ({ id: `L${t.id}_${n}`, unit: t.id, kind, newGpcs: [], newTricky: [], stories: [], ...extra });
+  // Two readings of a long book are never in the same lesson.
+  return { id: t.id, stage: 8, name: t.name, ja: t.ja, newGpcs: [], suffixGpcs: [], newPatterns: [], newTricky: [], prereqs: [t.id - 1], packs: [],
+    vocab: topicWords[k].flat().map(w => w.id),
+    lessons: [...topicWords[k].map((ws, i) => L(i + 1, 'topic', { words: ws.map(w => w.id), gaps: [3 * i, 3 * i + 1, 3 * i + 2].map(j => t.lines[j].split('|')[0].trim()), talk: [2 * i + 1, 2 * i + 2].map(j => `t${t.id}_${j}`) })),
+      L(4, 'topicread', { stories: [{ id: a, read: 1 }] }), L(5, 'topicread', { stories: [{ id: a, read: 3 }, { id: b, read: 1 }] }),
+      L(6, 'topicread', { stories: [{ id: b, read: 3 }, { id: c, read: 1 }] }), L(7, 'topicread', { stories: [{ id: c, read: 3 }, { id: a, read: 4 }] })],
+    stories: [a, b, c], mastery: { rungRequired: 4, storyAccuracy: 0.9, questionsCorrect: 2 } };
+});
 
 // ---- lessons (blueprint: units of 3-6 short lessons gated by mastery)
 const storiesByUnit = {};
@@ -114,12 +138,13 @@ out('packs.json', PACKS);
 // ---- comprehension bank: the questions written with each book, then questions.mjs
 const jaOf = Object.fromEntries(LITERAL_JA.trim().split('\n').map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1).split(' | ')]; }));
 const bank = {};
-for (const line of QUESTIONS.trim().split('\n')) {
-  const f = line.split('|').map(x => x.trim()), id = f[0], book = STORIES.find(s => s.id === id), nums = t => t.split(' ').map(Number);
+const topicQs = topicBooks.flatMap(b => b.qs.trim().split('\n').map(l => b.id + ' | ' + l.replace(/^order (first|last|next \d+)/, '$1')));
+for (const line of [...QUESTIONS.trim().split('\n'), ...topicQs]) {
+  const f = line.split('|').map(x => x.trim()), id = f[0], book = STORIES.find(s => s.id === id) || topicBooks.find(s => s.id === id), nums = t => t.split(' ').map(Number);
   if (!book) throw Error('Unknown book in questions.mjs: ' + line);
   const opt = t => { const [, pic, word, ja] = t.match(/^(\S+) (.+?)=(.+)$/) || []; if (!ja) throw Error('Write options as emoji english=にほんご: ' + line); return [pic, word, ja]; };
   let q;
-  if (['infer', 'cause', 'feeling'].includes(f[1])) q = { q: f[2], ja: f[3], type: f[1], answer: opt(f[4]), distractors: [opt(f[5]), opt(f[6])], pages: nums(f[7]) };
+  if (['infer', 'cause', 'feeling', ...(book.long ? ['literal'] : [])].includes(f[1])) q = { q: f[2], ja: f[3], type: f[1], answer: opt(f[4]), distractors: [opt(f[5]), opt(f[6])], pages: nums(f[7]) };
   else if (f[1] === 'line') q = { q: 'Which part tells you?', ja: f[2], type: 'line', line: +f[3], others: nums(f[4]), pages: [+f[3]] };
   else {
     const [kind, ref] = f[1].split(' ');
@@ -133,12 +158,14 @@ const books = STORIES.map(s => {
   if (jaOf[s.id]?.length !== s.questions.length) throw Error('Japanese for the first questions of ' + s.id);
   return { ...s, questions: [...s.questions.map((q, i) => ({ q: q.q, ja: jaOf[s.id][i], type: q.type, answer: q.answer, distractors: q.distractors })), ...(bank[s.id] || [])] };
 });
-out('stories.json', books);
-out('sentences.json', SENTENCES);
-out('units.json', units);
+const allBooks = [...books, ...topicBooks.map(({ qs, ...b }) => ({ ...b, questions: bank[b.id] }))], allUnits = [...units, ...topicUnits];
+out('stories.json', allBooks);
+out('sentences.json', [...SENTENCES, ...gaps.map(({ unit, text, pic }) => ({ unit, text, pic }))]);
+out('units.json', allUnits);
+out('topics.json', { vocab, talk, gaps });
 // ---- full course map (authored + planned units); status derived from what is actually authored
-const authored = new Set(UNITS.map(u => u.id));
+const authored = new Set(allUnits.map(u => u.id));
 const course = { stages: STAGES, kinds: KINDS, checkpoints: CHECKPOINTS, reviewPoints: REVIEW_POINTS, themes: THEMES,
   units: COURSE.map(u => ({ ...u, status: authored.has(u.id) ? 'authored' : 'planned' })) };
 out('course.json', course);
-console.log(`built: ${PHONEMES.length} phonemes, ${GPCS.length} GPCs, ${words.length} words, ${tricky.length} tricky, ${STORIES.length} stories, ${SENTENCES.length} sentences, ${units.length} units`);
+console.log(`built: ${PHONEMES.length} phonemes, ${GPCS.length} GPCs, ${words.length} words, ${tricky.length} tricky, ${allBooks.length} stories, ${vocab.length} topic words, ${talk.length} questions and answers, ${allUnits.length} units`);
