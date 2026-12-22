@@ -3951,12 +3951,12 @@ ja_placement-end_help,text only,ja-JP,Mikan,0,さいしょから はじめても
 ja_placement-end_start,text only,ja-JP,Mikan,0,ここから いっしょに やってみよう！,,,"Gentle and conversational, to one child.",,"activity placement-end, at the start",,audio/ja_placement-end_start.mp3
 ja_placement-spell_help,text only,ja-JP,Mikan,0,わからなくても だいじょうぶ。つぎへ すすもう。,,,"Gentle and conversational, to one child.",,"activity placement-spell, when helping",,audio/ja_placement-spell_help.mp3
 ja_placement-spell_start,text only,ja-JP,Mikan,0,れんしゅうだよ。cat を つくろう！,,,"Gentle and conversational, to one child.",,"activity placement-spell, at the start",,audio/ja_placement-spell_start.mp3
-ja_pond_help,text only,ja-JP,Mikan,0,はじめの おとと おなじ いけを えらんでね。,,,"Gentle and conversational, to one child.",,"activity pond, when helping",,audio/ja_pond_help.mp3
-ja_pond_start,text only,ja-JP,Mikan,0,あひるを タップして ことばを きこう。,,,"Gentle and conversational, to one child.",,"activity pond, at the start",,audio/ja_pond_start.mp3
-ja_pond-fix_help,text only,ja-JP,Mikan,0,おなじ おとの いけを さがそう！,,,"Gentle and conversational, to one child.",,"activity pond-fix, when helping",,audio/ja_pond-fix_help.mp3
-ja_pond-fix_start,text only,ja-JP,Mikan,0,はじめの おとを よく きいてね,,,"Gentle and conversational, to one child.",,"activity pond-fix, at the start",,audio/ja_pond-fix_start.mp3
-ja_pond-try_help,text only,ja-JP,Mikan,0,はじめの おとと おなじ いけを タップ！,,,"Gentle and conversational, to one child.",,"activity pond-try, when helping",,audio/ja_pond-try_help.mp3
-ja_pond-try_start,text only,ja-JP,Mikan,0,あひるを タップして ことばを きこう！,,,"Gentle and conversational, to one child.",,"activity pond-try, at the start",,audio/ja_pond-try_start.mp3
+ja_pond_help,text only,ja-JP,Mikan,0,あひるの うしろに まわってね。おなじ おとの いけへ！,,,"Gentle and conversational, to one child.",,"activity pond, when helping",,audio/ja_pond_help.mp3
+ja_pond_start,text only,ja-JP,Mikan,0,おとを きいて、あひるを うしろから おそう。,,,"Gentle and conversational, to one child.",,"activity pond, at the start",,audio/ja_pond_start.mp3
+ja_pond-fix_help,text only,ja-JP,Mikan,0,おなじ おとの いけへ！,,,"Gentle and conversational, to one child.",,"activity pond-fix, when helping",,audio/ja_pond-fix_help.mp3
+ja_pond-fix_start,text only,ja-JP,Mikan,0,もういちど きいてね。,,,"Gentle and conversational, to one child.",,"activity pond-fix, at the start",,audio/ja_pond-fix_start.mp3
+ja_pond-try_help,text only,ja-JP,Mikan,0,あひるは ねこから にげるよ。うしろに まわろう。,,,"Gentle and conversational, to one child.",,"activity pond-try, when helping",,audio/ja_pond-try_help.mp3
+ja_pond-try_start,text only,ja-JP,Mikan,0,うしろから おして、おとの いけへ！,,,"Gentle and conversational, to one child.",,"activity pond-try, at the start",,audio/ja_pond-try_start.mp3
 ja_praise-1_help,text only,ja-JP,Mikan,0,いいね！,,,"Gentle and conversational, to one child.",,"activity praise-1, when helping",,audio/ja_praise-1_help.mp3
 ja_praise-1_start,text only,ja-JP,Mikan,0,すごい！,,,"Gentle and conversational, to one child.",,"activity praise-1, at the start",,audio/ja_praise-1_start.mp3
 ja_praise-2_help,text only,ja-JP,Mikan,0,やったね！,,,"Gentle and conversational, to one child.",,"activity praise-2, when helping",,audio/ja_praise-2_help.mp3
@@ -4011,14 +4011,10 @@ ja_trace_help,text only,ja-JP,Mikan,0,みててね。こう かくよ！,,,"Gent
 ja_trace_start,text only,ja-JP,Mikan,0,まるから ゆびで なぞろう！,,,"Gentle and conversational, to one child.",,"activity trace, at the start",,audio/ja_trace_start.mp3
 ja_trace-turn_help,text only,ja-JP,Mikan,0,じょうずに かけたね！,,,"Gentle and conversational, to one child.",,"activity trace-turn, when helping",,audio/ja_trace-turn_help.mp3
 ja_trace-turn_start,text only,ja-JP,Mikan,0,もういちど かいてみよう！,,,"Gentle and conversational, to one child.",,"activity trace-turn, at the start",,audio/ja_trace-turn_start.mp3
-ja_trail_help,text only,ja-JP,Mikan,0,したの おとなら、そのまま まってね。,,,"Gentle and conversational, to one child.",,"activity trail, when helping",,audio/ja_trail_help.mp3
-ja_trail_start,text only,ja-JP,Mikan,0,うえの おとなら タップして ジャンプ！,,,"Gentle and conversational, to one child.",,"activity trail, at the start",,audio/ja_trail_start.mp3
-ja_trail-high_help,text only,ja-JP,Mikan,0,したの おとなら タップしないで すすもう！,,,"Gentle and conversational, to one child.",,"activity trail-high, when helping",,audio/ja_trail-high_help.mp3
-ja_trail-high_start,text only,ja-JP,Mikan,0,うえの おとだよ。タップして ジャンプ！,,,"Gentle and conversational, to one child.",,"activity trail-high, at the start",,audio/ja_trail-high_start.mp3
-ja_trail-low_help,text only,ja-JP,Mikan,0,ジャンプしないで まってみよう！,,,"Gentle and conversational, to one child.",,"activity trail-low, when helping",,audio/ja_trail-low_help.mp3
-ja_trail-low_start,text only,ja-JP,Mikan,0,しただよ。タップしないで まとう！,,,"Gentle and conversational, to one child.",,"activity trail-low, at the start",,audio/ja_trail-low_start.mp3
+ja_trail_help,text only,ja-JP,Mikan,0,きこえた おとの ちょうちんを タップ！,,,"Gentle and conversational, to one child.",,"activity trail, when helping",,audio/ja_trail_help.mp3
+ja_trail_start,text only,ja-JP,Mikan,0,はしれ はしれ！ タップで ジャンプ！,,,"Gentle and conversational, to one child.",,"activity trail, at the start",,audio/ja_trail_start.mp3
 ja_trail-wait_help,text only,ja-JP,Mikan,0,もういちど きこう,,,"Gentle and conversational, to one child.",,"activity trail-wait, when helping",,audio/ja_trail-wait_help.mp3
-ja_trail-wait_start,text only,ja-JP,Mikan,0,タップしないで まとう！,,,"Gentle and conversational, to one child.",,"activity trail-wait, at the start",,audio/ja_trail-wait_start.mp3
+ja_trail-wait_start,text only,ja-JP,Mikan,0,よく きいてね。,,,"Gentle and conversational, to one child.",,"activity trail-wait, at the start",,audio/ja_trail-wait_start.mp3
 ja_tricky-choose_help,text only,ja-JP,Mikan,0,おてほんと ちがう もじは どこかな？,,,"Gentle and conversational, to one child.",,"activity tricky-choose, when helping",,audio/ja_tricky-choose_help.mp3
 ja_tricky-choose_start,text only,ja-JP,Mikan,0,きいた ことばを タップ！,,,"Gentle and conversational, to one child.",,"activity tricky-choose, at the start",,audio/ja_tricky-choose_start.mp3
 ja_unit-clear_help,text only,ja-JP,Mikan,0,ステージを クリア したよ！,,,"Gentle and conversational, to one child.",,"activity unit-clear, when helping",,audio/ja_unit-clear_help.mp3

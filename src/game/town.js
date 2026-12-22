@@ -1,7 +1,7 @@
 import {icon,starShape} from './sprites.js';
 import {background,title} from './ui.js';
 import {unitInfo} from './unitinfo.js';
-import {pose,art} from './paint.js';
+import {art} from './paint.js';
 import {drawMonster,hatOf} from './monster.js';
 import { text, JP, UIF, Btn, drawUI, view } from './engine.js';
 
@@ -14,9 +14,6 @@ export function box(c,x,y,w,h,r,col){
 }
 export function label(c,s,x,y,size=26,color=ink,font=JP){
   text(c,s,x,y,{font,size,color,weight:900});
-}
-export function duck(c,x,y,k,t=0){
-  pose(c,'ducks',4,4+Math.floor(t*5)%4,x,y-10*k,87*k);
 }
 export function river(c,t,y=305){
   const g=c.createLinearGradient(0,y,0,598);g.addColorStop(0,'#78dfde');g.addColorStop(1,'#2088bc');

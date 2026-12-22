@@ -68,6 +68,15 @@ export class AudioSys {
       src.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(2600, t + 0.2); bp.frequency.linearRampToValueAtTime(1200, t + 0.45);
       g.gain.value = 0.22; src.connect(bp).connect(g).connect(this.ctx.destination); src.start(t);
     }
+    else if (name === 'quack') { const p = 1 + Math.random() * .25; [0, .11].forEach(s => { const o = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(620 * p, t + s); o.frequency.exponentialRampToValueAtTime(330 * p, t + s + .09); f.type = 'bandpass'; f.frequency.value = 1250; f.Q.value = 2.2;
+      g.gain.setValueAtTime(.0001, t + s); g.gain.exponentialRampToValueAtTime(.07, t + s + .012); g.gain.exponentialRampToValueAtTime(.0001, t + s + .1); o.connect(f).connect(g).connect(this.ctx.destination); o.start(t + s); o.stop(t + s + .12); }); }
+    else if (['whoosh', 'splash', 'boost', 'land'].includes(name)) {   // shaped noise
+      const [len, f0, f1, vol, type] = { whoosh: [.5, 500, 2600, .16, 'bandpass'], splash: [.38, 2600, 500, .2, 'lowpass'], boost: [.75, 300, 4200, .2, 'bandpass'], land: [.16, 420, 120, .3, 'lowpass'] }[name];
+      const n = this.ctx.sampleRate * len | 0, buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 1.4;
+      const src = this.ctx.createBufferSource(), bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); src.buffer = buf; bp.type = type; bp.Q.value = .8; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.value = vol;
+      src.connect(bp).connect(g).connect(this.ctx.destination); src.start(t); if (name === 'boost') { tone(330, 0, .3, 'triangle', .06); tone(660, .08, .35, 'triangle', .06); }
+    }
     else if (name === 'gem') { [880, 1175, 1568].forEach((f, i) => tone(f, i * 0.09, 0.3, 'sine', 0.12)); }
   }
 }

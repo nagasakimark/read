@@ -6,8 +6,6 @@ import * as M from '../src/learn/mastery.js';
 import * as Q from '../src/learn/questions.js';
 import {pool,available,makeRun,noteGame,freshCheck} from '../src/learn/outings.js';
 import {planLesson,stepQuestions} from '../src/learn/lessonplan.js';
-import {Dash,THINK} from '../src/game/dash.js';
-import {Flock} from '../src/game/flock.js';
 import {makeRng} from '../src/learn/rng.js';
 
 const C=loadCurriculumNode(), manifest=JSON.parse(fs.readFileSync('audio/manifest.json','utf8'));
@@ -33,45 +31,6 @@ for(const unit of [3,6,12,20,31]){
 }
 console.log('PASS games contrast taught sounds that are easily confused');
 
-// Time to think in the runner, measured by playing it at each speed.
-globalThis.document={hidden:false,addEventListener(){},removeEventListener(){}};
-globalThis.addEventListener=globalThis.removeEventListener=()=>{};
-const a={g:'a',id:'a'},s={g:'s',id:'s'};
-const host=(state={})=>({rounds:[a,s,a,s].map(g=>({g,choices:[a,s],audio:'gpc:'+g.id})),index:0,score:0,ui:[],get current(){return this.rounds[this.index];},
-  app:{state,audio:{sfx(){},play:async()=>'played',stop(){}},rng:{shuffle:l=>l.slice()}},listen(){this.heard=0;},finish(){this.finished=true;}});
-const measured=[];
-for(const speed of [0,1,2]){
-  const h=host(),d=new Dash(h);d.speed=speed;
-  for(let i=0;i<600;i++)d.update(1/60);                          // the sound is still loading
-  assert.equal(d.route,null,'ran past without a sound');
-  h.ready=true;let t=0;
-  while(d.route===null){d.update(1/60);t+=1/60;}
-  assert(t>=THINK[speed]-.05,speed+' gives '+t);
-  measured.push(t.toFixed(1)+' s');d.dispose();
-}
-assert.equal(new Dash(host()).speed,0,'first run is slow');
-assert.equal(new Dash(host({games:{trail:{last:8,total:8}}})).speed,1);
-assert.equal(new Dash(host({games:{trail:{last:2,total:8}}})).speed,0);
-assert.equal(new Dash(host({dash:{speed:2}})).speed,2,'own choice is kept');
-console.log('PASS thinking time in Hydrangea Dash:',measured.join(', '));
-
-// A duck in the wrong pond: hear that pond's sound, the word, then the right first sound.
-{
-  const played=[],h=host();
-  h.app.audio.play=async k=>{played.push(k);return 'played';};h.listen=()=>{h.ready=true;};h.token=0;
-  const f=new Flock(h);
-  h.ready=true;f.select(f.group[0]);h.ready=true;
-  f.tap(1019,235);
-  for(let i=0;i<400;i++)f.update(1/60);
-  await new Promise(r=>setTimeout(r));
-  assert.deepEqual(played[0],['gpc:s','gpc:a','gpc:a']);
-  assert(f.why===f.group[0]&&h.rounds[0].miss&&h.score===0&&!h.rounds[0].saved);
-  for(let i=0;i<3&&!h.ready;i++)await 0;
-  f.tap(347,235);for(let i=0;i<400;i++)f.update(1/60);
-  assert(h.rounds[0].saved&&h.score===0,'a corrected duck is not a first try');
-}
-console.log('PASS Duck Pond explains the wrong pond and does not count the correction');
-
 // A miss is reviewed in the next lesson, leaves no mark on mastery, and goes once it is right.
 for(const id of ids){
   const state=M.newState();
@@ -93,7 +52,6 @@ for(const id of ids){
     assert(q&&q.credits.some(c=>c.id==='gpc:m'),id);
     if(id==='race')assert(q.act==='spell-tiles'&&!rounds.some(r=>r.word.id===q.word));
     else assert.equal(q.act,'recall-flash');
-    if(id==='pond')assert(!hit.audio.endsWith(':'+q.options[q.answer].word),'same picture word again');
   }
   Q.applyResult(state,C,Q.recallFlash(C,'m',5,makeRng(1)),{ok:true},2e9,M.record);
   assert.deepEqual(state.gameReview,[]);

@@ -17,7 +17,8 @@ export class Outing {
   async enter(){
     const {app,id}=this;
     this.home=new Btn({x:18,y:14,w:80,h:70,icon:this.done?'fwd':'home',onTap:()=>this.exit()});
-    if(this.showGuide||!app.state.gameGuides?.[id]){
+    // Duck Pond and Hydrangea Dash teach themselves in the first round.
+    if(['hop','race'].includes(id)&&(this.showGuide||!app.state.gameGuides?.[id])){
       this.guide=new GameGuide(this);
       return;
     }
@@ -39,7 +40,7 @@ export class Outing {
     const replay=new Btn({x:1220,y:14,w:124,h:66,label:'きく',font:JP,size:24,color:'#388dd9',onTap:()=>{
       if(this.failed&&app.audio.muted){app.audio.muted=false;app.state.settings.sound=true;}
       if(this.dash)this.dash.replay();
-      else if(this.flock?.pick&&!this.flock.journey)this.listen();
+      else if(this.flock)this.flock.replay();
       else if(id==='race')this.listen();
     }});
     this.replay=replay;
@@ -75,15 +76,13 @@ export class Outing {
     this.start();
   }
   tapBackground(x,y){
-    if(this.guide){
-      if(this.id==='trail'&&y>=88)this.guide.pick(this.guide.target.g);
-      return;
-    }
-    if(this.finished||y<88)return;
-    this.dash?.jump();this.flock?.tap(x,y);
+    if(this.guide||this.finished||y<88)return;
+    this.dash?.tap(x,y);if(this.flock){this.flock.held=true;this.flock.tap(x,y);}
   }
+  pointerMove(x,y){if(!this.finished&&this.flock?.held)this.flock.move(x,y);}
+  pointerUp(){if(this.flock)this.flock.held=false;}
   closeRiver(){this.river?.remove();this.river=null;}
-  leave(){this.dead=true;this.closeRiver();this.dash?.dispose();this.token++;this.app.audio.stop();this.done?.();}
+  leave(){this.dead=true;this.closeRiver();this.dash?.dispose();this.flock?.dispose();this.token++;this.app.audio.stop();this.done?.();}
   exit(){if(this.dead)return;if(this.done)this.app.eng.pop();else this.app.goHome();}
   get current(){return this.rounds[this.index];}
   get prompt(){return this.current?.strokes?.[this.step]||this.current;}
@@ -171,7 +170,8 @@ export class Outing {
   update(dt){
     this.t+=dt;
     if(this.guide)return this.guide.update();
-    if(this.finished||this.river)return;
+    if(this.river)return;
+    if(this.finished){this.dash?.update(dt);return;}
     if(this.dash)return this.dash.update(dt);
     if(this.flock)return this.flock.update(dt);
     if(!this.port)return;
@@ -189,11 +189,11 @@ export class Outing {
     const {id,t,move}=this;
     if(this.guide)return this.guide.draw(c);
     if(this.river)return;
-    if(!this.finished&&(this.dash||this.flock)){
-      (this.dash||this.flock).draw(c);
-      drawUI(c,this.ui);return;
-    }
-    if(this.port){
+    const own=this.dash||this.flock;
+    if(own){
+      own.draw(c);
+      if(!this.finished){drawUI(c,this.ui);return;}
+    }else if(this.port){
       this.port.render(this.dt||1/60);if(view.top){      // carry the sky up to the top edge
         this.sky??=`rgb(${[...this.canvas.getContext('2d').getImageData(3,2,1,1).data].slice(0,3)})`;
         c.fillStyle=this.sky;c.fillRect(0,-view.top,1366,view.top+2);

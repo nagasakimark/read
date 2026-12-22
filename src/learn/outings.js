@@ -15,7 +15,7 @@ export function pool(app,cap,allowed){
 }
 const different=(a,b)=>a.g!==b.g && a.ph[0]!==b.ph[0];
 export function available(p,id){
-  const gs=id==='pond'?p.banks:p.sounds;
+  const gs=p.sounds;
   return (id!=='race'||p.words.length>0)&&gs.some(g=>gs.some(h=>different(g,h)));
 }
 export function makeRun(app,id,p,target,n=5){
@@ -30,13 +30,6 @@ export function makeRun(app,id,p,target,n=5){
     return near.length&&rng.chance(.75)?rng.pick(near):rng.pick(ok);
   };
   const pair=g=>rng.shuffle([g,rival(g)]);
-  if(id==='pond'){
-    const a=p.banks.find(g=>g.id===target&&p.banks.some(h=>different(g,h)))||rng.pick(p.banks.filter(g=>p.banks.some(h=>different(g,h))));
-    const gates=rng.shuffle([a,rival(a,p.banks)]);
-    const flock=gates.flatMap(g=>rng.sample(g.bank.filter(([w])=>w!=='zoo'&&w!=='jam'&&app.audio.manifest['b:'+w]),2)
-      .map(([w,pic])=>({audio:'b:'+w,pic,g,choices:gates})));
-    return rng.shuffle(flock);
-  }
   const due=new Set(app.state?.gameReview||[]);        // missed in a game before
   const queue=rng.shuffle(id==='race'?p.words:p.sounds)
     .sort((a,b)=>Number(due.has(M.keys.gpc(b.id)))-Number(due.has(M.keys.gpc(a.id))));
@@ -47,6 +40,11 @@ export function makeRun(app,id,p,target,n=5){
       const g=C.gpcs[key];return {g,choices:pair(g)};
     })};
     const choices=pair(item);
+    // The later rounds of the pond and the dash offer a third letter.
+    if((id==='pond'||id==='trail')&&i>=(id==='pond'?3:4)){
+      const extra=p.sounds.filter(g=>choices.every(h=>different(g,h)));
+      if(extra.length)choices.splice(rng.int(3),0,rng.pick(extra));
+    }
     if(id==='hop'&&i>=2){
       const extra=p.sounds.filter(g=>choices.every(h=>different(g,h)));
       if(extra.length)choices.splice(rng.int(3),0,rng.pick(extra));

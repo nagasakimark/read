@@ -58,10 +58,10 @@ with sync_playwright() as pw:
       };
     }''')
     # Hold audio pending while the child leaves each tutorial.
-    for game in ['hop','race','pond','trail']:
+    for game in ['hop','race']:
         p.evaluate('id=>startTrip(id)',game)
         p.wait_for_function('id=>app.eng.scene.id===id && app.eng.scene.guide',arg=game)
-        p.wait_for_function("['duck','try'].includes(app.eng.scene.guide.phase)")
+        p.wait_for_function("app.eng.scene.guide.phase==='try'")
         assert p.evaluate('''async()=>{
           const h=app.eng.scene,g=h.guide,a=app.audio,play=a.play;
           a.play=async()=> 'unavailable';
@@ -72,12 +72,6 @@ with sync_playwright() as pw:
           h.t+=30;
           g.update();
           if(g.phase!=='try')return false;
-          if(h.id==='trail'){
-            g.pick(g.target.g);
-            h.t+=2;
-            g.update();
-            await Promise.resolve();
-          }
           for(let i=0;i<3;i++)g.pick(g.choices.find(x=>x!==g.target.g));
           if(!g.wrong || g.phase!=='try')return false;
           let release;
@@ -97,16 +91,8 @@ with sync_playwright() as pw:
         assert p.evaluate('app.eng.scene.results.length===0 && !Object.keys(app.state.items).length')
     for game in ['hop','race','pond','trail']:
         p.evaluate('id=>startTrip(id)',game)
-        p.wait_for_function('id=>app.eng.scene.id===id && app.eng.scene.guide',arg=game)
-        if game=='trail':
-            p.wait_for_function('app.eng.scene.guide.phase==="try"')
-            p.mouse.click(590,300)
-            p.wait_for_function('app.eng.scene.guide.low && app.eng.scene.guide.phase==="try"')
-            p.mouse.click(590,300)
-            shot('guide-lower')
-            p.wait_for_function('app.eng.scene.guide.phase==="done"')
-            p.mouse.click(1100,510)
-            p.wait_for_function('app.eng.scene.dash')
+        p.wait_for_function('id=>app.eng.scene.id===id && (app.eng.scene.guide||app.eng.scene.dash||app.eng.scene.flock)',arg=game)
+        p.wait_for_timeout(500)
         p.mouse.click(48,45)
         resumed()
         print('PASS return to pending lesson',game)
@@ -115,12 +101,12 @@ with sync_playwright() as pw:
         p.evaluate('id=>{window.realPlay??=app.audio.play;app.audio.play=async()=>"unavailable";startTrip(id,{[id]:true});}',game)
         p.wait_for_function('id=>app.eng.scene.id===id && app.eng.scene.launched',arg=game)
         if game=='pond':
-            p.wait_for_function('app.eng.scene.flock'); p.wait_for_timeout(300); p.mouse.click(238,379)
+            p.wait_for_function('app.eng.scene.flock')
         p.wait_for_function('app.eng.scene.failed && !app.eng.scene.ready')
         if game=='race':
             p.mouse.click(318,509); assert p.evaluate('app.eng.scene.step===0 && !app.eng.scene.miss')
         if game=='trail':
-            p.wait_for_timeout(1500); assert p.evaluate('app.eng.scene.dash.route===null')
+            p.wait_for_function('app.eng.scene.dash.mode==="glide"',timeout=30000); p.wait_for_timeout(900); p.mouse.click(905,214); assert p.evaluate('app.eng.scene.dash.picked===null')
         p.evaluate('()=>{app.audio.play=async()=>"played"}')
         if game=='hop': p.frame_locator('iframe').locator('#btnListen').click()
         else: p.mouse.click(1282,47)
@@ -133,7 +119,7 @@ with sync_playwright() as pw:
     p.evaluate('app.goHome()')
     shot('guide-town')
     p.mouse.click(1281,163)
-    p.wait_for_function('app.eng.scene.id==="trail" && app.eng.scene.guide')
+    p.wait_for_function('app.eng.scene.id==="trail" && app.eng.scene.dash')
     print('PASS town replay')
     p.mouse.click(48,45)
     p.evaluate('startTrip("race")')

@@ -153,14 +153,9 @@ with sync_playwright() as pw:
 
     def tutorial(game):
         p.wait_for_function('app.eng.scene.guide')
-        if game=='pond':
-            shot('guide-duck')
-            p.mouse.click(820,330)
         p.wait_for_function('app.eng.scene.guide.phase==="try"')
         shot('guide-'+game)
-        if game=='trail':
-            p.mouse.click(620,330)
-        else:
+        if True:
             i=p.evaluate('()=>{const g=app.eng.scene.guide;return g.choices.indexOf(g.target.g)}')
             p.mouse.click(630+(1-i)*340,310)
             assert p.evaluate('app.eng.scene.guide.wrong')
@@ -192,28 +187,30 @@ with sync_playwright() as pw:
     river.locator('#readExit').click()
     p.wait_for_timeout(400)
     p.mouse.click(270,454)
-    tutorial('pond')
-    shot('pond')
-    for g in (0,1):
-        picks=p.evaluate('g=>app.eng.scene.rounds.flatMap((q,i)=>q.g===q.choices[g]?[i]:[])',g)
-        for i in picks:
-            p.mouse.click(238+i*296,379)
-            p.wait_for_function('app.eng.scene.ready')
-        assert p.evaluate('app.eng.scene.flock.line.length')==2
-        p.mouse.click([347,1019][g],230)
-        p.wait_for_function('app.eng.scene.finished||!app.eng.scene.flock.pick')
+    # Herd with a held finger: get to the far side of the flock from the right pond and push.
+    p.wait_for_function('app.eng.scene.flock?.heard'); shot('pond')
+    p.mouse.move(683,540); p.mouse.down()
+    for i in range(1500):
+        to=p.evaluate('''()=>{const s=app.eng.scene,f=s.flock;if(s.finished)return null;const live=f.ducks.filter(d=>d.state==='walk'),c=f.cat;if(f.pan||f.won||!live.length)return [c.x,Math.max(170,c.y)];
+          const pond=f.goal,mx=live.reduce((n,d)=>n+d.x,0)/live.length,my=live.reduce((n,d)=>n+d.y,0)/live.length,far=live.slice().sort((a,b)=>Math.hypot(b.x-mx,b.y-my)-Math.hypot(a.x-mx,a.y-my))[0];
+          const g=Math.hypot(far.x-mx,far.y-my)>130?far:{x:mx,y:my},dx=g.x-pond.x,dy=g.y-pond.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;let x=g.x+ux*120,y=g.y+uy*120;
+          if((c.x-g.x)*ux+(c.y-g.y)*uy<30){const k=Math.sign((c.x-g.x)*-uy+(c.y-g.y)*ux)||1;x=g.x-uy*k*210+ux*70;y=g.y+ux*k*210+uy*70;}
+          return [Math.min(1320,Math.max(50,x)),Math.min(560,Math.max(160,y))];}''')
+        if to is None: break
+        p.mouse.move(*to); p.wait_for_timeout(110)
+        if i==25: shot('pond-herding')
+    p.mouse.up()
     results('pond')
 
     p.mouse.click(1096,222)
-    tutorial('trail')
-    p.wait_for_function('app.eng.scene.ready')
-    shot('trail')
+    p.wait_for_function('app.eng.scene.dash'); p.wait_for_timeout(700); p.mouse.click(600,400)
+    p.wait_for_function('app.eng.scene.dash.mode==="air"'); shot('trail')
     for i in range(8):
-        p.wait_for_function('i=>app.eng.scene.index===i&&app.eng.scene.ready',arg=i)
-        if p.evaluate('app.eng.scene.current.g===app.eng.scene.current.choices[0]'):
-            p.keyboard.press('Space')
-        p.wait_for_function('app.eng.scene.dash.route!==null')
-        assert p.evaluate('app.eng.scene.dash.ok')
+        p.wait_for_function('i=>{const s=app.eng.scene;return s.index===i&&s.dash.mode==="glide"&&s.dash.heard&&s.dash.up.t>.6}',arg=i)
+        x,y=p.evaluate('''async()=>{const {spots}=await import('./src/game/dash.js');const q=app.eng.scene.current;return spots(q.choices.length)[q.choices.indexOf(q.g)]}''')
+        if i==1: shot('trail-choice')
+        p.mouse.click(x,y)
+        p.wait_for_function('app.eng.scene.dash.picked!==null'); assert p.evaluate('app.eng.scene.dash.ok')
     results('trail')
 
     p.mouse.click(270,222)

@@ -100,8 +100,10 @@ SETUP='''async()=>{
   add('70-celebrate-unit',()=>{seed(8);app.eng.go(new R.CelebrateScene(app,{unit:7,stage:null,hat:'party',stickers:R.stickerList(app.C).filter(s=>s.unit===7).map(s=>s.pic)}));},2300);
   add('71-celebrate-stage',()=>{seed(17);app.eng.go(new R.CelebrateScene(app,{unit:16,stage:3,hat:'tophat',stickers:R.stickerList(app.C).filter(s=>s.unit===16).map(s=>s.pic)}));},2300);
   add('72-graduation',()=>{seed(47);app.eng.go(new R.GraduationScene(app));},1500);
-  for(const g of ['pond','trail','race']){add('80-'+g+'-guide',()=>{seed(9);app.eng.go(new Outing(app,g,O.pool(app,8)));},1600);
+  for(const g of ['pond','trail','race']){if(g==='race')add('80-'+g+'-guide',()=>{seed(9);app.eng.go(new Outing(app,g,O.pool(app,8)));},1600);
     add('81-'+g,()=>{guides(seed(9));app.eng.go(new Outing(app,g,O.pool(app,8)));},2600);}
+  add('81-pond-fence',()=>{guides(seed(9));app.eng.go(new Outing(app,'pond',O.pool(app,8)));window.after=()=>{const f=app.eng.scene.flock;f.heard=true;f.now.ponds.find(p=>p!==f.goal).shut=2;app.eng.scene.current.miss=true;};},900);
+  add('81-trail-choice',()=>{guides(seed(9));app.eng.go(new Outing(app,'trail',O.pool(app,8)));window.after=()=>{const s=app.eng.scene;s.index=5;s.dash.s=s.dash.sec.len-40;};},2600);
   add('82-hop',()=>{guides(seed(9));app.eng.go(new Outing(app,'hop',O.pool(app,8)));},3000);
   window.screens=S2;return Object.keys(S2);
 }'''

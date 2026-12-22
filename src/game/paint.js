@@ -6,21 +6,7 @@ export async function loadPaint(names) {
     const image = new Image();
     image.src = new URL('../../assets/paint/' + name + '.webp', import.meta.url);
     await image.decode();
-    if (name === 'run') {
-      // The runner has a translucent paper margin. Apply the sprite's own
-      // alpha as a mask once at load time so scenery shows through the gaps.
-      const layer = document.createElement('canvas');
-      layer.width = image.width;
-      layer.height = image.height;
-      const ctx = layer.getContext('2d');
-      ctx.drawImage(image,0,0);
-      ctx.globalCompositeOperation = 'destination-in';
-      for (let i=0;i<9;i++) ctx.drawImage(image,0,0);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.drawImage(layer,0,0);
-      ctx.drawImage(layer,0,0);
-      art[name] = layer;
-    } else art[name] = image;
+    art[name] = image;
   }));
 }
 

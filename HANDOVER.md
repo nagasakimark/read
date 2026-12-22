@@ -5,7 +5,7 @@ Units 0–38 follow [the completion plan](CONTENT_COMPLETION.md). Letter names a
 ## Product decisions to preserve
 
 - A Japanese-speaking child should be able to use the app alone, including a child who cannot yet read English. Mikan the kitten shows what to do, helps after mistakes and gives the child another chance without adult intervention. Keep Japanese cues short and concrete. There are no profiles to choose. Each device follows one learner.
-- Finish content and behavior before polish. The owner plans to record audio last. Keep provisional audio working. Simple coded backgrounds are preferred to detailed generated Nagasaki scenery. Preserve Mikan and the full Megane Hop implementation. Games are optional practice. Keep Peiron, Duck Pond and the fast jump-or-wait Hydrangea Dash. Do not replace the games with tutorial screens.
+- Finish content and behavior before polish. The owner plans to record audio last. Keep provisional audio working. Simple coded backgrounds are preferred to detailed generated Nagasaki scenery. Preserve Mikan and the full Megane Hop implementation. Games are optional practice. Keep Peiron, Duck Pond as real herding, and a very fast Hydrangea Dash with loops and drops. Do not replace the games with tutorial screens.
 - Preserve earned progress and the distinction between help and independent evidence. Never award first-try credit after a hint or correction. A model is free. A miss remains a miss. A new solo answer is scored separately. A retry must terminate even if the child asks for help again. Do not introduce future-unit material just to find a new example.
 - Reading may run ahead of spelling (blueprint, mastery table). Mastered means reading is secure. Weak spelling is tracked and practised separately and does not block a unit.
 
@@ -27,6 +27,7 @@ Units 0–38 follow [the completion plan](CONTENT_COMPLETION.md). Letter names a
 14. **Units 39–46.** curriculum/src/topics.mjs holds everything for a topic: three word lists, nine sentences, six everyday questions and three books of 80–150 words. The build turns them into curriculum/topics.json, stories and sentences, and stops at any word a child has not been taught. A topic word is taught by meaning and scored under `voc:`. Two right answers of the last three make it known, and four in five words open the next unit. Regular endings of known words count as readable from Unit 39 (`FORMS_FROM`).
 15. **Letter names.** `addNames` in src/learn/lessonplan.js adds four new names to each lesson from Unit 7. A child already past Unit 7 meets them in the next lessons. They never hold back a unit. The writing page has a second button for the name.
 16. **Textbook words.** curriculum/src/picture_dictionary.json is a copy of the category lists in the Connections game. `node tools/textbook_coverage.mjs --missing` lists the entries a child still cannot read.
+17. **The two arcade games.** Duck Pond (flock.js) and Hydrangea Dash (dash.js, dashtrack.js) were rebuilt on 22 December and share inkart.js. `tools/test_motion.mjs` plays hundreds of rounds without a screen and fails if a round cannot be finished, so run it after any change to speeds, forces, ponds or track pieces. See [Adventure](docs/ADVENTURE.md).
 
 ## Verification from the repository root
 
@@ -57,4 +58,4 @@ The simulations check scheduling, scoring and termination. They do not establish
 
 ## Publishing
 
-Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v43 to lre-v44. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.
+Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v44 to lre-v45. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.
