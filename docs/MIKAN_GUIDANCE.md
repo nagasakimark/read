@@ -44,6 +44,10 @@ When the pictures stop, Mikan models spelling cat once. The child then hears mad
 
 A lesson pauses between activities when about ten minutes are used. The end screen says つぎは この つづきから！ and the next visit continues from the same place. After a night it opens with a short review. One weak skill comes after the warm-up. Mikan models the first example and the child does the rest alone.
 
+## Writing a letter
+
+Mikan shows the strokes once. Then the child follows them with a finger or a mouse from the orange dot, twice. The ink stops when the finger leaves the letter and carries on from the same place. Tap Mikan to see the example again. Nothing is marked wrong and nothing is scored.
+
 ## Reading a book
 
 Each mode opens with a short example the first time. Mikan says “cat”. Tap the word, read along, pick the cat instead of the dog, or say the word before tapping, depending on the mode. Use おてほん to repeat the example. Open the book to leave practice at any time. The example never starts the clock or changes reading evidence. The app does not evaluate pronunciation.

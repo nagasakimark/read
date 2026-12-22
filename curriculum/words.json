@@ -39109,14 +39109,14 @@
   "g": [
    "p",
    "l",
-   "a",
+   "a_open",
    "tion"
   ],
   "u": 37,
   "ph": [
    "p",
    "l",
-   "a",
+   "ai",
    "sh",
    "schwa",
    "n"
@@ -39125,7 +39125,12 @@
   "ja": "",
   "tier": "silly",
   "pat": [
-   "^pl"
+   "^pl",
+   "sy:open"
+  ],
+  "syl": [
+   3,
+   1
   ]
  },
  {
@@ -39133,60 +39138,81 @@
   "t": "dation",
   "g": [
    "d",
-   "a",
+   "a_open",
    "tion"
   ],
   "u": 37,
   "ph": [
    "d",
-   "a",
+   "ai",
    "sh",
    "schwa",
    "n"
   ],
   "pic": "",
   "ja": "",
-  "tier": "silly"
+  "tier": "silly",
+  "pat": [
+   "sy:open"
+  ],
+  "syl": [
+   2,
+   1
+  ]
  },
  {
   "id": "zation",
   "t": "zation",
   "g": [
    "z",
-   "a",
+   "a_open",
    "tion"
   ],
   "u": 37,
   "ph": [
    "z",
-   "a",
+   "ai",
    "sh",
    "schwa",
    "n"
   ],
   "pic": "",
   "ja": "",
-  "tier": "silly"
+  "tier": "silly",
+  "pat": [
+   "sy:open"
+  ],
+  "syl": [
+   2,
+   1
+  ]
  },
  {
   "id": "vation",
   "t": "vation",
   "g": [
    "v",
-   "a",
+   "a_open",
    "tion"
   ],
   "u": 37,
   "ph": [
    "v",
-   "a",
+   "ai",
    "sh",
    "schwa",
    "n"
   ],
   "pic": "",
   "ja": "",
-  "tier": "silly"
+  "tier": "silly",
+  "pat": [
+   "sy:open"
+  ],
+  "syl": [
+   2,
+   1
+  ]
  },
  {
   "id": "bision",

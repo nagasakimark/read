@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {loadCurriculumNode} from '../src/learn/loader.node.js';
 import {tokenize} from '../src/learn/curriculum.js';
+import {SOUNDS,wordTip,rhymer,extraVowel,sentenceTip} from './recording_cues.mjs';
 import {SYLL_BANK} from '../src/learn/questions.js';
 const C=loadCurriculumNode(), read=f=>fs.readFileSync(f,'utf8').replaceAll('\r','');
 const manifest=JSON.parse(read('audio/manifest.json')), voice=JSON.parse(read('audio_src/voice.json'));
@@ -77,10 +78,24 @@ for(const p of C.packs)add(tips,p.ja,'contrast '+p.name+', Unit '+p.unit);
 let n=0;for(const p of C.packs){const c=tips.get(p.ja);if(c){ja('ja_tip_'+p.id,clean(p.ja),[...c].join('; '),p.unit);tips.delete(p.ja);n++;}}
 for(const t of C.trickyList)ja('ja_note_'+t.id,clean(t.noteJa),`tricky word “${t.t}”, Unit ${t.release}`,t.release);
 
+// What the recorder shows. Written cues for sounds, a rhyme for made-up words, and a tip only where a word needs one.
+const plain=s=>s.replace(/[\[\]]/g,'');
+const added=new Map(C.packs.filter(p=>p.epen).flatMap(p=>p.sets.map(([a,b])=>[b,extraVowel(a,b)])));
+const real=[...rows.values()].filter(r=>r.kind==='word'&&!added.has(r.say)).map(r=>({say:r.say,ipa:r.ipa,also:[...r.spelled]}));
+const rhyme=rhymer(real);
+for(const r of rows.values()){
+  r.cue=r.tip=r.more='';
+  if(r.kind==='letter sound')[r.cue,r.more,r.tip]=SOUNDS[r.id.slice(6)];
+  else if(r.kind==='made-up word')r.cue=rhyme(r.say,r.ipa);
+  else if(r.kind==='sentence')r.tip=sentenceTip(r.say);
+  else if(added.has(r.say)){r.cue=added.get(r.say);r.tip='Say the extra vowel on purpose. It is the wrong choice in a listening question.';}
+  else if(r.kind==='word')r.tip=wordTip(r.say,r.ipa,[...r.spelled]);
+  if(['letter sound','made-up word'].includes(r.kind)&&!r.cue)throw new Error('No cue for '+r.id+' '+r.say+' '+r.ipa);
+}
 const list=[...rows.values()].map(r=>{
   const alias=[...r.spelled].filter(s=>s.toLowerCase()!==r.say.toLowerCase()).sort();
   const script=createHash('sha1').update(r.lang+'|'+r.say+'|'+r.ipa).digest('hex').slice(0,8);
-  return {id:r.id,lang:r.lang,kind:r.kind,unit:r.unit===99?null:r.unit,say:r.say,ipa:r.ipa,note:r.note,example:r.example,
+  return {id:r.id,lang:r.lang,kind:r.kind,unit:r.unit===99?null:r.unit,say:r.say,cue:r.cue,more:r.more,tip:r.tip,ipa:r.ipa,note:r.note,example:r.example,
     context:[...r.context].slice(0,6),alsoSpelled:alias,files:r.files.sort(),keys:r.keys.sort(),script};
 });
 const order={'letter sound':0,word:1,'made-up word':2,sentence:3,Mikan:4};
@@ -96,8 +111,8 @@ for(const [id,s] of Object.entries(status)){
 }
 const stateOf=r=>status[r.id]?.status||(r.files.every(f=>fs.existsSync(f))?'placeholder':'text only');
 const cell=v=>/[",\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
-const head=['ID','Status','Language','Type','Unit','Say','Sounds (IPA)','How','Meaning or example','Heard in','Also spelled','Files'];
-const csv='\ufeff'+[head,...list.map(r=>[r.id,stateOf(r),r.lang,r.kind,r.unit??'',r.say,r.ipa,r.note,r.example,r.context.join('; '),r.alsoSpelled.join(', '),r.files.join(' ')])].map(r=>r.map(x=>cell(String(x))).join(',')).join('\n')+'\n';
+const head=['ID','Status','Language','Type','Unit','Say','Hint','Sounds (IPA)','How','Meaning or example','Heard in','Also spelled','Files'];
+const csv='\ufeff'+[head,...list.map(r=>[r.id,stateOf(r),r.lang,r.kind,r.unit??'',r.kind==='letter sound'?plain(r.cue):r.say,plain(r.kind==='letter sound'?r.more:r.cue),r.ipa,r.tip||r.note,r.example,r.context.join('; '),r.alsoSpelled.join(', '),r.files.join(' ')])].map(r=>r.map(x=>cell(String(x))).join(',')).join('\n')+'\n';
 const kinds=Object.keys(order).map(k=>{const rs=list.filter(r=>r.kind===k);
   const per={'letter sound':6,word:4,'made-up word':5,sentence:8,Mikan:9}[k];
   return {k,n:rs.length,files:rs.reduce((t,r)=>t+r.files.length,0),min:Math.round(rs.length*per/60)};});
@@ -118,13 +133,13 @@ The time allows for reading each item once with a pause. Retakes are extra.
 
 ## How to record
 
-1. Serve the repository and open \`tools/recorder.html\`. It shows the list in order, with the sounds, the meaning and the clip used now.
-2. Press Record, speak, press Stop, listen, then Keep. Each take downloads as \`rec_ID_1.webm\`, \`rec_ID_2.webm\` and so on. Any program can be used if the file names follow the same pattern.
-3. Put the files in one folder and run \`node tools/apply_recordings.mjs FOLDER\`. The highest take number is used. Silence at both ends is trimmed and pauses inside a line are kept. The originals go to \`recordings/originals\` and the clip that was replaced goes to \`recordings/replaced\`. Neither folder is uploaded, so back up the originals.
+1. Open the [recorder](https://nagasakimark.github.io/read/tools/recorder.html) in Chrome on a computer with a microphone, and choose a set. Every sound has an example (“ea as in learn”), every made-up word has a rhyme, and a word has a tip when American and British English differ.
+2. Hands-free: press Start, read what you see, and the next one appears when you stop. Backspace goes back and records the last one again. For the letter sounds, hold the space bar while you speak. Takes are kept in the browser, so you can stop at any time.
+3. Press Listen back to hear the new takes in a row and reject any with R. Then press Save and run \`node tools/apply_recordings.mjs FILE.zip\`. A folder of files named \`rec_ID_1.wav\` (or webm, m4a, mp3, ogg) also works. The highest take number is used. Silence at both ends is trimmed and pauses inside a line are kept. The originals go to \`recordings/originals\` and the clip that was replaced goes to \`recordings/replaced\`. Neither folder is uploaded, so back up the originals.
 4. After listening, run \`node tools/apply_recordings.mjs --mark reviewed ID ID\`, or \`--mark "revision needed"\`, or \`--mark "verified in app"\`. \`--undo ID\` brings the earlier clip back.
 5. Run \`npm test\`. If a script changed after it was recorded, the test names it.
 
-**Accent** The course teaches the American vowels in car, bird, her and door, with the r sounded. A speaker without that r should record everything and tell us, since those lessons would need new wording.
+**Accent** American English, as taught in the course, with the r sounded in car, bird, her and door. The hints are written for a British reader.
 
 **Not in this list** Megane Hop has its own sounds in \`games/hop/sounds\` and is unchanged.
 `;

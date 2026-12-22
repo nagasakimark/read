@@ -56,6 +56,12 @@ SETUP='''async()=>{
   add('33-dictation-late',()=>activity('dictation',{from:36}));
   add('40-meet',()=>{seed(2);lesson('L3_1',async function(){this.instr='meet';await this.meet({type:'meet',gpc:'d'});});});
   add('40-meet-digraph',()=>{seed(8);lesson('L8_1',async function(){this.instr='meet';await this.meet({type:'meet',gpc:'sh'});});});
+  add('40-trace-demo',()=>{seed(2);lesson('L3_1',async function(){await this.trace({type:'meet',gpc:'d'});});},900);
+  const T=await im('game/trace.js');
+  for(const ch of 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')add('45-trace-'+(ch<'a'?'big-':'')+ch,()=>{seed(9);const s=new T.TraceScene(app,ch,ch<'a');app.eng.go(s);s.tracer.demo=null;const f=s.tracer.f;f.at=Math.floor(f.stroke.length*.35);},100);
+  add('46-trace-list',()=>{seed(9,s=>{s.traced={a:1,s:1,m:2}});app.eng.go(new T.TraceScene(app));});
+  add('46-trace-list-big',()=>{seed(9);app.eng.go(new T.TraceScene(app,null,true));});
+  add('47-trace-done',()=>{seed(9);const s=new T.TraceScene(app,'g');app.eng.go(s);s.tracer.turn=2;s.tracer.f.done=true;});
   add('41-heart',()=>{seed(3);lesson('L3_1',async function(){await this.heartIntro('the');});});
   add('42-concept-syl',()=>{seed(32);lesson('L32_1',async function(){await this.concept({type:'concept',kind:'syl',n:3});});window.after=()=>app.eng.scene.ui[1].onTap();});
   add('43-concept-morph',()=>{seed(34);lesson('L34_1',async function(){await this.concept({type:'concept',kind:'morph',n:3});});window.after=()=>app.eng.scene.ui[1].onTap();});

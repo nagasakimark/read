@@ -22,6 +22,8 @@ Start with [the completion plan](CONTENT_COMPLETION.md). Its 30 original top-lev
 9. **Rewards.** Stickers, hats and graduation are in src/game/rewards.js. They are worked out from finished lessons, so never store them separately.
 10. **Recording.** [docs/RECORDING.md](docs/RECORDING.md) explains the list, the recorder and the import. Run `node tools/recording_list.mjs` after changing a word, sentence or Mikan line, and `node tools/asset_list.mjs` after changing a picture.
 11. **Screens.** Lessons share one board, `BOARD` and `drawBoard` in src/game/ui.js. Place prompts, tiles and answers from `BOARD.cx` so that they line up. Layouts fit 598 px. `view.top` and `view.bottom` give the extra height in full screen, which backgrounds must fill. After any visual change run `python3 tools/gallery.py OUTDIR 1366x598` and again with `1366x768`. It saves 100 screens and reports buttons that overlap or leave the stage.
+12. **Tracing.** src/game/letterpaths.js holds the strokes of all 52 letters and the logic that follows a finger. To change a stroke order or shape, edit only that table. src/game/trace.js draws it, both after a new letter in a lesson (two turns, 26 letters) and from もじを かく in town. Tracing never gives evidence for a sound, and the arrow opens after 25 seconds for a child who cannot do it.
+13. **Recorder.** tools/recorder.html works from the live site. Its hints are in tools/recording_cues.mjs: a written cue for each sound, a rhyme for each made-up word and American notes for a British reader. A new made-up word without a rhyme stops the build until a hint is written.
 
 ## Verification from the repository root
 
@@ -40,15 +42,16 @@ The simulations check scheduling, scoring and termination. They do not establish
 
 - Placement forgives one missed picture per level.
 - Everyone has ten-minute visits, and profiles are gone.
+- The owner is British and records in American English.
 - Push nagasaki-adventure each time a milestone is finished.
 
 ## What is left
 
 1. Watch children use the app alone on two separate days. Note whether they can start, ask for help, fix a mistake, come back the next day and read a word they have not seen. Write down what happened without names.
 2. Have a fluent English speaker read the 135 books in docs/BOOK_REVIEW.md, and a Japanese speaker read docs/MIKAN_LINES.md.
-3. Fix what those two steps find. Then tag the curriculum, scripts and asset list together. Record nothing before this tag.
-4. Record from recordings/RECORDING_LIST.csv, import, listen in the app, and replace the pictures you want replaced.
+3. Fix what those two steps find. Then tag the curriculum, scripts and asset list together. Record nothing before this tag, except the 53 letter sounds, which do not depend on the scripts.
+4. Record with tools/recorder.html, import the zip, listen in the app, and replace the pictures you want replaced.
 
 ## Publishing
 
-Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v41 to lre-v42. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.
+Use nagasakimark/read branch nagasaki-adventure, which GitHub Pages serves at https://nagasakimark.github.io/read/ . Check git status and the branch first. A push is live for students. This submission changes sw.js from lre-v42 to lre-v43. Bump the worker cache version with subsequent runtime changes and include any new runtime assets. Verify the served sw.js and changed JavaScript directly with cache-busting query strings. An already open tab may still have an older worker. Do not clear saved progress to fix a stale build.

@@ -6,7 +6,7 @@
 
 **Audit results** The [course report](docs/CONTENT_AUDIT.md) covers all 39 units. The [skill trace](docs/SKILL_AUDIT.md) lists the model, independent opportunity and later review for each target. The [Mikan inventory](docs/MIKAN_GUIDANCE.md) and [overhaul notes](docs/OVERHAUL.md) track related work.
 
-**What is left** Three boxes, and all of them need people: watching children use the app on two days, freezing the scripts after that, and recording. Letter sounds g, th, w and the schwa are still synthetic.
+**What is left** Three boxes, and all of them need people: watching children use the app on two days, freezing the scripts after that, and recording. Letter sounds g, th, w and the schwa are still synthetic, so record the 53 letter sounds first.
 
 ## Working agreement
 
@@ -111,6 +111,13 @@
 Read [HANDOVER.md](HANDOVER.md) before making changes. The next step is watching children, Milestone 10, second box.
 
 ## Evidence log
+
+### Tracing and the recorder, 22 December
+
+- A child writes each new letter twice with a finger, after hearing its sound. All 52 letters can be practised from town. `tools/test_tracing.mjs` writes every letter neatly, untidily and fast. `tools/trace_smoke.py` does it in Chrome with a mouse and with touch at three sizes. It is never scored.
+- The recorder shows one item at a time and moves on when the speaker stops. `tools/recorder_smoke.py` records with a pretend microphone, listens back, saves one file and imports it into a copy.
+- **Writing the hints found two content faults**, now fixed. Four made-up words (dation, plation, vation, zation) were taught with a short a, although station and nation have a long one. “They read the plan” was in the past but was spoken as “reed”, so it is now “They looked at the plan.”
+- Stroke order follows common classroom practice and has not been checked against New Horizon.
 
 ### Visual pass, 22 December
 

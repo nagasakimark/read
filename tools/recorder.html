@@ -1,63 +1,236 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Voice recorder · Let's Read English</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f4f8fb;color:#23394b}
-header{position:sticky;top:0;background:#23394b;color:#fff;padding:10px 16px;z-index:2;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-select,input{font-size:16px;padding:6px 8px;border-radius:8px;border:0}
-main{padding:12px 16px;max-width:1040px;margin:auto}
-.row{display:grid;grid-template-columns:1fr auto auto auto auto;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:8px 12px;margin:6px 0;border:2px solid #dbe6ee}
-.row.done{border-color:#2f8f47;background:#effaf1}
-.k{font-size:24px;font-weight:700}.sub{font-size:14px;color:#4c6377;margin-top:2px}
-button{font-size:16px;padding:9px 12px;border-radius:8px;border:0;background:#1f6f96;color:#fff;cursor:pointer}
-button.rec{background:#b93a24}button.rec.on{background:#7a1410}button.keep{background:#2f7d43}button:disabled{opacity:.4;cursor:default}
-.tip{background:#fff6d6;border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.5}
+@font-face{font-family:Andika;font-weight:700;src:url(../fonts/andika-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:600;src:url(../fonts/nunito-latin-600-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(../fonts/nunito-latin-800-normal.woff2)}
+:root{--ink:#213952;--soft:#56707f;--line:#d3e2e6;--teal:#10806e;--hot:#d8472b;--blue:#226788}
+*{box-sizing:border-box}
+body{font:600 17px/1.4 Nunito,system-ui,sans-serif;margin:0;min-height:100vh;background:#e4f0ef;color:var(--ink);display:grid;grid-template-rows:auto 1fr auto}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px}
+button:focus-visible,select:focus-visible{outline:3px solid #f0a92b;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fffcf3;border-bottom:2px solid var(--line)}
+.set{padding:8px 14px;background:#e9f1f1;text-align:left;line-height:1.2}.set b{display:block;font-weight:800}.set small{color:var(--soft);font-size:14px}
+.set[aria-pressed=true]{background:var(--blue);color:#fff}.set[aria-pressed=true] small{color:#d5e8f0}
+header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+select{padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.main{padding:10px 16px;background:var(--teal);color:#fff;font-weight:800}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 24px;text-align:center;min-height:0}
+#last{min-height:28px;color:var(--soft)}#last b{color:var(--teal)}
+#card{width:min(1100px,100%);min-height:min(330px,44vh);margin:8px 0;padding:20px 34px;border-radius:28px;background:#fffcf3;border:6px solid #fffcf3;box-shadow:0 8px 26px #1c34402e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:border-color .1s}
+#card.hear{border-color:#f0a92b}#card.ok{border-color:#58b879}#card.bad{border-color:#e0604b}
+#say{font:700 clamp(38px,8vw,104px)/1.15 Andika,sans-serif;overflow-wrap:anywhere}#say.long{font-size:clamp(28px,4.4vw,56px);line-height:1.35}#say.ja{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:clamp(26px,3.6vw,46px)}
+#say i,#cue i,#more i{font-style:normal;color:var(--hot)}
+#cue{font:700 clamp(24px,3vw,38px)/1.3 Andika,sans-serif}#more{font:700 24px/1.3 Andika,sans-serif;color:var(--soft)}
+#tip{font-size:22px;font-weight:800;color:#7a4a00;background:#ffefc9;border-radius:12px;padding:6px 16px}#tip.alert{background:#ffe0da;color:#98210e}
+#cue:empty,#more:empty,#tip:empty,#where:empty{display:none}
+#where{color:var(--soft);font-size:15px}
+#next{min-height:30px;color:var(--soft);font:700 20px Andika,sans-serif}
+#meter{width:min(460px,80%);height:12px;border-radius:6px;background:#cfdedf;overflow:hidden}#bar{height:100%;width:0;background:#58b879}
+#state{min-height:28px;font-weight:800;margin-top:8px}
+footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:14px 20px;background:#fffcf3;border-top:2px solid var(--line)}
+footer button{padding:11px 14px;background:#e9f1f1;font-weight:800}footer button kbd{font:800 13px Nunito;background:#fff;border:2px solid var(--line);border-radius:6px;padding:1px 7px;margin-left:8px;color:var(--soft)}
+#go{background:var(--teal);color:#fff;min-width:230px}#go.on{background:#a3321d}
+#help{max-width:760px;text-align:left;background:#fffcf3;border-radius:24px;padding:22px 30px}#help h1{font-size:28px;margin:0 0 8px}#help li{margin:6px 0}
+[hidden]{display:none!important}
 </style></head><body>
-<header><b>Voice recorder</b>
-<label>Type <select id="kind"></select></label><label>Unit <select id="unit"></select></label>
-<label>Show <select id="state"><option value="todo">still to record</option><option value="revision needed">to record again</option><option value="">everything</option></select></label>
-<input id="find" placeholder="Find" size="12" aria-label="Find"><span id="count"></span></header>
+<header><div id="sets" style="display:contents"></div><div class="right">
+<label>Unit <select id="unit"></select></label>
+<button class="set" id="mode" title="Change how recording starts and stops"></button>
+<button class="main" id="save">Save</button></div></header>
 <main>
-<div class="tip">Press <b>Record</b>, speak, press <b>Stop</b>, then <b>Listen</b>. <b>Keep</b> downloads the take. Record again for a second take: the highest number is used. When you have a batch, put the files in one folder and run <code>node tools/apply_recordings.mjs FOLDER</code>. Full instructions are in <code>docs/RECORDING.md</code>.</div>
-<div id="list">Loading…</div></main>
+<div id="help"><h1>Ready to record</h1><ul>
+<li><b>Hands-free:</b> press Start and read what you see. When you stop speaking, the next one appears.</li>
+<li><b>Made a mistake?</b> Press Backspace. It goes back and records that one again.</li>
+<li><b>Letter sounds</b> are quiet and short, so hold the space bar while you say them.</li>
+<li>Takes stay in this browser. Stop whenever you like, then press Save to get one file.</li></ul>
+<p>Use a quiet room and stay about a hand’s width from the microphone.</p></div>
+<div id="work" hidden style="display:contents">
+<div id="last"></div>
+<div id="card"><div id="say"></div><div id="cue"></div><div id="more"></div><div id="tip"></div><div id="where"></div></div>
+<div id="next"></div><div id="state" role="status"></div><div id="meter"><div id="bar"></div></div></div>
+</main>
+<footer><button id="go">Start<kbd>space</kbd></button><button id="redo">Last one again<kbd>⌫</kbd></button><button id="play">Hear my take<kbd>P</kbd></button><button id="old">Hear the app now<kbd>H</kbd></button><button id="skip">Skip<kbd>→</kbd></button><button id="check">Listen back<kbd>L</kbd></button></footer>
 <script type="module">
 const $ = id => document.getElementById(id), get = f => fetch(f).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const [list, status, manifest] = await Promise.all(['../recordings/list.json', '../recordings/status.json', '../audio/manifest.json'].map(get));
-let kept = {}; try { kept = JSON.parse(localStorage.getItem('read-takes') || '{}'); } catch {}
-const option = (v, t) => Object.assign(document.createElement('option'), { value: v, textContent: t });
-$('kind').append(option('', 'all'), ...[...new Set(list.map(r => r.kind))].map(k => option(k, k)));
-$('unit').append(option('', 'all'), ...[...new Set(list.map(r => r.unit))].filter(u => u != null).sort((a, b) => a - b).map(u => option(u, u)));
-const PAGE = 60; let shown = PAGE, rec, stream;
-const el = (tag, cls, txt) => Object.assign(document.createElement(tag), { className: cls || '', textContent: txt || '' });
-const button = (txt, cls, fn) => Object.assign(el('button', cls, txt), { onclick: fn });
-function draw() {
-  const find = $('find').value.trim().toLowerCase(), want = $('state').value;
-  const rows = list.filter(r => (!$('kind').value || r.kind === $('kind').value) && ($('unit').value === '' || r.unit === +$('unit').value)
-    && (!find || r.say.toLowerCase().includes(find) || r.id.includes(find))
-    && (!want || (want === 'todo' ? !status[r.id] && !kept[r.id] : status[r.id]?.status === want)));
-  $('count').textContent = rows.length + ' lines';
-  $('list').replaceChildren(...rows.slice(0, shown).map(row), ...(rows.length > shown ? [button('Show more', '', () => { shown += PAGE; draw(); })] : []));
+const byId = new Map(list.map(r => [r.id, r]));
+
+// ---- Takes are kept in the browser until they are saved, and after that until the next clear.
+const db = await new Promise((ok, no) => { const q = indexedDB.open('read-recorder', 1); q.onupgradeneeded = () => q.result.createObjectStore('takes', { keyPath: 'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const store = (mode, fn) => new Promise((ok, no) => { const t = db.transaction('takes', mode), r = fn(t.objectStore('takes')); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); });
+const takes = new Map((await store('readonly', s => s.getAll())).filter(t => byId.has(t.id)).map(t => [t.id, { ...t, stale: t.script !== byId.get(t.id).script }]));
+const put = async t => { takes.set(t.id, t); await store('readwrite', s => s.put(t)); }, drop = async id => { takes.delete(id); await store('readwrite', s => s.delete(id)); };
+navigator.storage?.persist?.();
+
+// ---- Sets, in an order that is easy to read aloud: books page by page.
+const SETS = [['letter sound', 'Letter sounds', 5], ['word', 'Words', 2.2], ['made-up word', 'Made-up words', 3], ['sentence', 'Sentences', 4.8], ['Mikan', 'Japanese', 6]];
+const collate = new Intl.Collator('en', { numeric: true });
+const sorted = Object.fromEntries(SETS.map(([k]) => [k, list.filter(r => r.kind === k).sort((a, b) => k === 'letter sound' ? 0 : (a.unit ?? 99) - (b.unit ?? 99) || (k === 'sentence' ? collate.compare(a.context[0], b.context[0]) : 0))]));
+const finished = r => takes.has(r.id) && !takes.get(r.id).stale || !takes.has(r.id) && status[r.id] && status[r.id].status !== 'revision needed';
+let set = 'letter sound', unit = '', at = null, mode = {}, on = false, checking = null, history = [];
+const items = () => sorted[set].filter(r => unit === '' || r.unit === +unit), left = () => items().filter(r => !finished(r) && !skipped.has(r.id)), skipped = new Set();
+const press = () => mode[set] ?? set === 'letter sound';
+
+// ---- Drawing
+const marked = (el, s) => { el.replaceChildren(...(s || '').split(/(\[[^\]]*\])/).filter(Boolean).map(x => x[0] === '[' ? Object.assign(document.createElement('i'), { textContent: x.slice(1, -1) }) : x)); };
+const plain = s => s.replace(/[[\]]/g, ''), short = r => r ? (r.kind === 'letter sound' ? plain(r.cue) : r.say) : '';
+const mins = s => s < 90 ? 'about a minute' : s < 5400 ? 'about ' + Math.round(s / 60) + ' min' : 'about ' + (s / 3600).toFixed(1) + ' h';
+function frame() {
+  $('sets').replaceChildren(...SETS.map(([k, name, secs]) => { const n = sorted[k].filter(r => !finished(r)).length, b = Object.assign(document.createElement('button'), { className: 'set', onclick: () => { stop(); set = k; unit = ''; history = []; units(); show(); } });
+    b.innerHTML = `<b>${name}</b><small>${n ? n + ' left, ' + mins(n * secs) : 'All done'}</small>`; b.setAttribute('aria-pressed', k === set); return b; }));
+  const fresh = [...takes.values()].filter(t => !t.saved).length;
+  $('save').textContent = fresh ? `Save ${fresh} new` : 'Saved'; $('save').disabled = !fresh; $('check').disabled = !takes.size;
+  $('mode').innerHTML = press() ? '<b>Hold to talk</b><small>Change to hands-free</small>' : '<b>Hands-free</b><small>Change to hold to talk</small>';
+  $('go').firstChild.textContent = checking ? 'Pause' : on ? (press() ? 'Hold to talk' : 'Pause') : 'Start'; $('go').classList.toggle('on', on && !press());
+  $('redo').firstChild.textContent = checking ? 'Reject this one' : 'Last one again'; $('redo').disabled = !checking && !history.length;
 }
-function row(r) {
-  const box = el('div', 'row' + (kept[r.id] || status[r.id] ? ' done' : '')), what = el('div');
-  what.append(el('div', 'k', r.say), el('div', 'sub', [r.ipa && '/' + r.ipa + '/', r.example, r.note].filter(Boolean).join('  ·  ')), el('div', 'sub', r.context.slice(0, 3).join('; ') + '  ·  ' + r.id + (status[r.id] ? '  ·  ' + status[r.id].status : '')));
-  let url;
-  const play = button('Listen', '', () => new Audio(url).play()), keep = button('Keep', 'keep', () => {
-    const n = kept[r.id] = (kept[r.id] || status[r.id]?.take || 0) + 1; try { localStorage.setItem('read-takes', JSON.stringify(kept)); } catch {}
-    Object.assign(document.createElement('a'), { href: url, download: `rec_${r.id}_${n}.webm` }).click(); box.classList.add('done'); keep.disabled = true;
-  });
-  play.disabled = keep.disabled = true;
-  const now = button('Current', '', () => new Audio('../' + r.files[0]).play()); now.disabled = !manifest[r.keys[0]];
-  const go = button('Record', 'rec', async () => {
-    if (rec?.state === 'recording') { rec.stop(); return; }
-    stream ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => chunks.push(e.data);
-    rec.onstop = () => { go.textContent = 'Record'; go.classList.remove('on'); url = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' })); play.disabled = keep.disabled = false; };
-    rec.start(); go.textContent = 'Stop'; go.classList.add('on');
-  });
-  box.append(what, go, play, now, keep); return box;
+function units() { const all = [...new Set(sorted[set].map(r => r.unit))].filter(u => u != null).sort((a, b) => a - b); $('unit').replaceChildren(new Option('all', ''), ...all.map(u => new Option(u, u))); $('unit').value = unit; }
+function show(r = left()[0]) {
+  at = r || null; const card = $('say');
+  card.className = !r ? 'long' : r.lang === 'ja-JP' ? 'ja' : r.kind === 'sentence' ? 'long' : '';
+  if (!r) { marked(card, skipped.size ? 'Only skipped ones are left' : 'All done here'); for (const id of ['cue', 'more', 'tip', 'where', 'next']) $(id).textContent = ''; if (on) stop(); frame(); return; }
+  if (r.kind === 'letter sound') { marked(card, r.cue); marked($('cue'), ''); marked($('more'), 'also: ' + r.more); }
+  else { marked(card, r.say); marked($('cue'), r.cue); marked($('more'), r.alsoSpelled.length && r.kind !== 'sentence' ? 'also used for: ' + r.alsoSpelled.join(', ') : ''); }
+  $('tip').className = ''; $('tip').textContent = r.tip; $('where').textContent = r.kind === 'sentence' ? r.context[0] : '';
+  const queue = left(), i = queue.indexOf(r); $('next').textContent = checking ? '' : queue.slice(i + 1, i + 4).map(short).map(s => s.length > 42 ? s.slice(0, 40) + '…' : s).join('   ·   ');
+  $('old').disabled = !manifest[r.keys[0]]; $('play').disabled = !takes.has(r.id) && !history.length; frame();
 }
-for (const id of ['kind', 'unit', 'state']) $(id).onchange = () => { shown = PAGE; draw(); };
-$('find').oninput = () => { shown = PAGE; draw(); };
-draw();
+const say = (s, cls = '') => { $('state').textContent = s; $('card').className = cls; };
+
+// ---- Microphone: raw samples, so the start of a word is never lost.
+let ctx, stream, rate = 48000, noise = 0, heard = [], quietFor = 0, talking = false, blocked = 0, held = false, loud = 0, ring = [], settle = [];
+const BLOCK = 512;
+async function mic() {
+  if (ctx) { await ctx.resume(); return; }
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  ctx = new AudioContext(); rate = ctx.sampleRate;
+  const code = `registerProcessor('tap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(${BLOCK});this.n=0;}process(i){const x=i[0][0];if(x)for(const v of x){this.b[this.n++]=v;if(this.n===${BLOCK}){this.port.postMessage(this.b.slice());this.n=0;}}return true;}});`;
+  const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+  const node = new AudioWorkletNode(ctx, 'tap'); node.port.onmessage = e => chunk(e.data); ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination);
+  stream.getAudioTracks()[0].onended = () => { stop(); ctx = null; say('The microphone was disconnected. Press Start when it is back.', 'bad'); };
+}
+const secs = n => n * BLOCK / rate;
+function level(b, last = b[0]) { let s = 0; for (const v of b) { const d = v - last; last = v; s += d * d; } return Math.sqrt(s / b.length); }   // a simple high-pass, so rumble is not a voice
+function chunk(b) {
+  const l = level(b); loud = Math.max(l, loud * .85); $('bar').style.width = Math.min(100, Math.sqrt(loud) * 260) + '%';
+  if (!on || checking || !at) return;
+  if (settle) { settle.push(l); if (secs(settle.length) < .9) return; settle.sort((x, y) => x - y); noise = settle[settle.length >> 1]; settle = null; say(press() ? 'Hold the space bar and speak' : 'Speak now', press() ? '' : 'hear'); return; }
+  if (performance.now() < blocked) { ring = []; return; }
+  if (press()) { if (held) heard.push(b); return; }
+  const gate = Math.max(noise * 3.2, .0016);
+  if (!talking) {
+    ring.push([b, l > gate]); if (secs(ring.length) > .3) ring.shift();
+    if (l < gate) noise = noise * .98 + l * .02;                                 // follow slow changes in the room
+    if (ring.length > 2 && ring.at(-1)[1] && ring.at(-2)[1]) { talking = true; heard = ring.map(x => x[0]); ring = []; quietFor = 0; say('Listening…', 'hear'); }
+    return;
+  }
+  heard.push(b); quietFor = l > gate * .8 ? 0 : quietFor + 1;
+  const hang = at.kind === 'sentence' || at.lang === 'ja-JP' ? (/[.!?。！？、][”"]?\s*\S/.test(at.say) ? 1.15 : .8) : .42;
+  if (secs(quietFor) > hang) { talking = false; const got = heard; heard = []; done(got, gate); }
+  else if (secs(heard.length) > 25) { talking = false; heard = []; say('That went on for too long. Is there a noise in the room?', 'bad'); }
+}
+
+// ---- One take: trim, check, store, move on.
+function trim(blocks, gate) {
+  let a = blocks.findIndex(b => level(b) > gate), z = blocks.length - 1; while (z > a && level(blocks[z]) < gate) z--;
+  if (a < 0) return null; const pre = Math.ceil(.12 * rate / BLOCK), post = Math.ceil(.16 * rate / BLOCK);
+  const cut = blocks.slice(Math.max(0, a - pre), z + post + 1), out = new Float32Array(cut.length * BLOCK); cut.forEach((b, i) => out.set(b, i * BLOCK));
+  return { pcm: out, voice: secs(z - a + 1) };
+}
+function problem(r, x) {
+  if (!x) return 'I heard nothing.'; let peak = 0; for (const v of x.pcm) peak = Math.max(peak, Math.abs(v)); x.peak = peak;
+  const n = r.say.length, t = x.voice;
+  if (peak > .985) return 'Too loud. Move back a little.';
+  if (peak < (r.kind === 'letter sound' ? .004 : .015)) return 'Too quiet. Move closer.';
+  if (r.kind === 'letter sound') return t > 1.8 ? 'Too long. Keep it under two seconds.' : '';
+  if (r.kind === 'sentence' ? t < n * .028 : t < .13) return 'That sounded cut off.';
+  if (r.kind !== 'sentence' && r.lang === 'en-US' && t > 2.2) return 'That was long for one word.';
+  return '';
+}
+function wav(x) {
+  const gain = Math.min(30, .89 / x.peak), n = x.pcm.length, v = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x.pcm[i] * gain)) * 32767, true);
+  return new Blob([v.buffer], { type: 'audio/wav' });
+}
+async function done(blocks, gate) {
+  const r = at, x = trim(blocks, gate); if (!press() && (!x || x.voice < .05)) { say('Speak now', 'hear'); return; }       // a click, not a voice
+  const why = problem(r, x); if (why) { $('tip').className = 'alert'; $('tip').textContent = why + ' Say it again.'; say('Same one again', 'bad'); return; }
+  const old = takes.get(r.id), take = Math.max(old?.take || 0, status[r.id]?.take || 0) + 1;
+  const mine = put({ id: r.id, take, script: r.script, wav: wav(x), secs: x.voice, saved: false });
+  history = history.filter(h => h !== r); history.push(r); $('last').innerHTML = '<b>✓</b> '; $('last').append(short(r));
+  show(); if (on) say(press() ? 'Hold the space bar and speak' : 'Speak now', press() ? '' : 'hear'); else if (!at) say('Finished. Press Listen back, then Save.', 'ok');
+  try { await mine; } catch { takes.delete(r.id); stop(); show(r); say('This browser could not store the take. Press Save, then free some disk space.', 'bad'); }
+}
+
+// ---- Controls
+let sound; const quiet = () => { sound?.pause(); sound = null; };
+const listen = src => new Promise(ok => { quiet(); blocked = performance.now() + 6e5; sound = new Audio(src); const end = () => { blocked = performance.now() + 250; ring = []; ok(); }; sound.onended = sound.onpause = sound.onerror = end; sound.play().catch(end); });
+const mine = async id => { const url = URL.createObjectURL(takes.get(id).wav); await listen(url); URL.revokeObjectURL(url); };
+const clear = ms => { talking = false; heard = []; ring = []; blocked = performance.now() + ms; };          // ignore the click of a key
+async function start() {
+  $('help').hidden = true; $('work').hidden = false; if (!at) show(); if (!at) return;
+  try { say('Allow the microphone…'); await mic(); } catch { say('No microphone. Allow it in the address bar, then press Start.', 'bad'); return; }
+  settle = []; clear(300); on = true; show(at); say('Stay quiet for a second…');
+}
+function stop() { on = false; held = false; if (checking) checking.stop = true; checking = null; quiet(); clear(0); say(''); frame(); }
+function hold(down) {
+  if (!on || !press() || settle || held === down) return; held = down;
+  if (down) { quiet(); clear(70); say('Recording…', 'hear'); } else { const got = heard.slice(0, -Math.ceil(.05 * rate / BLOCK) || undefined); heard = []; done(got, Math.max(noise * 1.9, .0006)); }
+}
+function redo() {
+  if (checking) { checking.reject = true; quiet(); return; }
+  const r = talking ? at : history.pop() || at; if (!r) return; clear(250); quiet(); skipped.delete(r.id); at = r; const t = takes.get(r.id); show(r); if (t) $('last').textContent = 'Again:'; if (on) say(press() ? 'Hold the space bar and speak' : 'Speak now', press() ? '' : 'hear');
+}
+function skip() { if (!at || checking) return; clear(250); skipped.add(at.id); show(); }
+/** Every new take in a row. R or Backspace sends one back to be recorded again. */
+async function check() {
+  if (checking) { stop(); show(); return; }
+  stop(); $('help').hidden = true; $('work').hidden = false;
+  const own = [...takes.values()].filter(t => !t.checked && byId.get(t.id).kind === set), queue = own.length ? own : [...takes.values()].filter(t => byId.get(t.id).kind === set);
+  const run = checking = {}; let bad = 0;
+  for (const [i, t] of queue.entries()) {
+    run.reject = false; show(byId.get(t.id)); say(`Listening back ${i + 1} of ${queue.length}. Press R if it is not good.`, 'ok'); await mine(t.id);
+    for (let k = 0; k < 9 && !run.reject && !run.stop; k++) await new Promise(r => setTimeout(r, 50));       // a moment to decide
+    if (run.stop) return; if (run.reject) { bad++; await drop(t.id); } else await put({ ...t, checked: true });
+  }
+  checking = null; history = []; show(); say(!queue.length ? 'Nothing recorded in this set yet.' : bad ? bad + ' to record again. Press Start.' : 'All good.', bad ? 'bad' : 'ok');
+}
+// ---- One zip file, stored without compression.
+const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
+const crc = u => { let c = -1; for (const b of u) c = TABLE[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0; };
+async function save() {
+  stop(); let size = 0; const fresh = [...takes.values()].filter(t => !t.saved), some = fresh.filter(t => (size += t.wav.size) < 4e8), parts = [], dir = []; let pos = 0;
+  $('save').disabled = true;
+  for (const t of some) {
+    const data = new Uint8Array(await t.wav.arrayBuffer()), name = new TextEncoder().encode(`rec_${t.id}_${t.take}.wav`), sum = crc(data);
+    const head = (sig, extra) => { const v = new DataView(new ArrayBuffer(extra ? 46 : 30)), o = extra ? 2 : 0; v.setUint32(0, sig, true); if (extra) v.setUint16(4, 20, true); v.setUint16(4 + o, 20, true); v.setUint16(12 + o, 33, true); v.setUint32(14 + o, sum, true); v.setUint32(18 + o, data.length, true); v.setUint32(22 + o, data.length, true); v.setUint16(26 + o, name.length, true); if (extra) v.setUint32(42, pos, true); return v.buffer; };
+    dir.push(head(0x02014b50, true), name); parts.push(head(0x04034b50), name, data); pos += 30 + name.length + data.length;
+  }
+  const dsize = dir.reduce((n, b) => n + b.byteLength, 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, some.length, true); end.setUint16(10, some.length, true); end.setUint32(12, dsize, true); end.setUint32(16, pos, true);
+  const url = URL.createObjectURL(new Blob([...parts, ...dir, end.buffer], { type: 'application/zip' })), when = new Date(), two = n => String(n).padStart(2, '0');
+  Object.assign(document.createElement('a'), { href: url, download: `read-voices-${when.getFullYear()}-${two(when.getMonth() + 1)}-${two(when.getDate())}-${two(when.getHours())}${two(when.getMinutes())}.zip` }).click(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  for (const t of some) await put({ ...t, saved: true });
+  $('help').hidden = true; $('work').hidden = false; show(); say(some.length < fresh.length ? 'First part saved. Press Save again for the rest.' : 'Saved one file with ' + some.length + ' recordings. Keep it as your backup.', 'ok');
+}
+const toggle = () => checking || on && !press() ? (stop(), show(at || undefined)) : on ? null : start();
+$('go').onclick = e => { if (!(on && press())) toggle(); }; $('go').onpointerdown = e => { if (on && press()) { e.target.setPointerCapture?.(e.pointerId); hold(true); } }; $('go').onpointerup = $('go').onpointercancel = () => hold(false);
+$('redo').onclick = redo; $('skip').onclick = skip; $('check').onclick = check; $('save').onclick = save;
+$('play').onclick = () => { const r = takes.has(at?.id) ? at : history.at(-1); if (r && takes.has(r.id)) mine(r.id); }; $('old').onclick = () => { if (at) listen('../' + at.files[0]); };
+$('mode').onclick = () => { const was = on; stop(); mode[set] = !press(); frame(); if (was) start(); };
+$('unit').onchange = e => { stop(); unit = e.target.value; e.target.blur(); $('help').hidden = true; $('work').hidden = false; history = []; show(); };
+const KEYS = { Backspace: redo, r: () => checking && redo(), p: () => $('play').click(), h: () => $('old').click(), ArrowRight: skip, l: check };
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+  if (e.key === ' ') { e.preventDefault(); if (e.repeat) return; document.activeElement?.blur(); on && press() && !checking ? hold(true) : toggle(); return; }
+  const f = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (f && !e.repeat) { e.preventDefault(); f(); }
+});
+addEventListener('keyup', e => { if (e.key === ' ') { e.preventDefault(); hold(false); } });
+addEventListener('blur', () => hold(false));
+addEventListener('beforeunload', e => { if ([...takes.values()].some(t => !t.saved)) e.preventDefault(); });
+units(); frame(); window.recorder = { takes, get at() { return at; }, get state() { return { on, loud, noise, talking, settle: !!settle, set }; } };
 </script></body></html>

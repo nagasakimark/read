@@ -46,7 +46,7 @@ with sync_playwright() as pw:
           const s=new LS(app,spec==='practice'?L.practiceSpec(3):app.C.lessons[spec]);
           window.ran=[];
           const step=async st=>{ran.push(st.type);if(s.stepNo===stop){s.onHold=true;await new Promise(()=>{});}};
-          s.runQuestions=step; s.meet=async()=>{}; s.heartIntro=async()=>{}; s.concept=step; s.story=step;
+          s.runQuestions=step; s.meet=async()=>{}; s.trace=async()=>{}; s.heartIntro=async()=>{}; s.concept=step; s.story=step;
           s.activeFrom-=minutes*60000;
           app.eng.go(s);
         }''',[spec,stop,minutes])

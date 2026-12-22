@@ -1360,7 +1360,7 @@ Questions: literal “What can Dan unwrap?” → cupcake (p. 3); feeling “Why
 | 1 | A big box came for Meg. | Meg: big, box, came. Do not show yet: to fix the kite | 📦👧 |
 | 2 | Meg had to unpack it. | Meg: unpack. Do not show yet: to fix the kite | 👧📦 |
 | 3 | In it was a kite. It was in parts. | kite, parts | 🪁🧩 |
-| 4 | Dad helped Meg. They read the plan. | Meg: dad, helped, read, plan | 👨👧📝 |
+| 4 | Dad helped Meg. They looked at the plan. | Meg: dad, helped, looked, plan | 👨👧📝 |
 | 5 | They had to fix one part. | fix, part | 🔧 |
 | 6 | At the end, the kite was up. Meg was not unhappy at all! | Meg: end, kite, unhappy | 🪁😄 |
 

@@ -20,7 +20,7 @@ export const PLAY_SECONDS=70;
 export function stepSeconds(C,step){
   switch(step.type){
     case 'close': return 0;
-    case 'meet': return 25+MEET_Q*15;
+    case 'meet': return 25+MEET_Q*15+(C.gpcs[step.gpc]?.type==='single' && !step.reteach?25:0);      // a new letter is traced twice
     case 'heart': return step.words.length*((step.intro?15:0)+34);
     case 'dictation': return 45;
     case 'concept': return step.n*15;

@@ -74,6 +74,10 @@ P.tap = (c, col) => {
 P.help = (c, col) => { c.font = '900 120px Nunito, sans-serif'; c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 8); };
 P.flag = (c, col) => { c.beginPath(); c.moveTo(-26, -42); c.lineTo(-26, 44); stroke(c, col, 9); c.fillStyle = col; c.beginPath(); c.moveTo(-24, -40); c.lineTo(38, -26); c.lineTo(-24, -4); c.closePath(); c.fill(); };
 P.pause = (c, col) => { c.fillStyle = col; rrect(c, -28, -34, 20, 68, 7); c.fill(); rrect(c, 8, -34, 20, 68, 7); c.fill(); };
+P.pen = (c, col, col2) => {
+  c.save(); c.rotate(Math.PI / 4); c.fillStyle = col; rrect(c, -13, -46, 26, 16, 6); c.fill(); c.fillRect(-13, -26, 26, 46);
+  c.beginPath(); c.moveTo(-13, 24); c.lineTo(13, 24); c.lineTo(0, 50); c.closePath(); c.fill(); c.restore();
+};
 
 export const hasIcon = n => !!P[n];
 export function icon(c, name, cx, cy, size, { color = '#fff', color2 = 'rgba(0,0,0,.25)', shadow = 0 } = {}) {

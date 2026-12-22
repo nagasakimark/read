@@ -26,7 +26,7 @@ export class Engine {
     addEventListener('resize', () => this.resize());
     canvas.addEventListener('pointerdown', e => this._down(e));
     canvas.addEventListener('pointermove', e => this._move(e));
-    addEventListener('pointerup', e => this._up(e));
+    addEventListener('pointerup', e => this._up(e)); addEventListener('pointercancel', e => this._up(e));
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     this.resize();
   }
@@ -47,9 +47,9 @@ export class Engine {
   push(scene) { this.scenes.push(scene); scene.enter?.(this); }
   pop() { const s = this.scenes.pop(); s?.leave?.(); }
   // ---------------- input
-  _down(e) { e.preventDefault(); const p = this.toStage(e); this.pointer = { ...p, down: true }; this.touched = Date.now(); this.audio?.unlock(); this.scene?.pointerDown?.(p.x, p.y); this._hit(p.x, p.y, true); }
-  _move(e) { const p = this.toStage(e); this.pointer.x = p.x; this.pointer.y = p.y; }
-  _up(e) { const p = this.toStage(e); this.pointer.down = false; const s = this.scene; if (s?.pointerUp) s.pointerUp(p.x, p.y); }
+  _down(e) { e.preventDefault(); const p = this.toStage(e); this.pointer = { ...p, down: true }; this.touched = Date.now(); this.audio?.unlock(); this.scene?.pointerDown?.(p.x, p.y, e.pointerId); this._hit(p.x, p.y, true); }
+  _move(e) { const p = this.toStage(e); this.pointer.x = p.x; this.pointer.y = p.y; if (this.pointer.down) this.scene?.pointerMove?.(p.x, p.y, e.pointerId); }
+  _up(e) { const p = this.toStage(e); this.pointer.down = false; const s = this.scene; if (s?.pointerUp) s.pointerUp(p.x, p.y, e.pointerId); }
   _hit(x, y) {
     const s = this.scene; if (!s || s.locked) return;
     const list = [...(s.fixed || []), ...(s.ui || [])].filter(u => u.visible !== false && u.enabled !== false);

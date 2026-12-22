@@ -40,6 +40,11 @@ window.bot = ({ accuracy = 1, stop = () => false, realAudio = false, seed = 1, s
         tried = s.cur; if (card) tap(card);
         return;
       }
+      if (s.tracer && !s.tracer.complete) {      // write the letter through the same calls as a finger
+        const tr = s.tracer; seen.steps.trace = 1; if (tr.rest > 0) return;
+        const path = tr.f.stroke; s.pointerDown(...tr.px(path[0]), 1); for (const p of path) if (tr.finger !== null) s.pointerMove(...tr.px(p), 1); s.pointerUp(0, 0, 1);
+        return;
+      }
       if (s.book) {
         seen.steps.book = 1;
         if (s.book.practice === 'try') return void tap(ui.find(u => ['cat', '🐈'].includes(u.label)));

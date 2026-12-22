@@ -4,6 +4,7 @@ import {Outing} from './outing.js';
 import {pool,available} from '../learn/outings.js';
 import {gameCap} from './minigames.js';
 import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, star, view } from './engine.js';
+import { TraceScene } from './trace.js';
 import { background, speaker, title, caption, navBtn, homeBtn, drawTile } from './ui.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import { toCode, fromCode } from './store.js';
@@ -223,11 +224,12 @@ export class HomeScene {
     const toggle = navBtn(24, T, this.course ? 'home' : 'flag', this.course ? 'まちへ' : 'コース', '#226788', () => { this.course = !this.course; this.build(); });
     const shelf = navBtn(128, T, 'book', 'ほんだな', '#c9552a', () => app.eng.go(new Library(app)));
     const games = navBtn(232, T, 'gamepad', 'ゲーム', '#73609b', () => app.eng.go(new GamesScene(app)));
+    const write = navBtn(336, T, 'pen', 'もじを かく', '#2f7d68', () => app.eng.go(new TraceScene(app)));
     const album = navBtn(W - 324, T, 'sparkle', 'シール', '#c94f7c', () => app.eng.go(new StickerScene(app)));
     const stars = navBtn(W - 220, T, 'star', 'きろく', '#dd9a1c', () => app.eng.go(new MasteryScene(app)));
     const help = navBtn(W - 116, T, 'help', 'ヘルプ', '#226788', () => app.eng.go(new IntroScene(app, () => app.goHome())));
     const gear = navBtn(W - 428, T, 'gear', 'せんせい', '#5f7382', () => app.eng.go(new TeacherScene(app)));
-    this.ui = [play, toggle, shelf, games, album, stars, help, ...(app.teacher ? [gear] : [])];
+    this.ui = [play, toggle, shelf, games, write, album, stars, help, ...(app.teacher ? [gear] : [])];
     if(!this.course){
       Object.assign(play,{x:485,y:462,w:396,h:90,size:36});
       this.ui.unshift(new Btn({x:463,y:116,w:440,h:340,customDraw:()=>{},onTap:play.onTap}));

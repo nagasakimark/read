@@ -669,8 +669,8 @@ export const WORDS = [
   ['creature','c r ea_i|ture','🦎','いきもの',C], ['capture','c a p|ture','📸','とらえる',C], ['mixture','m i x|ture','🥣','まぜたもの',C],
   ['texture','t e x|ture','🧶','さわりごこち',C], ['moisture','m oi s|ture','💧','しめりけ',C], ['culture','c u l|ture','🎎','ぶんか',C],
   ['pasture','p a s|ture','🐄','ぼくじょう',C], ['gesture','g_soft e s ture','👋','みぶり',C], ['lecture','l e c|ture','👨‍🏫','こうぎ',C],
-  ['feature','f ea_i|ture','⭐','とくちょう',C], ['plation','p l a tion','','',S], ['dation','d a tion','','',S],
-  ['zation','z a tion','','',S], ['vation','v a tion','','',S], ['bision','b i sion','','',S],
+  ['feature','f ea_i|ture','⭐','とくちょう',C], ['plation','p l a_open/tion','','',S], ['dation','d a_open/tion','','',S],
+  ['zation','z a_open/tion','','',S], ['vation','v a_open/tion','','',S], ['bision','b i sion','','',S],
   ['zision','z i sion','','',S], ['tision','t i sion','','',S], ['zapture','z a p ture','','',S],
   ['bicture','b i c ture','','',S], ['cuzture','c u z ture','','',S], ['nasture','n a s ture','','',S],
   // ---- everyday words added in content pass 2 (needed by sentences and longer stories)

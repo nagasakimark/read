@@ -9,6 +9,7 @@ import { panel, starRow, starShape, cardFace, progress, icon, slab, PAL, INK, IN
 import { BANK_JA } from './bankja.js';
 import {pose} from './paint.js';
 import { BOARD, drawBoard, homeBtn, background, flow, tileW, drawTile, speaker, bubble, segmentWord, drawSegments, picText, card, speech } from './ui.js';
+import { Tracer, TURNS, traceLetter, traceLine, traceSide, drawTurns } from './trace.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
 import { planLesson, stepQuestions, practiceSpec } from '../learn/lessonplan.js';
 import * as M from '../learn/mastery.js';
@@ -110,7 +111,7 @@ export class LessonScene {
   get fixed() { return [this.home]; }
   update(dt) {
     this.t += dt;
-    this.parts.update(dt);
+    this.parts.update(dt); this.tracer?.update(dt);
     const help=this.ui?.find(u=>u.label==='わからない' && u.visible!==false);
     if(help){
       if(this.speaking || !help.enabled)help.since=this.t;
@@ -118,6 +119,9 @@ export class LessonScene {
       help.pop=this.t-help.since>15?1+.035*Math.sin(this.t*4):1;
     }
   }
+  pointerDown(x, y, id) { this.tracer?.down(x, y, id); }
+  pointerMove(x, y, id) { this.tracer?.move(x, y, id); }
+  pointerUp(x, y, id) { this.tracer?.up(id); }
   alive() { if (this.dead) throw new Error('dead'); }
 
   // ------------------------------------------------------------------ drawing
@@ -129,6 +133,7 @@ export class LessonScene {
     drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mouth: this.mouth, mood: this.introFailed ? 'oops' : this.mood, action: this.speaking ? 'speak' : this.bookDraw ? 'read' : this.demo || this.coachReplay ? 'point' : null, t: this.t, hat, jump: this.jump || 0 });
     if (this.introFailed) speech(c,14,78,282,...(this.soundMissing?INSTR.missing:['おとが でないよ。もういちど！','Tap Mikan to try again.']),'bad');
     else if (this.fb && this.fb.until > this.t) speech(c, 14, 78, 282, this.fb.ja, this.fb.en, this.fb.model ? 'neutral' : this.fb.ok ? 'ok' : 'bad');
+    else if (this.tracer) speech(c, 14, 78, 282, ...traceLine(this.tracer));
     else if (this.bookTip) speech(c, 14, 78, 282, this.bookTip[0], this.bookTip[1]);
     else if (this.instr && INSTR[this.instr]) speech(c, 14, 78, 282, INSTR[this.instr][0], INSTR[this.instr][1]);
     this.bookDraw?.(c);
@@ -216,7 +221,7 @@ export class LessonScene {
       if (canResume && i>start && pauseBefore(app.C,this.steps,i,this.minutes(),this.budget())) { this.stopped='time'; break; }
       this.inStep=true;
       this.ctx.now = Date.now();
-      if (step.type === 'meet') { await this.meet(step);
+      if (step.type === 'meet') { await this.meet(step); await this.trace(step);
         (this.introduced??=new Set()).add(step.gpc); this.instr = null;
         await this.runQuestions(step);
       }
@@ -327,6 +332,23 @@ export class LessonScene {
     // first exposure counts toward the half-life clock, not toward any rung
     M.getItem(app.state, M.keys.gpc(g.id), 'gpc').first ??= Date.now();
     this.promptDraw = null; this.ui = []; this.mood = 'idle';
+  }
+
+  // ------------------------------------------------------------------ write the new letter
+  /** Two turns with a finger, right after the sound is met. Never scored. */
+  async trace(step) {
+    const ch = step.reteach ? null : traceLetter(this.app.C, step.gpc); if (!ch) return;
+    let done = false; const say = () => { if (!this.speaking) this.speak('gpc:' + step.gpc); };
+    const tr = this.tracer = new Tracer(ch, { sfx: n => this.sfx(n), done: turn => {
+      this.parts.burst(730, 300, turn === TURNS ? 34 : 14); this.sfx(turn === TURNS ? 'win' : 'good');
+      if (turn === TURNS) { this.mood = 'happy'; (this.app.state.traced ??= {})[ch] = (this.app.state.traced[ch] || 0) + 1; this.eng.wait(350).then(() => { if (!this.dead && this.tracer === tr) say(); }); }
+    } });
+    this.zone = 0; this.mood = 'idle';
+    this.ui = [...traceSide(this, tr, say, () => { done = true; }), new Btn({ x: 42, y: 266, w: 255, h: 300, customDraw() {}, onTap: () => tr.show() })];
+    this.promptDraw = c => { tr.draw(c); drawTurns(c, tr, 1218, 332); };
+    this.cue('trace').catch(() => {});
+    await new Promise(r => { const iv = setInterval(() => { if (done || this.dead) { clearInterval(iv); r(); } }, 60); });
+    this.tracer = null; this.alive(); this.stopSpeak(); this.sfx('pop'); this.promptDraw = null; this.ui = []; this.mood = 'idle';
   }
 
   async heartIntro(id) {

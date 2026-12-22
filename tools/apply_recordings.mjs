@@ -1,10 +1,12 @@
 // Put finished recordings into the app.
-//   node tools/apply_recordings.mjs FOLDER                 import rec_ID_TAKE.webm (or wav, m4a, mp3, ogg)
+//   node tools/apply_recordings.mjs FOLDER or FILE.zip     import rec_ID_TAKE.wav (or webm, m4a, mp3, ogg)
 //   node tools/apply_recordings.mjs --mark "STATUS" ID...  recorded, reviewed, "revision needed" or "verified in app"
 //   node tools/apply_recordings.mjs --undo ID...           bring back the clip that was replaced
 // The highest take is used. Every take is kept in recordings/originals and the replaced clip in recordings/replaced.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 const root=process.env.READ_ROOT||path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'), at=(...p)=>path.join(root,...p);
 const list=JSON.parse(fs.readFileSync(at('recordings/list.json'),'utf8')), byId=new Map(list.map(r=>[r.id,r]));
@@ -15,7 +17,22 @@ const save=()=>fs.writeFileSync(statusFile,JSON.stringify(Object.fromEntries(Obj
 const need=id=>{const r=byId.get(id);if(!r){console.error('Unknown ID',id);process.exit(1);}return r;};
 const editManifest=fn=>{const m=JSON.parse(fs.readFileSync(manifestFile,'utf8'));fn(m);fs.writeFileSync(manifestFile,JSON.stringify(m,null,1).replace(/^ /gm,''));};
 const STATES=['recorded','reviewed','revision needed','verified in app'];
-const [first,...rest]=process.argv.slice(2);
+/** Unpack the recorder's zip. Only files named as recordings are written, and never outside the folder. */
+function unzip(file){
+  const b=fs.readFileSync(file), dir=fs.mkdtempSync(path.join(os.tmpdir(),'read-takes-'));
+  let end=b.length-22;while(end>=0&&b.readUInt32LE(end)!==0x06054b50)end--;
+  if(end<0)throw new Error(file+' is not a complete zip file');
+  let p=b.readUInt32LE(end+16);
+  for(let n=b.readUInt16LE(end+10);n>0;n--){
+    const how=b.readUInt16LE(p+10), size=b.readUInt32LE(p+20), len=b.readUInt16LE(p+28), at=b.readUInt32LE(p+42);
+    const name=path.basename(b.toString('utf8',p+46,p+46+len)), from=at+30+b.readUInt16LE(at+26)+b.readUInt16LE(at+28), raw=b.subarray(from,from+size);
+    if(/^rec_[\w-]+[.](webm|ogg|wav|m4a|mp3)$/i.test(name))fs.writeFileSync(path.join(dir,name),how===8?zlib.inflateRawSync(raw):raw);
+    p+=46+len+b.readUInt16LE(p+30)+b.readUInt16LE(p+32);
+  }
+  return dir;
+}
+let [first,...rest]=process.argv.slice(2);
+const packed=/[.]zip$/i.test(first||'')?first=unzip(first):null;
 
 if(!first){console.log(fs.readFileSync(new URL(import.meta.url),'utf8').split('\n').slice(1,5).join('\n').replaceAll('//',''));process.exit(1);}
 if(first==='--mark'){
@@ -67,6 +84,7 @@ if(first==='--mark'){
     fs.unlinkSync(tmp);done++;
   }
   save();
+  if(packed)fs.rmSync(packed,{recursive:true,force:true});
   if(failed.length)console.warn('Not imported:\n  '+failed.join('\n  '));
   console.log(done,'recordings imported,',[...takes.values()].reduce((t,a)=>t+a.length-1,0),'earlier takes kept.');
 }
