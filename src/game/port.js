@@ -1,581 +1,89 @@
-import {art as scenery} from './paint.js';
-// Dragon Lake. The camera follows the crew around its turn buoy.
-const Scene = (() => {
-  const W = 1280, H = 395, HOR = 150, F = 640, L = 13.6, D2R = Math.PI / 180;
+// Dragon Lake. All lanes share a single distance scale, including the finish.
+import {art} from './paint.js';
+import {view} from './engine.js';
+import {box,oval,label,ink} from './town.js';
 
-  const fwd = b => [Math.sin(b * D2R), Math.cos(b * D2R)];
-  const rgt = b => [Math.cos(b * D2R), -Math.sin(b * D2R)];
-  const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
-  const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-  let cv, ctx, RES = 1, CAMH = 3.4;   // camera height (m) — the boat view uses 3.4
-  const cam = { x: 0, y: 0, h: 285, fx: 0, fy: 1, rx: 1, ry: 0, shake: 0 };
-  const S = { time: 0, boats: [], parts: [], boostFx: 0, labelA: 0, labelT: 0, travelled: 0 };
-
-  /* ---------------- course geometry ---------------- */
-  const Course = {
-    H1: 222.5, C0: [-94, -3], LANE: 8, R: 2.2, lanes: [-12, -4, 4, 12], out: 630, back: 520,
-    setup(scale) { this.out = 630 * scale; this.back = 520 * scale; },
-    get total() { return this.out + this.back - L; },           // bow travel from start line to finish line
-    get finishAxis() { return this.out - this.back; },
-    u() { return fwd(this.H1); }, r() { return rgt(this.H1); },
-    // axis/lateral (course frame) -> world
-    w(axis, lat) { const u = this.u(), r = this.r(); return [this.C0[0] + u[0] * axis + r[0] * lat, this.C0[1] + u[1] * axis + r[1] * lat]; },
-    // boat pose from its race state
-    pose(b) {
-      const o = this.lanes[b.lane]; let axis, lat, h;
-      if (b.leg === 1) { axis = b.a - L / 2; lat = o; h = this.H1; }
-      else if (b.leg === 'turn') { const ca = this.out - L / 2, cl = o - this.R; axis = ca + this.R * Math.sin(b.phi); lat = cl + this.R * Math.cos(b.phi); h = this.H1 - b.phi / D2R; }
-      else { axis = this.out - L / 2 - b.a; lat = o - 2 * this.R; h = this.H1 - 180; }
-      const p = this.w(axis, lat); b.px = p[0]; b.py = p[1]; b.hd = (h + 360) % 360; return b;
-    },
-    progress(b) { return b.leg === 1 ? b.a : b.leg === 'turn' ? this.out + b.phi / Math.PI * 0.5 : this.out + b.a; },
-  };
-
-  /* ---------------- projection ---------------- */
-  function setCam(x, y, h) { cam.x = x; cam.y = y; cam.h = (h + 360) % 360; const f = fwd(cam.h), r = rgt(cam.h); cam.fx = f[0]; cam.fy = f[1]; cam.rx = r[0]; cam.ry = r[1]; }
-  function rel(X, Y) { const dx = X - cam.x, dy = Y - cam.y; return [dx * cam.rx + dy * cam.ry, dx * cam.fx + dy * cam.fy]; }
-  function P(lx, y, z) { if (z < 1.0) return null; const s = F / z; return { x: W / 2 + lx * s, y: HOR + (CAMH - y) * s, s, z }; }
-  function PW(X, Y, h) { const r = rel(X, Y); return P(r[0], h, r[1]); }
-  function depth(X, Y) { return rel(X, Y)[1]; }
-  function poly(pts, fill, stroke, lw) {
-    if (!pts || pts.length < 3) return; for (const p of pts) if (!p) return;
-    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+const START=286, FINISH=1176;
+const ROW_HEIGHT=418;
+function boat(c,b,x,y,time,stroke){
+  const w=261,h=87;
+  c.save();
+  c.translate(x-w+10,y);
+  oval(c,124,0,116,6,'#006b8c55');
+  for(let i=0;i<3;i++){
+    const k=(time*.65+i/3)%1;
+    oval(c,25-k*48,-1+i*4,(1-k)*22,2,'#c6ffff');
   }
-  function seg(a, b, col, w) { if (!a || !b) return; ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.7, w); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-  function dot(p, r, col) { if (!p) return; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.6, r), 0, 6.283); ctx.fillStyle = col; ctx.fill(); }
-  // local frame of any object with centre (px,py) and heading hd: lx = right, lz = forward from the stern/back
-  function LF(o, len) { const f = fwd(o.hd), r = rgt(o.hd); return (lx, ly, lz) => PW(o.px + r[0] * lx + f[0] * (lz - len / 2), o.py + r[1] * lx + f[1] * (lz - len / 2), ly); }
+  c.translate(0,Math.sin(time*3+b.lane)*2);
+  if(art.boats){
+    const top=b.lane*ROW_HEIGHT;
+    c.drawImage(art.boats,0,top,1254,ROW_HEIGHT,0,-h+4,w,h);
+  }else{
+    box(c,12,-40,237,40,20,b.color);
+    label(c,b.name,130,-21,21,'#fff');
+  }
+  for(const px of [80,165]){
+    c.save();c.translate(px,-29);
+    c.rotate(.38+Math.sin(stroke*Math.PI*2)*.76);
+    box(c,-3,-6,6,46,3,'#874223');
+    box(c,-7,22,14,24,6,'#f99836');
+    box(c,-5,24,4,17,2,'#ffcc73');
+    c.restore();
+  }
+  c.restore();
+}
 
-  /* cached text sprites (fillText is slow on Chromebooks) */
-  const SPR = new Map();
-  function sprite(key, w, h, draw) { let c = SPR.get(key); if (c) return c; c = document.createElement('canvas'); c.width = Math.ceil(w * 2); c.height = Math.ceil(h * 2);
-    const x = c.getContext('2d'); x.scale(2, 2); draw(x); c.lw = w; c.lh = h; SPR.set(key, c); return c; }
-  function measure(font, txt) { ctx.font = font; return ctx.measureText(txt).width; }
-
-  function lake(){
-    ctx.fillStyle='#64dcea';ctx.fillRect(0,0,W,HOR);
-    const pic=scenery.lake || scenery.hill;
-    if(!pic)return;
-    const width=1580;
-    const dx=cam.h*width/180;
-    for(let i=Math.floor(dx/width);i*width<dx+W;i++){
-      ctx.save();ctx.translate(i*width-dx+(i%2?width:0),0);
-      if(i%2)ctx.scale(-1,1);
-      ctx.drawImage(pic,0,pic.height*.31,pic.width,pic.height*.42,0,0,width+1,HOR+1);
-      ctx.restore();
+export function drawLake(c,h){
+  const time=h.still?0:h.t, player=h.boats[1];
+  const top=-view.top;
+  const shore=art.lake||art.hill;
+  c.fillStyle='#55dbed';c.fillRect(0,top,1366,130-top);
+  if(shore){
+    const depth=130-top;
+    c.drawImage(shore,0,shore.height*.71-depth*shore.width/1366,
+      shore.width,depth*shore.width/1366,0,top,1366,depth);
+  }
+  const water=c.createLinearGradient(0,126,0,434);
+  water.addColorStop(0,'#45d9dc');water.addColorStop(1,'#009cb3');
+  c.fillStyle=water;c.fillRect(0,125,1366,314);
+  for(let i=0;i<90;i++){
+    const x=(i*137+14500-player.a*2-time%180*5)%1440-40;
+    oval(c,x,132+(i*79)%292,6+i%16,2,'#e9fffb66');
+  }
+  for(const y of [225,326]){
+    for(let i=0;i<25;i++){
+      const x=12+i*56;
+      box(c,x,y,28,5,3,'#ffffff99');
+      if(i%4===0)oval(c,x+15,y,7,5,'#fff6d9');
     }
   }
-  /* ---------------- course furniture: buoys, finish, spectator boats ---------------- */
-  function buoy(x, y, r, col, band) { const p = PW(x, y, 0); if (!p) return; const s = p.s;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y - r * 0.55 * s, r * s, r * 0.85 * s, 0, 0, 6.3); ctx.fillStyle = col; ctx.fill();
-    if (band) { ctx.beginPath(); ctx.ellipse(p.x, p.y - r * 0.7 * s, r * s, r * 0.25 * s, 0, 0, 6.3); ctx.fillStyle = band; ctx.fill(); } }
-  function flagPole(x, y, h, col, txt) { const b = PW(x, y, 0.4), t = PW(x, y, h); if (!b || !t) return; seg(b, t, '#555', Math.max(0.6, 0.08 * t.s));
-    poly([t, { x: t.x + 1.4 * t.s, y: t.y + 0.45 * t.s }, { x: t.x, y: t.y + 0.9 * t.s }], col);
-    if (txt && t.s > 6) { const c = sprite('fl' + txt, 80, 26, g => { g.fillStyle = col; g.fillRect(0, 0, 80, 26); g.fillStyle = '#fff'; g.font = '900 17px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 40, 14); });
-      const w = 3.2 * t.s; ctx.drawImage(c, t.x - w / 2, t.y - w * 26 / 80 - 2, w, w * 26 / 80); } }
-  function courseItems() {
-    const items = [], C = Course, add = (axis, lat, fn) => { const [x, y] = C.w(axis, lat); items.push([depth(x, y), () => fn(x, y)]); };
-    // start line (bows on axis 0) and finish line, red/white buoys across the course
-    for (let lat = -18; lat <= 18; lat += 3) add(0, lat, (x, y) => buoy(x, y, 0.35, (lat / 3) % 2 ? '#e63946' : '#fff'));
-    for (let lat = -20; lat <= 16; lat += 3) add(C.finishAxis, lat, (x, y) => buoy(x, y, 0.42, (lat / 3) % 2 ? '#fff' : '#e63946'));
-    add(C.finishAxis, -22, (x, y) => flagPole(x, y, 5, '#e63946', 'ゴール')); add(C.finishAxis, 18, (x, y) => flagPole(x, y, 5, '#e63946', 'ゴール'));
-    add(0, 20, (x, y) => flagPole(x, y, 4.5, '#2c6ed5', 'スタート'));
-    // one turn buoy per lane, at the centre of that boat's turning circle
-    C.lanes.forEach(o => add(C.out - L / 2, o - C.R, (x, y) => { buoy(x, y, 0.9, '#ffb703', '#ff7b00'); flagPole(x, y, 3.2, '#e63946'); }));
-    add(C.out + 6, -18, (x, y) => flagPole(x, y, 5, '#ff7b00', 'ターン'));
-    // distance buoys every 50 m along both course edges
-    for (let a = 50; a < C.out; a += 50) [-21, 18].forEach(lat => add(a, lat, (x, y) => buoy(x, y, a % 100 ? 0.3 : 0.45, a % 100 ? '#ff8a1f' : '#ffd23f')));
-    return items;
-  }
-  /* ================= peiron boats & crew =================
-     Each crew member is a posed 3D body (hips, leaning spine, shoulders, 2-bone arms, legs, head)
-     in the boat's local frame (x right, y up, z forward from the stern). It is projected and drawn
-     as a rounded silhouette with an ink outline and hard cel shading, so it reads correctly from
-     behind, side-on at the turn, and face-on when the leaders come back toward you. */
-  const INK = '#12121e', SKIN = '#f3bf92', SKIN_S = '#c98a64', HAIR = '#1c1c33', HAIR_HI = '#5660a8', NAVY = '#232846',
-    WOOD = '#dba465', WOOD_S = '#a26a37', WOOD_D = '#5e3a1c', WOOD_IN = '#8a5a2e', BLADE = '#efc583';
-  const _cc = new Map();
-  function mix(a, b, k) { const key = a + b + k; let r = _cc.get(key); if (r) return r;
-    const A = parseInt(a.slice(1), 16), Bc = parseInt(b.slice(1), 16), m = s => Math.round(((A >> s) & 255) * (1 - k) + ((Bc >> s) & 255) * k);
-    r = 'rgb(' + m(16) + ',' + m(8) + ',' + m(0) + ')'; _cc.set(key, r); return r; }
-  const shadeOf = c => mix(c, '#1a1c48', 0.4);
-  const vA = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], vS = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
-    vM = (a, k) => [a[0] * k, a[1] * k, a[2] * k], vD = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
-    vN = a => vM(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1)), vX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-    vLerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-  function hull2(p) {     // convex hull of screen points (monotone chain)
-    p = p.filter(Boolean).sort((a, b) => a.x - b.x || a.y - b.y); if (p.length < 3) return p;
-    const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
-    for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
-    for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
-    lo.pop(); up.pop(); return lo.concat(up);
-  }
-  function path(pts) { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.closePath(); }
-  function inkFill(pts, fill, lw) { if (!pts || pts.length < 3) return; for (const p of pts) if (!p) return;
-    path(pts); ctx.fillStyle = fill; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke(); }
-  function limb(a, b, col, w) { if (!a || !b) return; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = INK; ctx.lineWidth = w + Math.max(1.6, w * 0.38); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); }
-  function polyline(pts, col, w, ink) { pts = pts.filter(Boolean); if (pts.length < 2) return; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (const p of pts) ctx.lineTo(p.x, p.y);
-    if (ink) { ctx.strokeStyle = INK; ctx.lineWidth = w + Math.max(1.6, w * 0.45); ctx.stroke(); } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); }
-  // visible runs of a sampled ring (null = facing away) drawn as an inked band
-  function ringArc(pts, col, w) { const n = pts.length, st = pts.findIndex(p => !p); if (st < 0) return; let cur = [];
-    for (let k = 1; k <= n; k++) { const p = pts[(st + k) % n]; if (p) cur.push(p); else { if (cur.length > 1) polyline(cur, col, w, true); cur = []; } } }
-  const fontsOK = () => (document.fonts && document.fonts.status === 'loaded') ? 1 : 0;
-  function crestSprite(kanji, col) {
-    return sprite('cr' + kanji + col + fontsOK(), 44, 44, g => { g.beginPath(); g.arc(22, 22, 19.5, 0, 6.283); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke();
-      g.beginPath(); g.arc(22, 22, 15, 0, 6.283); g.lineWidth = 1.6; g.strokeStyle = col; g.stroke();
-      g.font = '900 22px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(kanji, 22, 24); });
-  }
-  function splashStar(p, r, seed) { if (!p || r < 1.5) return; ctx.beginPath(); const n = 7;
-    for (let i = 0; i <= n * 2; i++) { const a = Math.PI + i / (n * 2) * Math.PI, rr = i % 2 ? r * (0.4 + 0.2 * hash(seed, i)) : r * (0.75 + 0.5 * hash(seed + 3, i));
-      ctx.lineTo(p.x + Math.cos(a) * rr * 1.25, p.y + Math.sin(a) * rr); }
-    ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f2f5a'; ctx.lineWidth = Math.max(1, r * 0.1); ctx.stroke(); }
-
-  // per-boat view context: projection, camera position and a viewer-relative key light in boat space
-  function boatCtx(b, B) {
-    const f = fwd(b.hd), r = rgt(b.hd), ox = b.px - f[0] * L / 2, oy = b.py - f[1] * L / 2;
-    const toL = (wx, wy, wz) => [wx * r[0] + wy * r[1], wz, wx * f[0] + wy * f[1]];
-    const c = toL(cam.x - ox, cam.y - oy, CAMH);
-    const lw = [-0.6 * cam.rx - 0.4 * cam.fx, -0.6 * cam.ry - 0.4 * cam.fy, 0.7];   // from the viewer's upper left
-    return { B, Bv: v => B(v[0], v[1], v[2]), cam: c, lt: vN(toL(lw[0], lw[1], lw[2])) };
-  }
-  // 2-bone arm: shoulder -> elbow -> hand, elbow pushed outward and down
-  function ik(sh, hand, side, rt, fw) {
-    const a = 0.3, c = 0.29; let d = vS(hand, sh), l = Math.hypot(d[0], d[1], d[2]) || 1e-3;
-    if (l > a + c - 0.005) { hand = vA(sh, vM(d, (a + c - 0.005) / l)); d = vS(hand, sh); l = a + c - 0.005; }
-    const dn = vM(d, 1 / l), bias = vA(vA(vM(rt, side), [0, -0.9, 0]), vM(fw, -0.25)), pp = vN(vS(bias, vM(dn, vD(bias, dn))));
-    const x = (a * a - c * c + l * l) / (2 * l), h = Math.sqrt(Math.max(0, a * a - x * x));
-    return { sh, el: vA(vA(sh, vM(dn, x)), vM(pp, h)), hand };
-  }
-  // paddle / oar from top (u=0) to tip (u=1); draws the part between u0 and u1 that is above the water
-  function shaft(K, top, tip, u0, u1, o) {
-    const Bv = K.Bv, at = u => vLerp(top, tip, u), ub = o.ub || 0.6, uw = tip[1] < 0 ? top[1] / (top[1] - tip[1]) : 1.001;
-    const e = Math.min(u1, uw);
-    if (e > u0) { const q0 = Bv(top); if (q0 && q0.s < 24 * DET) {          // a few pixels wide: the whole paddle is one stroke
-      if (u0 === 0) { ctx.lineCap = 'round'; seg(q0, Bv(at(Math.min(u1, uw, 1))), WOOD_S, q0.s * 0.07); } return; } }
-    if (e > u0) {
-      const p0 = Bv(at(u0)); if (!p0) return; const s = p0.s;
-      if (u0 < ub) { if (s > 36 * DET) limb(p0, Bv(at(Math.min(e, ub))), WOOD, s * (o.w || 0.05)); else { ctx.lineCap = 'round'; seg(p0, Bv(at(Math.min(e, ub))), WOOD_S, s * 0.06); } if (u0 === 0 && o.grip && s > 40) limb(Bv(vA(top, [-0.07, 0, 0])), Bv(vA(top, [0.07, 0, 0])), WOOD_S, s * 0.05); }
-      if (e > ub) { const ua = Math.max(u0, ub), hw = u => (o.bw || 0.08) * (1 - 0.25 * (u - ub) / (1 - ub)), X = o.bx || [1, 0, 0];
-        const q = [Bv(vA(at(ua), vM(X, -hw(ua)))), Bv(vA(at(e), vM(X, -hw(e)))), Bv(vA(at(e), vM(X, hw(e)))), Bv(vA(at(ua), vM(X, hw(ua))))];
-        if (e >= 1) q.splice(2, 0, Bv(vA(tip, vM(vN(vS(tip, top)), 0.05))));
-        inkFill(q, o.blade || BLADE, Math.max(1.2, s * 0.028)); }
-    }
-    if (u1 >= uw && uw < 1 && o.splash !== undefined) {           // where it enters the water
-      const w = Bv(at(uw)); if (!w) return; const s = w.s; if (s < 9 * DET) return;
-      ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(w.x, w.y, s * 0.2, s * 0.06, 0, 0, 6.283); ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, s * 0.04); ctx.stroke(); ctx.globalAlpha = 1;
-      if (o.splash > 0 && s > 20 * DET) splashStar(w, s * 0.32 * o.splash, o.seed || 1);
+  for(let i=0;i<22;i++)for(let j=0;j<2;j++)
+    box(c,FINISH+j*14,125+i*14,14,14,0,(i+j)%2?'#136276':'#fff9df');
+  box(c,FINISH-39,91,106,36,18,'#11495c');
+  label(c,'ゴール',FINISH+14,109,19,'#fff');
+  const stroke=h.move&&!h.still?Math.min(1,(h.t-h.move.at)/.7):0;
+  for(const b of h.boats){
+    const x=START+Math.min(1.1,b.a/h.length)*(FINISH-START);
+    const y=206+101*b.lane;
+    boat(c,b,x,y,time,stroke);
+    if(b.isPlayer){
+      box(c,x+10,y-58,84,40,20,'#c63539');
+      label(c,'きみ',x+52,y-38,22,'white');
     }
   }
-
-  /* P: hip, yaw (0 = faces the bow), lean, twist, spine, shirt, crest, kanji, hair, hands [L,R], legs(side)->[knee,foot] | seated,
-        shout, spd, band, extra: [[localPoint, fn]] */
-  function figure(K, P, parts) {
-    const Bv = K.Bv, yaw = P.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw), fw0 = [sy, 0, cy], rt = [cy, 0, -sy];
-    const ln = P.lean || 0, up = vA([0, Math.cos(ln), 0], vM(fw0, Math.sin(ln))), fw = vX(rt, up);
-    const H = P.hip, sp = P.spine || 0.55, tw = P.twist || 0, hp = Bv(H); if (!hp) return; const s = hp.s, hi = s > 38 * DET;
-    const C1 = vA(H, vM(up, 0.03)), C2 = vA(H, vM(up, sp * 0.58)), C3 = vA(H, vM(up, sp)), C4 = vA(H, vM(up, sp + 0.05));
-    const hc = vA(C4, [fw0[0] * 0.03, 0.15, fw0[2] * 0.03]), shirt = P.shirt, shirtS = shadeOf(shirt);
-    (P.extra || []).forEach(([p, fn]) => { const q = Bv(p); if (q) parts.push([q.z, fn]); });
-    if (s < 17 * DET) {                                                          // small on screen: quick silhouette
-      parts.push([hp.z, () => { const t3 = Bv(C3), h = Bv(hc); ctx.lineCap = 'round'; seg(hp, t3, shirt, s * 0.34); if (h) { dot(h, s * 0.15, HAIR); seg({ x: h.x - s * 0.15, y: h.y - s * 0.03 }, { x: h.x + s * 0.15, y: h.y - s * 0.03 }, '#fff', s * 0.07); } }]);
-      return;
-    }
-    const n = s > 60 * DET ? 10 : s > 32 * DET ? 7 : 5, ring = (c, rx, rz) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, ca = Math.cos(a), sa = Math.sin(a);
-      const p = vA(c, vA(vM(rt, rx * ca), vM(fw, rz * sa))); o.push([p, vA(vM(rt, ca / rx), vM(fw, sa / rz)), Bv(p)]); } return o; };
-    const R1 = ring(C1, 0.15, 0.11), R2 = ring(C2, 0.205, 0.13), R3 = ring(C3, 0.2, 0.105), R4 = ring(C4, 0.11, 0.07);
-    const seen = q => q[2] && vD(q[1], vS(K.cam, q[0])) > 0;
-    const torso = () => {
-      const all = R1.concat(R2, R3, R4), hp2 = hull2(all.map(q => q[2])); if (hp2.length < 3) return;
-      path(hp2); ctx.fillStyle = shirt; ctx.fill();
-      const dark = []; for (const q of all) if (seen(q) && vD(vN(q[1]), K.lt) < 0.12) dark.push(q[2]);
-            if (dark.length > 2) { path(hull2(dark)); ctx.fillStyle = shirtS; ctx.fill(); }
-      // back crest, or the happi's white lapels from the front
-      const pb = vA(C2, vM(fw, -0.13)), vb = vD(vN(vS(K.cam, pb)), vM(fw, -1));
-      if (vb > 0.25 && P.kanji) { const c = Bv(pb); if (c) { const r = s * 0.105 * (0.55 + 0.45 * vb); if (r > 3.5) ctx.drawImage(crestSprite(P.kanji, P.crest), c.x - r, c.y - r, r * 2, r * 2); else dot(c, r, '#fff'); } }
-      if (vb < -0.2) { const a = Bv(vA(C3, vA(vM(fw, 0.1), vM(rt, -0.07)))), m = Bv(vA(C1, vM(fw, 0.12))), a2 = Bv(vA(C3, vA(vM(fw, 0.1), vM(rt, 0.07))));
-        if (a && m && a2) { ctx.lineCap = 'round'; seg(a, m, '#fff', s * 0.05); seg(a2, m, '#fff', s * 0.05); } }
-      if (hi) ringArc(R1.map(q => seen(q) ? q[2] : null), '#f4f4f8', s * 0.075);   // white sash
-      path(hp2); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.3, s * 0.036); ctx.stroke();
-    };
-    const tz = Bv(C2); parts.push([tz ? tz.z : hp.z, torso]);
-    // legs (standing) or thighs (seated)
-    [-1, 1].forEach(side => {
-      const hj = vA(H, vM(rt, side * 0.09));
-      if (P.legs) { const [kn, ft] = P.legs(side), a = Bv(hj), b = Bv(kn), c = Bv(ft); if (!b) return;
-        parts.push([b.z + 0.05, () => { limb(b, c, NAVY, s * 0.11); limb(a, b, NAVY, s * 0.13); if (c) { ctx.beginPath(); ctx.ellipse(c.x, c.y, s * 0.08, s * 0.04, 0, 0, 6.283); ctx.fillStyle = INK; ctx.fill(); } }]); }
-      else if (s > 1e9) { const kn = vA(vA(hj, vM(fw0, 0.4)), [0, 0.07, 0]), a = Bv(hj), b = Bv(kn); if (b) parts.push([b.z + 0.05, () => limb(a, b, NAVY, s * 0.14)]); }
-    });
-    // arms
-    const hands = P.hands || [], sl = [vA(vA(C3, vM(rt, -0.19)), vM(fw, -tw)), vA(vA(C3, vM(rt, 0.19)), vM(fw, tw))];
-    [-1, 1].forEach((side, i) => {
-      const A = ik(sl[i], hands[i] || vA(vA(sl[i], [0, -0.52, 0]), vM(fw0, 0.05)), side, rt, fw0), p0 = Bv(A.sh), p1 = Bv(A.el), p2 = Bv(A.hand); if (!p0 || !p1 || !p2) return;
-      const far = tz && p0.z > tz.z, sk = far ? SKIN_S : SKIN, sv = far ? shirtS : shirt;
-      parts.push([p1.z, () => { polyline([p0, p1, p2], sk, s * 0.08, hi); const m = { x: p0.x + (p1.x - p0.x) * 0.5, y: p0.y + (p1.y - p0.y) * 0.5 };
-        if (hi) limb(p0, m, sv, s * 0.13); else { ctx.lineCap = 'round'; seg(p0, m, sv, s * 0.13); } }]);
-    });
-    // head
-    const head = () => {
-      const c = Bv(hc); if (!c) return; const R = c.s * 0.125, tc = vN(vS(K.cam, hc)), fv = vD(fw0, tc), lw = Math.max(1.2, R * 0.13);
-      const knot = vA(hc, [-fw0[0] * 0.13, 0.035, -fw0[2] * 0.13]), kp = Bv(knot), knotFront = kp && kp.z < c.z;
-      const tails = () => { if (!kp || R < 4.5 * DET) return; const sp2 = 1 + Math.min(1.2, (P.spd || 0) / 10);
-        [-1, 1].forEach(k => { const pts = []; for (let i = 0; i <= 4; i++) pts.push(Bv(vA(knot, [
-          -fw0[0] * 0.035 * i * sp2 + rt[0] * (k * 0.025 * i + Math.sin(S.time * 13 + i * 1.3 + k) * 0.012 * i), -0.035 * i / sp2,
-          -fw0[2] * 0.035 * i * sp2 + rt[2] * (k * 0.025 * i + Math.sin(S.time * 13 + i * 1.3 + k) * 0.012 * i)])));
-          polyline(pts, k > 0 ? (P.band || '#fff') : '#fff', R * 0.26, R > 9); }); };
-      if (!knotFront) tails();
-      if (P.hair === 2) { const bn = Bv(vA(hc, [-fw0[0] * 0.12, 0.05, -fw0[2] * 0.12])); if (bn && bn.z > c.z) { dot(bn, R * 0.42, INK); dot(bn, R * 0.32, HAIR); } }
-      ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, 6.283); ctx.fillStyle = HAIR; ctx.fill();
-      const big = R > 6 * DET; if (big) { ctx.save(); ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, 6.283); ctx.clip(); }
-      else if (fv > 0.35) dot({ x: c.x, y: c.y + R * 0.2 }, R * 0.72, SKIN);
-      if (big && fv > -0.2) { const pf = Bv(vA(hc, vM(fw0, 0.125))), o = pf ? { x: pf.x - c.x, y: pf.y - c.y } : { x: 0, y: 0 }, k = (fv + 0.2) / 1.2;
-        ctx.beginPath(); ctx.ellipse(c.x + o.x * 0.45, c.y + o.y * 0.45 + R * 0.24, R * (0.22 + 0.58 * k), R * 0.8, Math.atan2(o.y, o.x), 0, 6.283); ctx.fillStyle = SKIN; ctx.fill();
-        if (fv > 0.2) { ctx.fillStyle = HAIR; ctx.beginPath(); for (let i = 0; i < 5; i++) { const x0 = c.x + o.x * 0.45 + (i - 2) * R * 0.36; ctx.moveTo(x0 - R * 0.2, c.y - R * 0.3); ctx.lineTo(x0 + R * 0.05, c.y - R * 0.04 + (i % 2) * R * 0.08); ctx.lineTo(x0 + R * 0.2, c.y - R * 0.3); } ctx.fill(); } }
-      if (big) { ctx.strokeStyle = HAIR_HI; ctx.lineWidth = R * 0.16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.72, 3.5, 4.4); ctx.stroke();
-      ctx.beginPath(); ctx.arc(c.x, c.y, R * 1.2, 0, 6.283); ctx.arc(c.x - R * 0.4, c.y - R * 0.45, R * 1.05, 0, 6.283); ctx.fillStyle = 'rgba(16,14,60,0.32)'; ctx.fill('evenodd');
-      ctx.restore(); }
-      if (P.hair === 1) { ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = -2.4 + i * 0.5, a2 = a + 0.28; ctx.moveTo(c.x + Math.cos(a) * R * 0.92, c.y + Math.sin(a) * R * 0.92);
-        ctx.lineTo(c.x + Math.cos(a + 0.05) * R * 1.45, c.y + Math.sin(a + 0.05) * R * 1.45); ctx.lineTo(c.x + Math.cos(a2) * R * 0.92, c.y + Math.sin(a2) * R * 0.92); }
-        ctx.fillStyle = HAIR; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.lineJoin = 'round'; ctx.stroke(); }
-      [-1, 1].forEach(k => { if (vD(vM(rt, k), tc) > 0.2) { const e = Bv(vA(hc, vA(vM(rt, k * 0.125), [0, -0.01, 0]))); if (e) { ctx.beginPath(); ctx.arc(e.x, e.y, R * 0.2, 0, 6.283); ctx.fillStyle = SKIN; ctx.fill(); ctx.lineWidth = lw * 0.8; ctx.strokeStyle = INK; ctx.stroke(); } } });
-      ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, 6.283); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
-      // hachimaki round the head, knotted at the back
-      const nb = R > 6 ? 14 : 8, band = []; for (let i = 0; i < nb; i++) { const a = i / nb * 6.283, d = vA(vM(rt, Math.cos(a)), vM(fw0, Math.sin(a))); band.push(vD(d, tc) > 0 ? Bv(vA(hc, vA(vM(d, 0.13), [0, 0.04, 0]))) : null); }
-      ringArc(band, '#fff', R * 0.3);
-      if (knotFront) { tails(); if (R > 5) dot(kp, R * 0.2, '#fff'); }
-      if (P.hair === 2) { const bn = Bv(vA(hc, [-fw0[0] * 0.12, 0.05, -fw0[2] * 0.12])); if (bn && bn.z <= c.z) { dot(bn, R * 0.42, INK); dot(bn, R * 0.32, HAIR); } }
-      if (fv > 0.3 && R > 4.5) {                         // face: determined eyes, fierce brows, shouting mouth
-        const ey = [-1, 1].map(k => Bv(vA(hc, vA(vM(fw0, 0.11), vA(vM(rt, k * 0.046), [0, -0.014, 0])))));
-        const mo = Bv(vA(hc, vA(vM(fw0, 0.108), [0, -0.064, 0])));
-        ctx.fillStyle = INK; ey.forEach(p => { if (p) { ctx.beginPath(); ctx.ellipse(p.x, p.y, R * 0.085, R * 0.15, 0, 0, 6.283); ctx.fill(); } });
-        if (ey[0] && ey[1]) { const mx = (ey[0].x + ey[1].x) / 2; ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, R * 0.11);
-          ey.forEach(p => { const d = p.x < mx ? 1 : -1; ctx.beginPath(); ctx.moveTo(p.x - d * R * 0.17, p.y - R * 0.32); ctx.lineTo(p.x + d * R * 0.11, p.y - R * 0.2); ctx.stroke(); }); }
-        if (mo) { ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, R * 0.08);
-          if (P.shout) { ctx.beginPath(); ctx.moveTo(mo.x - R * 0.17, mo.y - R * 0.05); ctx.lineTo(mo.x + R * 0.17, mo.y - R * 0.05); ctx.lineTo(mo.x, mo.y + R * 0.17); ctx.closePath(); ctx.fillStyle = '#6a1424'; ctx.fill(); ctx.stroke(); }
-          else { ctx.beginPath(); ctx.moveTo(mo.x - R * 0.12, mo.y); ctx.lineTo(mo.x + R * 0.12, mo.y - R * 0.03); ctx.stroke(); } }
-      }
-    };
-    const hz = Bv(hc); parts.push([(hz ? hz.z : hp.z) - 0.12, head]);
-  }
-
-  /* ---------------- the boat ---------------- */
-  // 13.6 m cedar hull, bow-shaped (弓形): rises at both bow and stern
-  const hullW = t => { let w = 0.66; if (t < 0.12) w *= 0.12 + 0.88 * Math.pow(t / 0.12, 0.55); if (t > 0.78) w *= Math.max(0.05, (1 - t) / 0.22); return w; };
-  const hullH = t => 0.5 + 0.55 * Math.pow(Math.abs(t - 0.45) / 0.55, 2.2);
-  /* wakes: foam is dropped on the water behind each stern, then spreads into a V and fades as the boat moves on */
-  const WAKE_LIFE = 2.6, WAKE_DT = 0.09;
-  function trackWakes() {
-    for (const b of S.boats) {
-      const w = b._wk || (b._wk = []), f = fwd(b.hd), r = rgt(b.hd);
-      while (w.length && S.time - w[0].t > WAKE_LIFE) w.shift();
-      if ((b.v || 0) > 0.6 && (!w.length || S.time - w[w.length - 1].t >= WAKE_DT))
-        w.push({ x: b.px - f[0] * (L / 2 + 0.3), y: b.py - f[1] * (L / 2 + 0.3), rx: r[0], ry: r[1], t: S.time, v: b.v, k: Math.random() * 100 });
-    }
-  }
-  function drawWakes() {
-    ctx.fillStyle = '#fff';
-    const quad = (A, Bq, C, D) => { if (!A || !Bq || !C || !D) return; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(Bq.x, Bq.y); ctx.lineTo(C.x, C.y); ctx.lineTo(D.x, D.y); ctx.closePath(); ctx.fill(); };
-    for (const b of S.boats) {
-      const w = b._wk; if (!w || w.length < 2 || depth(b.px, b.py) > 320) continue;
-      const arm = (p, sd) => { const a = S.time - p.t; return sd * (0.5 + a * (0.45 + p.v * 0.045) + Math.sin(S.time * 2.2 + p.k) * 0.06 * a); };
-      const wid = p => 0.28 + (S.time - p.t) * 0.32, fade = p => { const u = (S.time - p.t) / WAKE_LIFE; return Math.max(0, Math.pow(1 - u, 1.7)) * Math.min(1, p.v / 7); };
-      for (let i = w.length - 1; i > 0; i--) {
-        const p = w[i], o = w[i - 1], f = (fade(p) + fade(o)) / 2 * (0.78 + 0.22 * Math.sin(S.time * 4.5 + p.k)); if (f < 0.02) continue;
-        for (const sd of [-1, 1]) {                                            // the two arms of the V, as continuous foam ribbons
-          const cp = arm(p, sd), co = arm(o, sd), hp = wid(p) / 2, ho = wid(o) / 2;
-          ctx.globalAlpha = 0.5 * f;
-          quad(PW(p.x + p.rx * (cp - hp), p.y + p.ry * (cp - hp), 0), PW(p.x + p.rx * (cp + hp), p.y + p.ry * (cp + hp), 0),
-               PW(o.x + o.rx * (co + ho), o.y + o.ry * (co + ho), 0), PW(o.x + o.rx * (co - ho), o.y + o.ry * (co - ho), 0));
-          if (hash(p.k, sd) < 0.55) { const j = (hash(p.k, sd + 7) - 0.5) * wid(p) * 1.6, q = PW(p.x + p.rx * (cp + j), p.y + p.ry * (cp + j), 0);   // foam specks
-            if (q) { ctx.globalAlpha = 0.7 * f; ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(0.6, 0.09 * q.s), Math.max(0.4, 0.035 * q.s), 0, 0, 6.283); ctx.fill(); } }
-        }
-        const ap = S.time - p.t;
-        if (ap < 1.4) {                                                         // churned water straight behind the stern
-          const hp = 0.3 + ap * 0.35, ho = 0.3 + (S.time - o.t) * 0.35, k = (1 - ap / 1.4);
-          ctx.globalAlpha = 0.35 * f * k;
-          quad(PW(p.x - p.rx * hp, p.y - p.ry * hp, 0), PW(p.x + p.rx * hp, p.y + p.ry * hp, 0), PW(o.x + o.rx * ho, o.y + o.ry * ho, 0), PW(o.x - o.rx * ho, o.y - o.ry * ho, 0));
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-  // bow wave: a flickering white curl where the bow cuts the water
-  function bowWave(b, B) {
-    const k = Math.min(1, (b.v || 0) / 10); if (k < 0.05) return;
-    ctx.fillStyle = '#fff';
-    for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
-      const u = i / 3, fl = 0.75 + 0.25 * Math.sin(S.time * 9 + i * 1.7 + sd * 2), q = B(sd * (0.12 + u * 0.55), 0, L * (0.98 - u * 0.16)); if (!q) continue;
-      ctx.globalAlpha = 0.8 * k * (1 - u * 0.6) * fl; ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(0.8, (0.22 + u * 0.1) * q.s), Math.max(0.5, 0.08 * q.s), 0, 0, 6.283); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-  function rower(K, b, t, sd, ph, bob, parts, low, idx) {
-    const z = t * L, gH = hullH(t), hw = hullW(t), seat = gH - 0.13 + bob, lf = Math.cos(ph), sn = Math.sin(ph);
-    const x = sd * Math.min(0.3, hw * 0.5), plen = 1.7 + Math.abs(t - 0.45) * 0.7, dip = Math.max(-1, Math.min(1, sn * 2.6)), lift = Math.max(0, -dip);
-    // the paddle always passes over a point just outside the gunwale, so it can never cut through the hull
-    const top = [sd * 0.2, gH + 0.55 + 0.16 * lift + bob, z + 0.22 + 0.38 * lf];
-    const pv = [sd * (hw + 0.06), gH + 0.04 + 0.14 * lift + bob, z + 0.12 + 0.62 * lf];
-    const dP = vS(pv, top), lP = Math.hypot(dP[0], dP[1], dP[2]), tip = vA(top, vM(dP, plen / lP));
-    const lowH = vLerp(top, pv, 0.8), hands = sd > 0 ? [top, lowH] : [lowH, top], ug = Math.min(1, lP / plen);
-    const spl = sn > 0 && lf > 0.3 ? Math.min(1, (1 - sn) * 1.6) * (0.5 + Math.min(0.5, b.v / 20)) : 0, seed = idx * 7 + sd;
-    figure(K, { hip: [x, seat, z], lean: 0.16 + 0.34 * (lf * 0.5 + 0.5), twist: 0.08 * lf * sd, spine: 0.54, shirt: b.color, crest: b.dark, kanji: b.kanji,
-      hair: (idx * 2 + (sd > 0 ? 1 : 0)) % 3, hands, shout: lf > 0.5 && sn > -0.2, spd: b.v, band: b.color,
-      extra: [[[sd * (hw + 0.1), seat + 0.5, z + 0.55], () => shaft(K, top, tip, 0, ug, { grip: 1 })]] }, parts);
-    low[sd].push(() => shaft(K, top, tip, ug, 1, { splash: spl, seed }));
-  }
-  function stander(K, b, x, t, bob, o, parts) {
-    const z = t * L, deck = hullH(t) - 0.33 + bob + (o.raise || 0), yaw = o.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw), hipH = o.crouch === true ? 0.42 : o.crouch ? 0.62 : 0.82;
-    const legs = side => { const rx = cy * side * 0.12, rz = -sy * side * 0.12, kf = o.crouch ? 0.32 : 0.08;
-      return [[x + rx + sy * kf, deck + (o.crouch ? 0.34 : 0.47), z + rz + cy * kf], [x + rx * 1.25, deck + 0.03, z + rz * 1.25]]; };
-    figure(K, Object.assign({ hip: [x, deck + hipH, z], spine: 0.58, legs, band: b.color, crest: b.dark, kanji: b.kanji, spd: b.v }, o), parts);
-    return deck;
-  }
-  // Project the ornament with the hull, turning its snout towards travel.
-  function dragon(B,b){
-    const base=B(0,.7,L), head=B(0,2.1,L+.55), tip=B(0,2.1,L+1.3);
-    if(!base||!head||!tip||head.s<3)return;
-    const side=Math.max(-1,Math.min(1,(tip.x-head.x)/(.7*head.s)));
-    ctx.save();
-    ctx.lineCap='round';
-    seg(base,head,b.dark,head.s*.65);
-    ctx.translate(head.x,head.y);ctx.scale(head.s,head.s);
-    const oval=(x,y,w,h,col)=>{
-      ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();
-    };
-    for(const d of [-1,1]){
-      oval(.47*d,-.57,.16,.42,'#fff1bf');
-      oval(.67*d,-.25,.25,.16,b.dark);
-    }
-    oval(0,0,.83,.73,b.color);
-    for(const d of [-1,1]){
-      const x=d*.36+side*.21;
-      oval(x,-.13,.16,.21,'#fff');
-      oval(x+side*.05,-.12,.086,.14,'#123b44');
-    }
-    oval(side*.48,.31,.65,.39,'#8ee8c5');
-    for(const d of [-1,1])oval(side*.55+d*.23,.24,.065,.09,'#125451');
-    ctx.restore();
-  }
-  function boat(b) {
-    const B0 = LF({ px: b.px, py: b.py, hd: b.hd }, L), bob = Math.sin(S.time * 1.7 + b.lane * 1.3) * 0.04;
-    const B = (x, y, z) => B0(x, y + (y > 0.01 ? bob : 0), z), K = boatCtx(b, B), Bv = K.Bv;
-    const near = K.cam[0] >= 0 ? 1 : -1, behind = K.cam[2] < L * 0.5;
-    const sBoat = (B(0, 0.5, L / 2) || { s: 20 }).s, N = sBoat > 30 * DET ? 22 : 12, G = { '-1': [], 1: [] }, W = { '-1': [], 1: [] }, I = { '-1': [], 1: [] }, Bd = { '-1': [], 1: [] }, Pn = { '-1': [], 1: [] };
-    for (let i = 0; i <= N; i++) { const t = i / N, z = t * L, w = hullW(t), h = hullH(t);
-      for (const sd of [-1, 1]) { G[sd].push(B(sd * w, h, z)); W[sd].push(B(sd * w * 0.8, 0, z)); I[sd].push(B(sd * w * 0.82, h - 0.06, z)); Bd[sd].push(B(sd * w * 0.985, h - 0.17, z)); Pn[sd].push(B(sd * w * 0.97, h - 0.22, z)); } }
-    const ok = a => a.filter(Boolean), mid = B(0, 0.5, L / 2), lw = Math.max(1.4, (mid ? mid.s : 20) * 0.04);
-    bowWave(b, B);
-    // soft shadow on the water
-    const shp = []; for (let i = 0; i <= 12; i++) { const t = i / 12; shp.push(B(hullW(t) * 1.15, 0, t * L)); } for (let i = 12; i >= 0; i--) { const t = i / 12; shp.push(B(-hullW(t) * 1.15, 0, t * L)); }
-    ctx.globalAlpha = 0.28; poly(ok(shp), '#04203f'); ctx.globalAlpha = 1;
-    const plank = sd => {
-      const g = ok(G[sd]), w = ok(W[sd]); if (g.length < 2 || w.length < 2) return;
-      const lit = vD([sd, 0, 0], K.lt) > 0, s0 = mid ? mid.s : 20;
-      inkFill([...g, ...w.slice().reverse()], lit ? b.color : b.dark, lw);
-      ctx.globalAlpha = 0.45; if (s0 > 16 * DET) for (const k of [0.45, 0.72]) { const pts = []; for (let i = 0; i <= N; i++) { const t = i / N; pts.push(B(sd * hullW(t) * (1 - 0.18 * k), hullH(t) * (1 - k), t * L)); } polyline(pts, WOOD_D, Math.max(0.8, s0 * 0.02)); } ctx.globalAlpha = 1;
-      poly(ok([...g, ...ok(Bd[sd]).reverse()]), b.color);                                        // team band under the gunwale
-      polyline(ok(Bd[sd]), INK, Math.max(1, s0 * 0.022)); polyline(ok(Pn[sd]), '#fff', Math.max(0.8, s0 * 0.018));
-      polyline(g, INK, lw * 1.1);
-      const c = B(sd * hullW(0.88) * 1.0, hullH(0.88) * 0.55, 0.88 * L);                         // team mark painted on the bow
-      if (c && c.s > 6) { const r = c.s * 0.27; ctx.drawImage(crestSprite(b.kanji, b.dark), c.x - r, c.y - r, r * 2, r * 2); }
-      ctx.globalAlpha = 0.7; polyline(w, '#fff', Math.max(1, s0 * 0.045)); ctx.globalAlpha = 1;   // foam line at the waterline
-    };
-    const transom = () => inkFill([G[-1][0], G[1][0], W[1][0], W[-1][0]], WOOD_S, lw);
-    const low = { '-1': [], 1: [] }, parts = [];
-    // crew: 13 pairs of paddlers, a gap amidships for the drum and gong
-    const seats = []; for (let i = 0; i < 13; i++) seats.push(0.88 - i * 0.056 - (i >= 6 ? 0.07 : 0));
-    seats.forEach((t, i) => { const ph = b.phase - (12 - i) * 0.035; rower(K, b, t, -1, ph, bob, parts, low, i); rower(K, b, t, 1, ph, bob, parts, low, i); });
-    const up = Math.sin(b.phase * 2) > 0, beat = Math.sin(b.phase * 2);
-    // 太鼓 on its stand, and the drummer behind it
-    const tD = 0.535, zD = tD * L, yD = hullH(tD) - 0.33 + 0.62 + bob;
-    parts.push([(Bv([0, yD, zD]) || { z: 0 }).z, () => {
-      const n = 10, r1 = [], r2 = [], top = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, ca = Math.cos(a), sa = Math.sin(a);
-        r1.push(B(ca * 0.27, yD + 0.2, zD + sa * 0.27)); r2.push(B(ca * 0.24, yD - 0.2, zD + sa * 0.24)); top.push(B(ca * 0.25, yD + 0.22, zD + sa * 0.25)); }
-      const s0 = (r1[0] || { s: 20 }).s; [-0.2, 0.2].forEach(x => limb(B(x, yD - 0.2, zD), B(x * 1.2, yD - 0.62, zD), WOOD_D, s0 * 0.05));
-      inkFill(hull2(r1.concat(r2)), '#8e2a1b', Math.max(1.2, s0 * 0.035)); polyline(ok(r2.slice(0, 6)), '#d8a12a', s0 * 0.03);
-      inkFill(ok(top), '#f1dfb6', Math.max(1, s0 * 0.03)); }]);
-    stander(K, b, 0, tD - 0.045, bob, { shirt: '#ffffff', crest: b.color, hair: 1, lean: 0.15, shout: up,
-      hands: [[-0.17, yD + (up ? 0.75 : 0.3), zD - 0.18], [0.17, yD + (up ? 0.3 : 0.75), zD - 0.18]],
-      extra: [[[0, yD + 0.5, zD - 0.15], () => { [-1, 1].forEach(k => { const hy = yD + ((k < 0) === up ? 0.75 : 0.3), a = B(k * 0.17, hy, zD - 0.18), c = B(k * 0.12, hy + ((k < 0) === up ? 0.28 : -0.12), zD + 0.05); limb(a, c, '#f2e2bd', (a || { s: 20 }).s * 0.035); }); }]] }, parts);
-    // ドラ on a frame, and its player
-    const tG = 0.455, zG = tG * L, dG = hullH(tG) - 0.33 + bob, gc = [0.3, dG + 1.1, zG], swing = Math.max(0, beat) * 0.1;
-    parts.push([(Bv(gc) || { z: 0 }).z, () => {
-      const s0 = (Bv(gc) || { s: 20 }).s; [0.02, 0.58].forEach(x => limb(B(x, dG, zG), B(x, dG + 1.42, zG), WOOD_D, s0 * 0.05)); limb(B(0.02, dG + 1.42, zG), B(0.58, dG + 1.42, zG), WOOD_D, s0 * 0.05);
-      const disc = (r) => { const o = []; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; o.push(Bv([gc[0] + Math.cos(a) * r, gc[1] + Math.sin(a) * r, gc[2] + Math.sin(a) * swing])); } return ok(o); };
-      seg(B(0.2, dG + 1.42, zG), Bv([0.22, gc[1] + 0.25, zG]), INK, 1.2); seg(B(0.4, dG + 1.42, zG), Bv([0.38, gc[1] + 0.25, zG]), INK, 1.2);
-      inkFill(disc(0.26), '#d7a32e', Math.max(1.2, s0 * 0.035)); inkFill(disc(0.18), '#efc552', Math.max(0.8, s0 * 0.02)); inkFill(disc(0.07), '#b8841c', Math.max(0.8, s0 * 0.02)); }]);
-    stander(K, b, -0.08, tG - 0.04, bob, { shirt: '#ffffff', crest: b.color, hair: 0, lean: 0.1, yaw: 0.35,
-      hands: [[0.12, dG + 1.15 + (up ? 0.2 : 0), zG - 0.12], null],
-      extra: [[[0.2, dG + 1.2, zG - 0.1], () => { const h = B(0.12, dG + 1.15 + (up ? 0.2 : 0), zG - 0.12), m = B(0.27, dG + 1.12, zG - 0.06 - (up ? 0.12 : 0)); limb(h, m, WOOD_D, (h || { s: 20 }).s * 0.04); if (m) dot(m, m.s * 0.06, '#f2e2bd'); }]] }, parts);
-    // 采振り at the bow, facing the crew and swinging the 采配 to the beat
-    const tS = 0.925, dS = hullH(tS) - 0.33 + bob, wv = Math.sin(b.phase), hS = [-0.05 + wv * 0.35, dS + 1.95, tS * L - 0.25];
-    stander(K, b, 0, tS, bob, { shirt: b.dark, crest: b.color, hair: 1, yaw: Math.PI, lean: 0.12, shout: true, hands: [null, hS],
-      extra: [[hS, () => { const h = Bv(hS), t2 = Bv([hS[0] + wv * 0.1, hS[1] + 0.32, hS[2]]); if (!h || !t2) return; limb(h, t2, WOOD_D, h.s * 0.035);
-        for (let k = 0; k < 6; k++) { const e = Bv([hS[0] + wv * 0.1 + (k - 2.5) * 0.045 - wv * 0.12, hS[1] - 0.05, hS[2]]); limb(t2, e, '#fff', h.s * 0.04); } }]] }, parts);
-    // centre post with the team flag
-    parts.push([(Bv([0, 1.5, 0.49 * L]) || { z: 0 }).z, () => { const h0 = hullH(0.49) - 0.3, p0 = B(0, h0, 0.49 * L), p1 = B(0, h0 + 2.9, 0.49 * L); if (!p0 || !p1) return; limb(p0, p1, '#f4f4f4', p1.s * 0.05);
-      const wvf = u => Math.sin(S.time * 6 + u * 4 + b.lane) * 0.12 * u * (1 + b.v / 10), pts = [];
-      for (let i = 0; i <= 6; i++) { const u = i / 6; pts.push(B(u * 1.15 + wvf(u), h0 + 2.85, 0.49 * L - u * 0.35)); }
-      for (let i = 6; i >= 0; i--) { const u = i / 6; pts.push(B(u * 1.15 + wvf(u), h0 + 2.15, 0.49 * L - u * 0.35)); }
-      inkFill(ok(pts), b.color, Math.max(1.2, p1.s * 0.03));
-      const c = B(0.55, h0 + 2.5, 0.49 * L - 0.17); if (c) { const k = sprite('k' + b.kanji + fontsOK(), 40, 40, g => { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 5; g.lineJoin = 'round'; g.font = '900 32px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(b.kanji, 20, 22); g.fillText(b.kanji, 20, 22); });
-        const sz = Math.max(6, c.s * 0.55); ctx.drawImage(k, c.x - sz / 2, c.y - sz / 2, sz, sz); } }]);
-    // あか汲み (bailer) scooping water out with a bucket
-    const tB = 0.115, dB = hullH(tB) - 0.33 + bob, scoop = Math.max(0, Math.sin(S.time * 3 + b.lane)), bk = [0.16, dB + 0.12 + scoop * 0.45, tB * L + 0.3];
-    stander(K, b, 0.05, tB, bob, { shirt: b.dark, crest: b.color, hair: 2, crouch: true, lean: 0.75 - scoop * 0.35, hands: [vA(bk, [-0.1, 0.08, 0]), vA(bk, [0.1, 0.08, 0])],
-      extra: [[bk, () => { const r1 = [], r2 = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; r1.push(Bv([bk[0] + Math.cos(a) * 0.12, bk[1] + 0.1, bk[2] + Math.sin(a) * 0.12])); r2.push(Bv([bk[0] + Math.cos(a) * 0.09, bk[1] - 0.1, bk[2] + Math.sin(a) * 0.09])); }
-        const h = hull2(r1.concat(r2)); if (h.length > 2) inkFill(h, '#4f86c6', Math.max(1, (r1[0] || { s: 20 }).s * 0.03)); }]] }, parts);
-    // 舵取り standing on the stern deck with the long steering oar
-    // the oar rests on the starboard stern quarter: handle in front of the steersman, blade trailing behind the boat
-    const tR = 0.07, dR = hullH(tR) - 0.33 + bob, sweep = Math.sin(S.time * 0.7 + b.lane) * 0.12;
-    const oP = [hullW(0.02) + 0.04, hullH(0.02) + 0.1 + bob, 0.02 * L], oE = [1.1 + sweep, -0.3, -2.8];
-    const oD = vS(oP, oE), oL = Math.hypot(oD[0], oD[1], oD[2]), oT = vA(oP, vM(oD, 1.2 / oL)), oU = 1.2 / (1.2 + oL);
-    stander(K, b, -0.1, tR, bob, { shirt: b.dark, crest: b.color, hair: 0, yaw: 0.3, lean: 0.25, crouch: 0.5, hands: [oT, vLerp(oT, oP, 0.3)],
-      extra: [[vLerp(oT, oP, 0.5), () => shaft(K, oT, oE, 0, oU, { ub: 0.78, w: 0.06 })]] }, parts);
-    low[1].push(() => shaft(K, oT, oE, oU, 1, { ub: 0.78, bw: 0.1, w: 0.06, splash: 0, bx: [0, 1, 0] }));
-
-    // draw order: far side of the hull, far paddles, inside, crew (by depth), near side, near paddles
-    plank(-near); if (!behind) transom();
-    low[-near].forEach(f => f());
-    inkFill(ok([...I[-1], ...I[1].slice().reverse()]), WOOD_IN, lw);
-    const s1 = mid ? mid.s : 20;
-    seats.forEach(t => polyline([B(-hullW(t) * 0.8, hullH(t) - 0.12, t * L), B(hullW(t) * 0.8, hullH(t) - 0.12, t * L)], WOOD, Math.max(1, s1 * 0.07), true));
-    inkFill(ok([B(-hullW(0.03) * 0.8, hullH(0.03) - 0.05, 0.03 * L), B(hullW(0.03) * 0.8, hullH(0.03) - 0.05, 0.03 * L), B(hullW(0.075) * 0.8, hullH(0.075) + 0.02, 0.075 * L), B(-hullW(0.075) * 0.8, hullH(0.075) + 0.02, 0.075 * L)]), WOOD, lw * 0.8);
-    polyline(ok(G[-1]), '#f0c487', Math.max(1, s1 * 0.05), true); polyline(ok(G[1]), '#f0c487', Math.max(1, s1 * 0.05), true);
-    if(behind)dragon(B,b);
-    parts.sort((a, c) => c[0] - a[0]).forEach(p => p[1]());
-    plank(near); if (behind) transom();
-    low[near].forEach(f => f());
-    // The prow is hidden behind the crew when seen from astern.
-    if(!behind)dragon(B,b);
-    // team name tag
-    const lp = B(0, 3.6, L * 0.18);
-    if (lp) { const font = '800 24px "M PLUS Rounded 1c",sans-serif', tw = measure(font, b.name) + 28, th = 38;
-      const c = sprite('tag' + b.name + b.isPlayer, tw + 4, th + 12, g => {
-        g.fillStyle = b.isPlayer ? '#ffd23f' : 'rgba(0,0,0,.62)'; g.strokeStyle = '#fff'; g.lineWidth = 3;
-        g.beginPath(); g.roundRect ? g.roundRect(2, 2, tw, th, 19) : g.rect(2, 2, tw, th); g.fill(); if (b.isPlayer) g.stroke();
-        if (b.isPlayer) { g.beginPath(); g.moveTo(tw / 2 - 6, th + 1); g.lineTo(tw / 2 + 2, th + 10); g.lineTo(tw / 2 + 10, th + 1); g.fill(); }
-        g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = b.isPlayer ? '#3a2a00' : '#fff'; g.fillText(b.name, tw / 2 + 2, th / 2 + 3); });
-      const k = Math.max(0.45, Math.min(1, lp.s / 55)); ctx.drawImage(c, lp.x - c.lw * k / 2, lp.y - th * k / 2, c.lw * k, c.lh * k); }
-  }
-
-  /* ---------------- water & particles ---------------- */
-  function drawWater() {
-    const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#49dada'); g.addColorStop(0.07, '#15c5cc'); g.addColorStop(1, '#078fb4');
-    ctx.fillStyle = g; ctx.fillRect(0, HOR, W, H - HOR);
-    const rg = ctx.createLinearGradient(0, HOR, 0, HOR + 26); rg.addColorStop(0, 'rgba(80,130,100,0.3)'); rg.addColorStop(1, 'rgba(80,130,100,0)');
-    ctx.fillStyle = rg; ctx.fillRect(0, HOR, W, 26);
-    const pan = cam.h * 0.35, base = Math.floor(S.travelled / 2.6), frac = S.travelled - base * 2.6;
-    for (let i = 52; i >= 1; i--) { const zi = base + i, z = i * 2.6 - frac; if (z < 1.2) continue; const s = F / z;
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = Math.min(0.3, s / 120) * (s > 40 ? 0.6 : 1);
-      for (let k = -11; k <= 11; k++) { const x = k * 2.8 + (hash(zi, k) - 0.5) * 2 + Math.sin(S.time * 0.9 + zi + k) * 0.18 + (pan % 2.8);
-        const px = W / 2 + x * s, w = Math.min(36, (0.35 + hash(zi, k + 50) * 0.9) * s); if (px + w / 2 < 0 || px - w / 2 > W) continue; ctx.fillRect(px - w / 2, HOR + CAMH * s, w, Math.max(1, 0.05 * s)); } }
-    ctx.globalAlpha = 1;
-  }
-  function splash(b, n, force = 1, gold) {
-    const f = fwd(b.hd), r = rgt(b.hd);
-    for (let i = 0; i < n; i++) { const sd = Math.random() < 0.5 ? -1 : 1, t = 0.12 + Math.random() * 0.74, lz = t * L - L / 2, lx = sd * (0.95 + Math.random() * 0.3);
-      S.parts.push({ x: b.px + r[0] * lx + f[0] * lz, y: b.py + r[1] * lx + f[1] * lz, h: 0.05, vx: r[0] * sd * Math.random() * 1.2 - f[0] * 1.5, vy: r[1] * sd * Math.random() * 1.2 - f[1] * 1.5,
-        vh: (1.5 + Math.random() * 2) * force, life: 0.5 + Math.random() * 0.4, gold }); }
-  }
-  function bowSpray(b) { const f = fwd(b.hd), r = rgt(b.hd);
-    for (let i = 0; i < 3; i++) { const sd = Math.random() < 0.5 ? -1 : 1;
-      S.parts.push({ x: b.px + f[0] * L * 0.48 + r[0] * sd * 0.3, y: b.py + f[1] * L * 0.48 + r[1] * sd * 0.3, h: 0.2, vx: r[0] * sd * 2.5, vy: r[1] * sd * 2.5, vh: 2 + Math.random() * 2.5, life: 0.6, gold: true }); } }
-  function drawParts(dt) {
-    for (const p of S.parts) { p.vh -= 9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; p.life -= dt; }
-    S.parts = S.parts.filter(p => p.life > 0 && p.h > -0.2);
-    for (const p of S.parts) { const q = PW(p.x, p.y, p.h); if (!q) continue; ctx.globalAlpha = Math.min(1, p.life * 2) * 0.9; dot(q, Math.max(0.8, q.s * (p.gold ? 0.09 : 0.07)), p.gold ? '#fff7c2' : '#fff'); }
-    ctx.globalAlpha = 1;
-  }
-  function speedLines() {
-    if (S.boostFx <= 0.01) return;
-    ctx.save(); ctx.globalAlpha = Math.min(0.55, S.boostFx); ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
-    for (let i = 0; i < 24; i++) { const a = hash(i, Math.floor(S.time * 14)) * Math.PI * 2, r0 = 240 + hash(i, 3) * 200, len = 60 + hash(i, 5) * 120;
-      const x0 = W / 2 + Math.cos(a) * r0 * 1.6, y0 = HOR + 60 + Math.sin(a) * r0 * 0.7; if (y0 < HOR - 20) continue;
-      ctx.lineWidth = 2 + hash(i, 9) * 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a) * len * 1.6, y0 + Math.sin(a) * len * 0.7); ctx.stroke(); }
-    ctx.restore();
-  }
-  function drawLabels() {
-    if (S.labelA <= 0.02) return;
-    ctx.save(); ctx.globalAlpha = S.labelA;
-    const font = '800 14px "M PLUS Rounded 1c", sans-serif', placed = [];
-    for (const [x, y, h, txt] of LANDNAME) {
-      const p = PW(x, y, h); if (!p || p.z < 60 || p.x < 40 || p.x > W - 40) continue;
-      const w = measure(font, txt) + 16; let ly = Math.max(16, p.y - 16);
-      for (const q of placed) if (Math.abs(q[0] - p.x) < (q[1] + w) / 2 && Math.abs(q[2] - ly) < 22) ly = q[2] - 24;
-      placed.push([p.x, w, ly]);
-      const c = sprite('lab' + txt, w, 30, g => { g.fillStyle = 'rgba(255,255,255,0.93)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, 22, 11) : g.rect(0, 0, w, 22); g.fill();
-        g.beginPath(); g.moveTo(w / 2 - 5, 22); g.lineTo(w / 2, 28); g.lineTo(w / 2 + 5, 22); g.fill();
-        g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#21435e'; g.fillText(txt, w / 2, 12); });
-      ctx.drawImage(c, p.x - w / 2, ly - 11, w, 30);
-    }
-    ctx.restore();
-  }
-
-  /* ---------------- public API ---------------- */
-  let _scale = 1, QRES = 1;                       // QRES < 1 only if even the lowest detail can't keep up
-  function resize(scale) {
-    if (scale) _scale = scale;
-    RES = Math.min(2, Math.max(1, (window.devicePixelRatio || 1) * _scale));
-    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) RES = Math.min(RES, 1.25);
-    RES = Math.max(0.6, RES * QRES);
-    cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); SPR.clear();
-  }
-  function init(canvas) { cv = canvas; ctx = cv.getContext('2d'); }
-  function setRace(o) { S.boats = o.boats; S.parts = []; S.boostFx = 0; S.labelT = 0; S.travelled = 0; cam.smoothH = Course.H1; }
-  // camera: behind the player's boat, heading lags behind the boat so you SEE it swing round at the turn
-  function update(dt, player, opts = {}) {
-    S.time += dt; S.travelled += player.v * dt; trackWakes();
-    if (cam.smoothH === undefined) cam.smoothH = player.hd;
-    let target = player.hd;
-    if (opts.idle) target = Course.H1 + Math.sin(S.time * 0.12) * 32;
-    cam.smoothH += angDiff(target, cam.smoothH) * Math.min(1, dt * (opts.idle ? 3 : 1.8));
-    const f = fwd(cam.smoothH), r = rgt(cam.smoothH), back = 9.9 + L / 2;
-    setCam(player.px - f[0] * back + r[0] * 1.6, player.py - f[1] * back + r[1] * 1.6, cam.smoothH); CAMH = 3.4;
-    if (S.debugCam) { setCam(S.debugCam.x, S.debugCam.y, S.debugCam.h); CAMH = S.debugCam.height; }
-    S.boostFx += ((player.boost > 0 ? 1 : 0) - S.boostFx) * Math.min(1, dt * 4);
-    cam.shake = Math.max(0, cam.shake - dt * 3);
-    S.labelT += dt; const wantL = opts.labels || (!opts.idle && S.labelT < 6) ? 1 : 0;
-    S.labelA += (wantL - S.labelA) * Math.min(1, dt * 2);
-  }
-  function showLabels() { S.labelT = 0; }
-  /* Adaptive detail. DET scales every "is this big enough to draw in detail?" threshold, so a higher DET means simpler crews.
-     It reacts within half a second when frames run long, only climbs back down when there is plenty of headroom, and is
-     remembered between visits so a slow Chromebook starts at the right level instead of discovering it during the race. */
-  const DET_MAX = 3.4, DET_KEY = 'peiron_det';
-  let DET = 1, _ema = 16, _work = 4, _lastT = 0, _detT = 0, _hold = 0;
-  try { const v = parseFloat(localStorage.getItem(DET_KEY)); DET = v >= 1 && v <= DET_MAX ? v : ((navigator.hardwareConcurrency || 8) <= 4 ? 1.6 : 1); } catch (e) { }
-  function adapt(now, work) {
-    if (_lastT) { const f = now - _lastT; if (f < 250) _ema += (Math.min(f, 80) - _ema) * 0.12; } _lastT = now;
-    _work += (work - _work) * 0.1;
-    if (now - _detT < 450) return; _detT = now;
-    if (_ema > 21) {
-      if (DET < DET_MAX) { DET = Math.min(DET_MAX, DET * 1.3); _hold = now + 8000; save(); }
-      else if (_ema > 30 && QRES > 0.65) { QRES = Math.max(0.65, QRES - 0.15); _hold = now + 4000; resize(); }
-    } else if (now > _hold && _ema < 18.5 && _work < 7 && DET > 1) { DET = Math.max(1, DET / 1.12); _hold = now + 3000; save(); }
-  }
-  function save() { try { localStorage.setItem(DET_KEY, DET.toFixed(2)); } catch (e) { } }
-  function render(dt) {
-    const t0 = performance.now();
-    if (window.PEIRON_FIXDET) DET = window.PEIRON_FIXDET;
-    ctx.setTransform(RES, 0, 0, RES, 0, 0);
-    if (cam.shake > 0) ctx.translate((Math.random() - 0.5) * cam.shake * 6, (Math.random() - 0.5) * cam.shake * 4);
-    lake();
-    drawWater();
-    drawWakes();
-    const list = courseItems();
-    // other crews that slide right past the camera (e.g. during the turn) are skipped so they don't fill the screen
-    for (const b of S.boats) { const z = depth(b.px, b.py); if (b.isPlayer || z > 9) list.push([z, () => { const d0 = DET; DET = b.isPlayer ? Math.min(d0, 1.7) : d0 * 1.35; boat(b); DET = d0; }]); }
-    list.filter(([z]) => z > -20 && z < 900).sort((a, b) => b[0] - a[0]).forEach(([, fn]) => fn());
-    drawParts(dt);
-    adapt(t0, performance.now() - t0);
-  }
-  // debug: view from any point/height, e.g. Scene.viewFrom(40, -330, 255, 50) = Glover Garden
-  function viewFrom(x, y, h, height) { S.debugCam = { x, y, h, height }; }
-  function screenOf(b, y = 3.2) { return PW(b.px, b.py, y); }
-  return { viewFrom, init, resize, setRace, update, render, splash, screenOf, Course, L, showLabels, shake: v => cam.shake = Math.max(cam.shake, v), cam, S };
-})();
-
-export {Scene};
+  box(c,0,432,1366,166+view.bottom,0,'#fff4db');
+  box(c,0,432,1366,7,0,'#edc890');
+  if(h.finished)return;
+  const q=h.current,slots=q.strokes;
+  const w=Math.min(86,404/slots.length);
+  slots.forEach(({g},i)=>{
+    const x=683+(i-(slots.length-1)/2)*w, filled=i<h.step||i===h.step&&h.move;
+    box(c,x-w/2+3,472,w-6,74,18,filled?'#b6ebc9':i===h.step?'#ffe092':'#e0e8df');
+    if(filled) label(c,g.g,x,505,g.g.length>2?25:36,ink,'Andika');
+    else box(c,x-16,520,32,4,2,'#577879');
+  });
+  const msg=h.failed?'「きく」で もういちど':h.miss?'みどりの オールを タップ！':h.move?'その ちょうし！':!h.ready?'よく きいてね…':h.step?'つぎの おとで こごう！':'さいしょの おとで こごう！';
+  box(c,371,14,624,64,32,'#fffaf0');
+  label(c,msg,632,46,26);
+  label(c,(h.index+1)+' / '+h.rounds.length,931,46,22,'#007567');
+}

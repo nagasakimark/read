@@ -264,3 +264,13 @@ button.gtile:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(16,32,58,.
 /* give the canvas and the race HUD their own compositor layers so the HUD's shadows
    aren't re-blended into every canvas frame */
 #cv,#hud > *{will-change:transform}
+
+/* Free play shares the grove's cream labels and teal controls. */
+#title .logo{top:48px;left:56px}
+#title h1{font-size:92px;gap:18px;color:#105b60;-webkit-text-stroke:14px #fff9e9}
+#title h1 .hop{color:#e95525}
+#title .kicker{color:#124851;background:#fffaf0;border-radius:24px;width:max-content;padding:5px 16px;text-shadow:none;margin:0 0 14px}
+#title .menu{top:310px;padding:24px 26px;background:#fffaf0;border-radius:36px;box-shadow:0 8px #0e747766}
+#title .bubble{top:305px;left:68%;width:275px}
+#btnPlay,#btnListen{background:#008477;color:white}
+#readExit{background:#075b67}

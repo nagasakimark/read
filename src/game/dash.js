@@ -32,11 +32,11 @@ export class Dash{
   }
   dispose(){removeEventListener('keydown',this.key);document.removeEventListener('visibilitychange',this.hide);}
   get top(){return SPEED[this.speed];}
-  replay(){this.paused=false;if((this.mode==='glide'||this.sung)&&this.picked===null){this.wait=0;this.sung=true;this.h.listen();}}
+  replay(){this.paused=false;if(!this.over&&this.picked===null){this.wait=0;this.h.listen();}}
   tap(x,y){
     if(this.paused){this.paused=false;return;}
     if(this.mode==='glide'){
-      const i=spots(this.h.current.choices.length).findIndex(([a,b])=>Math.hypot(a-x,b-y)<112);if(i>=0)this.choose(i);return;
+      const i=this.fruitPositions().findIndex(([a,b])=>Math.hypot(a-x,b-y)<112);if(i>=0)this.choose(i);return;
     }
     this.jump();
   }
@@ -52,7 +52,7 @@ export class Dash{
     const h=this.h,q=h.current,g=q.choices[i];
     if(this.mode!=='glide'||!this.heard||this.picked!==null||!g)return;
     this.picked=i;this.ok=g===q.g;h.ready=false;h.token++;
-    const [x,y]=spots(q.choices.length)[i],to=this.toWorld(x,y);
+    const [x,y]=this.fruitPositions()[i],to=this.toWorld(x,y);
     this.mode='dash';this.go={t:0,x:this.pos.x,y:this.pos.y,tx:to.x,ty:to.y+30,label:g.g};
     h.app.audio.sfx('whoosh');
   }
@@ -71,7 +71,7 @@ export class Dash{
     this.mode='leap';this.leap={t:0,d:this.ok?.68:.95,x:g.tx,y:g.ty,tx:land.x,ty:land.y,lift:this.ok?230:60,s:90};this.stop=.06;this.shake=1;
     for(let i=0;i<30;i++){const a=i*TAU/30,v=180+(i*67%260);this.fx.push({kind:this.ok?'bit':'smoke',x:g.tx,y:g.ty-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:this.ok?.8:.7,hue:i%5});}
     if(this.ok)this.fx.push({kind:'wave',x:g.tx,y:g.ty-30,t:0,life:.5});
-    this.word={text:this.ok?['すごい！','ナイス！','さいこう！'][h.index%3]:'あれれ？',t:0,ok:this.ok};
+    this.word={answer:this.ok?null:q.g.g,text:this.ok?['すごい！','ナイス！','さいこう！'][h.index%3]:'あれれ？',t:0,ok:this.ok};
   }
   puff(x,y,n){for(let i=0;i<n;i++)this.fx.push({kind:'smoke',x,y:y-4,vx:-60-Math.random()*160,vy:-20-Math.random()*70,t:0,life:.35+Math.random()*.25});}
   update(real){
@@ -158,7 +158,12 @@ export class Dash{
   }
   toWorld(x,y){const {x:X,y:Y,z}=this.cam;return {x:(x-470)/z+X,y:(y-335)/z+Y};}
   // ---------------------------------------------------------------- drawing
-  get pose(){return this.mode==='air'||this.mode==='dash'||this.mode==='leap'&&this.ok||this.pos.k==='gap'?'ball':this.mode==='leap'||this.trip>.15?'oops':this.mode==='glide'?'glide':this.mode==='goal'&&this.v<60?'sit':'run';}
+  get pose(){
+    if(this.mode==='air'||this.mode==='leap'&&this.ok||this.pos.k==='gap')return 'jump';
+    if(this.mode==='dash'||this.mode==='glide')return 'glide';
+    if(this.mode==='leap'||this.trip>.15)return 'oops';
+    return this.mode==='goal'&&this.v<60?'sit':'run';
+  }
   draw(c){
     const h=this.h,t=h.still?0:this.t,{x,y,z}=this.cam;
     backdrop(c,x,this.alt||0,this.t,this.look,view.top,view.bottom);
@@ -189,15 +194,27 @@ export class Dash{
       if(f.kind==='smoke')ell(c,x,y,8+k*17,7+k*14,`rgba(255,252,240,${.8*(1-k)})`);
       else if(f.kind==='bit'){c.save();c.globalAlpha=Math.min(1,2.5*(1-k));ell(c,x,y+160*f.t*f.t,9*(1-k*.6),9*(1-k*.6),['#ffd23f','#ff7a59','#7be0ad','#6ec6ff','#ff8fd0'][f.hue],2.5);c.restore();}
       else if(f.kind==='wave'){c.strokeStyle=`rgba(255,240,170,${1-k})`;c.lineWidth=18*(1-k);c.beginPath();c.arc(x,y,40+k*230,0,TAU);c.stroke();}
-      else if(f.kind==='spark'){c.strokeStyle=`rgba(255,244,170,${1-k})`;c.lineWidth=5;c.lineCap='round';c.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6;c.moveTo(x+Math.cos(a)*(12+k*18),y+Math.sin(a)*(12+k*18));c.lineTo(x+Math.cos(a)*(18+k*34),y+Math.sin(a)*(18+k*34));}c.stroke();}
+      else if(f.kind==='spark'){
+        c.save();c.globalAlpha=1-k;
+        for(let i=0;i<4;i++)ell(c,x+(i-1.5)*10,y-k*(32+9*i),4,4,'#fffdf4');
+        c.restore();
+      }
     }
   }
+  // The drawing, hit test and jump destination share the same centres.
+  fruitPositions(){
+    const t=this.h.still?0:this.t;
+    return spots(this.h.current.choices.length).map(([x,y],i)=>[x,y+Math.sin(t*2+i*2)*6]);
+  }
   fruits(c,t){
-    const h=this.h,q=h.current,list=spots(q.choices.length),k=this.mode==='dash'?1:clamp((this.up.t-.1)/.45),e=1-(1-k)**3;
-    list.forEach(([x,y],i)=>{
-      const off=(1-e)*700,mine=this.picked===i;if(this.mode==='dash'&&!mine)c.globalAlpha=1-Math.min(1,this.go.t);
-      const wait=!this.heard,r=80+(wait||h.still?0:Math.sin(t*4+i*1.6)*4);
-      fruit(c,x+off,y+(h.still?0:Math.sin(t*2+i*2)*7),r,q.choices[i].g,{t,hue:i%2,sway:h.still?0:Math.sin(t*1.8+i)*.07});c.globalAlpha=1;
+    const h=this.h,q=h.current;
+    const appear=h.still||this.mode==='dash'?1:clamp(this.up.t/.22);
+    this.fruitPositions().forEach(([x,y],i)=>{
+      c.save();
+      if(this.mode==='dash'&&this.picked!==i)c.globalAlpha=1-clamp(this.go.t);
+      const r=80*(.8+.2*appear);
+      fruit(c,x,y,r,q.choices[i].g,{hue:i%2,dim:!this.heard});
+      c.restore();
     });
   }
   hud(c){
@@ -208,7 +225,11 @@ export class Dash{
     round(c,980,y,146,62,31,'#fffaf0',4);starShape(c,1014,y+31,17,0);label(c,this.stars,1072,y+33,30,'#1f3f4a');
     const n=h.rounds.length,done=(h.index+(this.over?1:0)+(this.mode==='run'||this.mode==='air'?clamp(this.s/this.sec.len)*.9:this.mode==='goal'?1:.95))/(n+1),Y=y+80;
     round(c,300,Y-5,620,11,5,'rgba(255,250,240,.75)',3);round(c,300,Y-5,Math.max(11,620*clamp(done)),11,5,'#ffb52e',3);ell(c,300+620*clamp(done),Y,12,12,'#f59a45',3.4);
-    if(this.word){const w=this.word,k=clamp(w.t/.18),s=(1.35-.35*k)*(w.t>1?1-(w.t-1)*2:1);c.save();c.translate(700,175);c.rotate(-.06);c.scale(s,s);c.font='900 78px "Zen Maru Gothic", sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=18;c.strokeStyle=INK;c.strokeText(w.text,0,0);c.lineWidth=8;c.strokeStyle='#fff';c.strokeText(w.text,0,0);c.fillStyle=w.ok?'#ff7a2e':'#5b86c9';c.fillText(w.text,0,0);c.restore();}
+    if(this.word?.answer){
+      round(c,531,122,304,88,35,'#fffcf1',3);
+      label(c,'この おと',616,166,22);
+      label(c,this.word.answer,754,162,42,'#087561','Andika');
+    }else if(this.word){const w=this.word,k=clamp(w.t/.18),s=(1.35-.35*k)*(w.t>1?1-(w.t-1)*2:1);c.save();c.translate(700,175);c.rotate(-.06);c.scale(s,s);c.font='900 78px "Zen Maru Gothic", sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=18;c.strokeStyle=INK;c.strokeText(w.text,0,0);c.lineWidth=8;c.strokeStyle='#fff';c.strokeText(w.text,0,0);c.fillStyle=w.ok?'#ff7a2e':'#5b86c9';c.fillText(w.text,0,0);c.restore();}
   }
 }
 const DSAFE=60;

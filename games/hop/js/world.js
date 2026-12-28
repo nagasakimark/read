@@ -99,30 +99,30 @@ window.addEventListener('resize',fit);
 /* ============================== SPRITES ============================== */
 
 function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-const groveImage=new Image();
-groveImage.src='../../assets/paint/grove.webp';
+const riverImage=new Image();
+riverImage.src='../../assets/paint/river.webp';
 /* ============================== RENDER ============================== */
 /* Everything behind the stones that only changes when the camera moves: hills, trees,
    walls, water, the landmark. While the camera is still (most of the time a child is
    thinking) it is drawn once into an off-screen canvas and then copied each frame. */
 const SC={cv:null,g:null,key:'',still:0,lx:NaN,ly:NaN,lz:NaN};
 function drawScenery(T){
-  ctx.fillStyle='#abe87c';ctx.fillRect(0,HY,W,H-HY);
-  if(groveImage.naturalWidth){
-    ctx.drawImage(groveImage,-50-cam.x*6,HY-306,W+100,460);
+  if(riverImage.naturalWidth){
+    ctx.drawImage(riverImage,-24-cam.x*5,0,W+48,H);
     if(T.name!=='morning'){
-      ctx.fillStyle=T.name==='night'?'rgba(40,26,104,.62)':'rgba(255,141,60,.28)';
+      ctx.fillStyle=T.name==='night'?'rgba(21,33,103,.65)':'rgba(255,140,58,.28)';
       ctx.fillRect(0,0,W,H);
     }
-  }
-  drawWater(T);
-
+    const deep=ctx.createLinearGradient(0,HY,0,H);
+    deep.addColorStop(0,'rgba(0,119,157,0)');deep.addColorStop(1,'rgba(0,119,157,.56)');
+    ctx.fillStyle=deep;ctx.fillRect(0,HY,W,H-HY);
+  }else drawWater(T);
   drawDest(T,'reflect');
   drawWalls(T);
   drawDest(T,'inner');
 }
 function sceneryCached(T,k){
-  const key=[cam.x,cam.y,cam.z,G.sceneId,groveImage.naturalWidth,T.name,cv.width,cv.height,G.dest,FZ].join('|');
+  const key=[cam.x,cam.y,cam.z,G.sceneId,riverImage.naturalWidth,T.name,cv.width,cv.height,G.dest,FZ].join('|');
   if(!SC.cv||SC.cv.width!==cv.width||SC.cv.height!==cv.height){SC.cv=makeCanvas(cv.width,cv.height);SC.g=SC.cv.getContext('2d');SC.key='';}
   if(key!==SC.key){
     const g=SC.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,SC.cv.width,SC.cv.height);g.setTransform(k,0,0,k,0,0);
@@ -149,7 +149,15 @@ function render(){
   // sorted world drawables
   const D=[];
   const zmin=cam.z+0.25,zmax=cam.z+42;
-  const addStone=s=>{if(s.z>zmin&&s.z<zmax&&!(s.gone&&s.sink>=1))D.push({z:s.z,f:()=>drawStone(s,T)});};
+  const addStone=s=>{
+    if(s.z<=zmin||s.z>=zmax||s.gone&&s.sink>=1)return;
+    D.push({z:s.z,f:()=>{
+      const distance=s.z-cam.z;
+      if(distance<9||s.active)return drawStone(s,T);
+      ctx.save();ctx.globalAlpha=clamp(1-(distance-9)/13,.12,1);
+      drawStone(s,T);ctx.restore();
+    }});
+  };
   G.starts.forEach((s,i)=>{if(i===0||G.rivals.length)addStone(s);});
   G.rows.forEach(r=>{r.stones.forEach(addStone);if(G.rivals.length)r.rival.forEach(addStone);});
   if(G.mode!=='run')D.push({z:FZ,f:()=>drawSlab(T)});
@@ -298,22 +306,24 @@ function drawWaterLife(T){
     ctx.strokeStyle=`rgba(255,255,255,${(1-u)*0.6})`;ctx.lineWidth=Math.max(1,0.04*e.s);ctx.beginPath();ctx.ellipse(e.x,e.y,e.rx,e.ry,0,0,TAU);ctx.stroke();}
   ctx.restore();
 }
-/* brick colour by brick and fog step, kept per theme */
-const brickCache={};
+// Pads at the channel edge move with the camera. Leave the middle clear for answers.
 function drawWalls(T){
-  // The river runs between shelves. Reuse the original wall plane for the secret heart.
   for(const side of [-1,1]){
-    const x=side*RH;
-    for(let i=Math.floor(cam.z/2)+36;i>=Math.floor(cam.z/2);i--){
-      const z=Math.max(cam.z+.16,i*2), end=i*2+2;
-      if(end<=z)continue;
-      const h=1.6+hash(i,side)*.8;
-      const strip=(a,b,color)=>poly([[x,a,z],[x,a,end],[x,b,end],[x,b,z]],color);
-      const colors=['#078677','#de6050','#8665bd','#1698bb','#ee922f'];
-      strip(0,h,colors[(i+100+(side+1))%5]);
-      strip(h-.26,h-.16,'#ffefc8');
-      strip(.2,.27,'#ffefc8');
-      strip(0,.14,'#146476');
+    for(let i=Math.floor(cam.z/2.6)+15;i>=Math.floor(cam.z/2.6);i--){
+      const z=i*2.6+hash(i,side);
+      const p=gEll(side*(RH+.4+hash(i,side+6)*1.6),.02,z,1,.84);
+      if(!p||p.dz<2||p.x<-p.rx||p.x>W+p.rx)continue;
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.rx,Math.max(2,p.ry));
+      ctx.fillStyle='#159479';ctx.beginPath();ctx.ellipse(0,.14,1,1,0,0,TAU);ctx.fill();
+      ctx.fillStyle=i%2?'#78ca57':'#a6dd54';ctx.beginPath();ctx.moveTo(0,0);
+      ctx.arc(0,0,1,.34,TAU);ctx.closePath();ctx.fill();
+      if(i%3===0){
+        for(let j=-1;j<=1;j++){
+          ctx.fillStyle=j?'#ff92ac':'#fff1cf';ctx.beginPath();
+          ctx.ellipse(j*.22,-.42,.2,.65,j*.55,0,TAU);ctx.fill();
+        }
+      }
+      ctx.restore();
     }
   }
   G.heartHit=null;G.heartTw=null;
@@ -367,8 +377,10 @@ function drawDest(T,mode){
     const g=fr.g;
     for(const d of [-1,1]){
       g.save();g.scale(d,1);
-      for(const [y,col,w] of [[0,'#c83a35',.54],[.36,'#ffe9b6',.46],[.56,'#fff9de',.19]]){
-        g.beginPath();g.moveTo(0,1.55+y);g.quadraticCurveTo(2.4,3.3+y,5.5,1.5+y);
+      g.fillStyle='#a7362e';g.fillRect(4.05,0,.72,2.2);
+      g.fillStyle='#ffc44b';g.fillRect(4.05,.6,.72,.17);
+      for(const [y,col,w] of [[0,'#b72c31',.8],[.13,'#f45139',.58],[.5,'#ffca75',.55],[.7,'#fff5cf',.32],[.47,'#fff5cf',.07]]){
+        g.beginPath();g.moveTo(0,1.62+y);g.quadraticCurveTo(2.35,3.45+y,4.8,1.85+y);
         g.strokeStyle=col;g.lineWidth=w;g.stroke();
       }
       g.restore();
@@ -507,43 +519,27 @@ function drawSlab(T){
   ctx.strokeStyle=rgb(T.c.stoneDark,.6);ctx.lineWidth=Math.max(1,.02*p.s);
   poly([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]);ctx.stroke();
 }
-/* stone colours by fog step, kept per theme (they were mixed afresh for every stone, every frame) */
-const stoneCache={};
-function stoneColors(T,f){
-  const a=stoneCache[T.name]||(stoneCache[T.name]=[]),step=Math.round(f*48);
-  let c=a[step];if(c)return c;
-  f=step/48;
-  const sideC=mix(hex('#c58a53'),T.c.fog,f),darkC=mix(hex('#855637'),T.c.fog,f),topC=mix(hex('#ffe3a6'),T.c.fog,f);
-  c={side:rgb(sideC),dark:rgb(darkC),edge:rgb(shade(darkC,-.3),.8),wet:rgb(shade(darkC,-.35),.45),
-     hi:rgb(shade(topC,.18)),lo:rgb(shade(topC,-.08)),rim:rgb(shade(sideC,-.2),.7),
-     speck:`rgba(80,70,60,${.18*(1-f)})`,moss:rgb(mix(T.c.moss,T.c.fog,f),.7),ripple:0.35*(1-f)};
-  return a[step]=c;
-}
 function drawStone(st,T){
   const top=st.top-st.sink*0.95+(st.wobble?Math.sin(st.wobble*30)*0.03:0);
   const Tt=gEll(st.x,top,st.z,st.r*0.9,st.r*0.9),B=gEll(st.x,0,st.z,st.r*1.06,st.r*1.06);
   if(!Tt||!B)return;
-  const f=fogF(B.dz,T),C=stoneColors(T,f);
+  const f=fogF(B.dz,T);
   // ripple ring (behind the stone)
   const ph=(G.time*0.55+st.seed)%1;const rr=gEll(st.x,0,st.z,st.r*(1.12+ph*0.5),st.r*(1.12+ph*0.5));
-  if(rr){ctx.strokeStyle=`rgba(255,255,255,${((1-ph)*C.ripple).toFixed(3)})`;ctx.lineWidth=Math.max(1,0.03*rr.s);ctx.beginPath();ctx.ellipse(rr.x,rr.y,rr.rx,rr.ry,0,0,TAU);ctx.stroke();}
+  if(rr){ctx.strokeStyle=`rgba(255,255,255,${((1-ph)*(.35*(1-f))).toFixed(3)})`;ctx.lineWidth=Math.max(1,0.03*rr.s);ctx.beginPath();ctx.ellipse(rr.x,rr.y,rr.rx,rr.ry,0,0,TAU);ctx.stroke();}
   ctx.save();
   if(st.sink>0){ctx.beginPath();ctx.rect(0,0,W,B.y+B.ry*0.35);ctx.clip();ctx.globalAlpha=1-st.sink*0.4;}
   ctx.beginPath();ctx.moveTo(Tt.x-Tt.rx,Tt.y);ctx.lineTo(B.x-B.rx,B.y);ctx.ellipse(B.x,B.y,B.rx,B.ry,0,Math.PI,0,true);ctx.lineTo(Tt.x+Tt.rx,Tt.y);ctx.ellipse(Tt.x,Tt.y,Tt.rx,Tt.ry,0,0,Math.PI,true);ctx.closePath();
-  const sg=ctx.createLinearGradient(0,Tt.y,0,B.y+B.ry);sg.addColorStop(0,C.side);sg.addColorStop(1,C.dark);
-  ctx.fillStyle=sg;ctx.fill();
-  ctx.strokeStyle=C.edge;ctx.lineWidth=Math.max(1,0.028*B.s);ctx.stroke();
+  ctx.fillStyle='#147e73';ctx.fill();
+  ctx.strokeStyle='#086964';ctx.lineWidth=Math.max(1,0.028*B.s);ctx.stroke();
   // wet band at the waterline
-  ctx.beginPath();ctx.ellipse(B.x,B.y,B.rx,B.ry,0,0.15,Math.PI-0.15);ctx.strokeStyle=C.wet;ctx.lineWidth=Math.max(1,0.06*B.s);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(B.x,B.y,B.rx,B.ry,0,0.15,Math.PI-0.15);ctx.strokeStyle='#004f5b70';ctx.lineWidth=Math.max(1,0.06*B.s);ctx.stroke();
   // top face
   ctx.beginPath();ctx.ellipse(Tt.x,Tt.y,Tt.rx,Tt.ry,0,0,TAU);
-  const tg=ctx.createRadialGradient(Tt.x-Tt.rx*.3,Tt.y-Tt.ry*.4,1,Tt.x,Tt.y,Tt.rx*1.1);tg.addColorStop(0,C.hi);tg.addColorStop(1,C.lo);
-  ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle=C.rim;ctx.lineWidth=Math.max(1,0.02*B.s);ctx.stroke();
-  // speckles and moss
-  if(B.dz<22){ctx.fillStyle=C.speck;ctx.beginPath();const ex=Math.max(.8,.04*B.s),ey=Math.max(.5,.025*B.s);
-    for(let i=0;i<6;i++){const a=hash(st.seed,i)*TAU,r=hash(i,st.seed)*.75,x=Tt.x+Math.cos(a)*r*Tt.rx,y=Tt.y+Math.sin(a)*r*Tt.ry;ctx.moveTo(x+ex,y);ctx.ellipse(x,y,ex,ey,0,0,TAU);}
-    ctx.fill();
-    if(hash(st.seed,9)>.45){ctx.fillStyle=C.moss;ctx.beginPath();ctx.ellipse(B.x-B.rx*.45,B.y-B.ry*.2,B.rx*.28,Math.max(1,(B.y-Tt.y)*.25),0.2,0,TAU);ctx.fill();}}
+  ctx.fillStyle=st.active&&st.word?'#ffdc88':'#8ad5ab';ctx.fill();ctx.strokeStyle='#126761';ctx.lineWidth=Math.max(1,0.02*B.s);ctx.stroke();
+    // Light edge on the landing surface.
+    ctx.beginPath();ctx.ellipse(Tt.x,Tt.y,Tt.rx*.84,Tt.ry*.78,0,3.6,5);
+    ctx.strokeStyle='#fff8ce99';ctx.lineWidth=Math.max(1,Tt.rx*.055);ctx.stroke();
   ctx.restore();
   if(st.word&&st.labelA>0.01&&!st.sinking)drawLabel(st,Tt);else st.hit=null;
 }
@@ -562,12 +558,12 @@ function drawLabel(st,Tt){
   let fs=letter?clamp(0.6*s,22,74):clamp(0.42*s,16,58);
   const w100=wordW100(st.word);
   let tw=w100*fs/100;
-  const maxW=(letter?1.0:1.32)*s;
+  const maxW=(letter?1.19:1.32)*s;
   if(tw+fs*0.7>maxW){const k=maxW/(tw+fs*0.7);fs*=k;tw=w100*fs/100;}
   fs=Math.round(fs*2)/2;
   ctx.font=`700 ${fs}px Andika, "Comic Sans MS", sans-serif`;
   const ph=letter?fs*1.25:fs*1.3,pw=Math.max(tw+fs*0.75,ph*1.05);
-  const cx=Tt.x,cy=Tt.y-ph*0.32-Tt.ry*0.2;
+  const cx=Tt.x,cy=Tt.y-ph*0.49-Tt.ry*0.2;
   const hov=G.hover===st&&G.accept;
   let sc=easeOutBack(clamp(st.labelT,0,1))*(hov?1.1:1);
   if(st.hint)sc*=1+Math.sin(G.time*8)*0.05;

@@ -118,7 +118,7 @@ with sync_playwright() as pw:
         print('PASS lost sound and early exit',game)
     p.evaluate('app.goHome()')
     shot('guide-town')
-    p.mouse.click(1281,163)
+    p.mouse.click(1129,224)  # centre of the Blossom Dash card
     p.wait_for_function('app.eng.scene.id==="trail" && app.eng.scene.dash')
     print('PASS town replay')
     p.mouse.click(48,45)

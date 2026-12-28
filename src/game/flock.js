@@ -40,7 +40,7 @@ export class Flock{
     const clear=(x,y)=>this.now.ponds.every(p=>depth(p,x,y)>2);
     let cx=683,cy=470;for(let k=0;k<60;k++){const x=300+r()*766,y=330+r()*180;if(clear(x,y)&&len(x-this.cat.x,y-this.cat.y)>230){cx=x;cy=y;break;}}
     this.ducks=Array.from({length:n},(_,k)=>({x:cx+Math.cos(k*2.4)*(18+13*k),y:cy+Math.sin(k*2.4)*(14+9*k),vx:0,vy:0,phase:r()*6,flip:r()<.5,state:'walk',size:.86+.12*((k*5)%4)/3,peck:r()*4,seed:k,away:null,swim:null}));
-    this.aim=null;this.heard=false;this.wrong=0;this.saved=0;this.won=0;this.quiet=0;this.said=0;this.long=0;
+    this.call=null;this.press=null;this.aim=null;this.heard=false;this.wrong=0;this.saved=0;this.won=0;this.quiet=0;this.said=0;this.long=0;
     h.listen();
   }
   aimAt(x,y){
@@ -48,8 +48,28 @@ export class Flock{
     for(const p of this.now?.ponds||[]){const e=depth(p,x,y-4);if(e<1.45){const k=1.45/Math.max(e,.05);x=p.x+(x-p.x)*k;y=p.y+(y-p.y)*k;}}
     this.aim={x:clamp(x,46,W-46),y:clamp(y,WALL+22,BOTTOM+view.bottom*.6)};
   }
-  tap(x,y){if(!this.pan)this.aimAt(x,y);}
-  move(x,y){if(this.aim||this.held)this.aimAt(x,y);}
+  tap(x,y){
+    if(this.pan||this.won)return;
+    const p=this.now.ponds.find(p=>depth(p,x,y)<1.15 ||
+      (Math.abs(x-p.x)<79&&Math.abs(y-(p.y-RY-55))<55));
+    if(!p){this.call=null;this.aimAt(x,y);return;}
+    this.press={x,y,p};
+  }
+  release(){
+    this.held=false;
+    const p=this.press?.p;this.press=null;
+    if(!p||this.pan||this.won||!this.heard||this.telling||p.shut>=2)return;
+    // The flock responds to the selected sign. Each duck still enters through
+    // land(), which owns correction, scoring and the transition to the next field.
+    this.aim=null;this.call=p;
+    this.h.app.audio.sfx('quack');
+  }
+  move(x,y){
+    if(this.press&&len(x-this.press.x,y-this.press.y)<15)return;
+    if(this.held||this.aim){
+      this.press=null;this.call=null;this.aimAt(x,y);
+    }
+  }
   replay(){if(!this.pan&&!this.won){this.quiet=0;this.h.listen();}}
   update(dt){
     const h=this.h;this.t+=dt;
@@ -72,7 +92,7 @@ export class Flock{
   get goal(){return this.now.ponds.find(p=>p.g===this.h.current.g);}
   runCat(dt){
     const c=this.cat;let wx=0,wy=0;
-    if(this.keys.size){this.aim=null;wx=(this.keys.has('r')?1:0)-(this.keys.has('l')?1:0);wy=(this.keys.has('d')?1:0)-(this.keys.has('u')?1:0);const l=len(wx,wy);wx*=470/l;wy*=400/l;}
+    if(this.keys.size){this.call=null;this.aim=null;wx=(this.keys.has('r')?1:0)-(this.keys.has('l')?1:0);wy=(this.keys.has('d')?1:0)-(this.keys.has('u')?1:0);const l=len(wx,wy);wx*=470/l;wy*=400/l;}
     else if(this.aim){const dx=this.aim.x-c.x,dy=this.aim.y-c.y,l=len(dx,dy),v=Math.min(500,l*6);if(l>5){wx=dx/l*v;wy=dy/l*v;}}
     // Cats do not like water: slide round the edge of a pond.
     for(const p of this.now.ponds){
@@ -99,6 +119,14 @@ export class Flock{
       const f=d.fly;f.t+=dt/f.d;const k=Math.min(1,f.t);d.x=f.x+(f.tx-f.x)*k;d.y=f.y+(f.ty-f.y)*k;d.z=Math.sin(Math.PI*k)*f.h;d.phase+=dt*26;d.flip=f.tx<f.x;
       if(k===1){d.z=0;d.state='walk';d.vx=d.vy=0;if(f.pond)this.land(d,f.pond);else d.calm=.5;}
       return;
+    }
+    if(this.call){
+      const p=this.call,dx=p.x-d.x,dy=p.y-d.y,l=len(dx,dy);
+      if(depth(p,d.x,d.y)<1.08){this.hop(d,p);return;}
+      const speed=330+d.seed*15;
+      d.flip=dx<0;d.phase+=dt*20;d.run=true;
+      d.x+=dx/l*speed*dt;d.y+=dy/l*speed*dt;
+      d.vx=d.vy=0;return;
     }
     const cx=d.x-c.x,cy=(d.y-c.y)*1.25,cd=len(cx,cy);let ax=0,ay=0,fear=0;
     d.calm=Math.max(0,(d.calm||0)-dt);
@@ -152,6 +180,13 @@ export class Flock{
       d.state='swim';d.swim={p,a:Math.atan2((d.y-p.y)/RY,(d.x-p.x)/RX),w:(d.seed%2?1:-1)*(.55+.1*d.seed),wake:0};this.saved++;h.app.audio.sfx('good');return;
     }
     // One duck slipping in is an accident. A flock driven there, or the very first duck, is a wrong answer.
+    if(this.call===p){
+      this.call=null;
+      // One mistaken tap counts once even when two ducklings land together.
+      for(const other of this.ducks)if(other.state==='fly'&&other.fly.pond===p){
+        this.jumpTo(other,683+other.seed*24,425,75,.5);
+      }
+    }
     this.wrong++;p.shake=1;p.shut++;if(!this.saved&&this.wrong===1||this.wrong>=2){q.miss=true;(q.missed??=[]).includes(q.g.id)||q.missed.push(q.g.id);}
     if(p.g.id&&this.wrong===1){const st=h.app.state;if(st){const k=q.g.id+'>'+p.g.id;(st.confusions??={})[k]=(st.confusions[k]||0)+1;}}
     h.app.audio.sfx('bad');
@@ -188,7 +223,7 @@ export class Flock{
     for(const f of this.fx)if(f.kind==='ring'){const k=f.t/f.life;c.strokeStyle=`rgba(255,255,255,${.75*(1-k)})`;c.lineWidth=3;c.beginPath();c.ellipse(f.x,f.y,16+k*46,(16+k*46)*.42,0,0,TAU);c.stroke();}
     // Nearest last, so that whatever stands lower on the screen is in front.
     const things=[];
-    for(const p of this.now.ponds)things.push([p.y-RY-4,()=>board(c,p,t,this.h.current?.miss&&p.g===this.h.current.g||this.won&&p===this.goal)],[p.y+RY-6,()=>{rim(c,p,true);if(p.shut>=2)fence(c,p);}]);
+    for(const p of this.now.ponds)things.push([p.y-RY-4,()=>board(c,p,t,this.call===p||this.h.current?.miss&&p.g===this.h.current.g||this.won&&p===this.goal)],[p.y+RY-6,()=>{rim(c,p,true);if(p.shut>=2)fence(c,p);}]);
     for(const d of this.ducks)things.push([d.y+(d.state==='swim'?-1:0),()=>this.drawDuck(c,d)]);
     const k=this.cat;things.push([k.y,()=>{ell(c,k.x,k.y+2,40,9,'rgba(28,52,44,.26)');mikan(c,k.x,k.y,.98,{pose:k.v>25||this.pan?'run':'sit',phase:k.phase,flip:k.flip,t});}]);
     things.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
@@ -201,7 +236,6 @@ export class Flock{
     const s=d.size*.9;
     if(d.state!=='swim')ell(c,d.x,d.y+2,26*s*(1-(d.z||0)/300),7*s,'rgba(28,52,44,.26)');
     duckling(c,d.x,d.y-(d.z||0)+(d.state==='swim'?Math.sin(d.phase)*1.5:0),s,{phase:d.phase,flip:d.flip,state:d.state==='walk'?(d.run?'run':'walk'):d.state,joy:d.joy,look:!d.run&&d.peck<0?Math.min(1.6,-d.peck*2.5):0});
-    if(d.run&&d.state==='walk'){c.strokeStyle='#5fb7e8';c.lineWidth=3;c.lineCap='round';const f=d.flip?-1:1;for(const k of [0,1]){c.beginPath();c.moveTo(d.x-f*(2+k*11),d.y-76*s-k*2);c.lineTo(d.x-f*(9+k*13),d.y-88*s+k*3);c.stroke();}}
   }
   effects(c){
     for(const f of this.fx){
@@ -214,7 +248,7 @@ export class Flock{
   /** The first time, a hand shows where to stand: behind the ducks, on the far side from the pond. */
   hint(c,t){
     const h=this.h,st=h.app.state;
-    if(this.pan||this.won||this.saved||h.index||!this.heard||st?.games?.pond&&!h.showGuide||this.t>26)return;
+    if(this.call||this.telling||this.pan||this.won||this.saved||h.index||!this.heard||st?.games?.pond&&!h.showGuide||this.t>26)return;
     const list=this.ducks.filter(d=>d.state==='walk');if(!list.length)return;
     const gx=list.reduce((n,d)=>n+d.x,0)/list.length,gy=list.reduce((n,d)=>n+d.y,0)/list.length;
     if(this.cat.v>60&&len(gx-this.cat.x,gy-this.cat.y)<210)return;
@@ -227,8 +261,8 @@ export class Flock{
   hud(c){
     const h=this.h,n=this.ducks.length,y=14;
     round(c,268,y,830,62,31,'#fffaf0',4);
-    const msg=h.failed?'「きく」で もういちど':!this.heard?'よく きいてね…':this.won?'やったね！':this.telling?`それは「${this.why.g}」。もういちど きいてね`:h.index===0&&!this.saved?'うしろから おして、おとの いけへ！':'おなじ おとの いけへ！';
-    label(c,msg,640,y+33,25,'#1f3f4a');
+    const msg=h.failed?'「きく」で もういちど':!this.heard?'よく きいてね…':this.won?'やったね！':this.telling?`それは「${this.why.g}」。もういちど きいてね`:this.call?'あひるが いくよ！':'いけを タップ！ または おしてね';
+    label(c,msg,633,y+33,23,'#1f3f4a');
     for(let i=0;i<n;i++){c.save();c.globalAlpha=i<this.saved?1:.28;duckling(c,1066-(n-1-i)*34,y+49,.42,{});c.restore();}
     for(let i=0;i<h.rounds.length;i++)ell(c,298+i*21,y+31,7,7,i<h.index||this.won&&i===h.index?'#ffc83d':i===h.index?'#7fd3a8':'#ece6d6',3);
   }
@@ -250,19 +284,19 @@ function meadow(f){
     if(scenery.meadow)c.drawImage(scenery.meadow,0,0,W,770);
     c.translate(0,view.top+1);
     // each pond sits in a bank of its own
-    for(const p of f.ponds){shape(c,'rgba(50,105,52,.38)',0,trace(edgeOf(p,1.33).map(([x,y])=>[x,y+9])));shape(c,'#f9d88a',0,trace(edgeOf(p,1.2)));rim(c,p,false);}
+    for(const p of f.ponds){shape(c,'rgba(50,105,52,.38)',0,trace(edgeOf(p,1.33).map(([x,y])=>[x,y+9])));shape(c,'#a0d852',0,trace(edgeOf(p,1.2)));rim(c,p,false);}
     for(const p of f.ponds){iris(c,p.x-RX*1.13,p.y+18,r);iris(c,p.x+RX*1.15,p.y-20,r);}
   },Math.min(1.5,globalThis.devicePixelRatio||1));
   cache=[...cache.slice(-1),{f,img,top:view.top,pic:scenery.meadow}];return img;
 }
 function rim(c,p,front){
-  const r=seeded(p.seed*13+5),n=30;
-  for(let i=0;i<n;i++){
-    const a=i*TAU/n-Math.PI/2,w=1+.045*Math.sin(3*a+p.seed)+.035*Math.cos(5*a+p.seed*2),x=p.x+Math.cos(a)*RX*w*1.1,y=p.y+Math.sin(a)*RY*w*1.13;
-    const rx=21+r()*8,ry=13+r()*4,tone=r()*3|0,isFront=Math.sin(a)>.25;
-    if(front!==isFront)continue;
-    ell(c,x,y+7,rx,ry,'#7d776c',3.4);ell(c,x,y,rx,ry,['#c9c2b4','#b7b0a2','#d6d0c3'][tone],3.4);ell(c,x-rx*.25,y-ry*.35,rx*.45,ry*.3,'rgba(255,255,255,.5)');
-    if(tone===1)ell(c,x+rx*.35,y+1,rx*.4,ry*.34,'#7fa85a');
+  // Scalloped banks follow exactly the same ellipse used for entry.
+  const pts=edgeOf(p,1.12);
+  for(let i=0;i<pts.length;i+=2){
+    const [x,y]=pts[i];if((y>p.y)!==front)continue;
+    ell(c,x,y+6,20,11,'#75ab42');
+    ell(c,x,y,20,11,i%6?'#9cd653':'#b2de61');
+    if(i%12===0)ell(c,x,y-2,5,4,'#fff9de');
   }
 }
 function iris(c,x,y,r){
@@ -271,10 +305,7 @@ function iris(c,x,y,r){
 }
 function water(c,p,t){
   const pts=edgeOf(p);c.save();c.beginPath();trace(pts)(c);c.clip();
-  const g=c.createLinearGradient(0,p.y-RY,0,p.y+RY);g.addColorStop(0,'#1f7f95');g.addColorStop(.35,'#2f9fb0');g.addColorStop(1,'#7fd8d3');c.fillStyle=g;c.fillRect(p.x-RX*1.2,p.y-RY*1.3,RX*2.4,RY*2.6);
-  // koi under the surface
-  for(let i=0;i<3;i++){const a=t*(.35+i*.07)*(i%2?-1:1)+i*2.2+p.seed,x=p.x+Math.cos(a)*RX*(.5+.12*i),y=p.y+14+Math.sin(a)*RY*(.4+.1*i),d=Math.atan2(Math.cos(a)*RY*(i%2?-1:1),-Math.sin(a)*RX*(i%2?-1:1)),w=Math.sin(t*7+i)*.3;
-    c.save();c.translate(x,y);c.scale(1,.62);c.rotate(d);c.globalAlpha=.8;shape(c,i===1?'#fff3e4':'#f47b3c',2.4,q=>{q.moveTo(22,0);q.bezierCurveTo(16,-14,-4,-13,-18,-3);q.quadraticCurveTo(-28,-8+w*14,-35,-11+w*22);q.quadraticCurveTo(-29,w*14,-34,11+w*22);q.quadraticCurveTo(-28,8+w*14,-18,3);q.bezierCurveTo(-4,13,16,14,22,0);});ell(c,3,0,8,7,i===1?'#ef5b35':'#fff3e4');c.restore();}
+  const g=c.createLinearGradient(0,p.y-RY,0,p.y+RY);g.addColorStop(0,'#069aa6');g.addColorStop(.35,'#12c3c7');g.addColorStop(1,'#62e3dd');c.fillStyle=g;c.fillRect(p.x-RX*1.2,p.y-RY*1.3,RX*2.4,RY*2.6);
   // light moving on the water
   c.lineCap='round';c.lineWidth=3;for(let i=0;i<13;i++){const x=p.x-RX+((i*83+p.seed*31+t*9)%(RX*2)),y=p.y-RY*.55+(i*47%(RY*1.5)),w=13+8*Math.sin(t*1.7+i*2);c.strokeStyle=`rgba(255,255,255,${.28+.2*Math.sin(t*2+i)})`;c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x,y-5,x+w,y);c.stroke();}
   // the shade of the far bank

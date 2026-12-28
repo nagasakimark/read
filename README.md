@@ -37,7 +37,7 @@ the older practice activities.
 
 Book Bridge Hop follows the river between bookshelves. In Blossom Dash, tap or
 press Space to jump and choose the fruit with the sound you heard. In Duck Pond,
-guide the flock from behind. In Dragon Lake, choose sounds in order to row.
+tap a pond or guide the flock from behind. In Dragon Lake, choose sounds in order to row.
 
 See [Adventure implementation notes](docs/ADVENTURE.md) for renderer origins,
 assessment changes, temporary audio and browser test instructions.

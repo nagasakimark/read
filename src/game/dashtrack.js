@@ -59,8 +59,10 @@ export function section(kind,x,y,n,{last=false,still=false}={}){
   else{p.go(150).item('flower');p.sing=p.s;p.go(420).turn(-.6,480).go(60);}
   p.done();p.kind=kind;p.len=p.s;p.x0=x;p.x1=Math.max(...p.p.map(q=>q.x));
   // Plants stand on the flatter ground, never on a hurdle or the flower.
-  p.plants=[];for(let s=60;s<p.len-60;s+=70+r()*90){const q=p.p[Math.round(s/DS)];
+  p.plants=[];for(let s=60;s<p.len-60;s+=185+r()*155){const q=p.p[Math.round(s/DS)];
     if(q.k!=='ground'||Math.abs(q.a)>.5||p.loops.some(l=>Math.abs(l.x-q.x)<l.r+40))continue;
+    // Leave the area behind each collectible and hazard free of scenery.
+    if(p.items.some(item=>Math.abs(item.x-q.x)<145))continue;
     const a=r();p.plants.push({x:q.x,y:q.y,t:a<.62?'bush':'tree',i:r()*4|0,k:.72+r()*.35});}
   return p;
 }
@@ -70,13 +72,13 @@ export function at(sec,s){const f=clamp(s/DS,0,sec.p.length-1.001),i=f|0,k=f-i,a
 let kit;
 function art(c){
   if(kit)return kit;
-  // Stacked pages under the turf, with colourful book covers.
-  const stone=sheet(264,192,g=>{
-    g.fillStyle='#ffd99c';g.fillRect(0,0,264,192);
-    for(let y=0;y<192;y+=64){
-      g.fillStyle=['#ef7452','#339e93','#b579b0'][y/64];g.fillRect(0,y,264,10);
-      g.fillStyle='#ffefc9';
-      for(let i=0;i<3;i++)g.fillRect(0,y+15+i*16,264,12);
+  // Subtle leaf shapes in the soil, so hazards stand out on the running edge.
+  const stone=sheet(420,280,g=>{
+    g.fillStyle='#1d9382';g.fillRect(0,0,420,280);
+    for(let i=0;i<14;i++){
+      const x=(i*97)%374+22,y=(i*73)%222+29;
+      ell(g,x,y,9,20,i%2?'#228977':'#299e84',0,.6);
+      ell(g,x-13,y,6,14,'#278b76',0,-.6);
     }
   });
   return kit={stone:c.createPattern(stone,'repeat'),bush:[0,1,2,3].map(i=>bush(i+20)),tree:[tree(12),tree(15,['#4b9a4a','#72bf56','#b0df76']),tree(18,['#c8506f','#ee86a4','#ffc1d1']),tree(21,['#d9772e','#f5a644','#ffd37a'])]};
@@ -102,6 +104,8 @@ export function drawTrack(c,sec,l,r,t,pass){
     const low=Math.max(...P.map(q=>q.y))+900, line=dy=>{c.beginPath();P.forEach((q,i)=>i?c.lineTo(q.x,q.y+dy):c.moveTo(q.x,q.y+dy));};
     const body=dy=>{line(dy);c.lineTo(P.at(-1).x,low);c.lineTo(P[0].x,low);c.closePath();};
     body(6);c.fillStyle=K.stone;c.fill();
+    body(96);c.fillStyle='rgba(0,53,86,.14)';c.fill();
+    body(214);c.fillStyle='rgba(0,53,86,.12)';c.fill();
     c.lineCap='butt';c.lineJoin='round';
     if(L||R){c.strokeStyle=INK;c.lineWidth=6;c.beginPath();if(L){c.moveTo(P[0].x,P[0].y);c.lineTo(P[0].x,low);}if(R){c.moveTo(P.at(-1).x,P.at(-1).y);c.lineTo(P.at(-1).x,low);}c.stroke();}
     c.lineCap='round';const phase=-(P[0].x%26);
@@ -132,9 +136,22 @@ function ring(c,q,front){
   c.strokeStyle='#ffe08a';c.lineCap='round';c.lineWidth=9;c.setLineDash([.1,q.r*TAU*1.1/28]);c.beginPath();c.arc(0,0,q.r+20,a,b);c.stroke();c.setLineDash([]);
   c.restore();
 }
-export function starShape(c,x,y,r,rot){c.save();c.translate(x,y);c.scale(Math.cos(rot)*.75+.25*Math.sign(Math.cos(rot)||1),1);shape(c,'#ffd23f',3.6,g=>{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q);}g.closePath();});ell(c,-r*.2,-r*.2,r*.2,r*.14,'#fff6c9');c.restore();}
+export function starShape(c,x,y,r,rot){
+  c.save();c.translate(x,y);c.rotate(Math.sin(rot)*.16);
+  c.beginPath();
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.57:r;
+    c.lineTo(Math.cos(a)*q,Math.sin(a)*q);
+  }
+  c.closePath();c.lineJoin='round';
+  c.strokeStyle='#fffdf1';c.lineWidth=9;c.stroke();
+  c.strokeStyle='#ae5818';c.lineWidth=3;c.stroke();
+  c.fillStyle='#ffcb31';c.fill();
+  ell(c,-r*.16,-r*.28,r*.13,r*.18,'#fff8c7');
+  c.restore();
+}
 function thing(c,o,t){
-  if(o.type==='star'){if(!o.got)starShape(c,o.x,o.y+Math.sin(t*4+o.x*.01)*4,19,t*3+o.x*.004);return;}
+  if(o.type==='star'){if(!o.got)starShape(c,o.x,o.y+Math.sin(t*4+o.x*.01)*4,21,t*3+o.x*.004);return;}
   c.save();c.translate(o.x,o.y);c.rotate(o.a);c.lineJoin='round';
   if(o.type==='pad'){
     round(c,-6,-11,132,15,7,'#23607f',4);const k=(t*3)%1;
@@ -162,7 +179,7 @@ function thing(c,o,t){
 // Mirror neighbouring panels so the hills join smoothly at either edge.
 export function backdrop(c,camX,alt,t,look,top,bottom){
   const pic=scenery.grove || scenery.hill;
-  const w=1600, y=-105+clamp(alt,-420,900)*.04, dx=camX*.16;
+  const w=1600, y=-110+clamp(alt,-420,900)*.04, dx=camX*.16;
   c.save();
   c.fillStyle='#ace682';c.fillRect(0,-top,1366,598+top+bottom);
   if(pic)for(let i=Math.floor(dx/w);i*w<dx+1366;i++){
@@ -170,7 +187,7 @@ export function backdrop(c,camX,alt,t,look,top,bottom){
     if(i%2)c.scale(-1,1);
     c.drawImage(pic,0,0,w+1,800);c.restore();
   }
-  c.fillStyle='rgba(255,249,217,.18)';c.fillRect(0,-top,1366,598+top+bottom);
+  c.fillStyle='rgba(255,249,217,.34)';c.fillRect(0,-top,1366,598+top+bottom);
   if(look>0){
     c.fillStyle='rgba(255,127,64,'+(.26*Math.min(look,2-look))+')';
     c.fillRect(0,-top,1366,598+top+bottom);

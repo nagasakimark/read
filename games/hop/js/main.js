@@ -13,7 +13,7 @@ $('#btnRestart').addEventListener('click',()=>{SFX.click();if(G.mode==='run')sta
 $('#btnToMap').addEventListener('click',()=>{SFX.click();if(guided)return openOriginal();if(G.mode==='run')goTitle();else goMap(G.level.id);});
 $('#btnListen').addEventListener('click',()=>{ensureAudio();speakQ();});
 $('#btnSlow').addEventListener('click',()=>{ensureAudio();speakQ(true);});
-function pauseGame(on){if(G.screen!=='play'||G.finished&&on)return;G.paused=on;show('#pause',on);$('#btnToMap').textContent=G.mode==='run'?'タイトルへ':'マップへ';if(guided)$('#btnToMap').textContent=hostRun.done?'レッスンへ':'メガネホップ 完全版';if(on){stopSpeech();if(guided)parent.__app.audio.stop();}else if(G.accept||G.q?.clip&&G.player.state==='idle')speakQ();}
+function pauseGame(on){if(G.screen!=='play'||G.finished&&on)return;G.paused=on;show('#pause',on);$('#btnToMap').textContent=G.mode==='run'?'タイトルへ':'マップへ';if(guided)$('#btnToMap').textContent=hostRun.done?'レッスンへ':'えほんばしで あそぶ';if(on){stopSpeech();if(guided)parent.__app.audio.stop();}else if(G.accept||G.q?.clip&&G.player.state==='idle')speakQ();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.screen==='play'&&!G.paused&&!G.finished)pauseGame(true);});
 
 /* ---- canvas input ---- */

@@ -1,3 +1,4 @@
+import {art} from './paint.js';
 // Animated characters shared by Blossom Dash and Duck Pond.
 export const INK='#113c48', TAU=Math.PI*2;
 export const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
@@ -15,6 +16,15 @@ const FUR='#ff8908', FURD='#c84a0f', CREAM='#fff1df';
 export function mikan(c,x,y,s,{pose='run',phase=0,angle=0,flip=false,t=0}={}){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(flip?-s:s,s);c.lineJoin=c.lineCap='round';
   if(pose==='ball'){ball(c,phase);c.restore();return;}
+  if(art.runner && pose!=='oops'){
+    // Foot anchors within each 512px cell keep the ground contact stable.
+    const gait=[0,1,2,1], run=pose==='run';
+    const i=run?gait[Math.floor(phase*2/Math.PI)%4]:pose==='sit'?5:pose==='glide'?4:3;
+    const foot=[411,442,438,454,397,437][i], width=157;
+    c.drawImage(art.runner,(i%3)*512+10,(i>2?512:0)+8,492,foot,
+      -width/2,-foot*width/492-(run&&i===0?7:0),width,foot*width/492);
+    c.restore();return;
+  }
   const air=pose==='jump'||pose==='glide', sit=pose==='sit', bob=air||sit?0:-Math.abs(Math.sin(phase))*5;
   c.translate(0,bob);
   if(pose==='glide')c.rotate(-.16+Math.sin(t*3)*.05);
@@ -84,6 +94,14 @@ const YEL='#ffd84d', YELD='#eeb02c', BEAK='#f58a2c';
 export function duckling(c,x,y,s,{phase=0,flip=false,state='walk',look=0,joy=false,up=false}={}){
   c.save();c.translate(x,y);c.scale(flip?-s:s,s);c.lineJoin=c.lineCap='round';
   const swim=state==='swim', fly=state==='fly', run=state==='run', sway=swim?0:Math.sin(phase)*(run?.17:.1);
+  if(art.ducks){
+    if(swim){c.beginPath();c.rect(-60,-98,120,101);c.clip();}
+    const w=art.ducks.width/4,h=art.ducks.height/2;
+    const i=joy||fly?2:run?1:0;
+    c.rotate(sway+look*.08);
+    c.drawImage(art.ducks,w*i,0,w,h,-49,-88+(swim?18:0)-Math.abs(Math.sin(phase))*(run?8:2),98,98);
+    c.restore();return;
+  }
   if(!swim){
     for(const k of [0,1]){const w=fly?.6:Math.sin(phase+k*Math.PI),fx=(k?8:-7)+w*8,fy=fly?-3:-Math.max(0,w)*7;
       c.strokeStyle=INK;c.lineWidth=8;c.beginPath();c.moveTo(k?7:-6,-15);c.lineTo(fx,fy-4);c.stroke();c.strokeStyle=BEAK;c.lineWidth=4;c.stroke();
