@@ -20,7 +20,7 @@ export class Tracer {
   /** done(turn) is called after each finished letter. */
   constructor(ch, { sfx = () => {}, done = () => {} } = {}) {
     this.ch = ch; this.strokes = letterStrokes(ch); this.sfx = sfx; this.onDone = done;
-    const xs = this.strokes.flat().map(p => p[0]); this.x0 = CX - (Math.min(...xs) + Math.max(...xs)) / 2 * K;
+    this.x0 = CX - 100 * K;
     this.f = new Follow(this.strokes); this.turn = 0; this.t = 0; this.rest = 0; this.idle = 0; this.used = 0; this.finger = null; this.demo = { n: 0, at: 0, wait: .5 };
   }
   get complete() { return this.turn >= TURNS; }
@@ -64,42 +64,61 @@ export class Tracer {
     LINES.forEach((y, i) => { c.strokeStyle = i === 2 ? '#e79a8f' : '#c9d8dc'; c.lineWidth = i === 2 ? 3 : 2; c.setLineDash(i === 1 ? [10, 9] : []); c.beginPath(); c.moveTo(384, TOP + y * K); c.lineTo(1076, TOP + y * K); c.stroke(); });
     c.setLineDash([]);
     const { f, demo } = this, first = this.turn === 0, over = this.rest > 0 || this.complete;
-    // Keep the touch targets and dotted strokes identical. Show the typeface
-    // separately so differences in stroke shapes never misdirect a finger.
-    if (document.fonts.check('500 40px NHHandwriting')) {
-      if (over) {
-        c.save();
-        c.font = '500 320px NHHandwriting';
-        c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-        const m = c.measureText(this.ch);
-        const ys = this.strokes.flat().map(p => p[1]);
-        const height = (Math.max(...ys) - Math.min(...ys)) * K + INKW;
-        const scale = height / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
-        c.translate(CX, TOP + Math.min(...ys) * K - INKW / 2);
-        c.scale(scale, scale);
-        c.fillStyle = GREEN;
-        c.fillText(this.ch, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, m.actualBoundingBoxAscent);
-        c.restore();
-        return;
+    // Paint into the same glyph mask for the guide, demo, finger and result.
+    // The wider brush fills the stroke without spilling outside the letter.
+    const layer = this.layer ??= document.createElement('canvas');
+    if (layer.width !== 420) { layer.width = 420; layer.height = 480; }
+    const ink = layer.getContext('2d');
+    ink.clearRect(0, 0, layer.width, layer.height);
+    ink.save();
+    ink.translate(210 - CX, 20 - TOP);
+    const ready = document.fonts.check('500 260px NHHandwriting');
+    const color = over ? GREEN : first ? PALE : '#e9f0f0';
+    if (ready) {
+      ink.fillStyle = color;
+      ink.fillRect(CX - 210, TOP - 20, layer.width, layer.height);
+    } else {
+      for (const s of this.strokes) this.path(ink, s, 0, s.length - 1, GUIDE, color);
+    }
+    if (!over) this.drawInk(ink, first, demo, f, ready ? 54 : INKW);
+    if (ready) {
+      if (!this.mask) {
+        this.mask = layer.cloneNode();
+        text(this.mask.getContext('2d'), this.ch, 210, 20 + 216 * K,
+          { ...HAND, size: 260 * K, base: 'alphabetic' });
       }
-      text(c, this.ch, 466, TOP + LINES[2] * K - 6, { ...HAND, size: 132, base: 'alphabetic', color: BLUE });
+      ink.globalCompositeOperation = 'destination-in';
+      ink.drawImage(this.mask, CX - 210, TOP - 20);
     }
-    for (const s of this.strokes) this.path(c, s, 0, s.length - 1, GUIDE, first || over ? PALE : '#e9f0f0');
-    for (const s of this.strokes) if (s.length > 1) {
-      c.strokeStyle = first ? '#8fb0b8' : '#b3c6cb'; c.lineWidth = 3; c.setLineDash([2, 11]); c.lineCap = 'round'; c.beginPath(); s.forEach((p, i) => i ? c.lineTo(...this.px(p)) : c.moveTo(...this.px(p))); c.stroke(); c.setLineDash([]);
-    }
-    if (over) { for (const s of this.strokes) this.path(c, s, 0, s.length - 1, INKW + 5, GREEN); return; }
+    ink.restore();
+    c.drawImage(layer, CX - 210, TOP - 20);
+    if (over) return;
     if (demo) {
-      for (let i = 0; i <= Math.min(demo.n, this.strokes.length - 1); i++) { const s = this.strokes[i]; if (i < demo.n) this.path(c, s, 0, s.length - 1, INKW, '#8cc4dc'); else if (demo.wait <= 0) this.path(c, s, 0, demo.at, INKW, '#8cc4dc'); }
       const s = this.strokes[demo.n] || this.strokes.at(-1), p = this.px(demo.n < this.strokes.length ? s[demo.at] : s.at(-1));
       this.start(c, this.strokes[Math.min(demo.n, this.strokes.length - 1)][0], demo.n);
       icon(c, 'tap', p[0] + 4, p[1] + 34, 78, { color: '#fff', shadow: 0 }); icon(c, 'tap', p[0] + 4, p[1] + 34, 66, { color: DOT, shadow: 0 });
       return;
     }
-    for (let i = 0; i < f.n; i++) this.path(c, this.strokes[i], 0, this.strokes[i].length - 1, INKW, BLUE);
-    if (f.at > 0) this.path(c, f.stroke, 0, f.at, INKW, BLUE);
     if (first) this.arrow(c, f.stroke, f.at);
     this.start(c, f.next, f.at ? null : f.n);
+  }
+  drawInk(c, first, demo, f, width) {
+    c.strokeStyle = first ? '#8fb0b8' : '#b3c6cb';
+    c.lineWidth = 3; c.setLineDash([2, 11]); c.lineCap = 'round';
+    for (const s of this.strokes) {
+      c.beginPath();
+      s.forEach((p, i) => i ? c.lineTo(...this.px(p)) : c.moveTo(...this.px(p)));
+      c.stroke();
+    }
+    c.setLineDash([]);
+    const { n, at } = demo || f;
+    const color = demo ? '#8cc4dc' : BLUE;
+    for (let i = 0; i < n; i++) {
+      const s = this.strokes[i];
+      this.path(c, s, 0, s.length - 1, width, color);
+    }
+    if (this.strokes[n] && (demo ? demo.wait <= 0 : at > 0))
+      this.path(c, this.strokes[n], 0, at, width, color);
   }
   /** The place to put a finger, with the number of the stroke. */
   start(c, p, n) {

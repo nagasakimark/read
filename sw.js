@@ -1,5 +1,5 @@
 // Offline-first service worker: precaches the game, curriculum and audio so it works on school Wi-Fi that drops out.
-const VERSION = 'lre-v46';
+const VERSION = 'lre-v47';
 importScripts('./games/hop-cache.js');
 const CORE = ['fonts/NHHandwriting-Medium.ttf', 'src/game/paint.js','src/game/coaching.js','src/game/gameguide.js', ...'guide hill hillsoft cards ducks pages0 pages1 pages2 pages3 friends'.split(' ').map(n=>'assets/paint/'+n+'.webp'),
   ...HOP_FILES.filter(f=>!f.endsWith('.mp3')), 'src/learn/outings.js', 'src/learn/visit.js', 'src/learn/safety.js', 'src/learn/placement.js', 'src/learn/audioorder.js', ...['dash','dashtrack','inkart','flock','pictures','town','outing','port','cat','hills'].map(n=>'src/game/'+n+'.js'), './', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',

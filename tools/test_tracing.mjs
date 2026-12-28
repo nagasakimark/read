@@ -36,11 +36,11 @@ for(const ch of all){
 }
 // The wrong direction leaves no letter, and the finger can lift and carry on.
 {
-  const s=letterStrokes('l'), f=new Follow(s);f.down(0,210);for(let y=210;y>120;y-=4)f.move(0,y);assert.equal(f.at,0);
-  const g=new Follow(s);g.down(0,0);g.move(0,90);g.up();assert(!g.done&&g.at>0);g.down(0,92);g.move(0,210);assert(g.done);
+  const s=letterStrokes('l'), f=new Follow(s);f.down(100,216);for(let y=216;y>120;y-=4)f.move(100,y);assert.equal(f.at,0);
+  const g=new Follow(s);g.down(100,16);g.move(100,90);g.up();assert(!g.done&&g.at>0);g.down(100,92);g.move(100,216);assert(g.done);
   const o=letterStrokes('o'), h=new Follow(o);h.down(...o[0][0]);h.up();assert(!h.done,'a round letter is not finished where it starts');
   // Many children come straight down after the round part of a, without going back up.
-  const a=letterStrokes('a'), k=new Follow(a), bowl=a[0].filter(p=>p[2]<300);k.down(bowl[0][0],bowl[0][1]);for(const p of bowl)k.move(p[0],p[1]);for(let y=155;y<=210;y+=5)k.move(98,y);assert(k.done,'a without the way back up');
+  const a=letterStrokes('a'), k=new Follow(a), bowl=a[0].filter(p=>p[2]<300);k.down(bowl[0][0],bowl[0][1]);for(const p of bowl)k.move(p[0],p[1]);for(let y=155;y<=210;y+=5)k.move(146,y);assert(k.done,'a without the way back up');
 }
 // Each letter is traced once, when its sound is met.
 const C=loadCurriculumNode(), src=fs.readFileSync('src/game/trace.js','utf8');
