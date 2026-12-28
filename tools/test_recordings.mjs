@@ -75,7 +75,7 @@ if(spawnSync('ffmpeg',['-version']).status!==0){console.log('SKIP import test: f
     run(at('takes'));assert.equal(st()[line.id].take,3);
     run('--undo',line.id,mikan.id);
     assert(fs.readFileSync(at(line.files[0])).equals(before),'undo brings back the placeholder');
-    assert.equal(fs.readFileSync(at('audio/manifest.json'),'utf8'),manifest);
+    assert.equal(fs.readFileSync(at('audio/manifest.json'),'utf8').replaceAll('\r\n','\n'),manifest.replaceAll('\r\n','\n'));
     // A script that changes after recording is reported.
     const s=st();s[night.id].script='00000000';fs.writeFileSync(at('recordings/status.json'),JSON.stringify(s));
     const check=spawnSync('node',[at('tools/recording_list.mjs'),'--check'],{cwd:dir,encoding:'utf8'});

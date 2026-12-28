@@ -129,12 +129,12 @@ console.log('PASS old and damaged records keep what can be read');
 {
   const sw=fs.readFileSync('sw.js','utf8');
   const HOP_FILES=vm.runInNewContext(fs.readFileSync('games/hop-cache.js','utf8')+';HOP_FILES');
-  const core=new Set(vm.runInNewContext(sw.match(/const CORE = (\[[\s\S]*?\]);\n/)[1],{HOP_FILES}));
+  const core=new Set(vm.runInNewContext(sw.match(/const CORE = (\[[\s\S]*?\]);\r?\n/)[1],{HOP_FILES}));
   const listed=p=>core.has(p);
   for(const f of core)assert(f==='./'||fs.existsSync(f),f+' does not exist');
   const seen=new Set();
   const walk=f=>{if(seen.has(f))return;seen.add(f);
-    for(const m of fs.readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'').matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g))walk(path.join(path.dirname(f),m[1]));};
+    for(const m of fs.readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'').matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g))walk(path.posix.join(path.posix.dirname(f),m[1]));};
   walk('src/game/main.js');
   for(const f of seen)assert(listed(f),f+' is missing from sw.js');
   for(const m of fs.readFileSync('index.html','utf8').matchAll(/url\(([^)]+)\)/g))assert(sw.includes(m[1]),m[1]);
