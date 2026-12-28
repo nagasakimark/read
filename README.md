@@ -1,7 +1,7 @@
 # Let's Read! — a phonics game for children learning English
 
 A free, offline-capable **self-study phonics game** for Japanese children learning English.
-Press Start and follow Mikan at your own pace. Tap Mikan in town for the next
+Press Start and follow Mikan at your own pace. Tap Mikan on the home screen for the next
 lesson or review. During a new sound or tricky word, tap Mikan to hear it again.
 Progress stays in this browser. There are no accounts or profiles.
 
@@ -28,14 +28,16 @@ See `docs/BUILD_LOG.md` for status against the blueprint and `tools/recorder.htm
 
 `docs/COURSE_PLAN.md` is generated from `curriculum/src/course.mjs` (`node tools/build_course_doc.mjs`). It lists all 47 units. Units 39–46 teach words for meaning and longer books, and follow [A1_PLAN.md](A1_PLAN.md).
 
-## Nagasaki adventure
+## Storybook Grove
 
 Use Play to continue, コース for the course browser and ほんだな to reread books.
 The four map stops open after Unit 1. For a quick preview use a spare browser at
 `/?teacher` and enable Unlock all in the gear menu. The existing gamepad opens
 the older practice activities.
 
-Megane Hop includes the original river and full game through the free-play pause menu. Hydrangea Dash uses tap or Space to take the upper path. Coast for the lower path. Tap several ducks to lead a flock.
+Book Bridge Hop follows the river between bookshelves. In Blossom Dash, tap or
+press Space to jump and choose the fruit with the sound you heard. In Duck Pond,
+guide the flock from behind. In Dragon Lake, choose sounds in order to row.
 
 See [Adventure implementation notes](docs/ADVENTURE.md) for renderer origins,
 assessment changes, temporary audio and browser test instructions.

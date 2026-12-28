@@ -106,15 +106,15 @@ function buildMap(sel){
     deco+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${pick(['#f6efe4','#efe3d3','#e4ebef','#f3e6ef'])}" stroke="#c9d7cf" stroke-width="1.5"/>`;}
   for(let i=0;i<34;i++){const x=R()*800,y=120+R()*600;deco+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6+R()*8).toFixed(1)}" fill="${R()<.5?'#8fc27a':'#76b06a'}"/>`;}
   for(let i=0;i<26;i++){const x=R()*800,y=200+R()*500;deco+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${pick(['#7f9be6','#a784dc','#e79bc0'])}"/>`;}
-  // the river zig-zags up the map: one stretch per chapter, Dejima at the bottom, Meganebashi at the top
+  // the river zig-zags up the map: one stretch per chapter, Dejima at the bottom, Book Bridge at the top
   const ROW_Y=[640,520,400,280,160],XL=110,XR=690;
   const d=`M8 720 Q30 ${ROW_Y[0]} ${XL} ${ROW_Y[0]} H${XR} A60 60 0 0 0 ${XR} ${ROW_Y[1]} H${XL} A60 60 0 0 1 ${XL} ${ROW_Y[2]} H${XR} A60 60 0 0 0 ${XR} ${ROW_Y[3]} H${XL} A60 60 0 0 1 ${XL} ${ROW_Y[4]} H600 Q672 ${ROW_Y[4]} 690 118`;
   deco+=`<path d="${d}" fill="none" stroke="#3f8f8a" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>`;
   deco+=`<path d="${d}" fill="none" stroke="#7fcac2" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>`;
   deco+=`<path d="${d}" fill="none" stroke="#e8fbf8" stroke-width="3" stroke-dasharray="10 18" stroke-linecap="round" opacity=".8"/>`;
   deco+=`<g transform="translate(690 100)"><rect x="-52" y="-18" width="104" height="30" rx="6" fill="#a9a093" stroke="#1f2a44" stroke-width="4"/><path d="M-46 12 v-6 a18 18 0 0 1 36 0 v6z M10 12 v-6 a18 18 0 0 1 36 0 v6z" fill="#2f5d6a"/><path d="M-46 12 v6 a18 18 0 0 0 36 0 v-6z M10 12 v6 a18 18 0 0 0 36 0 v-6z" fill="#2f5d6a" opacity=".45"/></g>`;
-  deco+=`<g font-family="Baloo 2, M PLUS Rounded 1c, sans-serif" font-weight="800"><text x="690" y="58" text-anchor="middle" font-size="24" fill="#1f2a44">めがね橋</text>`;
-  deco+=`<text x="78" y="708" font-size="20" fill="#1f2a44" stroke="#dcefe3" stroke-width="5" paint-order="stroke">出島</text></g>`;
+  deco+=`<g font-family="Baloo 2, M PLUS Rounded 1c, sans-serif" font-weight="800"><text x="690" y="58" text-anchor="middle" font-size="24" fill="#1f2a44">えほんばし</text>`;
+  deco+=`<text x="78" y="708" font-size="20" fill="#1f2a44" stroke="#dcefe3" stroke-width="5" paint-order="stroke">みかんのもり</text></g>`;
   svg.innerHTML=deco+'<g id="nodes"></g>';
   const cur=currentLevelId();
   mapSel=sel||mapSel||cur;if(!isUnlocked(mapSel))mapSel=cur;
@@ -453,7 +453,7 @@ function renderBuyBar(){
   const bar=$('#wrBuy');
   if(!wrFocus){const cur=itemOf(wrTab,save.look[wrTab]);bar.innerHTML=`<div class="msg">いま：${cur?cur.name:'—'}<small>きになる ものを タップして ためそう！ レースや べんきょうで さかなを ゲット！</small></div>`;return;}
   const item=itemOf(wrTab,wrFocus);
-  if(item.price<0){bar.innerHTML=`<div class="msg">${item.name}：ひみつ！<small>めがね橋の ちかくの かべにある ハートの石を さがして、タップしてみよう！</small></div>`;return;}
+  if(item.price<0){bar.innerHTML=`<div class="msg">${item.name}：ひみつ！<small>えほんばしの ちかくの かべにある ハートの石を さがして、タップしてみよう！</small></div>`;return;}
   const short=item.price-save.fish;
   bar.innerHTML=`<div class="msg">${item.name}<small>${short>0?`あと ${short}ひきで ゲット！ レース・れんしゅう・リバーランで ふやそう！`:'かうと ずっと つかえるよ！'}</small></div>
     <button class="btn" id="wrBuyBtn" ${short>0?'disabled':''}>${ICON.fish}${item.price}で かう</button>`;

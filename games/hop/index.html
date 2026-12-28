@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Megane Hop</title>
+<title>Book Bridge Hop</title>
 <style>
 @font-face{font-family:Andika;src:url(../../fonts/andika-latin-700-normal.woff2);font-weight:700}
 @font-face{font-family:'Baloo 2';src:url(../../fonts/nunito-latin-900-normal.woff2);font-weight:400 900}
@@ -17,9 +17,9 @@
   <!-- TITLE -->
   <section id="title" class="screen">
     <div class="logo">
-      <div class="kicker">長崎・中島川</div>
-      <h1>Megane<svg viewBox="0 0 112 70" aria-hidden="true"><path d="M4 40 Q56 30 108 40" stroke="#1f2a44" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="31" cy="42" r="20" fill="#8fd0c8" stroke="#1f2a44" stroke-width="9"/><circle cx="81" cy="42" r="20" fill="#8fd0c8" stroke="#1f2a44" stroke-width="9"/><path d="M4 40 Q56 30 108 40" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span class="hop">Hop!</span></h1>
-      <div class="sub">めがね橋まで ぴょんぴょん！ <span class="jp">えいごの 音を おぼえよう</span></div>
+      <div class="kicker">みかんのもり</div>
+      <h1>Book Bridge <span class="hop">Hop!</span></h1>
+      <div class="sub">えほんばしまで ぴょんぴょん！ <span class="jp">えいごの 音を おぼえよう</span></div>
     </div>
     <div class="menu">
       <button class="btn big" id="btnPlay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>あそぶ</button>
@@ -28,7 +28,7 @@
         <button class="btn teal" id="btnRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 16c3-4 6 4 9 0s6 4 9 0M3 9c3-4 6 4 9 0s6 4 9 0"/></svg>リバーラン</button>
       </div>
     </div>
-    <div class="bubble">長崎には、しっぽが まがった ねこが たくさん いるよ。<span class="jp">しっぽで しあわせを ひっかけるんだって！</span></div>
+    <div class="bubble">えほんの かわへ ようこそ！<span class="jp">いっしょに えほんばしまで いこう！</span></div>
     <div class="fishchip wallet" id="titleFish"></div>
     <button class="icon-btn corner qrbtn" id="btnQr" aria-label="QRコード"></button>
     <button class="icon-btn corner" id="btnSettings1" aria-label="せってい"></button>
@@ -52,7 +52,7 @@
     <div id="chip">どのことば？</div>
     <div class="race" id="raceBox">
       <div class="track" id="track"><div class="lane"></div><svg class="goal" id="goalIcon" viewBox="0 0 44 36" aria-hidden="true"></svg></div>
-      <div class="rowcount"><span>いし <b id="rowNum">0</b> / <b id="rowMax">10</b></span><span id="destName">Meganebashi</span></div>
+      <div class="rowcount"><span>いし <b id="rowNum">0</b> / <b id="rowMax">10</b></span><span id="destName">Book Bridge</span></div>
     </div>
     <div class="runbox" id="runBox" hidden>
       <div><small>いし</small><span id="runNum">0</span></div>
@@ -120,12 +120,12 @@
 </div></div>
 
 <!-- Load modules in dependency order -->
-<button id="readExit" hidden>まちへ</button>
+<button id="readExit" hidden>ホームへ</button>
 <script>const hostRun=parent!==window?parent.__app?.eng.scene:null;
 let guided=hostRun?.id==='hop';
 if(guided){
  const exitButton=document.getElementById('readExit');
- exitButton.textContent=hostRun.done?'レッスンへ':'まちへ';
+ exitButton.textContent=hostRun.done?'レッスンへ':'ホームへ';
  exitButton.onclick=()=>hostRun.exit();
  exitButton.hidden=false;
 }</script>

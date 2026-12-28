@@ -221,7 +221,7 @@ export class HomeScene {
     const play = new Btn({ x: W / 2 - 190, y: 460, w: 380, h: 104, label: action, icon: allDone ? 'book' : 'play', size: 42, font: JP, color: '#5bd16f', onTap: () => allDone ? app.eng.go(new Library(app)) : this.play() });
     this.play_ = play;
     const T = 14 - view.top;      // the toolbar sits at the very top of whatever height there is
-    const toggle = navBtn(24, T, this.course ? 'home' : 'flag', this.course ? 'まちへ' : 'コース', '#226788', () => { this.course = !this.course; this.build(); });
+    const toggle = navBtn(24, T, this.course ? 'home' : 'flag', this.course ? 'ホームへ' : 'コース', '#226788', () => { this.course = !this.course; this.build(); });
     const shelf = navBtn(128, T, 'book', 'ほんだな', '#c9552a', () => app.eng.go(new Library(app)));
     const games = navBtn(232, T, 'gamepad', 'ゲーム', '#73609b', () => app.eng.go(new GamesScene(app)));
     const write = navBtn(336, T, 'pen', 'もじを かく', '#2f7d68', () => app.eng.go(new TraceScene(app)));

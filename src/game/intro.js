@@ -9,7 +9,7 @@ const PAGES = [
   { ja: 'ハロー！ ぼくは ミカン！', en: "Hi! I'm Mikan!", cap: ['いっしょに えいごを よめるように なろう！', "Let's learn to read English together!"], art: 'hello' },
   { ja: 'まず、よく きいてね', en: 'First, listen.', cap: ['スピーカーを タップすると もういちど きけるよ', 'Tap a speaker to listen again.'], art: 'listen' },
   { ja: 'つぎに、こたえを タップ！', en: 'Then tap the answer.', cap: ['こまったら「わからない」を タップ。ミカンと やろう！','Tap “わからない” to try it with Mikan.'], art: 'tap' },
-  { ja: 'まいにち ちょっとずつ', en: 'A little every day.', cap: ['まちで ミカンを タップして、つづきから はじめよう！', 'Tap Mikan in town for your next lesson.'], art: 'path' },
+  { ja: 'まいにち ちょっとずつ', en: 'A little every day.', cap: ['ホームで ミカンを タップして、つづきから はじめよう！', 'Tap Mikan on the home screen for your next lesson.'], art: 'path' },
   { ja: 'ほかにも あるよ！', en: 'And there is more!', cap: ['ゲームは さいしょの ユニットが おわったら あそべるよ', 'Games unlock after your first unit.'], art: 'icons' },
 ];
 

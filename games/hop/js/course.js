@@ -18,7 +18,7 @@ const DESTS = {
   steps: {name: 'Stone Steps', jp: '石だん'},
   wood:  {name: 'Red Bridge',  jp: '赤い橋'},
   arch:  {name: 'Arch Bridge', jp: '石の橋'},
-  mega:  {name: 'Meganebashi', jp: 'めがね橋'}
+  mega:  {name: 'Book Bridge', jp: 'えほんばし'}
 };
 
 const CHAPTERS = [

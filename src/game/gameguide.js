@@ -97,7 +97,7 @@ export class GameGuide {
       box(c,x-40,369,80,64,15,filled?'#ffe199':'#e0edf4');
       label(c,filled?g.g:'_',x,398,g.g.length>2?24:32,ink,'Andika');
     });
-    title(c,h.done?'レッスンに もどる':'まちに もどる',212,50,20);
+    title(c,h.done?'レッスンに もどる':'ホームに もどる',212,50,20);
     drawUI(c,h.ui);
   }
 }

@@ -97,83 +97,32 @@ function gfxSample(ms,full){
 window.addEventListener('resize',fit);
 
 /* ============================== SPRITES ============================== */
-const spriteCache={};
+
 function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function willowSprite(T,seed){
-  const c=makeCanvas(300,420),g=c.getContext('2d'),R=mulberry(seed);
-  g.lineCap='round';g.strokeStyle='#5b4636';g.lineWidth=18;g.beginPath();g.moveTo(150,420);g.quadraticCurveTo(138,300,158,185);g.stroke();
-  g.lineWidth=9;g.beginPath();g.moveTo(154,250);g.quadraticCurveTo(110,200,86,150);g.moveTo(157,212);g.quadraticCurveTo(200,170,218,128);g.stroke();
-  for(let i=0;i<16;i++){g.fillStyle=i%3?T.leaf:T.leafDark;g.globalAlpha=.9;g.beginPath();g.ellipse(150+(R()-.5)*190,105+(R()-.5)*80,38+R()*28,24+R()*12,0,0,TAU);g.fill();}
-  for(let i=0;i<110;i++){
-    const x0=150+(R()-.5)*240,y0=85+R()*70,len=130+R()*200;
-    g.strokeStyle=R()<.5?T.leaf:T.leafDark;g.globalAlpha=.9;g.lineWidth=2+R()*2.4;
-    g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0+(R()-.5)*16,y0+len*.5,x0+(x0-150)*.12+(R()-.5)*10,Math.min(410,y0+len));g.stroke();
-  }
-  g.globalAlpha=1;return c;
-}
-function roundTreeSprite(T,seed){
-  const c=makeCanvas(300,360),g=c.getContext('2d'),R=mulberry(seed);
-  g.fillStyle='#5b4636';g.fillRect(138,220,24,140);
-  for(let i=0;i<26;i++){const a=R()*TAU,r=R()*85;g.fillStyle=i<10?T.leafDark:T.leaf;g.beginPath();g.arc(150+Math.cos(a)*r*1.1,150+Math.sin(a)*r*.8,40+R()*26,0,TAU);g.fill();}
-  for(let i=0;i<12;i++){const a=R()*TAU,r=R()*70;g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.arc(130+Math.cos(a)*r,120+Math.sin(a)*r*.7,16+R()*12,0,TAU);g.fill();}
-  return c;
-}
-function hydSprite(T,seed,cols){
-  const c=makeCanvas(240,160),g=c.getContext('2d'),R=mulberry(seed);
-  for(let i=0;i<14;i++){g.fillStyle=i%2?T.leafDark:T.leaf;g.beginPath();g.ellipse(30+R()*180,95+R()*55,26,15,(R()-.5)*1.4,0,TAU);g.fill();}
-  const balls=5+(R()*3|0);
-  for(let b=0;b<balls;b++){
-    const bx=35+R()*170,by=55+R()*55,br=22+R()*10,col=cols[b%cols.length];
-    g.fillStyle=col;g.beginPath();g.arc(bx,by,br,0,TAU);g.fill();
-    for(let f=0;f<22;f++){const a=R()*TAU,r=R()*br*.85;const fx=bx+Math.cos(a)*r,fy=by+Math.sin(a)*r;
-      g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(fx,fy,4.5,0,TAU);g.fill();
-      g.fillStyle=col;g.beginPath();g.arc(fx+.6,fy+.6,3.4,0,TAU);g.fill();}
-    g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.arc(bx+4,by+6,br*.8,0,Math.PI);g.fill();
-  }
-  return c;
-}
-function hillsSprite(T){
-  const c=makeCanvas(W+360,230),g=c.getContext('2d'),R=mulberry(7);
-  const base=230;
-  function ridge(amp,yb,col,seed){const r=mulberry(seed);g.fillStyle=col;g.beginPath();g.moveTo(0,base);
-    for(let x=0;x<=c.width;x+=20){const y=yb-amp*(0.55+0.45*Math.sin(x*0.004+r()*0.2+seed))-18*Math.sin(x*0.013+seed*2);g.lineTo(x,y);}
-    g.lineTo(c.width,base);g.closePath();g.fill();}
-  ridge(90,150,T.hillFar,3);
-  ridge(60,196,T.hillNear,9);
-  // hillside houses (Nagasaki climbs its hills)
-  for(let i=0;i<150;i++){
-    const x=R()*c.width,y=150+R()*70;
-    const w=7+R()*9,h=5+R()*6;
-    g.fillStyle=pick.call(null,T.houses);g.fillRect(x,y,w,h);
-    g.fillStyle=T.roofs[(R()*T.roofs.length)|0];g.fillRect(x-1,y-3,w+2,3.5);
-    if(T.windows&&R()<.6){g.fillStyle='#ffd77a';g.fillRect(x+w*.3,y+h*.35,2.2,2.2);}
-  }
-  for(let i=0;i<40;i++){g.fillStyle=T.leafDark;g.globalAlpha=.55;g.beginPath();g.arc(R()*c.width,165+R()*55,4+R()*6,0,TAU);g.fill();}
-  g.globalAlpha=1;
-  return c;
-}
-function getSprites(T){
-  if(spriteCache[T.name])return spriteCache[T.name];
-  const hydCols=[['#6f8ee0','#8aa3ea','#a07ad6'],['#a07ad6','#c29be6','#e79bc0'],['#e79bc0','#f2b6d2','#b9c9f0']];
-  const s={willow:[willowSprite(T,11),willowSprite(T,23)],round:[roundTreeSprite(T,5),roundTreeSprite(T,17)],hyd:hydCols.map((c,i)=>hydSprite(T,31+i,c)),hills:hillsSprite(T)};
-  return spriteCache[T.name]=s;
-}
+const groveImage=new Image();
+groveImage.src='../../assets/paint/grove.webp';
 /* ============================== RENDER ============================== */
 /* Everything behind the stones that only changes when the camera moves: hills, trees,
    walls, water, the landmark. While the camera is still (most of the time a child is
    thinking) it is drawn once into an off-screen canvas and then copied each frame. */
 const SC={cv:null,g:null,key:'',still:0,lx:NaN,ly:NaN,lz:NaN};
 function drawScenery(T){
-  drawHills(T);
-  drawOutside(T);
+  ctx.fillStyle='#abe87c';ctx.fillRect(0,HY,W,H-HY);
+  if(groveImage.naturalWidth){
+    ctx.drawImage(groveImage,-50-cam.x*6,HY-306,W+100,460);
+    if(T.name!=='morning'){
+      ctx.fillStyle=T.name==='night'?'rgba(40,26,104,.62)':'rgba(255,141,60,.28)';
+      ctx.fillRect(0,0,W,H);
+    }
+  }
   drawWater(T);
-  drawWallReflections(T);
+
   drawDest(T,'reflect');
   drawWalls(T);
   drawDest(T,'inner');
 }
 function sceneryCached(T,k){
-  const key=[cam.x,cam.y,cam.z,G.sceneId,T.name,cv.width,cv.height,G.dest,FZ].join('|');
+  const key=[cam.x,cam.y,cam.z,G.sceneId,groveImage.naturalWidth,T.name,cv.width,cv.height,G.dest,FZ].join('|');
   if(!SC.cv||SC.cv.width!==cv.width||SC.cv.height!==cv.height){SC.cv=makeCanvas(cv.width,cv.height);SC.g=SC.cv.getContext('2d');SC.key='';}
   if(key!==SC.key){
     const g=SC.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,SC.cv.width,SC.cv.height);g.setTransform(k,0,0,k,0,0);
@@ -230,43 +179,13 @@ function drawSky(T){
   if(T.clouds){for(let i=0;i<5;i++){const cx=((G.time*(5+i*1.7)+i*330)%(W+360))-180,cy=38+i*27;ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();
     ctx.ellipse(cx,cy,56,15,0,0,TAU);ctx.ellipse(cx-28,cy+4,32,12,0,0,TAU);ctx.ellipse(cx+26,cy-6,34,15,0,0,TAU);ctx.fill();}}
 }
-function drawHills(T){const img=G.sp.hills;ctx.drawImage(img,-180-cam.x*6,HY-img.height+14);}
-function drawOutside(T){
-  // rails along the wall tops
-  for(const side of[-1,1]){
-    const xr=side*(RH+0.14);
-    for(const yy of[WALL_H+0.62,WALL_H+0.3]){
-      poly([[xr,yy,cam.z+0.4],[xr,yy,cam.z+80],[xr,yy+0.07,cam.z+80],[xr,yy+0.07,cam.z+0.4]],rgb(shade(T.c.coping,-.25)));
-    }
-  }
-  for(const o of G.scenery){
-    const dz=o.z-cam.z;if(dz<0.5||dz>75)continue;
-    if(o.k==='dest'){drawDest(T,'outer');continue;}
-    if(o.k==='post'){const p=P(o.x,WALL_H,o.z);if(!p)continue;const w=0.2*p.s,h=0.82*p.s;const f=fogF(dz,T);
-      ctx.fillStyle=rgb(mix(T.c.coping,T.c.fog,f));ctx.fillRect(p.x-w/2,p.y-h,w,h);ctx.fillStyle=rgb(mix(shade(T.c.coping,-.3),T.c.fog,f));ctx.fillRect(p.x-w/2,p.y-h,w,Math.max(1,h*.12));continue;}
-    if(o.k==='lamp'){if(!T.lamps)continue;const p=P(o.x,WALL_H,o.z);if(!p)continue;const s=p.s;
-      ctx.strokeStyle='#2b2d3a';ctx.lineWidth=Math.max(1,0.1*s);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y-2.5*s);ctx.stroke();
-      ctx.fillStyle='#2b2d3a';ctx.fillRect(p.x-0.2*s,p.y-2.95*s,0.4*s,0.08*s);
-      ctx.fillStyle='#ffe2a0';ctx.fillRect(p.x-0.15*s,p.y-2.88*s,0.3*s,0.38*s);
-      const g=ctx.createRadialGradient(p.x,p.y-2.7*s,1,p.x,p.y-2.7*s,1.4*s);g.addColorStop(0,'rgba(255,214,140,.55)');g.addColorStop(1,'rgba(255,214,140,0)');
-      ctx.fillStyle=g;ctx.fillRect(p.x-1.4*s,p.y-4.1*s,2.8*s,2.8*s);continue;}
-    if(o.k==='img'){const p=P(o.x,o.y,o.z);if(!p)continue;const w=o.w*p.s,h=o.h*p.s;
-      ctx.drawImage(G.sp[o.img][o.i],p.x-w/2,p.y-h,w,h);
-    }
-  }
-}
 function drawWater(T){
   const zn=cam.z+0.15,zf=cam.z+140;
   const a=P(-RH,0,zn),b=P(-RH,0,zf),c=P(RH,0,zf),d=P(RH,0,zn);
-  const g=ctx.createLinearGradient(0,HY,0,H);g.addColorStop(0,T.water[0]);g.addColorStop(0.18,T.water[1]);g.addColorStop(1,T.water[2]);
+  const g=ctx.createLinearGradient(0,HY,0,H);const water=T.name==='morning'?['#80eee0','#2bd3d4','#0d96b2']:T.water;
+  g.addColorStop(0,water[0]);g.addColorStop(.18,water[1]);g.addColorStop(1,water[2]);
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();
 }
-function drawWallReflections(T){
-  for(const side of[-1,1]){const x=side*RH;poly([[x,0,cam.z+0.15],[x,0,cam.z+140],[x,-WALL_H*0.9,cam.z+140],[x,-WALL_H*0.9,cam.z+0.15]],rgb(T.c.wallDark,0.22));}
-}
-/* The open water: between the walls, in front of a bridge, and between the stone steps.
-   Moving things on the water are clipped to it, because they are now drawn after the
-   walls and the landmark and must not paint over them. */
 function clipOpenWater(){
   const zn=cam.z+0.15,far=cam.z+140;
   let pts;
@@ -381,48 +300,22 @@ function drawWaterLife(T){
 }
 /* brick colour by brick and fog step, kept per theme */
 const brickCache={};
-function brickColor(T,side,ci,i,dz){
-  const m=brickCache[T.name]||(brickCache[T.name]=new Map());
-  const key=((i+4096)*8+ci)*2+(side>0?1:0);
-  let e=m.get(key);
-  if(!e){
-    const h=hash(i*7+side*101,ci);
-    let col=shade(T.c.wall,(h-0.5)*0.24);
-    if(ci===0)col=mix(col,T.c.moss,0.5);else if(ci===1)col=mix(col,T.c.moss,0.2);
-    if(ci===7)col=mix(T.c.coping,[255,255,255],(h-.5)*.1);
-    e={col,s:[]};m.set(key,e);
-  }
-  const f=fogF(dz,T),step=Math.round(f*48);   // 48 fog steps: invisible banding
-  return e.s[step]||(e.s[step]=rgb(mix(e.col,T.c.fog,step/48)));
-}
 function drawWalls(T){
-  const CH=WALL_H/8,BL=1.08;
-  for(const side of[-1,1]){
-    const x=side*RH,zn=cam.z+0.15,zf=cam.z+140;
-    const a=P(x,0,zn),b=P(x,0,zf),c=P(x,WALL_H,zf),d=P(x,WALL_H,zn);
-    const p28=P(x,0,cam.z+30);
-    const g=ctx.createLinearGradient(a.x,0,b.x,0);
-    g.addColorStop(0,rgb(T.c.wallDark));
-    const t28=clamp((p28.x-a.x)/((b.x-a.x)||1),0,1);
-    g.addColorStop(Math.min(.98,t28),rgb(mix(T.c.wall,T.c.fog,fogF(30,T))));
-    g.addColorStop(1,rgb(T.c.fog));
-    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();
-    const zmax=cam.z+30;
-    for(let ci=0;ci<8;ci++){
-      const y0=ci*CH,y1=y0+CH,off=(ci%2)*BL*0.5+(ci%3)*0.21;
-      const i0=Math.floor((zn-off)/BL);
-      for(let i=i0;;i++){
-        const z0=i*BL+off,z1=z0+BL;if(z0>zmax)break;
-        const za=Math.max(z0+0.045,zn),zb=z1-0.045;if(zb<=za)continue;
-        const dz=(za+zb)/2-cam.z;
-        const ins=ci===7?0.02:0.045;
-        poly([[x,y0+ins,za],[x,y0+ins,zb],[x,y1-ins,zb],[x,y1-ins,za]],brickColor(T,side,ci,i,dz));
-      }
+  // The river runs between shelves. Reuse the original wall plane for the secret heart.
+  for(const side of [-1,1]){
+    const x=side*RH;
+    for(let i=Math.floor(cam.z/2)+36;i>=Math.floor(cam.z/2);i--){
+      const z=Math.max(cam.z+.16,i*2), end=i*2+2;
+      if(end<=z)continue;
+      const h=1.6+hash(i,side)*.8;
+      const strip=(a,b,color)=>poly([[x,a,z],[x,a,end],[x,b,end],[x,b,z]],color);
+      const colors=['#078677','#de6050','#8665bd','#1698bb','#ee922f'];
+      strip(0,h,colors[(i+100+(side+1))%5]);
+      strip(h-.26,h-.16,'#ffefc8');
+      strip(.2,.27,'#ffefc8');
+      strip(0,.14,'#146476');
     }
-    // wet line at the water
-    poly([[x,0,zn],[x,0,zmax],[x,0.22,zmax],[x,0.22,zn]],rgb(T.c.wallDark,0.35));
   }
-  // heart stone near Meganebashi (left bank)
   G.heartHit=null;G.heartTw=null;
   const hz=ZB-3.6,hy=1.25;const hc=G.dest==='mega'?P(-RH,hy,hz):null;
   if(hc&&hc.dz<26){
@@ -470,7 +363,18 @@ function drawDest(T,mode){
   if(!G.dest)return;
   if(G.dest==='steps'){if(mode==='inner')drawSteps(T);return;}
   const fr=destFrame(T,mode);if(!fr)return;
-  if(G.dest==='wood')drawWoodBridge(T,mode,fr.g,fr.f);else drawStoneBridge(T,mode,fr.g,fr.f,STONE_BRIDGES[G.dest]);
+  if(G.dest==='mega'){
+    const g=fr.g;
+    for(const d of [-1,1]){
+      g.save();g.scale(d,1);
+      for(const [y,col,w] of [[0,'#c83a35',.54],[.36,'#ffe9b6',.46],[.56,'#fff9de',.19]]){
+        g.beginPath();g.moveTo(0,1.55+y);g.quadraticCurveTo(2.4,3.3+y,5.5,1.5+y);
+        g.strokeStyle=col;g.lineWidth=w;g.stroke();
+      }
+      g.restore();
+    }
+    g.fillStyle='#bc3937';g.fillRect(-.2,0,.4,1.65);
+  }else if(G.dest==='wood')drawWoodBridge(T,mode,fr.g,fr.f);else drawStoneBridge(T,mode,fr.g,fr.f,STONE_BRIDGES[G.dest]);
   fr.g.restore();
 }
 function drawShimmer(T){
@@ -609,7 +513,7 @@ function stoneColors(T,f){
   const a=stoneCache[T.name]||(stoneCache[T.name]=[]),step=Math.round(f*48);
   let c=a[step];if(c)return c;
   f=step/48;
-  const sideC=mix(T.c.stoneSide,T.c.fog,f),darkC=mix(T.c.stoneDark,T.c.fog,f),topC=mix(T.c.stoneTop,T.c.fog,f);
+  const sideC=mix(hex('#c58a53'),T.c.fog,f),darkC=mix(hex('#855637'),T.c.fog,f),topC=mix(hex('#ffe3a6'),T.c.fog,f);
   c={side:rgb(sideC),dark:rgb(darkC),edge:rgb(shade(darkC,-.3),.8),wet:rgb(shade(darkC,-.35),.45),
      hi:rgb(shade(topC,.18)),lo:rgb(shade(topC,-.08)),rim:rgb(shade(sideC,-.2),.7),
      speck:`rgba(80,70,60,${.18*(1-f)})`,moss:rgb(mix(T.c.moss,T.c.fog,f),.7),ripple:0.35*(1-f)};

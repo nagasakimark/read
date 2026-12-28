@@ -1,8 +1,9 @@
+import {art as scenery} from './paint.js';
 // あひるの いけ. The ducks have escaped. Hear a sound, get behind the flock and drive it into the pond with that letter.
 // The cat runs to the finger. Ducks keep together and run from the cat, as real ones do.
 import {view} from './engine.js';
 import {label} from './town.js';
-import {INK,TAU,clamp,near,seeded,sheet,ell,shape,round,mikan,duckling,bush,tree,stoneLamp,hydrangea} from './inkart.js';
+import {INK,TAU,clamp,near,seeded,sheet,ell,shape,round,mikan,duckling} from './inkart.js';
 
 const W=1366, WALL=132, BOTTOM=566;
 // Where the ponds lie in each field, and where the flock starts.
@@ -189,7 +190,7 @@ export class Flock{
     const things=[];
     for(const p of this.now.ponds)things.push([p.y-RY-4,()=>board(c,p,t,this.h.current?.miss&&p.g===this.h.current.g||this.won&&p===this.goal)],[p.y+RY-6,()=>{rim(c,p,true);if(p.shut>=2)fence(c,p);}]);
     for(const d of this.ducks)things.push([d.y+(d.state==='swim'?-1:0),()=>this.drawDuck(c,d)]);
-    const k=this.cat;things.push([k.y,()=>{ell(c,k.x,k.y+2,40,9,'rgba(28,52,44,.26)');mikan(c,k.x,k.y,.98,{pose:k.v>25||this.pan?'run':'sit',phase:k.phase,flip:k.flip,t,tails:true});}]);
+    const k=this.cat;things.push([k.y,()=>{ell(c,k.x,k.y+2,40,9,'rgba(28,52,44,.26)');mikan(c,k.x,k.y,.98,{pose:k.v>25||this.pan?'run':'sit',phase:k.phase,flip:k.flip,t});}]);
     things.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
     if(this.next&&cam){c.translate(W,0);for(const p of this.next.ponds){board(c,p,t);rim(c,p,true);}c.translate(-W,0);}
     this.effects(c);this.hint(c,t);
@@ -240,43 +241,20 @@ function hand(c,x,y){
 // ------------------------------------------------------------------ the field, painted once for each round
 const edgeOf=(p,k=1)=>{const pts=[];for(let i=0;i<72;i++){const a=i*TAU/72,w=1+.045*Math.sin(3*a+p.seed)+.035*Math.cos(5*a+p.seed*2);pts.push([p.x+Math.cos(a)*RX*w*k,p.y+Math.sin(a)*RY*w*k]);}return pts;};
 const trace=pts=>g=>{pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();};
-let cache=[],kit;
-const plants=()=>kit??={bush:[0,1,2,3].map(i=>bush(i+4)),tree:[tree(2),tree(5,['#4b9a4a','#72bf56','#b0df76']),tree(8,['#c8506f','#ee86a4','#ffc1d1'])],lamp:stoneLamp()};
+let cache=[];
 function meadow(f){
-  const got=cache.find(x=>x.f===f);if(got)return got.img;
-  const K=plants(),img=sheet(W,770,c=>{
-    const r=seeded(f.i*91+17);c.translate(0,view.top+1);
-    const g=c.createLinearGradient(0,60,0,700);g.addColorStop(0,'#8fca62');g.addColorStop(.5,'#a6d76d');g.addColorStop(1,'#83c25c');c.fillStyle=g;c.fillRect(0,-90,W,870);
-    // mown bands and worn patches
-    for(let i=0;i<8;i++){c.fillStyle=i%2?'rgba(255,255,190,.13)':'rgba(40,120,60,.08)';c.beginPath();const x=i*200-120;c.moveTo(x,120);c.lineTo(x+200,120);c.lineTo(x+130,780);c.lineTo(x-110,780);c.fill();}
-    const pen=(n,fn)=>{for(let i=0;i<n;i++){const x=r()*W,y=150+r()*560;if(f.ponds.every(p=>depth(p,x,y)>1.42))fn(x,y,i);}};
-    // a stepping-stone path wanders through
-    let py=470+r()*60;for(let x=-20;x<W+40;x+=47+r()*14){const y=py+Math.sin(x*.006+f.i)*46;if(f.ponds.some(p=>depth(p,x,y)<1.5))continue;ell(c,x,y+4,25,14,'#6f8f55');ell(c,x,y,24,13,'#cfc7b6',3.2,(r()-.5)*.3);ell(c,x-5,y-3,11,4.5,'#e8e2d4');}
-    pen(150,(x,y)=>{c.strokeStyle=r()<.5?'#5fa648':'#6fb653';c.lineWidth=3;c.beginPath();for(const k of [-6,0,6]){c.moveTo(x+k*.4,y);c.quadraticCurveTo(x+k*.6,y-7,x+k*1.3,y-13+Math.abs(k)*.5);}c.stroke();});
-    pen(46,(x,y,i)=>{const col=['#fff','#ffe27a','#f6b3d0'][i%3];for(let k=0;k<5;k++)ell(c,x+Math.cos(k*1.257)*5,y+Math.sin(k*1.257)*4,3.6,3,col);ell(c,x,y,2.6,2.3,i%3===1?'#e98a2e':'#ffc83d');});
-    // stone wall, town and trees along the top
-    wall(c,r);
-    const back=[40,190,1175,1320,560+r()*230];back.forEach((x,i)=>{const im=K.tree[(i+f.i)%3];c.drawImage(im,x-125,-190,250,288);});
-    const near=[...f.ponds];for(let x=-20;x<W;x+=128)c.drawImage(K.bush[(x/128+f.i+8|0)%4],x,30+Math.sin(x)*5,176,114);
+  const got=cache.find(x=>x.f===f&&x.top===view.top&&x.pic===scenery.meadow);if(got)return got.img;
+  const img=sheet(W,770,c=>{
+    const r=seeded(f.i*91+17);
+    c.fillStyle='#bde985';c.fillRect(0,0,W,770);
+    if(scenery.meadow)c.drawImage(scenery.meadow,0,0,W,770);
+    c.translate(0,view.top+1);
     // each pond sits in a bank of its own
-    for(const p of f.ponds){shape(c,'rgba(50,105,52,.38)',0,trace(edgeOf(p,1.33).map(([x,y])=>[x,y+9])));shape(c,'#b7a27a',0,trace(edgeOf(p,1.2)));rim(c,p,false);}
-    for(const p of f.ponds){iris(c,p.x-RX*1.13,p.y+18,r);iris(c,p.x+RX*1.15,p.y-20,r);c.drawImage(K.lamp,p.x+(p.x<683?-1:1)*RX*1.2-30,p.y-RY-74,62,104);}
-    // corners in front
-    for(const [x,y,s] of [[-70,540,1],[1246,552,1],[1130,622,.9],[60,630,.9],[300,660,.9],[620,665,.9],[880,660,.9]])c.drawImage(K.bush[(x+y+f.i|0)%4],x,y,200*s,130*s);
+    for(const p of f.ponds){shape(c,'rgba(50,105,52,.38)',0,trace(edgeOf(p,1.33).map(([x,y])=>[x,y+9])));shape(c,'#f9d88a',0,trace(edgeOf(p,1.2)));rim(c,p,false);}
+    for(const p of f.ponds){iris(c,p.x-RX*1.13,p.y+18,r);iris(c,p.x+RX*1.15,p.y-20,r);}
   },Math.min(1.5,globalThis.devicePixelRatio||1));
-  cache=[...cache.slice(-1),{f,img}];return img;
+  cache=[...cache.slice(-1),{f,img,top:view.top,pic:scenery.meadow}];return img;
 }
-function wall(c,r){
-  c.fillStyle='#bfe3ef';c.fillRect(0,-90,W,130);
-  // roofs of the town behind the park
-  for(let i=0;i<30;i++){const x=i*48-20+r()*18,y=-20+r()*50,w=46+r()*20;round(c,x,y,w,60,2,['#fbf4e6','#f3e3cd','#e6eef0'][i%3],3);shape(c,['#6f7f93','#c8694a','#59708a','#8d5f56'][i%4],3,g=>{g.moveTo(x-7,y+3);g.lineTo(x+w*.25,y-15);g.lineTo(x+w*.75,y-15);g.lineTo(x+w+7,y+3);g.closePath();});for(const k of [.2,.6])round(c,x+w*k,y+13,w*.2,12,1,'#8fb6c9',2);}
-  c.fillStyle='#8d8578';c.fillRect(0,68,W,WALL-62);
-  const rows=[72,95,118];rows.forEach((y,j)=>{let x=-(j%2)*22;while(x<W){const w=38+r()*30;round(c,x+1.5,y,w-3,21,6,['#c2b9a8','#b3aa99','#cdc5b4','#a9a08f'][r()*4|0],2.6);x+=w;}});
-  round(c,-10,60,W+20,14,4,'#ded6c6',3.4);
-  c.fillStyle='rgba(38,82,45,.32)';c.fillRect(0,139,W,12);
-  c.strokeStyle='#4f9a45';c.lineWidth=4;c.beginPath();for(let x=0;x<W;x+=11){c.moveTo(x,146);c.lineTo(x+(r()-.5)*9,133-r()*7);}c.stroke();
-}
-/** Stones round the water. The near ones are drawn again in front of the ducks. */
 function rim(c,p,front){
   const r=seeded(p.seed*13+5),n=30;
   for(let i=0;i<n;i++){
@@ -308,16 +286,16 @@ function water(c,p,t){
     if(f)for(const [a,q] of [[-1.05,'#f48fb4'],[1.05,'#f48fb4'],[-.5,'#ffb3cd'],[.5,'#ffb3cd'],[0,'#ffd9e6']]){c.save();c.translate(x+2,y-3);c.rotate(a);ell(c,0,-10,5.5,11,q,2.6);c.restore();}
   }
 }
-/** The notice board with the letter, roofed like a 高札. */
+/** Letter signs topped with a mandarin. */
 function board(c,p,t,glow){
   const x=p.x,y=p.y-RY+2,j=p.shake?Math.sin(p.shake*40)*7*p.shake:0;
   c.save();c.translate(x+j,y);c.rotate(j*.006);c.scale(.84,.84);
   if(glow){c.fillStyle=`rgba(255,226,110,${.5+.25*Math.sin(t*7)})`;c.beginPath();c.arc(0,-70,96,0,TAU);c.fill();}
   for(const k of [-50,42]){round(c,k,-104,11,118,3,'#8a5a3a',3.6);ell(c,k+5,14,15,6,'#6f8f55',0);}
-  round(c,-68,-112,136,92,9,'#7b4f34',4);round(c,-60,-104,120,76,6,'#fffaf0',3.4);
-  shape(c,'#4c5b73',4,g=>{g.moveTo(-90,-108);g.quadraticCurveTo(-60,-114,-46,-138);g.lineTo(46,-138);g.quadraticCurveTo(60,-114,90,-108);g.closePath();});
-  c.strokeStyle='#7d8ea6';c.lineWidth=3.4;c.beginPath();for(const k of [-44,-22,0,22,44]){c.moveTo(k*.8,-134);c.lineTo(k*1.3,-112);}c.stroke();
-  round(c,-52,-145,104,11,5,'#64748d',3.4);
+    round(c,-78,-124,156,108,24,'#087a72');
+  round(c,-71,-118,142,94,19,'#fffaf0');
+  ell(c,0,-123,15,15,'#ff8b15');
+  ell(c,9,-139,11,5,'#009361',0,-.5);
   c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';const s=p.g.g;c.font=`700 ${s.length>2?48:s.length>1?60:68}px Andika, sans-serif`;c.fillText(s,0,-65);
   c.restore();
 }

@@ -22,10 +22,10 @@ export function river(c,t,y=305){
 }
 // Four optional outings surround one clearly marked next lesson.
 export const stops=[
-  ['hop','めがねばし','Megane Hop',237,224],
+  ['hop','えほんばし','Book Bridge Hop',237,224],
   ['pond','あひるの いけ','Duck Pond',237,455],
-  ['trail','あじさいダッシュ','Hydrangea Dash',1129,224],
-  ['race','ペーロン','Peiron Race',1129,455]
+  ['trail','はなぞのダッシュ','Blossom Dash',1129,224],
+  ['race','ドラゴンレース','Dragon Lake',1129,455]
 ];
 
 function paper(c,x,y,w,h,r,fill){

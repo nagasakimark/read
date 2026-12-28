@@ -1,9 +1,9 @@
-// あじさいダッシュ. A fast run on slopes, loops and bridges. At the end of each stretch a ramp throws the cat into the sky,
-// time slows down, and the learner taps the lantern with the sound the flower sang. Right: the fast route. Wrong: the muddy one.
-// Nothing is ever chosen for the learner: the cat glides until a lantern is tapped.
+// はなぞのダッシュ. A fast run on slopes, loops and bridges. At the end of each stretch a ramp throws the cat into the sky,
+// time slows down, and the learner taps the fruit with the sound the flower sang. Right: the fast route. Wrong: the muddy one.
+// Nothing is ever chosen for the learner: the cat glides until a fruit is tapped.
 import {label} from './town.js';
 import {Btn,JP,view} from './engine.js';
-import {INK,TAU,clamp,lerp,near,ell,shape,round,mikan,ribbon,lantern,duckling} from './inkart.js';
+import {INK,TAU,clamp,lerp,near,ell,shape,round,mikan,fruit,duckling} from './inkart.js';
 import {section,at,drawTrack,backdrop,starShape} from './dashtrack.js';
 
 export const SPEED=[560,800,1040];
@@ -14,7 +14,7 @@ export class Dash{
   constructor(host){
     this.h=host;const st=host.app.state||{};
     this.speed=host.still?0:st.dash?.speed??1;
-    this.t=0;this.stars=0;this.combo=0;this.fx=[];this.ghost=[];this.shake=0;this.slow=1;this.look=0;this.run=0;this.rope=[];
+    this.t=0;this.stars=0;this.combo=0;this.fx=[];this.ghost=[];this.shake=0;this.slow=1;this.look=0;this.run=0;
     this.order=host.app.rng?.shuffle?.([0,1,2,3,4])||[0,1,2,3,4];
     this.sec=section('start',0,0,0,{still:host.still});this.old=[];
     this.s=40;this.v=SPEED[this.speed]*.7;this.mode='run';this.pos=at(this.sec,this.s);this.base=0;
@@ -94,7 +94,7 @@ export class Dash{
     this.look=near(this.look,Math.min(2,Math.floor(h.index/3)),.8,real);
     this.fx=this.fx.filter(f=>(f.t+=real)<f.life);
     if(this.mode==='run'&&v>1.12&&!still){this.ghost.unshift({...p,phase:this.phase});this.ghost.length=Math.min(this.ghost.length,14);}else this.ghost.length=Math.max(0,this.ghost.length-1);
-    this.scarf(real);
+
   }
   /** What pulls on the cat while it runs: its own legs, the slope, pads, mud and stumbles. */
   pull(dt){
@@ -103,14 +103,6 @@ export class Dash{
     this.v+=(want*(this.boost?1.75:1)-this.v)*(1-Math.exp(-dt*(this.boost?5:1.5)));
     this.v+=Math.sin(this.pos.a)*(this.pos.k==='loop'?500:1150)*dt;
     this.v=clamp(this.v,this.top*(this.trip>0?.3:this.pos.k==='loop'?.95:slow?.4:.72),this.top*2);
-  }
-  scarf(dt){
-    const p=this.pos,a=this.angle||0,nx=p.x+Math.cos(a)*20+Math.sin(a)*56,ny=p.y+Math.sin(a)*20-Math.cos(a)*56+(this.pose==='ball'?8:0),R=this.rope;
-    if(!R.length)for(let i=0;i<12;i++)R.push({x:nx-i*13,y:ny});
-    R[0]={x:nx,y:ny};
-    // it streams back and up, over the tail
-    const ux=-Math.cos(a)+Math.sin(a)*.42,uy=-Math.sin(a)-Math.cos(a)*.42,flap=Math.sin(this.t*19)*.2;
-    for(let i=1;i<12;i++){const o=R[i-1],q=R[i],w=Math.sin(this.t*17-i*.85)*170;q.x+=(ux*520-uy*w)*dt;q.y+=(uy*520+ux*w)*dt;const dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1;q.x=o.x+dx/l*13;q.y=o.y+dy/l*13;}
   }
   collect(){
     const p=this.pos,cx=p.x+Math.sin(p.a)*34,cy=p.y-Math.cos(p.a)*34;
@@ -182,12 +174,12 @@ export class Dash{
     const p=this.pos,pose=this.pose;this.angle=pose==='run'||pose==='sit'||this.pos.k==='gap'?p.a:pose==='oops'&&this.mode==='leap'?this.phase*.6:0;
     if(this.mode==='air'){const q=this.sec.p[Math.min(this.sec.p.length-1,Math.floor(this.s/8))];ell(c,p.x,q.y,34*clamp(1-(q.y-p.y)/500),6,'rgba(20,30,50,.3)');}
     if(this.mode==='dash'){const g=this.go;c.strokeStyle='rgba(255,255,255,.75)';c.lineCap='round';for(let i=0;i<4;i++){c.lineWidth=12-i*2;c.beginPath();c.moveTo(lerp(g.x,p.x,.25*i/3),lerp(g.y,p.y,.25*i/3)-50+i*14);c.lineTo(p.x,p.y-34+(i-1.5)*9);c.stroke();}}
-    if(pose!=='sit')ribbon(c,this.rope);
+
     c.save();c.translate(p.x,p.y);const q=(this.squash||0)*.2;c.rotate(this.angle);c.scale(1+q,1-q);mikan(c,0,0,1.2,{pose,phase:this.phase||0,t});c.restore();
     for(const s of all)drawTrack(c,s,l,r,t,'front');
     this.effects(c,1);c.restore();
     if(!h.still&&(this.v>this.top*1.18&&this.mode==='run'||this.mode==='dash')){c.lineCap='round';for(let i=0;i<13;i++){const k=(this.t*(2.6+i%4*.5)+i*.37)%1,Y=100+(i*97)%470;c.strokeStyle=`rgba(255,255,255,${.6*Math.sin(k*Math.PI)})`;c.lineWidth=2+i%3*1.5;const X=1500-k*1900,L=150+i%5*50;c.beginPath();c.moveTo(X,Y);c.lineTo(X+L,Y);c.stroke();}}
-    if(this.mode==='glide'||this.mode==='dash')this.lanterns(c,t);
+    if(this.mode==='glide'||this.mode==='dash')this.fruits(c,t);
     this.hud(c);
   }
   effects(c,front){
@@ -200,18 +192,18 @@ export class Dash{
       else if(f.kind==='spark'){c.strokeStyle=`rgba(255,244,170,${1-k})`;c.lineWidth=5;c.lineCap='round';c.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6;c.moveTo(x+Math.cos(a)*(12+k*18),y+Math.sin(a)*(12+k*18));c.lineTo(x+Math.cos(a)*(18+k*34),y+Math.sin(a)*(18+k*34));}c.stroke();}
     }
   }
-  lanterns(c,t){
+  fruits(c,t){
     const h=this.h,q=h.current,list=spots(q.choices.length),k=this.mode==='dash'?1:clamp((this.up.t-.1)/.45),e=1-(1-k)**3;
     list.forEach(([x,y],i)=>{
       const off=(1-e)*700,mine=this.picked===i;if(this.mode==='dash'&&!mine)c.globalAlpha=1-Math.min(1,this.go.t);
       const wait=!this.heard,r=80+(wait||h.still?0:Math.sin(t*4+i*1.6)*4);
-      lantern(c,x+off,y+(h.still?0:Math.sin(t*2+i*2)*7),r,q.choices[i].g,{t,hue:i%2,sway:h.still?0:Math.sin(t*1.8+i)*.07});c.globalAlpha=1;
+      fruit(c,x+off,y+(h.still?0:Math.sin(t*2+i*2)*7),r,q.choices[i].g,{t,hue:i%2,sway:h.still?0:Math.sin(t*1.8+i)*.07});c.globalAlpha=1;
     });
   }
   hud(c){
     const h=this.h,y=14;round(c,264,y,696,62,31,'#fffaf0',4);
     const glide=this.mode==='glide';
-    const msg=this.paused?'タップで つづける':h.failed&&(glide||this.sung)?'「きく」で もういちど':glide?(this.heard?'きこえた おとの ちょうちんを タップ！':'よく きいてね…'):this.mode==='goal'?'ゴール！':this.sec.kind==='slow'&&this.mode==='run'?'どろんこ みち… つぎは がんばろう！':h.index===0&&this.sec.kind==='start'?'タップで ジャンプ！':'はしれ はしれ！';
+    const msg=this.paused?'タップで つづける':h.failed&&(glide||this.sung)?'「きく」で もういちど':glide?(this.heard?'きこえた おとの みかんを タップ！':'よく きいてね…'):this.mode==='goal'?'ゴール！':this.sec.kind==='slow'&&this.mode==='run'?'どろんこ みち… つぎは がんばろう！':h.index===0&&this.sec.kind==='start'?'タップで ジャンプ！':'はしれ はしれ！';
     label(c,msg,612,y+33,26,'#1f3f4a');
     round(c,980,y,146,62,31,'#fffaf0',4);starShape(c,1014,y+31,17,0);label(c,this.stars,1072,y+33,30,'#1f3f4a');
     const n=h.rounds.length,done=(h.index+(this.over?1:0)+(this.mode==='run'||this.mode==='air'?clamp(this.s/this.sec.len)*.9:this.mode==='goal'?1:.95))/(n+1),Y=y+80;

@@ -17,7 +17,7 @@ export class Outing {
   async enter(){
     const {app,id}=this;
     this.home=new Btn({x:18,y:14,w:80,h:70,icon:this.done?'fwd':'home',onTap:()=>this.exit()});
-    // Duck Pond and Hydrangea Dash teach themselves in the first round.
+    // Duck Pond and Blossom Dash teach themselves in the first round.
     if(['hop','race'].includes(id)&&(this.showGuide||!app.state.gameGuides?.[id])){
       this.guide=new GameGuide(this);
       return;
@@ -47,7 +47,7 @@ export class Outing {
     this.ui.push(replay);
     if(id==='hop'){
       const frame=this.river=document.createElement('iframe');
-      frame.title='Megane Hop';
+      frame.title=this.title;
       frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#173350';
       frame.src='./games/hop/index.html';
       document.body.appendChild(frame);
@@ -165,7 +165,7 @@ export class Outing {
     const games=app.state.games??={},old=games[id]||{};
     games[id]={plays:town[id],best:Math.max(old.best||0,this.score),last:this.score,total:this.rounds.length};
     app.save(true);app.audio.sfx('win');
-    this.ui=[new Btn({x:513,y:362,w:340,h:90,label:this.done?'つづける':'まちに もどる',font:JP,color:'#27b57d',onTap:()=>this.exit()})];
+    this.ui=[new Btn({x:513,y:362,w:340,h:90,label:this.done?'つづける':'ホームに もどる',font:JP,color:'#27b57d',onTap:()=>this.exit()})];
   }
   update(dt){
     this.t+=dt;
@@ -194,13 +194,11 @@ export class Outing {
       own.draw(c);
       if(!this.finished){drawUI(c,this.ui);return;}
     }else if(this.port){
-      this.port.render(this.dt||1/60);if(view.top){      // carry the sky up to the top edge
-        this.sky??=`rgb(${[...this.canvas.getContext('2d').getImageData(3,2,1,1).data].slice(0,3)})`;
-        c.fillStyle=this.sky;c.fillRect(0,-view.top,1366,view.top+2);
-      }
+      this.port.render(this.dt||1/60);
+      if(view.top)c.drawImage(this.canvas,0,0,this.canvas.width,1,0,-view.top,1366,view.top+1);
       c.drawImage(this.canvas,0,0,1366,420);
       const deck=c.createLinearGradient(0,419,0,598);
-      deck.addColorStop(0,'#164f56');deck.addColorStop(1,'#092e40');
+      deck.addColorStop(0,'#087a78');deck.addColorStop(1,'#075861');
       c.fillStyle=deck;c.fillRect(0,419,1366,179+view.bottom);
       box(c,0,419,1366,8,0,'#975337');box(c,0,419,1366,3,0,'#ffcd83');
       if(this.current&&!this.finished){

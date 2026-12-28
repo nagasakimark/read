@@ -157,7 +157,7 @@ export class GraduationScene {
     this.rows = rows.filter(r => r[1] > 0);
     this.ui = [
       new Btn({ x: 470, y: 484, w: 330, h: 88, label: 'ほんだなへ', icon: 'book', size: 32, font: JP, color: '#ec8050', onTap: () => app.openLibrary() }),
-      new Btn({ x: 830, y: 484, w: 290, h: 88, label: 'まちへ', icon: 'home', size: 32, font: JP, color: '#58c46a', onTap: () => app.goHome() })];
+      new Btn({ x: 830, y: 484, w: 290, h: 88, label: 'ホームへ', icon: 'home', size: 32, font: JP, color: '#58c46a', onTap: () => app.goHome() })];
   }
   update(dt) { this.t += dt; this.parts.update(dt); this.burstT -= dt; if (this.first && this.burstT <= 0 && this.t < 8) { this.burstT = 0.5; this.parts.burst(120 + Math.random() * (W - 240), 60 + Math.random() * 160, 22); } }
   draw(c) {

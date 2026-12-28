@@ -1,19 +1,13 @@
-/* Peiron Race — pseudo-3D renderer of Nagasaki Harbour.
-   World coordinates are metres on a real map: x = east, y = north, origin = the front of the
-   Matsugae cruise pier (松が枝国際観光船ふ頭, ≈32.7344N 129.8673E).
-   The course leaves the pier heading down the harbour toward the Megami Bridge (bearing ≈222°),
-   each boat rounds its own buoy, and comes back toward Matsugae (≈42°). Shorelines were traced
-   from a Google Maps screenshot of the real course.
-   Out 630 m, back 520 m, as in the real 長崎ペーロン選手権大会. See AUTHENTICITY.md. */
-'use strict';
+import {art as scenery} from './paint.js';
+// Dragon Lake. The camera follows the crew around its turn buoy.
 const Scene = (() => {
   const W = 1280, H = 395, HOR = 150, F = 640, L = 13.6, D2R = Math.PI / 180;
-  const PXD = F * D2R;
+
   const fwd = b => [Math.sin(b * D2R), Math.cos(b * D2R)];
   const rgt = b => [Math.cos(b * D2R), -Math.sin(b * D2R)];
   const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
   const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-  let cv, ctx, RES = 1, sky, PRES = 1, CAMH = 3.4;   // camera height (m) — the boat view uses 3.4
+  let cv, ctx, RES = 1, CAMH = 3.4;   // camera height (m) — the boat view uses 3.4
   const cam = { x: 0, y: 0, h: 285, fx: 0, fy: 1, rx: 1, ry: 0, shake: 0 };
   const S = { time: 0, boats: [], parts: [], boostFx: 0, labelA: 0, labelT: 0, travelled: 0 };
 
@@ -59,247 +53,19 @@ const Scene = (() => {
     const x = c.getContext('2d'); x.scale(2, 2); draw(x); c.lw = w; c.lh = h; SPR.set(key, c); return c; }
   function measure(font, txt) { ctx.font = font; return ctx.measureText(txt).width; }
 
-  /* ---------------- the real harbour (metres from the start line) ---------------- */
-  // hills: [x, y, height, radius]  (east side = city / Minamiyamate / Tomachi, west side = Inasa / Tategami / Kiba)
-  const HILLS = [
-    [-1667, 2030, 333, 420], [-1300, 2600, 250, 420], [-1450, 1200, 230, 420], [-1350, 450, 200, 380], [-1450, -250, 190, 380], [-1700, -900, 210, 420], [-2073, -1237, 150, 347],
-    [187, 3684, 366, 520], [-500, 3200, 260, 450], [1000, 3100, 300, 480],
-    [1470, 2397, 160, 380], [2000, 1800, 230, 420], [3156, 1398, 386, 650], [2300, 300, 330, 600], [1300, -200, 220, 420],
-    [118, -749, 169, 300], [90, -260, 55, 200], [700, -700, 160, 380], [-200, -1300, 120, 330], [-1051, -2175, 150, 347], [300, -1800, 250, 480], [-650, -1950, 140, 300]];
-  // each hill keeps one colour layer (by its distance from the middle of the course) so colours never pop
-  const URBAN = new Set([0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
-  const HLAYER = HILLS.map(([x, y]) => { const d = Math.hypot(x + 330, y + 230); return d > 4500 ? 0 : d > 2200 ? 1 : 2; });
-  const LANDNAME = [ // landmark labels: [x, y, height, text]
-    [-1667, 2030, 333, 'いなさやま'], [-860, 1150, 75, 'せかいいさんの クレーン'], [-1562, -1706, 175, 'めがみおおはし'],
-    [180, -180, 70, 'おおうらてんしゅどう'], [40, -330, 70, 'グラバーえん'], [118, -749, 169, 'なべかんむりやま'],
-    [300, 900, 25, 'でじまワーフ'], [225, 1997, 40, 'ながさきえき'], [80, 60, 30, 'まつがえターミナル'], [187, 3684, 366, 'こんぴらさん'], [3156, 1398, 386, 'ひこさん'],
-    [-550, -1474, 40, 'とまちしょうがっこう']];
-  const prof = q => q >= 1 ? 0 : (1 - q) * (1 - q);          // q = (d / w)^2 ; hills have a firm edge
-  let HW = HILLS.map(h => h[3] * 1.25);                        // effective radius, trimmed to the shoreline below
-  const hillAt = (X, Y) => { let m = 0; HILLS.forEach(([x, y, h], i) => { m = Math.max(m, h * prof(((X - x) ** 2 + (Y - y) ** 2) / (HW[i] * HW[i]))); }); return m; };
-  // shorelines, traced from the real course map (south → north)
-  const EAST = [[-1314, -2041], [-1305, -1863], [-1188, -1762], [-1055, -1671], [-861, -1623], [-621, -1608], [-596, -1442], [-581, -1223], [-565, -1004], [-498, -776],
-    [-359, -644], [-199, -481], [-60, -348], [-43, -176], [26, 5], [60, 200], [150, 450], [300, 800], [400, 1050], [380, 1300], [300, 1700], [250, 2100], [150, 2600]];
-  const WEST = [[-1998, -1608], [-1872, -1558], [-1724, -1478], [-1539, -1378], [-1414, -1167], [-1283, -915], [-1106, -694], [-981, -483], [-913, -256], [-876, -6],
-    [-907, 245], [-921, 553], [-880, 900], [-820, 1300], [-700, 1700], [-600, 2100], [-450, 2600]];
-  const PIER_A = [-40, -165], PIER_B = [60, 200];   // the Matsugae quay
-  const BUILD = [], HOUSES = [];
-  // Mitsubishi shipyard cranes along the west shore (red-white lattice, mint-green, red gantry frames), the 1909 Giant
-  // Cantilever Crane at Akunoura, and the small repair dockyard below Glover Garden on the east shore.
-  const CRANES = [[-860, 1150, 'giant'], [-905, 820, 'lattice'], [-920, 640, 'green'], [-930, 470, 'gantry'], [-925, 330, 'lattice'], [-915, 180, 'green'],
-    [-905, 40, 'lattice'], [-905, -100, 'gantry'], [-930, -250, 'lattice'], [-965, -400, 'green'], [-1030, -560, 'lattice'], [-1120, -720, 'green'],
-    [-830, 1450, 'lattice'], [-760, 1750, 'green'],
-    [-30, -230, 'lattice'], [-60, -300, 'green'], [-120, -400, 'lattice'], [-175, -455, 'green']];
-  const MOORED = [[-75, -265, 1], [-150, -430, 1], [-880, 300, -1], [-870, -40, -1], [-940, -330, -1], [-880, 700, -1]];   // work ships alongside the yards
-  const nearPier = (x, y) => x > -80 && x < 140 && y > -220 && y < 260;
-  (function genWorld() {
-    // a hill may not spill over the water: its radius ends just past the nearest shoreline
-    const segDist = (px, py, pts) => { let m = 1e9; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = bx - ax, dy = by - ay;
-      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(px - ax - dx * t, py - ay - dy * t)); } return m; };
-    const BRIDGE_HILLS = new Set([6, 19]);
-    HW = HILLS.map(([x, y, , w], i) => BRIDGE_HILLS.has(i) ? w * 1.25 : Math.min(w * 1.25, Math.min(segDist(x, y, EAST), segDist(x, y, WEST)) + 40));
-    let k = 0;
-    const CITY = ['#eef1f3', '#dde4e9', '#cfd8de', '#f3ece0', '#e7d9c9', '#c9d3dc', '#f6f3ee'];
-    const along = (pts, side, fn) => { for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], len = Math.hypot(x1 - x0, y1 - y0);
-      const dx = (x1 - x0) / len, dy = (y1 - y0) / len, nx = dy * side, ny = -dx * side;   // n points inland
-      for (let d = 0; d < len; d += 30) fn(x0 + dx * d, y0 + dy * d, nx, ny, Math.atan2(dx, dy) / D2R, k++); } };
-    const backed = (X, Y, nx, ny) => hillAt(X + nx * 150, Y + ny * 150) > 20;
-    along(EAST, 1, (x, y, nx, ny, ang, i) => { const off = 14 + hash(i, 2) * 20, X = x + nx * off, Y = y + ny * off; if (nearPier(X, Y)) return; if (Y < 300 && !backed(X, Y, nx, ny)) return;
-      const city = Y > 300, h = city ? 10 + hash(i, 1) * (Y > 1500 ? 45 : 30) : 6 + hash(i, 1) * 14;
-      BUILD.push({ x: X, y: Y, ang, w: 12 + hash(i, 3) * 14, d: 10 + hash(i, 4) * 8, h, c: CITY[i % CITY.length], r: ['#5d7486', '#8a5a44', '#4f6b5a', '#6d6d7a'][i % 4] }); });
-    along(WEST, -1, (x, y, nx, ny, ang, i) => { const yard = y > -800 && y < 1600, off = 14 + hash(i, 2) * 20; if (!yard && !backed(x, y, nx, ny)) return;
-      BUILD.push({ x: x + nx * off, y: y + ny * off, ang, w: yard ? 30 + hash(i, 3) * 30 : 12 + hash(i, 3) * 12, d: yard ? 18 + hash(i, 4) * 10 : 10, h: yard ? 14 + hash(i, 1) * 16 : 7 + hash(i, 1) * 12,
-        c: yard ? (i % 3 ? '#a9b7c1' : '#8aa0ae') : CITY[i % CITY.length], r: yard ? '#6f8796' : '#7a5a48' }); });
-    for (let i = 0; i < 2200; i++) {
-      const hi = Math.floor(hash(i, 5) * HILLS.length), hl = HILLS[hi], a = hash(i, 6) * 6.283, rr = Math.sqrt(hash(i, 7)) * HW[hi] * 0.9;
-      const X = hl[0] + Math.cos(a) * rr, Y = hl[1] + Math.sin(a) * rr, e = hillAt(X, Y); if (e < 8) continue;
-      const tree = !URBAN.has(hi) || hash(i, 8) < 0.4 || e > hl[2] * (hi === 0 ? 0.55 : 0.75);
-      HOUSES.push({ x: X, y: Y, e, L: HLAYER[hi], hi, tree, c: tree ? (i % 2 ? 'rgba(30,80,48,0.55)' : 'rgba(70,130,80,0.45)') : CITY[i % CITY.length] });
-    }
-  })();
-
-  /* ---------------- sky (painted once, follows compass heading) ---------------- */
-  function paintSky() {
-    sky = sky || document.createElement('canvas'); PRES = Math.min(1.5, RES);
-    const SW = Math.round(360 * PXD); sky.width = Math.round(SW * PRES); sky.height = Math.round((HOR + 2) * PRES);
-    const c = sky.getContext('2d'); c.setTransform(PRES, 0, 0, PRES, 0, 0);
-    const g = c.createLinearGradient(0, 0, 0, HOR); g.addColorStop(0, '#3d9cf0'); g.addColorStop(0.6, '#8fcdf7'); g.addColorStop(1, '#dff3fb');
-    c.fillStyle = g; c.fillRect(0, 0, SW, HOR + 2);
-    for (let i = 0; i < 26; i++) { const x0 = hash(i, 1) * SW, y = 18 + hash(i, 2) * 52, k = 0.6 + hash(i, 3) * 0.9;
-      [x0, x0 - SW, x0 + SW].forEach(x => { c.fillStyle = 'rgba(255,255,255,0.93)';
-        for (let j = 0; j < 6; j++) { c.beginPath(); c.ellipse(x + (j - 2.5) * 16 * k, y - Math.sin(j / 5 * Math.PI) * 12 * k, 20 * k, 14 * k, 0, 0, 6.3); c.fill(); }
-        c.fillStyle = 'rgba(205,228,245,0.7)'; c.beginPath(); c.ellipse(x, y + 8 * k, 46 * k, 6 * k, 0, 0, 6.3); c.fill(); }); }
-    // very distant haze ridge all round
-    c.fillStyle = '#b5ccd8'; c.beginPath(); c.moveTo(0, HOR + 2);
-    for (let x = 0; x <= SW; x += 8) { const b = x / PXD, gap = Math.abs(angDiff(b, 221)) < 26;
-      const e = Math.abs(angDiff(b, 221)), far = 2 + 1.2 * Math.sin(b * 0.7) + Math.max(0, (e - 9) / 17) * 9;   // low far shores slope down into the mouth
-      c.lineTo(x, gap ? HOR - far : HOR - 10 - 5 * Math.sin(x * 0.004) - 4 * Math.sin(x * 0.011 + 2)); }
-    c.lineTo(SW, HOR + 2); c.fill();
-  }
-  function drawSky() {
-    const SW = Math.round(360 * PXD), off = ((cam.h * PXD - W / 2) % SW + SW) % SW, sw = Math.min(W, SW - off);
-    ctx.drawImage(sky, off * PRES, 0, sw * PRES, (HOR + 2) * PRES, 0, 0, sw, HOR + 2);
-    if (sw < W) ctx.drawImage(sky, 0, 0, (W - sw) * PRES, (HOR + 2) * PRES, sw, 0, W - sw, HOR + 2);
-  }
-
-  /* ---------------- hills, houses, shore buildings, landmarks ---------------- */
-  const COLS = W / 4 + 1, LAYERS = [new Float32Array(COLS), new Float32Array(COLS), new Float32Array(COLS)];
-  const layerOf = z => z > 2600 ? 0 : z > 1100 ? 1 : 2;
-  const LAYER_COL = ['#7d9ea2', '#457c52', '#3b7449'];
-  function drawLand() {
-    LAYERS.forEach(a => a.fill(0));
-    HILLS.forEach(([X, Y, h, w], hi) => {
-      const [lx, z] = rel(X, Y); if (z < 60) return;
-      const cx = W / 2 + F * lx / z, hp = F * (h - CAMH) / z, wp = F * HW[hi] / z, La = LAYERS[HLAYER[hi]];
-      const i0 = Math.max(0, Math.floor((cx - wp) / 4)), i1 = Math.min(COLS - 1, Math.ceil((cx + wp) / 4));
-      for (let i = i0; i <= i1; i++) { const d = (i * 4 - cx) / wp, v = hp * prof(d * d); if (v > La[i]) La[i] = v; }
-    });
-    const hb = [[], [], []], hillZ = HILLS.map(([X, Y]) => rel(X, Y)[1]);
-    for (const o of HOUSES) { if (hillZ[o.hi] < 60) continue; const [lx, z] = rel(o.x, o.y); if (z < 150) continue; const s = F / z, x = W / 2 + lx * s; if (x < -10 || x > W + 10) continue;
-      hb[o.L].push([x, HOR + (CAMH - o.e) * s, Math.max(1.2, 9 * s), Math.max(1, 6 * s), o]); }
-    for (let k = 0; k < 3; k++) {
-      const La = LAYERS[k]; ctx.fillStyle = LAYER_COL[k]; ctx.beginPath(); ctx.moveTo(0, HOR + 3);
-      for (let i = 0; i < COLS; i++) ctx.lineTo(i * 4, HOR + 1 - La[i]); ctx.lineTo(W, HOR + 3); ctx.closePath(); ctx.fill();
-      for (const [x, y, w, h, o] of hb[k]) { ctx.fillStyle = o.c; if (o.tree) { ctx.beginPath(); ctx.arc(x, y, w * 0.45, 0, 6.3); ctx.fill(); } else ctx.fillRect(x, y - h, w, h); }
-      if (k === 0) drawInasaTowers();
+  function lake(){
+    ctx.fillStyle='#64dcea';ctx.fillRect(0,0,W,HOR);
+    const pic=scenery.lake || scenery.hill;
+    if(!pic)return;
+    const width=1580;
+    const dx=cam.h*width/180;
+    for(let i=Math.floor(dx/width);i*width<dx+W;i++){
+      ctx.save();ctx.translate(i*width-dx+(i%2?width:0),0);
+      if(i%2)ctx.scale(-1,1);
+      ctx.drawImage(pic,0,pic.height*.31,pic.width,pic.height*.42,0,0,width+1,HOR+1);
+      ctx.restore();
     }
   }
-  // flat land between the shore and the hills, clipped at the camera so nothing floats on the water
-  function clipNear(pts) {   // pts: [lx, h, z] in camera space; Sutherland-Hodgman against z = 2
-    const out = [], NZ = 2;
-    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], ai = a[2] >= NZ, bi = b[2] >= NZ;
-      if (ai) out.push(a); if (ai !== bi) { const t = (NZ - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NZ]); } }
-    return out;
-  }
-  function landPoly(pts, side, fill) {
-    const inland = []; for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[Math.max(0, i - 1)], [x1, y1] = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(x1 - x0, y1 - y0);
-      inland.push([pts[i][0] + (y1 - y0) / len * side * 1500, pts[i][1] - (x1 - x0) / len * side * 1500]); }
-    const ring = [...pts, ...inland.reverse()].map(([x, y]) => { const [lx, z] = rel(x, y); return [lx, 1.4, z]; });
-    const c = clipNear(ring); if (c.length < 3) return;
-    ctx.beginPath(); c.forEach(([lx, h, z], i) => { const sx = W / 2 + lx * F / z, sy = HOR + (CAMH - h) * F / z; i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); });
-    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-    // quay wall along the water's edge
-    for (let i = 1; i < pts.length; i++) { const A = rel(...pts[i - 1]), B = rel(...pts[i]); if (A[1] < 3 || B[1] < 3) continue;
-      poly([P(A[0], 0, A[1]), P(B[0], 0, B[1]), P(B[0], 1.4, B[1]), P(A[0], 1.4, A[1])], '#9a958a'); }
-  }
-  function drawInasaTowers() {
-    const [lx, z] = rel(-1667, 2030); if (z < 100) return; const s = F / z, x = W / 2 + lx * s;
-    [[-40, 60], [-12, 80], [18, 55], [42, 45]].forEach(([dx, h]) => { const top = HOR + (CAMH - 333 - h) * s, bx = x + dx * s;
-      ctx.fillStyle = '#f1f4f6'; ctx.fillRect(bx - 1.2, top, 2.4, h * s); ctx.fillStyle = '#e46a5c'; ctx.fillRect(bx - 1.2, top, 2.4, Math.max(1, h * s * 0.12)); });
-    ctx.fillStyle = '#e6ecef'; ctx.fillRect(x - 30 * s, HOR + (CAMH - 345) * s, 60 * s, 12 * s);
-  }
-  // a building as a flat facade facing the camera (cheap, fine at a distance)
-  function obox(o) {   // oriented box (building) sitting on the land
-    const f = fwd(o.ang), r = rgt(o.ang), hw = o.w / 2, hd = o.d / 2, base = 1.4;
-    const c = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([a, b]) => [o.x + r[0] * a + f[0] * b, o.y + r[1] * a + f[1] * b]);
-    for (let i = 0; i < 4; i++) { const A = c[i], B = c[(i + 1) % 4], mx = (A[0] + B[0]) / 2 - o.x, my = (A[1] + B[1]) / 2 - o.y;
-      if ((cam.x - o.x - mx) * mx + (cam.y - o.y - my) * my <= 0) continue;
-      poly([PW(A[0], A[1], base), PW(B[0], B[1], base), PW(B[0], B[1], base + o.h), PW(A[0], A[1], base + o.h)], i % 2 ? o.c : shade(o.c), 'rgba(0,0,0,.1)', 1); }
-    poly(c.map(([x, y]) => PW(x, y, base + o.h)), o.r);
-  }
-  const SHADE = {}; function shade(c) { if (SHADE[c]) return SHADE[c]; const n = parseInt(c.slice(1), 16), f = 0.86;
-    return SHADE[c] = '#' + [16, 8, 0].map(sh => Math.round(((n >> sh) & 255) * f).toString(16).padStart(2, '0')).join(''); }
-  function facade(o) {
-    const [lx, z] = rel(o.x, o.y); if (z < 30) return; if (z < 500) return obox(o); const s = F / z, x = W / 2 + lx * s, w = o.w * s, h = o.h * s, base = HOR + (CAMH - 1.4) * s;
-    if (x + w < 0 || x - w > W) return;
-    ctx.fillStyle = o.c; ctx.fillRect(x - w / 2, base - h, w, h);
-    if (h > 6) { ctx.fillStyle = 'rgba(70,110,140,0.32)'; for (let yy = base - h + 3; yy < base - 2; yy += Math.max(3, 4 * s)) ctx.fillRect(x - w / 2 + 1, yy, w - 2, Math.max(1, 1.2 * s)); }
-  }
-  function shoreStrip(pts) {   // grey quay line where land meets water
-    let prev = null; ctx.strokeStyle = '#8e9a9f';
-    for (const [x, y] of pts) { const [lx, z] = rel(x, y); const p = z > 20 ? { x: W / 2 + lx * F / z, y: HOR + CAMH * F / z } : null;
-      if (p && prev) { ctx.lineWidth = Math.max(1, F / z * 1.5); ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke(); } prev = p; }
-  }
-  function crane(x, y, kind) {
-    const [lx, z] = rel(x, y); if (z < 40) return; const s = F / z, cx = W / 2 + lx * s, base = HOR + (CAMH - 1.4) * s;
-    if (cx < -100 || cx > W + 100) return;
-    const lw = Math.max(0.8, 1.2 * s);
-    if (kind === 'giant') {   // 1909 Giant Cantilever Crane (hammerhead), 61.7 m, dark steel
-      ctx.fillStyle = '#2d3a44'; ctx.fillRect(cx - 6 * s, base - 50 * s, 12 * s, 50 * s);
-      ctx.fillRect(cx - 45 * s, base - 62 * s, 75 * s, 8 * s); ctx.fillRect(cx - 45 * s, base - 58 * s, 14 * s, 10 * s); ctx.fillRect(cx + 24 * s, base - 54 * s, 2 * s, 18 * s);
-      ctx.strokeStyle = '#2d3a44'; ctx.lineWidth = lw; for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.moveTo(cx - 6 * s, base - k * 6 * s); ctx.lineTo(cx + 6 * s, base - (k + 1) * 6 * s); ctx.stroke(); }
-    } else if (kind === 'lattice') {   // tall red-and-white lattice tower with a long angled jib
-      const h = 55 * s, j = 60 * s, sd = hash(x, y) < 0.5 ? -1 : 1;
-      for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#f4f4f2' : '#d8392b'; ctx.fillRect(cx - 2 * s, base - h + k * h / 6, 4 * s, h / 6 + 0.5); }
-      ctx.strokeStyle = '#d8392b'; ctx.lineWidth = Math.max(1, 2.2 * s); ctx.beginPath(); ctx.moveTo(cx, base - h * 0.9); ctx.lineTo(cx + sd * j * 0.55, base - h - j * 0.75); ctx.stroke();
-      ctx.strokeStyle = '#f4f4f2'; ctx.lineWidth = Math.max(0.6, 0.8 * s); ctx.beginPath(); ctx.moveTo(cx, base - h); ctx.lineTo(cx + sd * j * 0.55, base - h - j * 0.75); ctx.stroke();
-      ctx.fillStyle = '#d8392b'; ctx.fillRect(cx - 5 * s, base - h - 3 * s, 10 * s, 5 * s);
-    } else if (kind === 'green') {     // mint-green level-luffing crane
-      const h = 40 * s, sd = hash(y, x) < 0.5 ? -1 : 1;
-      ctx.fillStyle = '#9fd8bf'; ctx.fillRect(cx - 3 * s, base - h, 6 * s, h); ctx.fillRect(cx - 7 * s, base - h - 6 * s, 14 * s, 8 * s);
-      ctx.strokeStyle = '#86c7ab'; ctx.lineWidth = Math.max(1, 2.5 * s); ctx.beginPath(); ctx.moveTo(cx, base - h); ctx.lineTo(cx + sd * 34 * s, base - h - 14 * s); ctx.stroke();
-      ctx.strokeStyle = '#5b6b70'; ctx.lineWidth = Math.max(0.5, 0.5 * s); ctx.beginPath(); ctx.moveTo(cx + sd * 34 * s, base - h - 14 * s); ctx.lineTo(cx + sd * 34 * s, base - h + 12 * s); ctx.stroke();
-    } else {                           // red gantry (goliath) frame over a dock
-      ctx.fillStyle = '#c9362a'; ctx.fillRect(cx - 30 * s, base - 42 * s, 60 * s, 6 * s); ctx.fillRect(cx - 30 * s, base - 42 * s, 4 * s, 42 * s); ctx.fillRect(cx + 26 * s, base - 42 * s, 4 * s, 42 * s);
-      ctx.fillStyle = '#e9e4da'; ctx.fillRect(cx - 6 * s, base - 46 * s, 12 * s, 5 * s);
-    }
-  }
-  function moored(x, y, side) {     // work ship tied up at a yard: dark hull, white superstructure
-    const [lx, z] = rel(x, y); if (z < 40) return; const s = F / z, cx = W / 2 + lx * s, wl = HOR + CAMH * s;
-    if (cx < -150 || cx > W + 150) return;
-    const len = 70 * s * (0.6 + 0.4 * Math.abs(Math.sin((cam.h - 40) * D2R)));
-    ctx.fillStyle = side > 0 ? '#2f5d8a' : '#3a4f63'; ctx.fillRect(cx - len / 2, wl - 6 * s, len, 6 * s);
-    ctx.fillStyle = '#f2f4f5'; ctx.fillRect(cx - len * 0.15, wl - 16 * s, len * 0.35, 10 * s); ctx.fillRect(cx + len * 0.05, wl - 22 * s, len * 0.12, 6 * s);
-  }
-  function megami() {  // Megami Bridge: 880 m cable-stayed, H-shaped 170 m towers, deck 65 m, crossing the harbour mouth
-    const C = [-1562, -1706], d = fwd(312.5), at = t => [C[0] + d[0] * t, C[1] + d[1] * t];
-    const d0 = PW(...at(-440), 65), d1 = PW(...at(440), 65); if (!d0 || !d1) return;
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.8;
-    [-240, 240].forEach(tt => { for (let k = 1; k <= 9; k++) [-1, 1].forEach(sd => { const e = PW(...at(tt + sd * k * 24), 65), t2 = PW(...at(tt), 165 - k * 4);
-      if (t2 && e) { ctx.beginPath(); ctx.moveTo(t2.x, t2.y); ctx.lineTo(e.x, e.y); ctx.stroke(); } }); });
-    seg(d0, d1, '#f7f9fb', Math.max(1.5, 4 * Math.min(d0.s, d1.s)));
-    [-240, 240].forEach(tt => { const b = PW(...at(tt), 0), t = PW(...at(tt), 170); if (!b || !t) return; const w = Math.max(1.2, 6 * t.s);
-      ctx.fillStyle = '#f2f5f7'; ctx.fillRect(b.x - w * 1.6, t.y, w, b.y - t.y); ctx.fillRect(b.x + w * 0.6, t.y, w, b.y - t.y);
-      ctx.fillRect(b.x - w * 1.6, t.y + (b.y - t.y) * 0.08, w * 3.2, w * 0.7); ctx.fillRect(b.x - w * 1.6, t.y + (b.y - t.y) * 0.55, w * 3.2, w * 0.7); });
-  }
-  function ouraCathedral() { const p = PW(180, -180, 26); if (!p || p.z < 50) return; const s = p.s;
-    ctx.fillStyle = '#f7f5ef'; ctx.fillRect(p.x - 14 * s, p.y - 16 * s, 28 * s, 16 * s);
-    ctx.fillStyle = '#6b7a85'; ctx.beginPath(); ctx.moveTo(p.x - 16 * s, p.y - 16 * s); ctx.lineTo(p.x, p.y - 26 * s); ctx.lineTo(p.x + 16 * s, p.y - 16 * s); ctx.fill();
-    ctx.fillStyle = '#f7f5ef'; ctx.fillRect(p.x - 4 * s, p.y - 36 * s, 8 * s, 20 * s);
-    ctx.fillStyle = '#4c5a64'; ctx.beginPath(); ctx.moveTo(p.x - 5 * s, p.y - 36 * s); ctx.lineTo(p.x, p.y - 50 * s); ctx.lineTo(p.x + 5 * s, p.y - 36 * s); ctx.fill();
-    ctx.fillStyle = '#d8b74a'; ctx.fillRect(p.x - 0.6 * s, p.y - 57 * s, 1.2 * s, 7 * s); ctx.fillRect(p.x - 2.5 * s, p.y - 55 * s, 5 * s, 1.2 * s); }
-  function gloverHouse() { const p = PW(40, -330, 45); if (!p || p.z < 50) return; const s = p.s;
-    ctx.fillStyle = '#5b5f63'; ctx.beginPath(); ctx.moveTo(p.x - 26 * s, p.y - 8 * s); ctx.lineTo(p.x - 18 * s, p.y - 15 * s); ctx.lineTo(p.x + 18 * s, p.y - 15 * s); ctx.lineTo(p.x + 26 * s, p.y - 8 * s); ctx.fill();
-    ctx.fillStyle = '#fbfaf5'; ctx.fillRect(p.x - 24 * s, p.y - 8 * s, 48 * s, 9 * s); }
-  function dejimaWharf() { const p = PW(300, 900, 1.4); if (!p || p.z < 40) return; const s = p.s;
-    ctx.fillStyle = '#9a6a43'; ctx.fillRect(p.x - 40 * s, p.y - 10 * s, 80 * s, 10 * s); ctx.fillStyle = '#c99666'; ctx.fillRect(p.x - 40 * s, p.y - 12 * s, 80 * s, 2.5 * s); }
-
-  /* ---------------- Matsugae pier: stand, tents, terminal rooftop crowd ---------------- */
-  const CROWD_C = ['#e63946', '#2c6ed5', '#ffb703', '#2a9d8f', '#f4a3c0', '#ffffff', '#7b5cd6', '#ff7b00'];
-  function box(x0, x1, y0, y1, h0, h1, top, side, front) {  // axis-aligned box in world coords, draw visible faces
-    const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-    const faces = [[0, 1, [0, -1]], [1, 2, [1, 0]], [2, 3, [0, 1]], [3, 0, [-1, 0]]];
-    for (const [a, b, n] of faces) { const mx = (c[a][0] + c[b][0]) / 2, my = (c[a][1] + c[b][1]) / 2; if ((cam.x - mx) * n[0] + (cam.y - my) * n[1] <= 0) continue;
-      poly([PW(c[a][0], c[a][1], h0), PW(c[b][0], c[b][1], h0), PW(c[b][0], c[b][1], h1), PW(c[a][0], c[a][1], h1)], n[0] ? side : front, 'rgba(0,0,0,.08)', 1); }
-    if (top) poly(c.map(([x, y]) => PW(x, y, h1)), top);
-  }
-  function pierItems() {
-    const items = [], A = PIER_A, len = Math.hypot(PIER_B[0] - A[0], PIER_B[1] - A[1]);
-    const d = [(PIER_B[0] - A[0]) / len, (PIER_B[1] - A[1]) / len], n = [d[1], -d[0]];    // n points inland (east)
-    const Q = (t, off) => [A[0] + d[0] * t + n[0] * off, A[1] + d[1] * t + n[1] * off];
-    const PQ = (t, off, h) => PW(...Q(t, off), h);
-    const quad = (t0, t1, o0, o1, h0, h1, col) => poly([PQ(t0, o0, h0), PQ(t1, o0, h0), PQ(t1, o1, h1), PQ(t0, o1, h1)], col);
-    const at = (t, off) => depth(...Q(t, off));
-    // terminal building with its green rooftop deck — people watch the race from up here
-    items.push([at(170, 45), () => { quad(80, 260, 30, 30, 1.4, 14, '#e4e9ec'); quad(80, 260, 30, 60, 14, 14, '#7fb069');
-      for (let i = 0; i < 70; i++) { const p = PQ(84 + i * 2.5, 32 + hash(i, 4) * 4, 15.4 + Math.max(0, Math.sin(S.time * 5 + i)) * 0.3); if (p) dot(p, 0.6 * p.s, CROWD_C[i % 8]); } }]);
-    // special viewing stand with awning and banner, facing the course
-    items.push([at(120, 10), () => {
-      for (let r = 0; r < 5; r++) { quad(70, 170, 4 + r * 2, 4 + r * 2, 1.4, 2.4 + r * 1.2, '#bdb6a7'); quad(70, 170, 4 + r * 2, 6 + r * 2, 2.4 + r * 1.2, 2.4 + r * 1.2, '#e9e4d8'); }
-      for (let r = 0; r < 5; r++) for (let i = 0; i < 38; i++) { const p = PQ(72 + i * 2.6, 5 + r * 2, 3.2 + r * 1.2 + Math.max(0, Math.sin(S.time * 6 + i + r)) * 0.25); if (p) dot(p, 0.42 * p.s, CROWD_C[(i * 3 + r) % 8]); }
-      quad(68, 172, 3, 16, 11, 12.5, '#ffffff');
-      const b = PQ(120, 3, 9.5); if (b) { const c = sprite('stand', 260, 34, g => { g.fillStyle = '#c81d25'; g.fillRect(0, 0, 260, 34); g.fillStyle = '#fff'; g.font = '900 20px "M PLUS Rounded 1c",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('長崎ペーロン選手権大会', 130, 18); });
-        const w = 70 * b.s; ctx.drawImage(c, b.x - w / 2, b.y - w * 34 / 260 / 2, w, w * 34 / 260); } }]);
-    // tents along the quay
-    for (let k = 0; k < 8; k++) { const t = k < 4 ? 10 + k * 14 : 190 + (k - 4) * 16; items.push([at(t, 8), () => {
-      quad(t, t + 10, 4, 4, 1.4, 4.4, k % 2 ? '#e8f1fb' : '#fff3e6');
-      poly([PQ(t - 0.5, 3.5, 4.4), PQ(t + 10.5, 3.5, 4.4), PQ(t + 10.5, 8, 6.4), PQ(t - 0.5, 8, 6.4)], k % 2 ? '#2c6ed5' : '#e63946'); }]); }
-    // the crowd along the quay edge
-    items.push([at(180, 1), () => { for (let i = 0; i < 150; i++) { const t = i * 2.55, b = Math.max(0, Math.sin(S.time * 6 + i * 1.3)) * 0.3;
-      const p = PQ(t, 1 + (i % 2), 2.3 + b), hd = PQ(t, 1 + (i % 2), 3.0 + b); if (p) { dot(p, 0.45 * p.s, CROWD_C[i % 8]); dot(hd, 0.28 * hd.s, '#2a1c12'); } } }]);
-    return items;
-  }
-
   /* ---------------- course furniture: buoys, finish, spectator boats ---------------- */
   function buoy(x, y, r, col, band) { const p = PW(x, y, 0); if (!p) return; const s = p.s;
     ctx.beginPath(); ctx.ellipse(p.x, p.y - r * 0.55 * s, r * s, r * 0.85 * s, 0, 0, 6.3); ctx.fillStyle = col; ctx.fill();
@@ -320,26 +86,8 @@ const Scene = (() => {
     add(C.out + 6, -18, (x, y) => flagPole(x, y, 5, '#ff7b00', 'ターン'));
     // distance buoys every 50 m along both course edges
     for (let a = 50; a < C.out; a += 50) [-21, 18].forEach(lat => add(a, lat, (x, y) => buoy(x, y, a % 100 ? 0.3 : 0.45, a % 100 ? '#ff8a1f' : '#ffd23f')));
-    // spectator boats: a sightseeing boat (遊覧船), safety boats and fishing boats with tairyō-bata
-    add(C.out * 0.55, 42, (x, y) => yuransen(x, y));
-    [[C.out * 0.3, -34], [C.out * 0.8, 30], [C.out * 0.15, 30]].forEach(([a, lat], k) => add(a, lat, (x, y) => smallBoat(x, y, k, k === 0)));
-    [[C.out * 0.45, -48], [C.out * 0.7, -44], [C.out * 0.95, 45]].forEach(([a, lat], k) => add(a, lat, (x, y) => smallBoat(x, y, k + 3, false)));
     return items;
   }
-  function yuransen(x, y) { const o = { px: x, py: y, hd: Course.H1 }, B = LF(o, 26);
-    poly([B(-2.6, 0, 0), B(2.6, 0, 0), B(2.6, 2.4, 0), B(-2.6, 2.4, 0)], '#f5f8fb', '#7a8c99', 1);
-    poly([B(2.6, 0, 0), B(2.6, 0, 22), B(0, 0, 26), B(0, 2.4, 26), B(2.6, 2.4, 22), B(2.6, 2.4, 0)], '#fbfdff', '#7a8c99', 1);
-    poly([B(-2.6, 2.4, 0), B(2.6, 2.4, 0), B(2.6, 4.6, 3), B(-2.6, 4.6, 3)], '#e8eef3'); poly([B(2.6, 2.4, 2), B(2.6, 2.4, 18), B(2.4, 4.6, 16), B(2.4, 4.6, 3)], '#e8eef3', '#7a8c99', 1);
-    for (let i = 0; i < 10; i++) { const p = B(2.6, 3.4, 3.5 + i * 1.3); if (p) dot(p, 0.35 * p.s, CROWD_C[i % 8]); }
-    seg(B(2.6, 1.0, 0), B(2.6, 1.0, 22), '#1f56b0', 3); }
-  function smallBoat(x, y, k, safety) { const o = { px: x, py: y, hd: Course.H1 + (k % 2 ? 8 : -8) }, B = LF(o, 7);
-    poly([B(-1.2, 0, 0), B(1.2, 0, 0), B(1.2, 0.9, 0.3), B(-1.2, 0.9, 0.3)], '#f4f1e8', '#5a6b75', 1);
-    poly([B(1.2, 0, 0), B(1.2, 0, 5.5), B(0, 0, 7), B(0, 0.9, 7), B(1.2, 0.9, 5.5), B(1.2, 0.9, 0.3)], safety ? '#ff7b00' : '#f8f6ef', '#5a6b75', 1);
-    poly([B(-0.6, 0.9, 1.2), B(0.6, 0.9, 1.2), B(0.6, 2, 1.2), B(-0.6, 2, 1.2)], '#e8edf0');
-    if (!safety) { const cols = ['#e63946', '#1d6fe0', '#ffb703', '#2a9d8f', '#ff7b00'];
-      for (let j = 0; j < 3; j++) { const zf = 1 + j * 2; seg(B(0, 0.9, zf), B(0, 4, zf), '#666', 1);
-        poly([B(0, 4, zf), B(0, 4, zf + 1.2), B(0, 3, zf + 1.2), B(0, 3, zf)], cols[(k + j) % 5]); } } }
-
   /* ================= peiron boats & crew =================
      Each crew member is a posed 3D body (hips, leaning spine, shoulders, 2-bone arms, legs, head)
      in the boat's local frame (x right, y up, z forward from the stern). It is projected and drawn
@@ -584,6 +332,32 @@ const Scene = (() => {
     figure(K, Object.assign({ hip: [x, deck + hipH, z], spine: 0.58, legs, band: b.color, crest: b.dark, kanji: b.kanji, spd: b.v }, o), parts);
     return deck;
   }
+  // Project the ornament with the hull, turning its snout towards travel.
+  function dragon(B,b){
+    const base=B(0,.7,L), head=B(0,2.1,L+.55), tip=B(0,2.1,L+1.3);
+    if(!base||!head||!tip||head.s<3)return;
+    const side=Math.max(-1,Math.min(1,(tip.x-head.x)/(.7*head.s)));
+    ctx.save();
+    ctx.lineCap='round';
+    seg(base,head,b.dark,head.s*.65);
+    ctx.translate(head.x,head.y);ctx.scale(head.s,head.s);
+    const oval=(x,y,w,h,col)=>{
+      ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();
+    };
+    for(const d of [-1,1]){
+      oval(.47*d,-.57,.16,.42,'#fff1bf');
+      oval(.67*d,-.25,.25,.16,b.dark);
+    }
+    oval(0,0,.83,.73,b.color);
+    for(const d of [-1,1]){
+      const x=d*.36+side*.21;
+      oval(x,-.13,.16,.21,'#fff');
+      oval(x+side*.05,-.12,.086,.14,'#123b44');
+    }
+    oval(side*.48,.31,.65,.39,'#8ee8c5');
+    for(const d of [-1,1])oval(side*.55+d*.23,.24,.065,.09,'#125451');
+    ctx.restore();
+  }
   function boat(b) {
     const B0 = LF({ px: b.px, py: b.py, hd: b.hd }, L), bob = Math.sin(S.time * 1.7 + b.lane * 1.3) * 0.04;
     const B = (x, y, z) => B0(x, y + (y > 0.01 ? bob : 0), z), K = boatCtx(b, B), Bv = K.Bv;
@@ -599,7 +373,7 @@ const Scene = (() => {
     const plank = sd => {
       const g = ok(G[sd]), w = ok(W[sd]); if (g.length < 2 || w.length < 2) return;
       const lit = vD([sd, 0, 0], K.lt) > 0, s0 = mid ? mid.s : 20;
-      inkFill([...g, ...w.slice().reverse()], lit ? WOOD : WOOD_S, lw);
+      inkFill([...g, ...w.slice().reverse()], lit ? b.color : b.dark, lw);
       ctx.globalAlpha = 0.45; if (s0 > 16 * DET) for (const k of [0.45, 0.72]) { const pts = []; for (let i = 0; i <= N; i++) { const t = i / N; pts.push(B(sd * hullW(t) * (1 - 0.18 * k), hullH(t) * (1 - k), t * L)); } polyline(pts, WOOD_D, Math.max(0.8, s0 * 0.02)); } ctx.globalAlpha = 1;
       poly(ok([...g, ...ok(Bd[sd]).reverse()]), b.color);                                        // team band under the gunwale
       polyline(ok(Bd[sd]), INK, Math.max(1, s0 * 0.022)); polyline(ok(Pn[sd]), '#fff', Math.max(0.8, s0 * 0.018));
@@ -670,9 +444,12 @@ const Scene = (() => {
     seats.forEach(t => polyline([B(-hullW(t) * 0.8, hullH(t) - 0.12, t * L), B(hullW(t) * 0.8, hullH(t) - 0.12, t * L)], WOOD, Math.max(1, s1 * 0.07), true));
     inkFill(ok([B(-hullW(0.03) * 0.8, hullH(0.03) - 0.05, 0.03 * L), B(hullW(0.03) * 0.8, hullH(0.03) - 0.05, 0.03 * L), B(hullW(0.075) * 0.8, hullH(0.075) + 0.02, 0.075 * L), B(-hullW(0.075) * 0.8, hullH(0.075) + 0.02, 0.075 * L)]), WOOD, lw * 0.8);
     polyline(ok(G[-1]), '#f0c487', Math.max(1, s1 * 0.05), true); polyline(ok(G[1]), '#f0c487', Math.max(1, s1 * 0.05), true);
+    if(behind)dragon(B,b);
     parts.sort((a, c) => c[0] - a[0]).forEach(p => p[1]());
     plank(near); if (behind) transom();
     low[near].forEach(f => f());
+    // The prow is hidden behind the crew when seen from astern.
+    if(!behind)dragon(B,b);
     // team name tag
     const lp = B(0, 3.6, L * 0.18);
     if (lp) { const font = '800 24px "M PLUS Rounded 1c",sans-serif', tw = measure(font, b.name) + 28, th = 38;
@@ -686,7 +463,7 @@ const Scene = (() => {
 
   /* ---------------- water & particles ---------------- */
   function drawWater() {
-    const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#52bab4'); g.addColorStop(0.07, '#228f9d'); g.addColorStop(1, '#134f71');
+    const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#49dada'); g.addColorStop(0.07, '#15c5cc'); g.addColorStop(1, '#078fb4');
     ctx.fillStyle = g; ctx.fillRect(0, HOR, W, H - HOR);
     const rg = ctx.createLinearGradient(0, HOR, 0, HOR + 26); rg.addColorStop(0, 'rgba(80,130,100,0.3)'); rg.addColorStop(1, 'rgba(80,130,100,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, HOR, W, 26);
@@ -744,7 +521,7 @@ const Scene = (() => {
     RES = Math.min(2, Math.max(1, (window.devicePixelRatio || 1) * _scale));
     if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) RES = Math.min(RES, 1.25);
     RES = Math.max(0.6, RES * QRES);
-    cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); paintSky(); SPR.clear();
+    cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); SPR.clear();
   }
   function init(canvas) { cv = canvas; ctx = cv.getContext('2d'); }
   function setRace(o) { S.boats = o.boats; S.parts = []; S.boostFx = 0; S.labelT = 0; S.travelled = 0; cam.smoothH = Course.H1; }
@@ -785,18 +562,10 @@ const Scene = (() => {
     if (window.PEIRON_FIXDET) DET = window.PEIRON_FIXDET;
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     if (cam.shake > 0) ctx.translate((Math.random() - 0.5) * cam.shake * 6, (Math.random() - 0.5) * cam.shake * 4);
-    drawSky(); drawLand();
+    lake();
     drawWater();
-    landPoly(EAST, 1, '#c3c7b8'); landPoly(WEST, -1, '#b9c2b4');
-    // shore buildings + landmarks, far to near (drawn after the water so their bases sit on it)
-    const far = [];
-    for (const o of BUILD) { const z = depth(o.x, o.y); if (z > 30 && z < 4000) far.push([z, () => facade(o)]); }
-    for (const [x, y, k] of CRANES) far.push([depth(x, y), () => crane(x, y, k)]);
-    for (const [x, y, sd] of MOORED) far.push([depth(x, y), () => moored(x, y, sd)]);
-    far.push([depth(-1562, -1706), megami], [depth(180, -180), ouraCathedral], [depth(40, -330), gloverHouse], [depth(300, 900), dejimaWharf]);
-    far.sort((a, b) => b[0] - a[0]).forEach(([z, fn]) => { if (z > 30) fn(); });
     drawWakes();
-    const list = [...pierItems(), ...courseItems()];
+    const list = courseItems();
     // other crews that slide right past the camera (e.g. during the turn) are skipped so they don't fill the screen
     for (const b of S.boats) { const z = depth(b.px, b.py); if (b.isPlayer || z > 9) list.push([z, () => { const d0 = DET; DET = b.isPlayer ? Math.min(d0, 1.7) : d0 * 1.35; boat(b); DET = d0; }]); }
     list.filter(([z]) => z > -20 && z < 900).sort((a, b) => b[0] - a[0]).forEach(([, fn]) => fn());

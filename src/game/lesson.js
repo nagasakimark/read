@@ -1219,7 +1219,7 @@ export class LessonScene {
     const newSounds = (this.spec.newGpcs || []).map(g => C.gpcs[g]).filter(Boolean).map(g => gLabel(g)).slice(0, 6);
     const toHome = () => { this.dead = true; app.goHome(); };
     const wide = (label, ic, color, onTap) => new Btn({ x: X - 280, y: 462, w: 560, h: 100, icon: ic, label, size: 38, font: JP, color, onTap });
-    this.ui = nxt ? [new Btn({ x: X - 390, y: 462, w: 200, h: 100, icon: 'home', label: 'まちへ', size: 28, color: '#226788', font: JP, onTap: toHome }),
+    this.ui = nxt ? [new Btn({ x: X - 390, y: 462, w: 200, h: 100, icon: 'home', label: 'ホームへ', size: 28, color: '#226788', font: JP, onTap: toHome }),
       new Btn({ x: X - 170, y: 462, w: 560, h: 100, icon: 'play', label: 'つぎの レッスン', size: 40, font: JP, color: '#5bd16f', onTap: () => goLesson(nxt) })]
       : [wide('ホームへ', 'home', '#5bd16f', toHome)];
     if (celebrate) this.ui = [wide('おいわい！', 'sparkle', '#d96731', () => { this.dead = true; app.eng.go(new CelebrateScene(app, celebrate)); })];
