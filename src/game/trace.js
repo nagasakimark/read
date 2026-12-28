@@ -13,6 +13,7 @@ export function traceLetter(C, id) {
   return g.type === 'single' && g.g.length === 1 && C.gpcList.find(x => x.g === g.g) === g ? g.g : null;
 }
 export const TURNS = 2;
+const HAND = { font: 'NHHandwriting, Andika, sans-serif', weight: '500' };
 const K = 1.34, TOP = 122, CX = 730, GUIDE = 40, INKW = 25, PALE = '#d5e2e4', BLUE = '#2c87ad', GREEN = '#2f9e58', DOT = '#e8590c';
 
 export class Tracer {
@@ -63,6 +64,26 @@ export class Tracer {
     LINES.forEach((y, i) => { c.strokeStyle = i === 2 ? '#e79a8f' : '#c9d8dc'; c.lineWidth = i === 2 ? 3 : 2; c.setLineDash(i === 1 ? [10, 9] : []); c.beginPath(); c.moveTo(384, TOP + y * K); c.lineTo(1076, TOP + y * K); c.stroke(); });
     c.setLineDash([]);
     const { f, demo } = this, first = this.turn === 0, over = this.rest > 0 || this.complete;
+    // Keep the touch targets and dotted strokes identical. Show the typeface
+    // separately so differences in stroke shapes never misdirect a finger.
+    if (document.fonts.check('500 40px NHHandwriting')) {
+      if (over) {
+        c.save();
+        c.font = '500 320px NHHandwriting';
+        c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        const m = c.measureText(this.ch);
+        const ys = this.strokes.flat().map(p => p[1]);
+        const height = (Math.max(...ys) - Math.min(...ys)) * K + INKW;
+        const scale = height / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+        c.translate(CX, TOP + Math.min(...ys) * K - INKW / 2);
+        c.scale(scale, scale);
+        c.fillStyle = GREEN;
+        c.fillText(this.ch, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, m.actualBoundingBoxAscent);
+        c.restore();
+        return;
+      }
+      text(c, this.ch, 466, TOP + LINES[2] * K - 6, { ...HAND, size: 132, base: 'alphabetic', color: BLUE });
+    }
     for (const s of this.strokes) this.path(c, s, 0, s.length - 1, GUIDE, first || over ? PALE : '#e9f0f0');
     for (const s of this.strokes) if (s.length > 1) {
       c.strokeStyle = first ? '#8fb0b8' : '#b3c6cb'; c.lineWidth = 3; c.setLineDash([2, 11]); c.lineCap = 'round'; c.beginPath(); s.forEach((p, i) => i ? c.lineTo(...this.px(p)) : c.moveTo(...this.px(p))); c.stroke(); c.setLineDash([]);
@@ -117,7 +138,7 @@ export class TraceScene {
       const cols = 7, w = 164, h = 108;
       all.forEach((k, i) => { const row = Math.floor(i / cols), n = row < 3 ? 7 : 5; this.ui.push(new Btn({ x: 683 - n * (w + 12) / 2 + 6 + (i % cols) * (w + 12), y: 108 + row * (h + 10), w, h, shadow: false, customDraw: (c, u) => {
         const got = app.state.traced?.[k], off = slab(c, 0, 0, w, h, { r: 22, face: got ? '#ffd76a' : '#ffffff', lip: got ? '#dfa31c' : '#b9cfd0', depth: 6, press: u.press, sheen: false, border: got ? null : '#d5e4e3' });
-        text(c, k, w / 2, off + h * .46, { size: 62, color: got ? '#5e4200' : INK }); if (got) icon(c, 'check', w - 24, off + 24, 24, { color: '#8a6200', shadow: 0 });
+        text(c, k, w / 2, off + h * .46, { ...HAND, size: 62, color: got ? '#5e4200' : INK }); if (got) icon(c, 'check', w - 24, off + 24, 24, { color: '#8a6200', shadow: 0 });
       }, onTap: () => this.open(k) })); });
       return;
     }

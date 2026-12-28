@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <style>
+@font-face{font-family:NHHandwriting;font-weight:500;src:url(fonts/NHHandwriting-Medium.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"Andika";font-weight:400;src:url(fonts/andika-latin-400-normal.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Andika";font-weight:700;src:url(fonts/andika-latin-700-normal.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Nunito";font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2) format("woff2");font-display:block}
@@ -26,7 +27,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none;outline:none}
 <canvas id="game" tabindex="0"></canvas>
 <span class="preload">aA</span><span class="preload" style="font-weight:400">aA</span>
 <script type="module">
-await Promise.all(['700 40px Andika','400 40px Andika','600 40px Nunito','800 40px Nunito','900 40px Nunito','700 40px ZenMaru','900 40px ZenMaru'].map(f => document.fonts.load(f, 'aあ'))).catch(() => {});
+await Promise.all(['500 40px NHHandwriting','700 40px Andika','400 40px Andika','600 40px Nunito','800 40px Nunito','900 40px Nunito','700 40px ZenMaru','900 40px ZenMaru'].map(f => document.fonts.load(f, 'aあ'))).catch(() => {});
 document.fonts.load('40px ReadEmoji','🐱').catch(() => {});   // pictures appear in the system font until this arrives
 await import('./src/game/main.js');
 </script>
