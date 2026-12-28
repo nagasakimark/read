@@ -27,7 +27,7 @@ export class BootScene {
   constructor(app) { this.app = app; this.t = 0; this.ui = []; }
   enter() {
     this.go = false;
-    this.start = new Btn({ x: 100, y: 420, w: 480, h: 104, label: 'はじめる！', icon: 'play', size: 44, font: JP, color: '#d96731', onTap: async () => {
+    this.start = new Btn({ x: 100, y: 420, w: 480, h: 104, label: 'はじめる！', icon: 'play', size: 44, font: JP, color: '#008470', onTap: async () => {
       if (this.go) return; this.go = true; this.app.audio.unlock(); this.app.audio.sfx('win'); try { await this.app.start(); }
       catch (error) { console.error(error); this.go = false; this.retry = true; }
     } });
@@ -40,8 +40,8 @@ export class BootScene {
     // Light behind the words, shade under Mikan.
     const g=c.createRadialGradient(330,210,40,330,210,560);g.addColorStop(0,'rgba(255,253,240,.62)');g.addColorStop(1,'rgba(255,253,240,0)');
     c.fillStyle=g;c.fillRect(0,-view.top,1000,598+view.top+view.bottom);
-    c.fillStyle='rgba(30,62,34,.38)';c.beginPath();c.ellipse(1000,548,236,26,0,0,7);c.fill();
-    pose(c,'guide',3,5,1002,302,566);
+    c.fillStyle='rgba(30,62,34,.38)';c.beginPath();c.ellipse(980,548,205,21,0,0,7);c.fill();
+    pose(c,'guide',3,5,980,302 + 4 * Math.sin(t * 2.4),550);
     this.word(c,"Let's Read",344,118,110,['#12616b','#0c4650']);
     this.word(c,'English!',344,244,136,['#e2703a','#b8431f']);
     c.fillStyle='rgba(255,252,243,.94)';c.beginPath();c.roundRect(72,346,544,50,25);c.fill();
@@ -56,7 +56,7 @@ export class BootScene {
     const lift=[0,-5,3,-3,4,-4,2,-5,3,-2], w=[...str].map(l=>c.measureText(l).width), gap=-size*.012;
     const x0=cx-(w.reduce((a,b)=>a+b,0)+gap*(w.length-1))/2;
     const each=f=>{let x=x0;[...str].forEach((l,i)=>{f(l,x,cy+lift[i%10]*size/120);x+=w[i]+gap;});};
-    c.shadowColor='rgba(20,44,52,.35)';c.shadowBlur=14;c.shadowOffsetY=10;c.strokeStyle='#fffdf2';c.lineWidth=size*.2;
+    c.shadowColor='rgba(20,44,52,.35)';c.shadowBlur=4;c.shadowOffsetY=5;c.strokeStyle='#fffdf2';c.lineWidth=size*.2;
     each((l,x,y)=>c.strokeText(l,x,y+4));c.shadowColor='transparent';each((l,x,y)=>c.strokeText(l,x,y));
     c.fillStyle=side;each((l,x,y)=>c.fillText(l,x,y+size*.045));
     c.fillStyle=top;each((l,x,y)=>c.fillText(l,x,y));
@@ -231,7 +231,7 @@ export class HomeScene {
     const gear = navBtn(W - 428, T, 'gear', 'せんせい', '#5f7382', () => app.eng.go(new TeacherScene(app)));
     this.ui = [play, toggle, shelf, games, write, album, stars, help, ...(app.teacher ? [gear] : [])];
     if(!this.course){
-      Object.assign(play,{x:485,y:462,w:396,h:90,size:36});
+      Object.assign(play,{x:482,y:462,w:402,h:88,size:36});
       this.ui.unshift(new Btn({x:463,y:116,w:440,h:340,customDraw:()=>{},onTap:play.onTap}));
       const p=pool(app,gameCap(app));
       this.ui.push(...stops.map(([id,ja,en,x,y])=>{
@@ -243,7 +243,7 @@ export class HomeScene {
       }));
       for(const [id,,,x,y] of stops){
         if(!st.gameGuides?.[id]||!available(p,id))continue;
-        this.ui.push(new Btn({x:x+123,y:y-92,w:54,h:54,customDraw(c,u){c.fillStyle='rgba(255,252,243,.94)';c.beginPath();c.arc(27,27+u.press*3,25,0,7);c.fill();icon(c,'help',27,28+u.press*3,28,{color:'#226788',shadow:0});},onTap:()=>{
+        this.ui.push(new Btn({x:x+72,y:y-92,w:54,h:54,customDraw(c,u){c.fillStyle='rgba(255,252,243,.94)';c.beginPath();c.arc(27,27+u.press*3,25,0,7);c.fill();icon(c,'help',27,28+u.press*3,28,{color:'#226788',shadow:0});},onTap:()=>{
           const game=new Outing(app,id,p);
           game.showGuide=true;
           app.eng.go(game);

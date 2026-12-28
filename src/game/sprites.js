@@ -5,10 +5,10 @@ import { art } from './paint.js';
 import { view } from './engine.js';
 
 export const PAL = {
-  Green:  ['#10806e', '#10504d'], Blue: ['#226788', '#134057'], Yellow: ['#fac95e', '#bc772b'], Orange: ['#d96731', '#943a23'],
-  Red:    ['#c84937', '#892e2d'], Purple: ['#73609b', '#453769'], Grey: ['#e6ebf1', '#bcc6d3'], Teal: ['#198181', '#0d5257'],
+  Green:  ['#008470', '#005b55'], Blue: ['#14769a', '#09536a'], Yellow: ['#fac95e', '#bc772b'], Orange: ['#d84b24', '#a3331e'],
+  Red:    ['#c84937', '#892e2d'], Purple: ['#7352b4', '#453769'], Grey: ['#e6ebf1', '#bcc6d3'], Teal: ['#198181', '#0d5257'],
 };
-export const INK = '#26384b', INK2 = '#566b7f';
+export const INK = '#123e48', INK2 = '#566b7f';
 
 export async function loadSprites() { return true; }
 const famCache = {};
@@ -26,7 +26,7 @@ export const faceOf = hex => PAL[family(hex)] || PAL.Blue;
 const shadeHex = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`; };
 
 /** A "lipped" slab: face + darker thick bottom edge. h is the full height including the lip. press 0..1 sinks the face. */
-export function slab(c, x, y, w, h, { r = 24, face = '#fff', lip = '#cfd6e0', depth = 7, press = 0, border = null, sheen = true, glow = null } = {}) {
+export function slab(c, x, y, w, h, { r = 24, face = '#fff', lip = '#cfd6e0', depth = 7, press = 0, border = null, sheen = false, glow = null } = {}) {
   const d = depth, off = press * (d - 1), fh = h - d;
   r = Math.min(r, fh / 2);
   if (glow) { c.save(); c.shadowColor = glow; c.shadowBlur = 30; c.fillStyle = glow; c.beginPath(); c.roundRect(x + 2, y + 2, w - 4, h - 4, r); c.fill(); c.restore(); }
@@ -39,28 +39,23 @@ export function slab(c, x, y, w, h, { r = 24, face = '#fff', lip = '#cfd6e0', de
 }
 /** Buttons: colour family from a hex (or name). Returns the y offset of the face for label/icon placement. */
 export function buttonFace(c, hex, x, y, w, h, press = 0, enabled = true) {
-  const [face, lip] = enabled ? faceOf(hex) : ['#b9c3cd', '#98a3ae'], r = Math.min(24, h * 0.32), d = 6;
-  c.save(); c.shadowColor = 'rgba(28,52,64,.28)'; c.shadowBlur = 12; c.shadowOffsetY = 5; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + d, w, h - d, r); c.fill(); c.restore();
-  const off = slab(c, x, y, w, h, { r, face, lip, depth: d, press });
-  // a thin light edge along the top, like a rounded key
-  c.save(); c.beginPath(); c.roundRect(x, y + off, w, h - d, r); c.clip(); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.34)';
-  c.beginPath(); c.roundRect(x - 2, y + off + 1, w + 4, h * 2, r + 2); c.stroke(); c.restore();
-  return off;
+  const [face, lip] = enabled ? faceOf(hex) : ['#b9c3cd', '#98a3ae'], r = Math.min(44, h * .46), d = 6;
+  return slab(c, x, y, w, h, { r, face, lip, depth: d, press });
 }
 export function button(c, fam, shape, x, y, w, h) { const [face, lip] = PAL[fam] || PAL.Blue; slab(c, x, y, w, h, { r: Math.min(26, h * 0.34), face, lip, depth: Math.max(6, Math.min(10, h * 0.09)) }); return true; }
 export const nine = () => false;
 export const sprite = () => null;
 
 /** White panel with a soft shadow and a lip, e.g. dialogs and the results card. */
-export function panel(c, x, y, w, h, { r = 30, fill = '#fffcf3', border = '#ffffff', lip = '#d9c39c' } = {}) {
-  c.save(); c.shadowColor = 'rgba(28,52,64,.26)'; c.shadowBlur = 24; c.shadowOffsetY = 9; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + 6, w, h, r); c.fill(); c.restore();
+export function panel(c, x, y, w, h, { r = 30, fill = '#fffcf3', border = '#ffffff', lip = '#e5cf9f' } = {}) {
+  c.save(); c.shadowColor = 'rgba(28,52,64,.26)'; c.shadowBlur = 8; c.shadowOffsetY = 4; c.fillStyle = lip; c.beginPath(); c.roundRect(x, y + 6, w, h, r); c.fill(); c.restore();
   slab(c, x, y, w, h + 6, { r, face: fill, lip, depth: 6, border, sheen: false }); return true;
 }
 
 /** Answer card. state: idle | right | wrong | hot. */
 export function cardFace(c, x, y, w, h, state = 'idle', press = 0, hot = false) {
   const S = {
-    idle:  { face: '#ffffff', lip: '#b9cfd0', border: '#d5e4e3' },
+    idle:  { face: '#ffffff', lip: '#89c7bc', border: '#bde7df' },
     right: { face: '#e1f8de', lip: '#52bd68', border: '#67cf7d' },
     wrong: { face: '#ffe6e3', lip: '#e5666b', border: '#ff8686' },
   }[state] || {};
@@ -133,16 +128,17 @@ function sceneryFor(kind) {
   const cv = document.createElement('canvas'); cv.width = 2732; cv.height = 1196; const x = cv.getContext('2d'); x.scale(2, 2); paintScenery(x, kind); return (cache[kind] = cv);
 }
 const CL = [[0.0, 70, 1.0, 12], [0.3, 150, 0.7, 8], [0.62, 90, 1.25, 10], [0.88, 190, 0.8, 7]];
-/** The painted hill above the harbour. 'title' and 'town' show it, the other screens sit on a pale, soft copy. */
+/** Use the same grove throughout, with a pale wash behind learning activities. */
 export function backdrop(c, t, kind = 'day') {
-  const y0 = -view.top, h = 598 + view.top + view.bottom, clear = kind === 'title', pic = art[clear ? 'hill' : 'hillsoft'];
+  const y0 = -view.top, h = 598 + view.top + view.bottom, clear = kind === 'title', pic = art.hill;
   if (pic) {
-    c.drawImage(pic, 0, -85, 1366, 768);
+    const scale = Math.max(1366 / pic.width, h / pic.height);
+      const pw = pic.width * scale, ph = pic.height * scale;
+      c.drawImage(pic, (1366 - pw) / 2, y0 + (h - ph) / 2, pw, ph);
     if (kind === 'night') { c.fillStyle = 'rgba(24,38,92,.72)'; c.fillRect(0, y0, 1366, h); return; }
-    if (clear) return;
-    if (kind === 'town') { c.fillStyle = 'rgba(247,251,244,.16)'; c.fillRect(0, y0, 1366, h); return; }
+    if (clear || kind === 'town') return;
     const w = c.createLinearGradient(0, y0, 0, y0 + h), k = kind === 'warm' ? '255,240,214' : '247,251,244';
-    w.addColorStop(0, `rgba(${k},.60)`); w.addColorStop(.6, `rgba(${k},.52)`); w.addColorStop(1, `rgba(${k},.36)`);
+    w.addColorStop(0, `rgba(${k},.78)`); w.addColorStop(.6, `rgba(${k},.68)`); w.addColorStop(1, `rgba(${k},.56)`);
     c.fillStyle = w; c.fillRect(0, y0, 1366, h); return;
   }
   if (kind !== 'night') {

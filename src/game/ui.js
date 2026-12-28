@@ -45,9 +45,9 @@ export const BOARD = { x: 344, y: 78, w: 1000, h: 506, cx: 844 };
 /** The board: a paper sheet with a tinted band for the question. zone is the bottom of that band, or 0 for none. */
 export function drawBoard(c, zone = 296) {
   const { x, y, w, h } = BOARD, top = y - Math.min(view.top, 60) * .5, bot = y + h + Math.min(view.bottom, 60) * .5;
-  c.save(); c.shadowColor = 'rgba(28,52,64,.24)'; c.shadowBlur = 26; c.shadowOffsetY = 8; c.fillStyle = '#fffcf3'; c.beginPath(); c.roundRect(x, top, w, bot - top, 34); c.fill(); c.restore();
+  panel(c, x, top, w, bot - top, { r: 40 });
   if (!zone) return;
-  c.fillStyle = '#dff0ec'; c.beginPath(); c.roundRect(x + 14, top + 14, w - 28, zone - top - 14, 24); c.fill();
+  c.fillStyle = '#dcf6ed'; c.beginPath(); c.roundRect(x + 14, top + 14, w - 28, zone - top - 14, 24); c.fill();
 }
 
 export function bubble(c, x, y, w, h, tail = 'left') { panel(c, x, y, w, h, { r: 28 }); }
@@ -133,10 +133,9 @@ export const homeBtn = onTap => new Btn({ x: 22, y: 10 - Math.round(view.top * .
 export function navBtn(x, y, ic, ja, col, onTap, w = 92) {
   return new Btn({ x, y, w, h: 78, icon: ic, label: ja, onTap, customDraw(c, u) {
     c.save(); c.translate(0, u.press * 4);
-    c.save(); c.shadowColor = 'rgba(28,52,64,.26)'; c.shadowBlur = 12; c.shadowOffsetY = 5; c.fillStyle = '#d9c39c'; c.beginPath(); c.roundRect(0, 4, w, 74, 20); c.fill(); c.restore();
-    c.fillStyle = '#fffcf3'; c.beginPath(); c.roundRect(0, 0, w, 74, 20); c.fill();
-    icon(c, ic, w / 2, 28, 34, { color: col, color2: '#fffcf3', shadow: 0 });
-    text(c, ja, w / 2, 58, { size: ja.length > 4 ? 14 : 16, font: JP, weight: '900', color: INK });
+    slab(c, 0, 0, w, 78, { r: 26, face: '#fffdf4', lip: '#84cabe', depth: 5 });
+    icon(c, ic, w / 2, 27, 36, { color: col, color2: '#fffcf3', shadow: 0 });
+    text(c, ja, w / 2, 58, { size: ja.length > 4 ? 15 : 17, font: JP, weight: '900', color: INK });
     c.restore();
   } });
 }

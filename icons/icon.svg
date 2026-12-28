@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#58c46a"/><ellipse cx="256" cy="290" rx="170" ry="160" fill="#7ad98a"/><circle cx="200" cy="250" r="44" fill="#fff"/><circle cx="312" cy="250" r="44" fill="#fff"/><circle cx="208" cy="256" r="20" fill="#1d2b36"/><circle cx="320" cy="256" r="20" fill="#1d2b36"/><path d="M190 350q66 70 132 0z" fill="#3b1620"/><text x="256" y="170" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="110" fill="#fff">Aa</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mikan reading">
+  <rect width="512" height="512" rx="112" fill="#32d7d6"/>
+  <path fill="#ff8908" d="M68 205Q44 16 110 56L177 98Q256 76 335 98L402 56Q468 16 444 205C523 354 410 407 256 407S-11 354 68 205"/>
+  <g fill="none" stroke="#c84a0f" stroke-width="25" stroke-linecap="round">
+    <path d="M202 107l10 23m36-31 12 32m36-27 11 24M59 244l43-9m-43 53 43-10m351-34-43-9m43 53-43-10"/>
+  </g>
+  <g fill="#103444">
+    <ellipse cx="173" cy="222" rx="26" ry="40"/>
+    <ellipse cx="339" cy="222" rx="26" ry="40"/>
+  </g>
+  <g fill="#fff9e5"><circle cx="181" cy="205" r="9"/><circle cx="347" cy="205" r="9"/></g>
+  <g fill="#ff9967"><circle cx="144" cy="297" r="30"/><circle cx="368" cy="297" r="30"/></g>
+  <ellipse cx="256" cy="296" rx="70" ry="59" fill="#fff4d4"/>
+  <path fill="#db3925" d="M235 255Q256 241 277 255Q278 263 256 275Q234 263 235 255"/>
+  <path d="M219 288Q256 317 293 288Q286 339 256 339T219 288" fill="#902521"/>
+  <path d="M102 368Q185 339 256 381Q327 339 410 368V455Q327 430 256 466Q185 430 102 455Z" fill="#fff4d4"/>
+  <path d="M90 383Q170 358 256 397Q342 358 422 383V468Q342 446 256 484Q170 446 90 468Z" fill="#db3423"/>
+  <path d="M256 397v87" stroke="#ad241d" stroke-width="11"/>
+  <g fill="#fff4d4"><circle cx="95" cy="414" r="32"/><circle cx="417" cy="414" r="32"/></g>
+</svg>

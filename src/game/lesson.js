@@ -655,10 +655,10 @@ export class LessonScene {
       pose(c, 'ducks', 4, on ? 1 + Math.floor(this.t * 9) % 2 : 0, x, 190 - (on ? Math.abs(Math.sin(this.t * 10)) * 12 : 0), 164, i === 1);
       // a speech bubble towards the middle
       const bx = x + side * 98, by = 138, r = on ? 35 : 31;
-      c.fillStyle = on ? '#ffc94f' : '#ffffff'; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill();
+      c.fillStyle = on ? '#08796d' : '#ffffff'; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill();
       c.beginPath(); c.moveTo(bx - side * 26, by + 12); c.lineTo(bx - side * 48, by + 32); c.lineTo(bx - side * 8, by + 27); c.fill();
-      if (show) { c.fillStyle = i && !same ? '#be572c' : '#176e69'; c.beginPath(); if (i && !same) c.roundRect(bx - 15, by - 15, 30, 30, 5); else c.arc(bx, by, 16, 0, 7); c.fill(); }
-      else icon(c, 'speaker', bx, by, 34, { color: on ? '#5b3a05' : '#2c87ad', shadow: 0 });
+      if (show) { c.fillStyle = on ? '#ffffff' : i && !same ? '#be572c' : '#176e69'; c.beginPath(); if (i && !same) c.roundRect(bx - 15, by - 15, 30, 30, 5); else c.arc(bx, by, 16, 0, 7); c.fill(); }
+      else icon(c, 'speaker', bx, by, 34, { color: on ? '#ffffff' : '#2c87ad', shadow: 0 });
     }
     if (show) text(c, same ? '=' : '≠', X, 142, { font: UIF, weight: '900', size: 46, color: INK });
   }

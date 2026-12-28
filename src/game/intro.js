@@ -43,7 +43,6 @@ export class IntroScene {
     if (kind === 'hello') {
       text(c, 'ABC', cx, cy - 10, { size: 150, color: '#d96731', font: UIF, weight: '900', stroke: { w: 16, c: '#fff' } });
       text(c, 'a  b  c', cx, cy + 92, { size: 60, color: '#226788', font: UIF, weight: '900' });
-      icon(c, 'sparkle', cx + 250 + Math.sin(t * 4) * 6, cy - 100, 56, { color: '#ffc83d' }); icon(c, 'sparkle', cx - 260, cy - 60 + Math.sin(t * 3) * 6, 38, { color: '#ff9f4a' });
     } else if (kind === 'listen') {
       for (let i = 0; i < 3; i++) { const k = (t * 1.2 + i / 3) % 1; c.strokeStyle = `rgba(255,170,0,${0.6 - k * 0.6})`; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, 98 + k * 34, 0, 7); c.stroke(); }
       speaker(c, cx, cy, 88 + Math.sin(t * 5) * 3, true, t);
