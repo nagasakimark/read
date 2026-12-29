@@ -73,7 +73,7 @@ export const app = {
 };
 // Story art must never block the first lesson. Pages can use the curriculum picture.
 loadPaint('pages0 pages1 pages2 pages3').catch(() => {});
-const scenes = 'ducks friends';
+const scenes = 'ducks';
 loadPaint('cards grove lake meadow boats runner').catch(() => {});      // the app works without these
 const artwork = loadPaint(scenes).then(() => true, () => false);
 await Promise.all(['guide', 'hill'].map(n => loadPaint(n).catch(() => {})));

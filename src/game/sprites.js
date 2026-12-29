@@ -130,6 +130,7 @@ function sceneryFor(kind) {
 const CL = [[0.0, 70, 1.0, 12], [0.3, 150, 0.7, 8], [0.62, 90, 1.25, 10], [0.88, 190, 0.8, 7]];
 /** Use the same grove throughout, with a pale wash behind learning activities. */
 export function backdrop(c, t, kind = 'day') {
+  if(['course','library','garden','desk','album','town'].includes(kind))return landscape(c,t,kind);
   const y0 = -view.top, h = 598 + view.top + view.bottom, clear = kind === 'title', pic = art.hill;
   if (pic) {
     const scale = Math.max(1366 / pic.width, h / pic.height);
@@ -156,3 +157,132 @@ export function backdrop(c, t, kind = 'day') {
   c.globalAlpha = 1;
 }
 export { icon, hasIcon };
+
+// The board always uses the same 1366 x 598 coordinates. Extend scenery into
+// the extra margins on tablets without moving the lesson or its controls.
+let dotTile;
+function landscape(c,t,kind){
+  const top=-view.top, bottom=598+view.bottom;
+  const oval=(x,y,a,b,color,r=0)=>{
+    c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill();
+  };
+  const box=(x,y,w,h,r,color)=>{
+    c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+  };
+  const colors=['#f76a65','#ffb538','#39b9b2','#7964ba'];
+  const props=(kind==='desk'||kind==='album');
+  const library=kind==='library', course=kind==='course';
+  c.save();
+  if(library||props){
+    const wall=library?'#ffdca1':kind==='album'?'#ffc3ad':'#abe2d8';
+    box(0,top,1366,bottom-top,0,wall);
+    if(library){
+      for(let x=0;x<1366;x+=58)box(x,top,23,bottom-top,0,'#ffffff24');
+      for(const x of [0,1260]){
+        box(x,top,106,bottom-top,0,'#a9533d');
+        for(let y=bottom-5;y>top;y-=144){
+          for(let i=0;i<3;i++){
+            const px=x+7+i*31, h=81+19*Math.sin(i+y);
+            box(px,y-h,29,h,5,colors[(i+Math.floor(y/144)+8)%4]);
+            box(px+3,y-h+12,23,6,2,'#fff2c9');
+            box(px+3,y-15,23,5,2,'#fff2c977');
+          }
+          box(x,y,108,16,5,'#f3a357');
+        }
+      }
+    }else{
+      if(!dotTile){
+        dotTile=document.createElement('canvas');dotTile.width=34;dotTile.height=68;
+        const pen=dotTile.getContext('2d');pen.fillStyle='#ffffff66';
+        for(const [x,y] of [[10,16],[27,50]]){
+          pen.beginPath();pen.arc(x,y,3,0,7);pen.fill();
+        }
+      }
+      c.fillStyle=c.createPattern(dotTile,'repeat');c.fillRect(0,top,1366,bottom-top);
+      // Pencils lie beyond the sheet so they never resemble a trace guide.
+      for(let i=0;i<4;i++){
+        c.save();c.translate(1325-i*66,bottom-18);c.rotate(1.04);
+        box(-19,-140,38,260,8,colors[i]);box(-14,-132,8,225,4,'#ffffff52');
+        c.fillStyle='#ffefc6';c.beginPath();c.moveTo(-19,-136);c.lineTo(0,-186);c.lineTo(19,-136);c.fill();
+        oval(0,-180,4,8,colors[i]);c.restore();
+      }
+    }
+    c.restore();return;
+  }
+  const sky=c.createLinearGradient(0,top,0,350);
+  sky.addColorStop(0,course?'#73d7fb':'#95e8eb');sky.addColorStop(1,'#f5ffe6');
+  box(0,top,1366,bottom-top,0,sky);
+  for(let i=0;i<6;i++){
+    const x=(i*290+18+t*6)%1690-120,y=top+108+(i%3)*49;
+    box(x-80,y,160,26,13,'#fffdf3');
+    oval(x-22,y,30,27,'#fffdf3');oval(x+18,y,29,20,'#fffdf3');
+  }
+  if(kind==='town'){
+    // Two strings of paper flags leave the central title clear.
+    for(const side of [0,1]){
+      c.save();if(side){c.translate(1366,0);c.scale(-1,1);}
+      c.lineWidth=4;c.strokeStyle='#347d75';
+      c.beginPath();c.moveTo(0,top+25);c.quadraticCurveTo(290,top+260,530,top-8);c.stroke();
+      for(let i=0;i<7;i++){
+        const u=(i+1)/8;
+        c.save();c.translate(580*u-50*u*u,top+25+470*u-503*u*u);c.rotate(Math.atan2(470-1006*u,580-100*u));
+        c.fillStyle=colors[i%4];c.beginPath();c.moveTo(-24,0);c.lineTo(24,0);c.lineTo(0,42);c.fill();c.restore();
+      }
+      c.restore();
+    }
+  }
+  if(course){
+    for(const [x,y,r] of [[190,138,209],[410,185,151],[1150,119,266],[955,153,177]]){
+      c.save();c.translate(x,y);c.scale(r/200,r/200);
+      c.fillStyle='#82bad4';c.fill(new Path2D('M-200 230 L-26 16 Q0 -17 26 16 L200 230Z'));
+      c.fillStyle='#fffdf0';c.fill(new Path2D('M-75 76 L-26 16 Q0 -17 26 16 L75 76 Q49 88 25 64 Q0 99 -25 64 Q-48 85 -75 76'));
+      c.restore();
+    }
+  }
+  for(let i=0;i<8;i++)oval(i*205,375,235,112+55*Math.sin(2*i),'#76d1ad');
+  box(0,350,1366,bottom-350,0,'#c0e875');
+  for(let i=0;i<7;i++)oval(i*240,374,215,55+22*Math.cos(i),'#c0e875');
+  if(kind==='town'){
+    c.fillStyle='#ffe4a5';
+    c.beginPath();c.moveTo(636,364);c.quadraticCurveTo(520,520,381,bottom);
+    c.lineTo(986,bottom);c.quadraticCurveTo(846,520,730,364);c.fill();
+    for(let i=0;i<18;i++){
+      const x=i*83+10;
+      oval(x,466+42*Math.sin(i*21),13,5,'#89c951',-.4);
+    }
+  }
+  for(const side of [0,1]){
+    c.save();if(side){c.translate(1366,0);c.scale(-1,1);}
+    if(kind==='town'){
+      box(-30,118,78,352,35,'#aa603e');
+      oval(6,447,88,48,'#39b867');
+      for(let j=0;j<5;j++){
+        oval(23+j*23,165+Math.sin(j)*55,72,81,'#0b936b');
+        oval(18+j*23,151+Math.sin(j)*55,64,68,'#53c967');
+      }
+      for(const [x,y] of [[33,161],[73,238],[21,268]]){
+        oval(x,y,15,16,'#fa6060');oval(x+7,y-16,11,5,'#007e65',-.65);
+        oval(x-5,y-5,4,3,'#fff6cf');
+      }
+    }
+    if(!course&&kind!=='town'){
+      box(-40,top,78,416-top,22,'#ab653c');oval(0,422,84,54,'#4cbc74');
+      for(let j=0;j<6;j++){
+        oval(j*56,top-45,118,172-j*19,'#238972');
+        oval(j*56,top-72,116,171-j*19,'#50c67a');
+        oval(j*52+14,top+70-j*17,22,10,'#99df70',-.47);
+      }
+    }
+    for(let j=0;j<6;j++){
+      const x=j*69,y=bottom-85+24*Math.sin(j)+j*15;
+      oval(x,y+81,101,135,'#28ad75');
+      oval(x,y+117,101,144,'#158775');
+      oval(x+15,y+17,21,10,'#7dd77c',-.6);
+      if(j%2===0)continue;
+      for(let k=0;k<5;k++)oval(x+Math.cos(k*1.257)*14,y-11+Math.sin(k*1.257)*14,11,11,j===3?'#ff89a4':'#fff7db');
+      oval(x,y-11,8,8,'#ffa72d');
+    }
+    c.restore();
+  }
+  c.restore();
+}

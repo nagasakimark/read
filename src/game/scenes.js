@@ -87,7 +87,7 @@ export class StartChoiceScene {
   }
   update(dt) { this.t += dt; }
   draw(c) {
-    background(c, this.t, 'day');
+    background(c, this.t, 'garden');
     title(c, 'どこから はじめる？', W / 2, 54, 44); text(c, 'Where do you want to start?', W / 2, 100, { size: 20, color: INK, font: UIF, weight: '800' });
     title(c,'まよったら「はじめから」を えらんでね。',W/2,552,25);
     drawUI(c, this.ui);
@@ -133,7 +133,7 @@ export class Library {
       this.ui.push(new Btn({x:d<0?18:W-80,y:262,w:62,h:96,icon:d<0?'back':'fwd',color:'#42b4f5',onTap:()=>{this.page+=d;this.enter();}}));
   }
   draw(c){
-    background(c,0,'day');
+    background(c,0,'library');
     const y=42-view.top*.5;
     title(c,'ほんだな',683,y,40);
     // the bookcase: back, two planks and a frame
@@ -147,7 +147,7 @@ export class Library {
       drawMonster(c,683,372,226,{t:0,action:'read',hat:hatOf(this.app.state)});
       title(c,'よんだ ほんが ここに ならぶよ！',683,186,34);
     }else{
-      starShape(c,W-262,y,32,true);text(c,'ひとりで よめた　'+this.alone,W-30,y+1,{size:20,font:JP,weight:'900',color:INK,align:'right'});
+      starShape(c,W-355,y,32,true);text(c,'ひとりで よめた　'+this.alone,W-123,y+1,{size:20,font:JP,weight:'900',color:INK,align:'right'});
       const pages=Math.ceil(this.books.length/PER);
       if(pages>1)title(c,(this.page+1)+' / '+pages,683,578+view.bottom*.4,22,{font:UIF});
     }
@@ -166,7 +166,7 @@ class BookChoice {
   }
   draw(c){
     const {book}=this;
-    background(c,0,'day');
+    background(c,0,'library');
     panel(c,190,110,390,410,{r:28,fill:'#fff6e0'});
     c.save();c.beginPath();c.roundRect(215,135,340,300,20);c.clip();
     if(!illustration(c,book.id,0,215,135,340,300))picText(c,book.pages[0].pic,385,285,130,320);
@@ -283,7 +283,7 @@ export class HomeScene {
   draw(c) {
     if(!this.course){town(this,c);this.drawNotice(c);return;}
     const { app } = this, st = app.state, stage = this.stages[this.page];
-    background(c, this.t, 'day');
+    background(c, this.t, 'course');
     const si = STAGE_INFO[stage.id] || { ja: stage.ja, en: stage.name };
     const T = -view.top * .5;
     title(c, `ステージ ${stage.id}　${si.ja}`, W / 2, 42 + T, 34);
@@ -411,7 +411,7 @@ export class MasteryScene {
     this.got = list.filter(x => (st.items[x.key]?.rung || 0) >= M.K.mastered).length; this.total = list.length;
     list.forEach((x, i) => this.ui.push(new Btn({ x: 60 + (i % cols) * gx + 4, y: 112 + Math.floor(i / cols) * gy + 4, w, h, shadow: false, customDraw: (c, u) => {
       const it = st.items[x.key], r = it?.rung || 0, got = r >= M.K.mastered, seen = !!it;
-      if (!seen) { c.fillStyle = '#e9eeea'; c.beginPath(); c.roundRect(0, 0, w, h, 16); c.fill(); c.fillStyle = '#c3cfca'; c.beginPath(); c.arc(w / 2, h / 2, 6, 0, 7); c.fill(); return; }
+      if (!seen) { c.fillStyle = '#e9eeea'; c.beginPath(); c.roundRect(0, 0, w, h, 16); c.fill(); text(c,x.label,w/2,h/2,{size:Math.min(this.tab?27:24,(w-10)/Math.max(1,x.label.length)*1.4),color:'#6e8480'}); return; }
       const off = slab(c, 0, 0, w, h, { r: 16, face: got ? '#ffd76a' : '#ffffff', lip: got ? '#dfa31c' : '#b9cfd0', depth: 5, press: u.press, sheen: false, border: got ? null : '#d5e4e3' });
       const size = this.tab ? 34 : x.label.length > 2 ? 24 : 32;
       text(c, x.label, w / 2, off + h * .4, { size, color: got ? '#5e4200' : INK });
@@ -421,7 +421,7 @@ export class MasteryScene {
   }
   update(dt) { this.t += dt; }
   draw(c) {
-    background(c, this.t, 'day');
+    background(c, this.t, 'album');
     panel(c, 40, 92, 1286, 486, { r: 32 });
     const y = 45 - view.top * .5;
     starShape(c, W - 190, y, 38, true); title(c, `${this.got} / ${this.total}`, W - 100, y, 28, { font: UIF });
@@ -556,5 +556,5 @@ export class UnitPicker {
     });
   }
   update(dt) { this.t += dt; }
-  draw(c) { background(c, this.t, 'day'); title(c, this.title, W / 2, 44, 38, { font: UIF }); text(c, 'Teacher mode — pick any lesson (green = done)', W / 2, 92, { size: 22, color: INK2, font: UIF, weight: '800' }); drawUI(c, this.ui); }
+  draw(c) { background(c, this.t, 'garden'); title(c, this.title, W / 2, 44, 38, { font: UIF }); text(c, 'Teacher mode — pick any lesson (green = done)', W / 2, 92, { size: 22, color: INK2, font: UIF, weight: '800' }); drawUI(c, this.ui); }
 }

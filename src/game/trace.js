@@ -179,7 +179,7 @@ export class TraceScene {
   pointerUp(x, y, id) { this.tracer?.up(id); }
   update(dt) { this.t += dt; this.parts.update(dt); if (this.ch) this.tracer.update(dt); }
   draw(c) {
-    background(c, this.t, 'day');
+    background(c, this.t, 'desk');
     if (!this.ch) { panel(c, 40, 92, 1286, 494, { r: 32 }); drawUI(c, this.ui); return; }
     drawBoard(c, 0);
     drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mood: this.tracer.complete ? 'happy' : 'idle', action: this.speaking ? 'speak' : this.tracer.demo ? 'point' : null, t: this.t, hat: hatOf(this.app.state) });

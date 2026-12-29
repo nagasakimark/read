@@ -44,9 +44,16 @@ export function town(scene,c){
   const review=where?.kind==='practice', after=!where||where.after;
   const goal=!where?'すきな ほんを よもう':where.after?'きょうの ふくしゅう':where.need||(review?'もういちど れんしゅう':unitInfo(scene.cur).ja);
   let size=30;c.font='900 30px '+JP;size=Math.min(30,30*400/c.measureText(goal).width);
+  if(where&&!after&&!review&&where.total){
+    const step=Math.min(34,320/where.total);
+    for(let i=0;i<where.total;i++){
+      const x=683+(i-(where.total-1)*.5)*step;
+      box(c,x-step*.4,445,step*.8,7,5,i<where.done?'#008371':i===where.done?'#ff9d38':'#d3e6df');
+    }
+  }
   label(c,goal,683,390,size,'#174850');
   const step=after?'コース クリア！':review?'ユニット '+scene.cur+'　ふくしゅう':'ユニット '+scene.cur+'　レッスン '+where.no+' / '+where.total;
-  label(c,step,683,429,20,'#4c6a72');
+  label(c,step,683,423,20,'#4c6a72');
   drawUI(c,scene.ui);
 }
 

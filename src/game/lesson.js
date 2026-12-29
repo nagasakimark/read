@@ -7,7 +7,7 @@ import {pool,available,freshCheck} from '../learn/outings.js';
 import { W, H, FONT, JP, UIF, text, rr, shade, Btn, Particles, drawUI, view } from './engine.js';
 import { panel, starRow, starShape, cardFace, progress, icon, slab, PAL, INK, INK2 } from './sprites.js';
 import { BANK_JA } from './bankja.js';
-import {pose} from './paint.js';
+import {pose,friend} from './paint.js';
 import { BOARD, drawBoard, homeBtn, background, flow, tileW, drawTile, speaker, bubble, segmentWord, drawSegments, picText, card, speech } from './ui.js';
 import { Tracer, TURNS, traceLetter, traceLine, traceSide, drawTurns } from './trace.js';
 import { drawMonster, hatFor, hatOf } from './monster.js';
@@ -134,7 +134,7 @@ export class LessonScene {
 
   // ------------------------------------------------------------------ drawing
   draw(c) {
-    background(c, this.t, 'day');
+    background(c, this.t, this.tracer ? 'desk' : 'garden');
     if (this.zone !== null && !this.bookDraw) drawBoard(c, this.zone);
     if (!this.done) this.drawBar(c);
     const hat = hatOf(this.app.state);
@@ -749,8 +749,8 @@ export class LessonScene {
           // Two of a kind, or two that do not match. No red or green: neither answer looks wrong.
           const same = o.icon === 'same', y = off + 92;
           c.fillStyle = same ? '#e6effb' : '#fdeedd'; c.beginPath(); c.roundRect(14, off + 14, u.w - 28, 148, 20); c.fill();
-          pose(c, 'friends', 2, 0, u.w / 2 - 72, y, 118);
-          pose(c, 'friends', 2, same ? 0 : 1, u.w / 2 + 72, y, same ? 118 : 104);
+          friend(c,0, u.w / 2 - 72, y, 118);
+          friend(c,same ? 0 : 1, u.w / 2 + 72, y, same ? 118 : 104);
           text(c, same ? 'おなじ' : 'ちがう', u.w / 2, off + 194, { size: 36, color: INK, font: JP, weight: '900' });
         }
         else if (o.label.includes('·')) {   // a word split into parts: each part in its own colour with a gap

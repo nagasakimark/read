@@ -82,7 +82,9 @@ export class StickerScene {
         const X = cw / 2, Y = ch / 2 + u.press * 3;
         if (got) { c.save(); c.shadowColor = 'rgba(60,50,20,.28)'; c.shadowBlur = 8; c.shadowOffsetY = 3; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y, R, 0, 7); c.fill(); c.restore();
           c.save(); c.translate(X, Y + 2); c.rotate(Math.sin(i * 7) * 0.12); text(c, s.pic, 0, 0, { size: R * 1.2, font: FONT }); c.restore(); }
-        else { c.fillStyle = '#f3ecd9'; c.beginPath(); c.arc(X, Y, R * .92, 0, 7); c.fill(); c.lineWidth = 2.5; c.setLineDash([7, 7]); c.strokeStyle = '#cdbb92'; c.stroke(); c.setLineDash([]); text(c, String(s.unit), X, Y + 1, { size: R * .62, color: '#85703f', font: UIF, weight: '900' }); }
+        else { c.fillStyle = '#f3ecd9'; c.beginPath(); c.arc(X, Y, R * .92, 0, 7); c.fill(); c.lineWidth = 2.5; c.setLineDash([7, 7]); c.strokeStyle = '#cdbb92'; c.stroke(); c.setLineDash([]); c.setLineDash([]);
+          starShape(c,X,Y,R*1.25,false);
+          if(R>48)text(c,String(i+1),X,Y+2,{size:24,color:'#405d74',font:UIF,weight:'900'}); }
       }, onTap: () => {
         if (got) { this.hint = null; this.word = s; app.audio.play([s.key]); }
         else { this.word = null; this.hint = st.units[s.unit]?.skipped ? `ユニット ${s.unit}は もう わかるね。とばしたよ` : `ユニット ${s.unit}の レッスンで もらえるよ`; }
@@ -91,11 +93,23 @@ export class StickerScene {
   }
   update(dt) { this.t += dt; }
   draw(c) {
-    const { app } = this, st = app.state; background(c, this.t, 'day');
+    const { app } = this, st = app.state; background(c, this.t, 'album');
     if (this.tab === 0) {
       const list = stickerList(app.C), pg = this.pages[this.page];
       panel(c, 100, 92, W - 200, 488, { r: 32 });
       text(c, `${list.filter(s => hasSticker(st, s)).length} / ${list.length}`, W - 30, 46 - view.top * .5, { size: 28, color: INK, font: UIF, weight: '900', align: 'right', stroke: { w: 6, c: '#fff' } });
+      // Binder loops and paper tabs sit outside the tappable sticker grid.
+      for(let i=0;i<9;i++){
+        const y=142+i*48;
+        c.fillStyle='#dbbb95';c.beginPath();c.arc(121,y,8,0,7);c.fill();
+        c.fillStyle='#508096';c.beginPath();c.roundRect(91,y-5,34,10,5);c.fill();
+      }
+      if(pg.list?.length<=5){
+        drawMonster(c,252,391,202,{t:this.t,hat:hatOf(st),mood:'happy'});
+        c.save();c.translate(1095,356);c.rotate(.15);
+        for(let j=0;j<3;j++)starShape(c,(j-1)*60,j===1?-44:12,j===1?90:64,true);
+        c.restore();
+      }
       text(c, pg.name, W / 2, 126, { size: 26, color: INK, font: JP, weight: '900' });
       pg.old?.forEach((s, i) => text(c, s, 172 + i % COLS * 93, 198 + Math.floor(i / COLS) * 66, { size: 42, font: FONT }));
       const foot = this.hint || (this.word ? this.word.text : 'レッスン 1つで シール 1まい！ タップすると きけるよ');
@@ -124,7 +138,7 @@ export class CelebrateScene {
   }
   draw(c) {
     const { app } = this, ui = unitInfo(this.unit);
-    background(c, this.t, 'day');
+    background(c, this.t, 'album');
     // sun rays
     c.save(); c.translate(W / 2, 250); c.rotate(this.t * 0.25); c.fillStyle = 'rgba(255,230,140,.35)';
     for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-60, -700); c.lineTo(60, -700); c.closePath(); c.fill(); } c.restore();
@@ -161,7 +175,7 @@ export class GraduationScene {
   }
   update(dt) { this.t += dt; this.parts.update(dt); this.burstT -= dt; if (this.first && this.burstT <= 0 && this.t < 8) { this.burstT = 0.5; this.parts.burst(120 + Math.random() * (W - 240), 60 + Math.random() * 160, 22); } }
   draw(c) {
-    background(c, this.t, 'day');
+    background(c, this.t, 'album');
     drawMonster(c, 210, 400, 270, { color: this.app.colorHex, hat: 'grad', t: this.t, mood: 'happy' });
     panel(c, 400, 40, 790, 420, { r: 36 });
     text(c, 'そつぎょう おめでとう！', 795, 104, { size: 52, color: '#c2541c', font: JP, weight: '900' });

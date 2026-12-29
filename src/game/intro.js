@@ -27,7 +27,7 @@ export class IntroScene {
   update(dt) { this.t += dt; }
   draw(c) {
     const pg = PAGES[this.p], t = this.t;
-    background(c, t, 'day'); drawBoard(c, 372);
+    background(c, t, 'garden'); drawBoard(c, 372);
     const X = BOARD.cx;
     for (let i = 0; i < PAGES.length; i++) { c.fillStyle = i === this.p ? '#d96731' : '#cfdcda'; c.beginPath(); c.arc(X - 60 + i * 30, 516, i === this.p ? 10 : 7, 0, 7); c.fill(); }
     drawMonster(c, 168, 412, 212, { color: this.app.colorHex, mood: this.p===4?'happy':'idle', action:['speak','point','point','read'][this.p], t });
