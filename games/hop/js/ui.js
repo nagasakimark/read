@@ -26,12 +26,8 @@ function isUnlocked(id){return id===1||(save.stars[id-1]|0)>0||(save.stars[id]|0
 ICON.fish='<svg viewBox="0 0 38 26" aria-hidden="true"><path d="M3 13c5-9 17-10 25-3l6-6v18l-6-6c-8 7-20 6-25-3z" fill="#a9c3da" stroke="#1f2a44" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 15c5 3 12 3 18-1" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><circle cx="10" cy="11" r="2.1" fill="#1f2a44"/><path d="M15 8.5q3 4.5 0 9" stroke="#1f2a44" stroke-width="1.8" fill="none"/></svg>';
 ICON.heart=on=>`<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8 2.7c0 5.7-8 10.6-8 10.6z" fill="${on?'#e5544a':'#dfe5ec'}" stroke="#1f2a44" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 ICON.book='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 5.5c3-1.5 6-1.5 9 .5v14c-3-2-6-2-9-.5zM21 5.5c-3-1.5-6-1.5-9 .5v14c3-2 6-2 9-.5z"/></svg>';
-const GOAL_SVG={
-  mega:'<rect x="0" y="12" width="44" height="24" rx="4" fill="#a79d90"/><path d="M0 12 Q22 6 44 12" stroke="#1f2a44" stroke-width="3" fill="none"/><path d="M3 36 V26 a8 8 0 0 1 16 0 V36 z M25 36 V26 a8 8 0 0 1 16 0 V36 z" fill="#2f5d6a"/><rect x="0" y="12" width="44" height="24" rx="4" fill="none" stroke="#1f2a44" stroke-width="3"/>',
-  arch:'<path d="M0 36V12Q22 4 44 12V36Z" fill="#c2b08f"/><path d="M8 36V27a14 14 0 0 1 28 0V36z" fill="#2f5d6a"/><path d="M0 36V12Q22 4 44 12V36" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/>',
-  wood:'<path d="M12 22V36M32 22V36" stroke="#5a3b2a" stroke-width="4"/><path d="M3 15V5M13 15V6M23 15V6M33 15V6M41 15V5M1 6H43" stroke="#c8423a" stroke-width="3" stroke-linecap="round"/><rect x="0" y="14" width="44" height="8" rx="2" fill="#c8423a" stroke="#1f2a44" stroke-width="2.5"/>',
-  steps:'<path d="M2 36V30H12V24H22V18H32V12H42V36Z" fill="#b9ae9f" stroke="#1f2a44" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 5Q22 16 42 5" stroke="#1f2a44" stroke-width="2" fill="none"/><path d="M8 7.5l3 8 3-7z" fill="#e5544a"/><path d="M18 10l3 8 3-8z" fill="#ffc83d"/><path d="M29 9l3 8 3-8.5z" fill="#56b7e6"/>'
-};
+const GOAL_SVG=Object.fromEntries(Object.entries(blooms).map(([id,color])=>[id,
+  `<ellipse cx="22" cy="29" rx="21" ry="6" fill="#64bb4d"/><path fill="${color}" d="M22 30 Q4 30 2 10 Q12 11 15 17 Q15 7 22 1 Q29 7 29 17 Q33 11 42 10 Q40 30 22 30"/><ellipse cx="22" cy="25" rx="9" ry="4" fill="#ffda62"/>`]));
 function fishChip(n){return `${ICON.fish}<span>${n}</span>`;}
 function runUnlocked(){return LEVELS.some(L=>L.id>=3&&(save.stars[L.id]|0)>0);}
 function hideAll(){['#title','#map','#hud','#results','#pause','#lesson'].forEach(id=>show(id,0));}
@@ -62,7 +58,7 @@ function openLevel(L){if(save.lessons[L.id])startLevel(L);else startLesson(L);}
 function prepHud(run){
   hideAll();show('#hud',1);
   show('#raceBox',!run);show('#runBox',run);
-  if(!run){const d=DESTS[G.dest];$('#destName').textContent=d.jp;$('#goalIcon').innerHTML=GOAL_SVG[G.dest];}
+  if(!run){const d=DESTS[G.dest];$('#destName').textContent=d.jp;}
 }
 function countdown(){
   $('#chip').textContent='よーい…';
@@ -73,7 +69,7 @@ function countdown(){
 function startLevel(L){
   ensureAudio();stopSpeech();
   setupLevel(L);G.screen='play';
-  prepHud(false);buildTrack();countdown();
+  prepHud(false);countdown();
 }
 function runLevel(){
   const from=LEVELS.filter(L=>(save.stars[L.id]|0)>0).map(L=>L.id);
@@ -106,14 +102,14 @@ function buildMap(sel){
     deco+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${pick(['#f6efe4','#efe3d3','#e4ebef','#f3e6ef'])}" stroke="#c9d7cf" stroke-width="1.5"/>`;}
   for(let i=0;i<34;i++){const x=R()*800,y=120+R()*600;deco+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6+R()*8).toFixed(1)}" fill="${R()<.5?'#8fc27a':'#76b06a'}"/>`;}
   for(let i=0;i<26;i++){const x=R()*800,y=200+R()*500;deco+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${pick(['#7f9be6','#a784dc','#e79bc0'])}"/>`;}
-  // the river zig-zags up the map: one stretch per chapter, Dejima at the bottom, Book Bridge at the top
+  // the river zig-zags up the map: one stretch per chapter, Dejima at the bottom, Lily Pad at the top
   const ROW_Y=[640,520,400,280,160],XL=110,XR=690;
   const d=`M8 720 Q30 ${ROW_Y[0]} ${XL} ${ROW_Y[0]} H${XR} A60 60 0 0 0 ${XR} ${ROW_Y[1]} H${XL} A60 60 0 0 1 ${XL} ${ROW_Y[2]} H${XR} A60 60 0 0 0 ${XR} ${ROW_Y[3]} H${XL} A60 60 0 0 1 ${XL} ${ROW_Y[4]} H600 Q672 ${ROW_Y[4]} 690 118`;
   deco+=`<path d="${d}" fill="none" stroke="#3f8f8a" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>`;
   deco+=`<path d="${d}" fill="none" stroke="#7fcac2" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>`;
   deco+=`<path d="${d}" fill="none" stroke="#e8fbf8" stroke-width="3" stroke-dasharray="10 18" stroke-linecap="round" opacity=".8"/>`;
-  deco+=`<g transform="translate(690 100)"><rect x="-52" y="-18" width="104" height="30" rx="6" fill="#a9a093" stroke="#1f2a44" stroke-width="4"/><path d="M-46 12 v-6 a18 18 0 0 1 36 0 v6z M10 12 v-6 a18 18 0 0 1 36 0 v6z" fill="#2f5d6a"/><path d="M-46 12 v6 a18 18 0 0 0 36 0 v-6z M10 12 v6 a18 18 0 0 0 36 0 v-6z" fill="#2f5d6a" opacity=".45"/></g>`;
-  deco+=`<g font-family="Baloo 2, M PLUS Rounded 1c, sans-serif" font-weight="800"><text x="690" y="58" text-anchor="middle" font-size="24" fill="#1f2a44">えほんばし</text>`;
+  deco+=`<g transform="translate(650 66) scale(1.8)">${GOAL_SVG.mega}</g>`;
+  deco+=`<g font-family="Baloo 2, M PLUS Rounded 1c, sans-serif" font-weight="800"><text x="690" y="58" text-anchor="middle" font-size="24" fill="#1f2a44">すいれんの いけ</text>`;
   deco+=`<text x="78" y="708" font-size="20" fill="#1f2a44" stroke="#dcefe3" stroke-width="5" paint-order="stroke">みかんのもり</text></g>`;
   svg.innerHTML=deco+'<g id="nodes"></g>';
   const cur=currentLevelId();
@@ -129,9 +125,10 @@ function buildMap(sel){
     marks+=`<g font-family="Baloo 2, M PLUS Rounded 1c, sans-serif" font-weight="800" opacity="${open?1:.55}"><text x="${lx}" y="${y-38}" text-anchor="${anchor}" font-size="17" fill="#1f2a44" stroke="#dcefe3" stroke-width="5" paint-order="stroke">${ch.id} · ${ch.jp}${done?' ✓':''}</text></g>`;
     ids.forEach((id,k)=>{
       const L=lv(id),x=xs[k];
-      // a little landmark across the river between stones: where this level finishes
-      if(k<n-1&&L.dest!=='mega'){const mx=(x+xs[k+1])/2,col={wood:'#c8423a',arch:'#b9a88c',steps:'#9a9185'}[L.dest];
-        marks+=`<rect x="${(mx-4).toFixed(1)}" y="${y-27}" width="8" height="54" rx="3" fill="${col}" stroke="#1f2a44" stroke-width="2.5"/>`;}
+      if(k<n-1){
+        const mx=(x+xs[k+1])/2;
+        marks+=`<g transform="translate(${mx-11} ${y-9}) scale(.5)">${GOAL_SVG[L.dest]}</g>`;
+      }
       const un=isUnlocked(id),st=save.stars[id]|0,col=un?GROUP_COL[L.theme]:'#b9c3cc';
       const selR=id===mapSel?`<circle r="31" fill="none" stroke="#ff7a3d" stroke-width="6"/>`:'';
       let stars='';for(let q=0;q<3;q++){stars+=`<path transform="translate(${-15+q*15} 31) scale(.58)" d="M0 -10l2.9 6 6.5.8-4.8 4.5 1.3 6.5L0 4.6l-5.9 3.2 1.3-6.5-4.8-4.5 6.5-.8z" fill="${q<st?'#ffc83d':'#ffffff'}" stroke="#1f2a44" stroke-width="2"/>`;}
@@ -298,16 +295,8 @@ function practiceAnswer(b){
 }
 
 /* ---- HUD ---- */
-let trackImgs=[];
-function buildTrack(){
-  const tr=$('#track');tr.querySelectorAll('img').forEach(i=>i.remove());trackImgs=[];
-  G.rivals.forEach(rv=>{const im=document.createElement('img');im.src=catIcon(rv.look,22);im.alt='';tr.appendChild(im);trackImgs.push([rv,im]);});
-  const me=document.createElement('img');me.src=catIcon(save.look,24);me.alt='あなた';me.className='me';tr.appendChild(me);trackImgs.push([G.player,me]);
-}
 function updateHud(){
   if(G.screen!=='play'||G.mode==='run')return;
-  const w=356-32-44;
-  for(const[c,im]of trackImgs){const f=clamp(c.z/FZ,0,1);im.style.left=(4+f*w)+'px';}
   const n=G.finished?ROWS:Math.max(0,G.player.row+1);const el=$('#rowNum');if(el.textContent!==String(n))el.textContent=n;
 }
 
@@ -453,7 +442,7 @@ function renderBuyBar(){
   const bar=$('#wrBuy');
   if(!wrFocus){const cur=itemOf(wrTab,save.look[wrTab]);bar.innerHTML=`<div class="msg">いま：${cur?cur.name:'—'}<small>きになる ものを タップして ためそう！ レースや べんきょうで さかなを ゲット！</small></div>`;return;}
   const item=itemOf(wrTab,wrFocus);
-  if(item.price<0){bar.innerHTML=`<div class="msg">${item.name}：ひみつ！<small>えほんばしの ちかくの かべにある ハートの石を さがして、タップしてみよう！</small></div>`;return;}
+  if(item.price<0){bar.innerHTML=`<div class="msg">${item.name}：ひみつ！<small>いけの ひだりにある ハートを さがして、タップしてみよう！</small></div>`;return;}
   const short=item.price-save.fish;
   bar.innerHTML=`<div class="msg">${item.name}<small>${short>0?`あと ${short}ひきで ゲット！ レース・れんしゅう・リバーランで ふやそう！`:'かうと ずっと つかえるよ！'}</small></div>
     <button class="btn" id="wrBuyBtn" ${short>0?'disabled':''}>${ICON.fish}${item.price}で かう</button>`;

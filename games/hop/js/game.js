@@ -184,12 +184,14 @@ function choose(st){
   const row=G.rows[G.rowIdx],r=G.rowIdx,q=G.q; if(q.clip)q.locked=true;
   if(st.correct){
     if(G.rowMiss===0){G.firstTry++;if(!q.clip)reviewDrop(q.lv,q.say);}
-    st.good=true;row.stones.forEach(s=>{if(s!==st)s.active=false;});
+    st.good=true;
+    row.stones.forEach(s=>{s.active=false;});
+    // Clear the sign before the paws arrive. Keep the pad itself highlighted.
     jumpCat(pl,st.x,st.z,TOP_Y,{},()=>{
       pl.row=r;pl.stand={x:st.x,z:st.z};pl.view='face';pl.expr='happy';SFX.good();
       if(G.mode==='run'){G.runCount=r+1;updateRunHud();}
       sparkle(st);popWorldText(pick(PRAISE),st.x,st.z,'#ffc83d');
-      later(0.35,()=>{st.active=false;});
+      later(0.35,()=>{st.good=false;});
       later(0.8,()=>{if(pl.expr==='happy'&&!G.finished)pl.expr='idle';});
       if(G.mode!=='run'&&r===ROWS-1)later(0.4,finalHop);else later(0.3,()=>activateRow(r+1));
     });
@@ -229,6 +231,7 @@ function finishLevel(){
   pl.view='face';pl.expr='happy';pl.state='cheer';pl.t=0;
   G.camMode='finish';SFX.fanfare();setTimeout(()=>SFX.mew(),500);
   confetti();
+  $('#chip').textContent='ゴール！';
   $('#rowNum').textContent=ROWS;
   later(1.8,G.level.readRows?completeRead:showResults);
 }

@@ -35,7 +35,7 @@ The four map stops open after Unit 1. For a quick preview use a spare browser at
 `/?teacher` and enable Unlock all in the gear menu. The existing gamepad opens
 the older practice activities.
 
-Book Bridge Hop follows the river between bookshelves. In Blossom Dash, tap or
+In Lily Pad Hop, tap the lily pad with the sound you hear to reach the flower. In Blossom Dash, tap or
 press Space to jump and choose the fruit with the sound you heard. In Duck Pond,
 tap a pond or guide the flock from behind. In Dragon Lake, choose sounds in order to row.
 

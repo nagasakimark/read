@@ -368,6 +368,75 @@ function drawNeck(g,C,L,face){
 }
 
 /* o: {look, view:'face'|'back', expr, sq, tilt, sway, ear, blink, wet, turn, headOnly} */
+// A seated cat viewed along the jump axis. The feet stay at the projected
+// landing point, even while the body stretches and the paws tuck underneath.
+const pondCoats=[
+  ['#ff8b0a','#ca480c','#ffb43e'],
+  ['#fa8295','#bb365f','#ffb6a9'],
+  ['#b38cf8','#7543bf','#d1b0ff']
+];
+function pondCat(g,o){
+  const [fur,stripe,light]=pondCoats[o.palette||0];
+  const front=o.view==='face', air=o.lift||0, cream='#fff1d8', ink='#43232a';
+  const dot=(x,y,w,h,color,a=0)=>{
+    g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,a,0,TAU);g.fill();
+  };
+  const line=(d,color,w)=>{
+    g.strokeStyle=color;g.lineWidth=w;g.stroke(new Path2D(d));
+  };
+  const tail=()=>{
+    g.save();g.translate(front?17:0,-13);g.rotate((o.sway||0)-air*.35);
+    line('M0 0 Q24 10 39 -1 T40 -26',stripe,16);
+    line('M0 0 Q24 10 39 -1 T40 -26',fur,13);
+    line('M17 3 L16 3 M32 0 L31 0 M44 -12 L44 -13',stripe,14);
+    dot(40,-26,7,7,light);g.restore();
+  };
+  if(!o.headOnly){
+    if(front)tail();
+    for(const d of [-1,1]){
+      dot(d*(21+13*air),-29-air*12,9,15,fur,d*air*.7);
+      if(air)dot(d*37,-44,8,8,cream);
+    }
+    dot(0,-28,27,28,stripe);
+    dot(0,-24,28,23,fur);
+    if(front)dot(0,-23,16,20,cream);
+    else for(const d of [-1,1])dot(d*23,-26,7,3,stripe,-d*.22);
+    for(const d of [-1,1]){
+      dot(d*18,-13,13,12,fur);
+      dot(d*(15+5*air),-6+air*2,10,6+air*3,cream);
+      if(air>.25)dot(d*(15+5*air),-5,5,4,'#fa8984');
+    }
+    if(!front)tail();
+  }
+  g.save();g.translate(0,-65+air*3);
+  for(const d of [-1,1]){
+    g.save();g.scale(d,1);g.rotate(o.ear||0);
+    g.fillStyle=fur;g.fill(new Path2D('M7 -20 Q29 -47 33 -36 Q37 -26 33 -4Z'));
+    if(front){g.fillStyle='#ff9c84';g.fill(new Path2D('M16 -18 Q29 -39 29 -27 L30 -10Z'));}
+    g.restore();
+  }
+  dot(0,1,38,31,fur);
+  for(const d of [-1,0,1])dot(d*11,-23,3.6,d?7:9,stripe,d*.31);
+  for(const d of [-1,1]){
+    dot(d*32,-7,6,2.7,stripe,-d*.2);
+    dot(d*33,1,5,2.6,stripe,d*.12);
+  }
+  if(front){
+    dot(0,17,24,14,cream);
+    for(const d of [-1,1]){
+      dot(d*25,10,7,5,'#ff7963');
+      const x=d*14;
+      if(o.blink||o.expr==='happy')line('M'+(x-5)+' 2 q5 -9 10 0',ink,3.5);
+      else{dot(x,0,5.4,8.5,ink);dot(x+1,-3,2,2,'white');}
+    }
+    dot(0,8,4,2.8,ink);
+    dot(0,17,o.wet?4:8,7,ink);dot(0,20,o.wet?2:6,3,'#fa7572');
+  }else{
+    dot(0,26,19,5,light);
+    for(const d of [-1,1])dot(d*24,12,9,3,stripe,d*.35);
+  }
+  g.restore();
+}
 function drawCat(g,sx,sy,k,o){
   const L=o.look||DEFAULT_LOOK,C=COATS[L.coat]||COATS.chatora;
   const ow=4.2;
@@ -375,6 +444,9 @@ function drawCat(g,sx,sy,k,o){
   const sq=o.sq||0,turn=o.turn?1-0.45*Math.sin(Math.PI*clamp(o.turn,0,1)):1;
   g.scale(k*(1+sq*0.9)*turn,k*(1-sq));
   g.lineJoin='round';g.lineCap='round';
+  if(o.palette!=null||Object.keys(DEFAULT_LOOK).every(key=>L[key]===DEFAULT_LOOK[key])){
+    pondCat(g,o);g.restore();return;
+  }
   const face=o.view==='face';
   const earRot=(o.wet?0.5:0)+(o.ear||0);
   if(!o.headOnly){

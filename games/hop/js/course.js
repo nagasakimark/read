@@ -15,10 +15,10 @@
 const COURSE = (() => {
 
 const DESTS = {
-  steps: {name: 'Stone Steps', jp: '石だん'},
-  wood:  {name: 'Red Bridge',  jp: '赤い橋'},
-  arch:  {name: 'Arch Bridge', jp: '石の橋'},
-  mega:  {name: 'Book Bridge', jp: 'えほんばし'}
+  steps: {name: 'Golden Lily', jp: 'きいろの はな'},
+  wood:  {name: 'Coral Lily',  jp: 'あかい はな'},
+  arch:  {name: 'Purple Lily', jp: 'むらさきの はな'},
+  mega:  {name: 'Pink Lily', jp: 'ピンクの はな'}
 };
 
 const CHAPTERS = [

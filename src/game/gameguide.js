@@ -74,7 +74,7 @@ export class GameGuide {
     panel(c,339,40,976,412,{r:36});
     label(c,stops.find(s=>s[0]===id)[1]+'　れんしゅう',826,89,31,'#17677a');
     drawMonster(c,173,340,254,{t,mood:phase==='done'?'happy':'idle',action:phase==='listen'?'speak':'point'});
-    const tips={hop:'きこえた おとの いしを タップ！',race:this.stroke?'つぎの おとを えらんで こごう！':'さいしょの おとの オールを タップ！'};
+    const tips={hop:'きこえた おとの はっぱを タップ！',race:this.stroke?'つぎの おとを えらんで こごう！':'さいしょの おとの オールを タップ！'};
     const msg=phase==='listen'?'よく きいてね':phase==='failed'?'おとが でないよ。「きく」で もういちど':
       phase==='done'?'できたね！ つぎは ひとりで やってみよう！':this.wrong?'みどりの ほうを タップしてね！':tips[id];
     label(c,msg,826,160,32);
@@ -85,6 +85,10 @@ export class GameGuide {
       if(id==='race'){
         box(c,x-35,291,325,28,12,'#80472d');
         box(c,x-35,293,325,9,4,'#e4a86e');
+      }
+      if(id==='hop'){
+        c.fillStyle='#65bb54';c.beginPath();c.moveTo(x+128,381);
+        c.ellipse(x+128,381,151,37,0,.55,Math.PI*2);c.closePath();c.fill();
       }
       box(c,x,235,255,158,36,good?'#209567':'#94aabb');
       box(c,x+6,240,243,141,32,good?'#c8f5b9':'#edf2f5');

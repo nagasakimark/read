@@ -90,11 +90,6 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #chip{position:absolute;left:50%;top:106px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:5px 20px 2px;font-weight:700;font-size:23px;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 #chip .jp{font-size:16px;margin-left:8px;opacity:.85;font-weight:500}
 #hud .race{position:absolute;right:22px;top:20px;width:356px;background:#fff;border-radius:22px;padding:10px 16px 8px;box-shadow:0 6px 0 #c3ceda,0 12px 18px rgba(16,32,58,.22);box-sizing:border-box}
-#hud .track{position:relative;height:46px}
-#hud .track .lane{position:absolute;left:4px;right:40px;top:19px;height:8px;border-radius:8px;background:repeating-linear-gradient(90deg,#8fd0c8 0 10px,#6cbab2 10px 20px)}
-#hud .track .goal{position:absolute;right:0;top:4px;width:44px;height:36px}
-#hud .track img{position:absolute;top:0;width:44px;height:44px;margin-left:-22px;transition:left .15s linear;filter:drop-shadow(0 2px 0 rgba(16,32,58,.3))}
-#hud .track img.me{top:-2px;width:48px;height:48px;margin-left:-24px;z-index:2}
 #hud .rowcount{display:flex;justify-content:space-between;font-weight:700;font-size:18px;color:var(--ink2);margin-top:2px}
 #hud .rowcount b{color:var(--ink)}
 #count{position:absolute;left:0;right:0;top:250px;text-align:center;font-weight:800;font-size:170px;color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;pointer-events:none}
@@ -270,7 +265,32 @@ button.gtile:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(16,32,58,.
 #title h1{font-size:92px;gap:18px;color:#105b60;-webkit-text-stroke:14px #fff9e9}
 #title h1 .hop{color:#e95525}
 #title .kicker{color:#124851;background:#fffaf0;border-radius:24px;width:max-content;padding:5px 16px;text-shadow:none;margin:0 0 14px}
-#title .menu{top:310px;padding:24px 26px;background:#fffaf0;border-radius:36px;box-shadow:0 8px #0e747766}
+#title .menu{top:275px;padding:14px 18px;transform:scale(.86);transform-origin:top left;background:#fffaf0;border-radius:36px;box-shadow:0 8px #0e747766}
 #title .bubble{top:305px;left:68%;width:275px}
 #btnPlay,#btnListen{background:#008477;color:white}
 #readExit{background:#075b67}
+
+/* Match the outing controls on the same scaled stage as the touch targets. */
+#stage #readExit,#hud #btnPause,#hud #btnListen,#hud #btnSlow{
+  color:#fff;background:#116e90;border:0;box-shadow:0 5px #0c536b;
+  height:68px;border-radius:40px;display:grid;place-items:center;padding:0;width:68px
+}
+#stage #readExit{position:absolute;top:22px;left:24px;bottom:auto}
+#hud #btnPause{top:22px;left:24px}
+.outing #hud #btnPause{left:108px}
+#hud .listen{top:22px;left:auto;right:24px;transform:none}
+#hud #btnListen{width:130px;font-size:30px;order:2}
+#hud .spk{display:none}
+#hud #btnSlow{background:#fffaf0}
+#hud #chip,#hud .race{
+  background:#fffaf0;color:#113c48;border:3px solid #113c48;
+  box-shadow:none;border-radius:42px;top:22px;height:68px;
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  padding:0 22px;font-size:29px
+}
+#hud #chip{width:42%;left:39%}
+#hud .race{left:61%;right:auto;width:17%}
+#hud #destName{display:none}
+#hud .rowcount{margin:0;font-size:25px;color:#113c48}
+#hud .runbox{left:61%;right:auto;top:20px;transform:scale(.69);transform-origin:top left}
+#hud [hidden],#stage #readExit[hidden]{display:none!important}

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book Bridge Hop</title>
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Lily Pad Hop</title>
 <style>
 @font-face{font-family:Andika;src:url(../../fonts/andika-latin-700-normal.woff2);font-weight:700}
 @font-face{font-family:'Baloo 2';src:url(../../fonts/nunito-latin-900-normal.woff2);font-weight:400 900}
@@ -11,15 +12,15 @@
 <link rel="stylesheet" href="css/game.css">
 
 <div id="app"><div id="stage">
-  <canvas id="cv" aria-label="ゲームがめん：えほんの かわの とびいし"></canvas>
+  <canvas id="cv" aria-label="ゲームがめん：すいれんの いけの はっぱ"></canvas>
   <div id="vig" aria-hidden="true"></div>
 
   <!-- TITLE -->
   <section id="title" class="screen">
     <div class="logo">
       <div class="kicker">みかんのもり</div>
-      <h1>Book Bridge <span class="hop">Hop!</span></h1>
-      <div class="sub">えほんばしまで ぴょんぴょん！ <span class="jp">えいごの 音を おぼえよう</span></div>
+      <h1>Lily Pad <span class="hop">Hop!</span></h1>
+      <div class="sub">おはなまで ぴょんぴょん！ <span class="jp">えいごの 音を おぼえよう</span></div>
     </div>
     <div class="menu">
       <button class="btn big" id="btnPlay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>あそぶ</button>
@@ -28,7 +29,7 @@
         <button class="btn teal" id="btnRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 16c3-4 6 4 9 0s6 4 9 0M3 9c3-4 6 4 9 0s6 4 9 0"/></svg>リバーラン</button>
       </div>
     </div>
-    <div class="bubble">えほんの かわへ ようこそ！<span class="jp">いっしょに えほんばしまで いこう！</span></div>
+    <div class="bubble">すいれんの いけへ ようこそ！<span class="jp">いっしょに おはなまで いこう！</span></div>
     <div class="fishchip wallet" id="titleFish"></div>
     <button class="icon-btn corner qrbtn" id="btnQr" aria-label="QRコード"></button>
     <button class="icon-btn corner" id="btnSettings1" aria-label="せってい"></button>
@@ -38,7 +39,7 @@
   <section id="map" class="screen" hidden>
     <div class="map-wrap"><svg id="mapSvg" viewBox="0 0 800 720" role="img" aria-label="レベルの マップ"></svg></div>
     <button class="icon-btn back" id="btnMapBack" aria-label="もどる"></button>
-    <div class="map-title">えほんの かわ</div>
+    <div class="map-title">すいれんの いけ</div>
     <aside id="lvCard"></aside>
   </section>
 
@@ -51,11 +52,10 @@
     </div>
     <div id="chip">どのことば？</div>
     <div class="race" id="raceBox">
-      <div class="track" id="track"><div class="lane"></div><svg class="goal" id="goalIcon" viewBox="0 0 44 36" aria-hidden="true"></svg></div>
-      <div class="rowcount"><span>いし <b id="rowNum">0</b> / <b id="rowMax">10</b></span><span id="destName">Book Bridge</span></div>
+      <div class="rowcount"><span>はっぱ <b id="rowNum">0</b> / <b id="rowMax">10</b></span><span id="destName">Lily Pad</span></div>
     </div>
     <div class="runbox" id="runBox" hidden>
-      <div><small>いし</small><span id="runNum">0</span></div>
+      <div><small>はっぱ</small><span id="runNum">0</span></div>
       <div><small>ベスト</small><span id="runBest">0</span></div>
       <div class="lives" id="runLives" aria-label="ライフ"></div>
     </div>
@@ -124,8 +124,12 @@
 <script>const hostRun=parent!==window?parent.__app?.eng.scene:null;
 let guided=hostRun?.id==='hop';
 if(guided){
+ document.getElementById('stage').classList.add('outing');
  const exitButton=document.getElementById('readExit');
  exitButton.textContent=hostRun.done?'レッスンへ':'ホームへ';
+ document.getElementById('stage').appendChild(exitButton);
+ exitButton.setAttribute('aria-label',exitButton.textContent);
+ exitButton.innerHTML='<svg width="40" height="40" viewBox="0 0 24 24" fill="white"><path d="M2 11 12 2 22 11H19V21H14V15H10V21H5V11Z"/></svg>';
  exitButton.onclick=()=>hostRun.exit();
  exitButton.hidden=false;
 }</script>

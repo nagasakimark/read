@@ -22,7 +22,7 @@ export function river(c,t,y=305){
 }
 // Four optional outings surround one clearly marked next lesson.
 export const stops=[
-  ['hop','えほんばし','Book Bridge Hop',237,224],
+  ['hop','すいれんの いけ','Lily Pad Hop',237,224],
   ['pond','あひるの いけ','Duck Pond',237,455],
   ['trail','はなぞのダッシュ','Blossom Dash',1129,224],
   ['race','ドラゴンレース','Dragon Lake',1129,455]
@@ -58,7 +58,22 @@ export function marker(id,ja,en,x,y,open,go,count){
     c.save();c.translate(0,u.press*4);
     paper(c,0,0,w,h,28,'#fffcf3');
     c.save();c.beginPath();c.roundRect(10,10,w-20,120,20);c.clip();
-    if (art.cards) {
+    if (id==='hop' && art.runner) {
+      box(c,10,10,250,120,0,'#95ebee');
+      for(let j=0;j<8;j++)oval(c,12+j*37,49,32,18+9*Math.cos(j*2),'#35b78c');
+      box(c,10,48,250,84,0,'#39cfd2');
+      for(const [px,py,r] of [[83,112,57],[150,87,24],[203,69,40]]){
+        oval(c,px,py+4,r,r*.27,'#008a80');
+        c.fillStyle='#a5e44e';c.beginPath();c.moveTo(px,py);
+        c.ellipse(px,py,r,r*.27,0,.56,Math.PI*2);c.closePath();c.fill();
+      }
+      for(let j=-2;j<=2;j++){
+        c.save();c.translate(203,65);c.rotate(j*.58);
+        oval(c,0,-16,10,18,j%2?'#ff9db4':'#fb5589');c.restore();
+      }
+      oval(c,203,63,12,5,'#ffe075');
+      c.drawImage(art.runner,10,520,492,454,45,14,104,96);
+    } else if (art.cards) {
       const sw = art.cards.width / 2, sh = art.cards.height / 2;
       const height = (sw - 12) * 120 / (w - 20);
       c.drawImage(art.cards, i % 2 * sw + 6, Math.floor(i / 2) * sh + (sh-height)/2,
