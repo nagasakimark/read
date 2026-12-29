@@ -1,6 +1,7 @@
 // Milestone 4, box 1: meanings, sounding out, pictures and wrong answers for every word.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import {hasDrawing,splitPictures} from '../src/game/vocabulary.js';
+import {picture} from '../src/game/pictures.js';
 import {loadCurriculumNode} from '../src/learn/loader.node.js';
 import * as Q from '../src/learn/questions.js';
 import {BANK_JA} from '../src/game/bankja.js';
@@ -50,9 +51,10 @@ for(let seed=0;seed<25;seed++){
     assert.equal(new Set(q.options.map(o=>C.words[o.word]?.ja||BANK_JA[o.word])).size,q.options.length,g.id+' '+q.options.map(o=>o.word));
   }
 }
-// Every picture is in the bundled font, so no device shows an empty box.
-const font=new Set(JSON.parse(fs.readFileSync(new URL('../fonts/noto-emoji-subset.json',import.meta.url),'utf8')));
+// Validate the actual vector source, including all graphemes in a panel.
+const ctx = new Proxy({}, {get:(o,k)=>o[k]||(()=>{})});
 const pics=[...real.map(w=>w.pic),...C.gpcList.flatMap(g=>[...g.bank||[],...g.fbank||[],...g.vbank||[]].map(b=>b[1])),
   ...C.storyList.flatMap(s=>[...s.pages.map(p=>p.pic),...s.questions.filter(q=>q.answer).flatMap(q=>[q.answer[0],...q.distractors.map(d=>d[0])])]),...C.sentences.map(s=>s.pic),...Q.SYLL_BANK.map(x=>x[1])];
-for(const p of pics)if(p&&!p.startsWith('draw:'))for(const ch of p)assert(font.has(ch)||'\ufe0f\u200d'.includes(ch),'Run tools/subset_emoji.py for '+p);
+for(const p of pics)if(p&&p!=='draw:mat')for(const id of splitPictures(p))
+  assert(hasDrawing(id)||picture(ctx,id,0,0,100),'Missing vocabulary drawing for '+id);
 console.log('PASS meanings, sounding out and',n,'picture questions');

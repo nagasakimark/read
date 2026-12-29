@@ -1,4 +1,5 @@
-import {pose, illustration} from './paint.js';
+import {bookArt} from './bookart.js';
+import {pose} from './paint.js';
 import {town,marker,stops} from './town.js';
 import {Outing} from './outing.js';
 import {pool,available} from '../learn/outings.js';
@@ -121,7 +122,7 @@ export class Library {
           c.fillStyle=side;c.beginPath();c.roundRect(0,0,14,h-2,[4,0,0,4]);c.fill();
           c.save();c.beginPath();c.roundRect(26,12,w-38,108,10);c.clip();
           c.fillStyle='#fff6df';c.fillRect(26,12,w-38,108);
-          if(!illustration(c,st.id,0,26,12,w-38,108))picText(c,st.pages[0].pic,26+(w-38)/2,67,76,w-56);
+          bookArt(c,st,0,26,12,w-38,108,true);
           c.restore();
           c.font='bold 23px '+FONT;
           const size=Math.min(23,23*(w-36)/c.measureText(st.title).width);
@@ -169,7 +170,7 @@ class BookChoice {
     background(c,0,'library');
     panel(c,190,110,390,410,{r:28,fill:'#fff6e0'});
     c.save();c.beginPath();c.roundRect(215,135,340,300,20);c.clip();
-    if(!illustration(c,book.id,0,215,135,340,300))picText(c,book.pages[0].pic,385,285,130,320);
+    bookArt(c,book,0,215,135,340,300,true);
     c.restore();
     text(c,book.title,385,474,{size:Math.min(38,Math.floor(620/book.title.length)),color:INK});
     title(c,'どうやって よむ？',920,160,40);
@@ -324,7 +325,7 @@ export class HomeScene {
     });
     const cn = this.nodes.find(n => n.id === this.cur && n.au);
     if (cn) drawMonster(c, cn.x, cn.y - 104 + (this.shake ? Math.sin(this.t * 60) * 6 * this.shake : 0), 112, { color: app.colorHex, mood: 'happy', t: this.t, hat: hatOf(st) });
-    if (st.settings.unlockAll) chip(c, W / 2, 432, '🔓 先生モード  Teacher mode — tap a unit');
+    if (st.settings.unlockAll) chip(c, W / 2, 432, '先生モード  Teacher mode — tap a unit');
     else this.drawNextCard(c, 133, 458);
     this.drawKnown(c, W / 2 + 214, 458);
     if (this.ui.some(u => u.icon === 'trophy')) caption(c, 'チェック', W - 74, 576, 14);

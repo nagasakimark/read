@@ -952,7 +952,7 @@ export class LessonScene {
         x += ws[i] + gap; if (i < ps.length - 1 && plus) { text(c, '+', x - gap / 2 + plus / 2 - 4, py + 2, { size: 56, color: '#23394b' }); x += plus; }
       });
       if (step.kind === 'syl' && phase >= 1) {
-        ps.forEach((_, i) => text(c, '👏', mid - 40 + (i - (ps.length - 1) / 2) * 66, 498, { size: 50 }));
+        ps.forEach((_, i) => picText(c,'👏',mid - 40 + (i - (ps.length - 1) / 2) * 66,498,55));
         text(c, `${ps.length}かい`, mid - 8 + ps.length * 33, 500, { size: 36, font: JP, weight: '900', color: INK, align: 'left' });
       }
       if (step.kind === 'morph' && phase === 2) text(c, w.morph.join(' + ') + ' = ' + w.t, mid - 60, 498, { size: 44, color: INK });
@@ -1257,7 +1257,7 @@ export class LessonScene {
       }
       if (this.sticker) { const k = this.sticker.k; c.save(); c.translate(1186, 178); c.scale(k, k); c.rotate(0.1);
         c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 60, 0, 7); c.fill(); c.strokeStyle = '#ffd24a'; c.lineWidth = 7; c.stroke();
-        text(c, this.sticker.s, 0, 4, { size: 66, font: FONT }); c.restore();
+        picText(c,this.sticker.s,0,0,81); c.restore();
         if (k > 0.9) text(c, 'シール ゲット！', 1186, 266, { size: 20, color: '#9c4a16', font: JP, weight: '900' }); }
       if (gemObjs.length) text(c, 'おぼえた おと', 462, 118, { size: 18, color: '#3e646a', font: JP, weight: '900' });
       gemObjs.forEach(o => { c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s); slab(c, -36, -34, 72, 70, { r: 16, face: '#ffd24a', lip: '#e8a915', depth: 6 }); text(c, o.g, 0, 0, { size: o.g.length > 2 ? 26 : o.g.length > 1 ? 34 : 42, color: '#6b4700' }); c.restore(); });

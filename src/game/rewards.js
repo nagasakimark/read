@@ -2,7 +2,7 @@
 // and every book read alone gets a star on the shelf. Nothing is lost by taking a break.
 import { W, H, FONT, JP, UIF, text, Btn, Particles, drawUI, view } from './engine.js';
 import { panel, cardFace, slab, icon, starShape, INK, INK2 } from './sprites.js';
-import { background, title, caption, homeBtn } from './ui.js';
+import { picText, background, title, caption, homeBtn } from './ui.js';
 import { drawMonster, hatOf, HAT_LIST, HAT_UNIT, hatsUnlocked } from './monster.js';
 import { unitInfo, STAGE_INFO } from './unitinfo.js';
 
@@ -81,7 +81,7 @@ export class StickerScene {
       this.ui.push(new Btn({ x: 683 - cw * cols / 2 + (i % cols) * cw + (rows > 1 ? 0 : (cols - inRow) * cw / 2), y: y0 + row * ch, w: cw, h: ch, shadow: false, customDraw: (c, u) => {
         const X = cw / 2, Y = ch / 2 + u.press * 3;
         if (got) { c.save(); c.shadowColor = 'rgba(60,50,20,.28)'; c.shadowBlur = 8; c.shadowOffsetY = 3; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y, R, 0, 7); c.fill(); c.restore();
-          c.save(); c.translate(X, Y + 2); c.rotate(Math.sin(i * 7) * 0.12); text(c, s.pic, 0, 0, { size: R * 1.2, font: FONT }); c.restore(); }
+          c.save(); c.translate(X, Y + 2); c.rotate(Math.sin(i * 7) * 0.12); picText(c,s.pic,0,0,R*1.56); c.restore(); }
         else { c.fillStyle = '#f3ecd9'; c.beginPath(); c.arc(X, Y, R * .92, 0, 7); c.fill(); c.lineWidth = 2.5; c.setLineDash([7, 7]); c.strokeStyle = '#cdbb92'; c.stroke(); c.setLineDash([]); c.setLineDash([]);
           starShape(c,X,Y,R*1.25,false);
           if(R>48)text(c,String(i+1),X,Y+2,{size:24,color:'#405d74',font:UIF,weight:'900'}); }
@@ -111,7 +111,7 @@ export class StickerScene {
         c.restore();
       }
       text(c, pg.name, W / 2, 126, { size: 26, color: INK, font: JP, weight: '900' });
-      pg.old?.forEach((s, i) => text(c, s, 172 + i % COLS * 93, 198 + Math.floor(i / COLS) * 66, { size: 42, font: FONT }));
+      pg.old?.forEach((s, i) => picText(c,s,172 + i % COLS * 93,198 + Math.floor(i / COLS) * 66,54));
       const foot = this.hint || (this.word ? this.word.text : 'レッスン 1つで シール 1まい！ タップすると きけるよ');
       text(c, foot, W / 2, 564, { size: this.word && !this.hint ? 30 : 20, color: INK, font: this.word && !this.hint ? FONT : JP, weight: '900' });
     } else {
@@ -154,7 +154,7 @@ export class CelebrateScene {
       text(c, 'あたらしい ぼうし！', W - 190, 408, { size: 22, color: '#b36b00', font: JP, weight: '900' }); }
     text(c, 'この ユニットの シール', W / 2, 330, { size: 26, color: INK, font: JP, weight: '900', stroke: { w: 8, c: 'rgba(255,255,255,.9)' } });
     const r = this.items.length > 4 ? 38 : 52;
-    for (const o of this.items) { c.fillStyle = '#fff'; c.beginPath(); c.arc(o.x, o.y, r, 0, 7); c.fill(); c.strokeStyle = '#ffd24a'; c.lineWidth = 6; c.stroke(); text(c, o.s, o.x, o.y + 3, { size: r * 1.15, font: FONT }); }
+    for (const o of this.items) { c.fillStyle = '#fff'; c.beginPath(); c.arc(o.x, o.y, r, 0, 7); c.fill(); c.strokeStyle = '#ffd24a'; c.lineWidth = 6; c.stroke(); picText(c,o.s,o.x,o.y,r*1.55); }
     drawUI(c, this.ui); this.parts.draw(c);
   }
 }

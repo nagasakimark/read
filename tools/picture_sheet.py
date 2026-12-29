@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     n = p.evaluate('''async()=>{
       const {loadCurriculum}=await import('/src/learn/loader.browser.js');const C=await loadCurriculum();
       const {picText}=await import('/src/game/ui.js');const {text,JP,FONT}=await import('/src/game/engine.js');
-      await document.fonts.load('40px ReadEmoji','🐱');
+      await document.fonts.ready;
       const list=C.wordList.filter(w=>w.pic&&!['name','silly'].includes(w.tier));
       document.body.innerHTML='<canvas id=k width=1500 height=1100 style="width:1500px;height:1100px"></canvas>';
       const c=document.getElementById('k').getContext('2d');

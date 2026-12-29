@@ -6,14 +6,14 @@ Nothing here blocks the lessons. Every place that needs a picture has one, and a
 
 | What | For | Count | Now | Before release |
 |---|---|---:|---|---|
-| Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | 592 | 22 drawn for the app, the rest Noto Emoji | keep |
-| Book pages | following the story | 805 | 16 painted, 789 Noto Emoji | wanted. Start with Units 1 to 10, where the text is shortest |
+| Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | 592 | 592 drawn for the app | keep |
+| Book pages | following the story | 805 | 16 painted, 789 vector scenes | keep |
 | Backdrop and game cards | one place that every screen belongs to | 6 | hill.webp and hillsoft.webp come from the painted book pages, cards.webp shows the four games | done |
-| Lesson stickers | a word from each finished lesson | 292 | Noto Emoji | keep |
+| Lesson stickers | a word from each finished lesson | 292 | Illustrated vocabulary | keep |
 
 **Words without a picture** 808 real words have none, such as *in*, *was* and *think*. They are practised by listening and spelling and are never offered as a picture answer. The 342 made-up words have none on purpose, so that a child has to read them. `tools/test_vocabulary.mjs` checks both.
 
-**Stand-ins that are less clear** Emoji cannot show who is doing something, so family members and names share a few faces. The books say the name in the text, and questions add a Japanese caption. Painted pages should keep each character the same throughout. The cast is described in BOOK_REVIEW.md.
+**Stand-ins that are less clear** Family members and names share a few character drawings. The books say the name in the text, and questions add a Japanese caption. Painted pages should keep each character the same throughout. The cast is described in BOOK_REVIEW.md.
 
 ## Mikan
 

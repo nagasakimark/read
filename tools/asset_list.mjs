@@ -1,3 +1,4 @@
+import {hasDrawing,splitPictures} from '../src/game/vocabulary.js';
 // Every picture, pose and animation the lessons rely on, by what the child learns from it.
 //   node tools/asset_list.mjs          writes recordings/PICTURE_LIST.csv and docs/ASSETS.md
 //   node tools/asset_list.mjs --check  fails if they are out of date or something has no picture and no reason
@@ -8,9 +9,9 @@ import {stickerList} from '../src/game/rewards.js';
 import {HAT_LIST,HAT_UNIT} from '../src/game/monster.js';
 const C=loadCurriculumNode(), src=f=>fs.readFileSync(f,'utf8').replaceAll('\r','');
 const drawn=new Set([...src('src/game/pictures.js').matchAll(/case '([^']+)'/g)].map(m=>m[1]));
-const own=p=>p.startsWith('draw:')?src('src/game/ui.js').includes(p.slice(5)):drawn.has(p);
+const own=p=>p==='draw:mat'||splitPictures(p).every(id=>drawn.has(id)||hasDrawing(id));
 const spreads=eval('('+src('src/game/paint.js').match(/const spreads = (\{.*?\});/)[1]+')');
-const font=new Set(JSON.parse(src('fonts/noto-emoji-subset.json')));
+
 const rows=[], at=new Map();
 const picture=(pic,unit,meaning,purpose)=>{
   let r=at.get(pic);if(!r){r={id:'',pic,unit,meanings:new Set(),purposes:new Set()};at.set(pic,r);rows.push(r);}
@@ -22,18 +23,18 @@ for(const [w,pic] of SYLL_BANK)picture(pic,0,w,'clap beats');
 for(const b of C.storyList)for(const q of b.questions||[])if(q.answer)for(const o of [q.answer,...q.distractors])picture(o[0],b.unit,o[1],'answer about a book');
 rows.sort((a,b)=>a.unit-b.unit);
 const code=p=>[...p].map(c=>c.codePointAt(0)).filter(c=>c!==0xfe0f).map(c=>c.toString(16)).join('-');
-for(const r of rows){r.id='pic_'+code(r.pic);r.now=own(r.pic)?'drawn for the app':'Noto Emoji';}
-const pages=C.storyList.flatMap(b=>b.pages.map((p,i)=>({id:`page_${b.id}_${i+1}`,b,p,i,now:spreads[b.id]&&spreads[b.id][1]+i<4?'painted':'Noto Emoji'})));
+for(const r of rows){r.id='pic_'+code(r.pic);r.now='drawn for the app';}
+const pages=C.storyList.flatMap(b=>b.pages.map((p,i)=>({id:`page_${b.id}_${i+1}`,b,p,i,now:spreads[b.id]&&spreads[b.id][1]+i<4?'painted':'storybook vectors'})));
 const cell=v=>/[",\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
 const csv='\ufeff'+[['ID','Kind','Unit','Shows','Used to','Now','Needed before release'],
   ...rows.map(r=>[r.id,'word picture',r.unit,[...r.meanings].slice(0,8).join('; '),[...r.purposes].join('; '),r.now+' '+r.pic,'no, the current picture is clear']),
   ...pages.map(x=>[x.id,'book page',x.b.unit,`${x.b.title}, page ${x.i+1}: ${x.p.text}`,'follow the story',x.now+' '+(x.p.pic||''),x.now==='painted'?'done':'wanted, the current picture works'])
 ].map(r=>r.map(x=>cell(String(x))).join(',')).join('\n')+'\n';
 
-// Problems: a picture outside the bundled font would look different on each device.
-const plain=s=>[...s].filter(c=>c.codePointAt(0)!==0xfe0f);
-for(const p of [...rows.map(r=>r.pic),...pages.map(x=>x.p.pic||''),...stickerList(C).map(s=>s.pic)])for(const c of plain(p))
-  if(!font.has(c)&&!own(p))throw new Error(p+' is not in the bundled font');
+// All existing identifiers must resolve to a drawing without a font.
+for(const p of [...rows.map(r=>r.pic),...pages.map(x=>x.p.pic||''),...stickerList(C).map(s=>s.pic),
+  ...Object.values(C.vocab).map(v=>v.pic).filter(Boolean)])
+  if(!own(p))throw new Error('Missing drawing for '+p);
 for(const x of pages)if(!x.p.pic&&x.now!=='painted')throw new Error(x.id+' has no picture');
 const noPic=C.wordList.filter(w=>!w.pic&&w.tier!=='silly').length, silly=C.wordList.filter(w=>w.tier==='silly').length;
 const monster=src('src/game/monster.js'), mouths=[...new Set(C.phonemeList?.map(p=>p.mouth)||Object.values(C.phonemes).map(p=>p.mouth))].filter(Boolean).sort();
@@ -48,14 +49,14 @@ Nothing here blocks the lessons. Every place that needs a picture has one, and a
 
 | What | For | Count | Now | Before release |
 |---|---|---:|---|---|
-| Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | ${rows.length} | ${rows.filter(r=>own(r.pic)).length} drawn for the app, the rest Noto Emoji | keep |
-| Book pages | following the story | ${pages.length} | ${painted} painted, ${pages.length-painted} Noto Emoji | wanted. Start with Units 1 to 10, where the text is shortest |
+| Word pictures | matching a word to its meaning, hearing a sound in a word, answers about books | ${rows.length} | ${rows.filter(r=>own(r.pic)).length} drawn for the app | keep |
+| Book pages | following the story | ${pages.length} | ${painted} painted, ${pages.length-painted} vector scenes | keep |
 | Backdrop and game cards | one place that every screen belongs to | 6 | hill.webp and hillsoft.webp come from the painted book pages, cards.webp shows the four games | done |
-| Lesson stickers | a word from each finished lesson | ${stickerList(C).length} | Noto Emoji | keep |
+| Lesson stickers | a word from each finished lesson | ${stickerList(C).length} | Illustrated vocabulary | keep |
 
 **Words without a picture** ${noPic} real words have none, such as *in*, *was* and *think*. They are practised by listening and spelling and are never offered as a picture answer. The ${silly} made-up words have none on purpose, so that a child has to read them. \`tools/test_vocabulary.mjs\` checks both.
 
-**Stand-ins that are less clear** Emoji cannot show who is doing something, so family members and names share a few faces. The books say the name in the text, and questions add a Japanese caption. Painted pages should keep each character the same throughout. The cast is described in BOOK_REVIEW.md.
+**Stand-ins that are less clear** Family members and names share a few character drawings. The books say the name in the text, and questions add a Japanese caption. Painted pages should keep each character the same throughout. The cast is described in BOOK_REVIEW.md.
 
 ## Mikan
 

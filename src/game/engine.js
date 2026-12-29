@@ -4,9 +4,9 @@ import { buttonFace, icon, hasIcon, faceOf } from './sprites.js';
 export const W = 1366, H = 598;
 /** Extra stage above and below the 598 px that every layout fits in. Full screen on a Chromebook adds 85 px to each side. */
 export const view = { top: 0, bottom: 0 };
-export const FONT = '"Andika","Comic Sans MS","Trebuchet MS","ReadEmoji",system-ui,sans-serif';
-export const UIF = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","ReadEmoji",system-ui,sans-serif';
-export const JP = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","Meiryo","ReadEmoji",sans-serif';   // Latin from Nunito, kana from Zen Maru
+export const FONT = '"Andika","Comic Sans MS","Trebuchet MS",system-ui,sans-serif';
+export const UIF = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif';
+export const JP = '"Nunito","ZenMaru","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","Meiryo",sans-serif';   // Latin from Nunito, kana from Zen Maru
 
 const IDLE = 120e3;      // two minutes without a tap is not practice
 

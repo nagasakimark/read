@@ -1,4 +1,4 @@
-import {illustration} from './paint.js';
+import {bookArt} from './bookart.js';
 // Storybook reader: a real two-page book. Cover -> spreads (picture on the left, words on the right) -> "The End".
 // Pages turn with a paper-flip animation. Three readings of each story (blueprint "repeated reading"):
 //   read 1  じぶんで よむ     the child reads; tapping a word says it (counted as help)
@@ -14,7 +14,6 @@ const BX = 330, BY = 74, PW = 500, PH = 436, SPINE = BX + PW;           // book 
 const PAPER = '#fffaf0', PAPER2 = '#f6ecd6';
 export const COVERS = { animals: ['#3fa36b', '#2b7a4f'], food: ['#f08a3c', '#c4621b'], family: ['#e5658a', '#b7426a'], school: ['#4a8fe0', '#2e66b0'],
   play: ['#a978e8', '#7b4fc0'], nature: ['#47b0a5', '#2c8279'], home: ['#e6a03c', '#b9771a'], default: ['#4a8fe0', '#2e66b0'] };
-const SKIES = [['#bfe6ff', '#e9f7ff', '#9ed98c'], ['#ffe2b8', '#fff4e2', '#b4dd88'], ['#d8d4ff', '#f1efff', '#a6dca0'], ['#c6f0ea', '#effcf9', '#9fd7a0']];
 export const MODES = {
   1: { ja: 'じぶんで よむ', en: 'Read it yourself', ic: 'book', col: '#42b4f5', tip: ['じぶんで よんでね。わからない ことばは タップ！', 'Read it yourself. Tap a word to hear it.'] },
   2: { ja: 'いっしょに よむ', en: 'Read along', ic: 'listen', col: '#58c46a', tip: ['きいて、いっしょに よもう！', 'Listen and read along!'] },
@@ -66,20 +65,10 @@ export async function readStory(scene, st, read, onPage) {
   const pageNo = (c, n, left) => text(c, String(n), PW / 2, PH - 22, { size: 18, color: '#b8a888', font: UIF, weight: '800' });
   const picFace = i => face('L' + i, c => {
     paper(c, true);
-    const [s1, s2, gr] = SKIES[(i + st.id.length) % SKIES.length];
-    const x = 34, y = 34, w = PW - 60, h = PH - 96;
-    c.save(); c.beginPath(); c.roundRect(x, y, w, h, 26); c.clip();
-    const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, s1); g.addColorStop(1, s2); c.fillStyle = g; c.fillRect(x, y, w, h);
-    c.fillStyle = 'rgba(255,255,255,.75)'; for (const [cx, cy, r] of [[x + 70, y + 60, 22], [x + 96, y + 52, 28], [x + 124, y + 62, 20], [x + w - 110, y + 90, 18], [x + w - 88, y + 82, 24]]) { c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); }
-    c.fillStyle = gr; c.beginPath(); c.ellipse(x + w / 2, y + h + 30, w * 0.8, 110, 0, 0, 7); c.fill();
-    c.fillStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.ellipse(x + w / 2, y + h - 52, 150, 18, 0, 0, 7); c.fill();
+    const x=34,y=34,w=PW-60,h=PH-96;
+    c.save();c.beginPath();c.roundRect(x,y,w,h,26);c.clip();
+    bookArt(c,st,i,x,y,w,h);
     c.restore();
-    c.strokeStyle = 'rgba(160,130,80,.25)'; c.lineWidth = 3; c.beginPath(); c.roundRect(x, y, w, h, 26); c.stroke();
-    const p = pages[i].pic || '', n = [...p].filter(ch => ch.codePointAt(0) > 0x2000 && ch !== '‍' && ch !== '️').length;
-    c.save(); c.beginPath(); c.roundRect(x,y,w,h,26); c.clip();
-    const painted=illustration(c,st.id,i,x,y,w,h);
-    c.restore();
-    if(!painted) picText(c, p, x + w / 2, y + h / 2 + 6, n > 2 ? 110 : n > 1 ? 140 : 170);
     pageNo(c, i * 2 + 1, true);
   });
   const wordsFace = i => face('R' + i, c => {
@@ -95,9 +84,8 @@ export async function readStory(scene, st, read, onPage) {
     c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 4; c.setLineDash([2, 12]); c.lineCap = 'round'; c.beginPath(); c.roundRect(34, 22, PW - 56, PH - 44, 18); c.stroke(); c.setLineDash([]);
     c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(PW / 2 + 9, 190, 112, 0, 7); c.fill();
     c.save(); c.beginPath(); c.arc(259,190,108,0,7); c.clip();
-    const cover=illustration(c,st.id,0,151,82,216,216);
+    bookArt(c,st,0,151,82,216,216,true);
     c.restore();
-    if(!cover) picText(c, pages[0].pic, PW / 2 + 9, 194, [...pages[0].pic].length > 3 ? 104 : 130);
     c.font = `bold 52px ${FONT}`; let fs = 52; while (c.measureText(st.title).width > PW - 90 && fs > 30) { fs -= 2; c.font = `bold ${fs}px ${FONT}`; }
     text(c, st.title, PW / 2 + 9, 352, { size: fs, color: '#fff', stroke: { w: 10, c: 'rgba(0,0,0,.18)' } });
     text(c, st.title, PW / 2 + 9, 352, { size: fs, color: '#fff' });
@@ -115,7 +103,7 @@ export async function readStory(scene, st, read, onPage) {
     paper(c, false);
     c.fillStyle = cols[0]; c.beginPath(); c.arc(PW / 2, 176, 118, 0, 7); c.fill(); c.fillStyle = '#fffdf6'; c.beginPath(); c.arc(PW / 2, 176, 106, 0, 7); c.fill();
     c.save(); c.beginPath(); c.arc(PW / 2, 176, 106, 0, 7); c.clip();
-    if (!illustration(c, st.id, 0, PW / 2 - 106, 70, 212, 212)) picText(c, pages[0].pic, PW / 2, 180, 120, 170);
+    bookArt(c,st,0,PW/2-106,70,212,212,true);
     c.restore();
     c.font = `bold 36px ${FONT}`; const k = Math.min(1, (PW - 80) / c.measureText(st.title).width);
     text(c, st.title, PW / 2, 340, { size: 36 * k, color: INK });
@@ -273,8 +261,13 @@ export async function readStory(scene, st, read, onPage) {
   const soloBtn=new Btn({x:34,y:525,w:260,h:62,label:'ひとりで よむ',font:JP,size:23,color:'#28698a',
     onTap:()=>{if(started)return;B.solo=true;openBook();}});
   const practiceBtn=new Btn({x:360,y:484,w:380,h:84,label:'おてほん',font:JP,size:27,color:'#267bb0',onTap:model});
-  const cat=new Btn({x:374,y:267,w:read===3?170:354,h:130,label:read===3?'🐈':'cat',size:62,color:'#21885d',onTap:()=>sample(true)});
-  const dog=new Btn({x:556,y:267,w:170,h:130,label:'🐕',size:62,color:'#267bb0',onTap:()=>sample(false)});
+  const animalButton=id=>(c,u)=>{
+    c.fillStyle='#128477';c.beginPath();c.roundRect(0,6,u.w,u.h-6,24);c.fill();
+    c.fillStyle='#e3fff5';c.beginPath();c.roundRect(0,u.press*5,u.w,u.h-7,24);c.fill();
+    picText(c,id,u.w/2,62+u.press*5,116);
+  };
+  const cat=new Btn({x:374,y:267,w:read===3?170:354,h:130,label:read===3?'':'cat',customDraw:read===3?animalButton('🐈'):undefined,size:62,color:'#21885d',onTap:()=>sample(true)});
+  const dog=new Btn({x:556,y:267,w:170,h:130,customDraw:animalButton('🐕'),size:62,color:'#267bb0',onTap:()=>sample(false)});
   function setUI() {
     if (B.flip) { scene.ui = []; return; }
     if (B.page < 0) { scene.ui = [coverTap,openBtn,practiceBtn,...(read===2?[soloBtn]:[])];
@@ -317,10 +310,11 @@ export async function readStory(scene, st, read, onPage) {
     if(B.practice){
             text(c,mode.ja,550,132,{size:30,font:JP,color:mode.col});
       if(B.practice==='listen'){
-        text(c,'🐈  cat',550,290,{size:68,color:INK});
+        picText(c,'🐈',474,290,108);text(c,'cat',607,290,{size:68,color:INK});
         return;
       }
-      text(c,B.practice==='done'?'できたね！':read===3?'cat':'🐈',550,B.practice==='try'?206:290,
+      if(B.practice!=='done'&&read!==3){picText(c,'🐈',550,B.practice==='try'?206:290,86);return;}
+      text(c,B.practice==='done'?'できたね！':'cat',550,B.practice==='try'?206:290,
         {size:B.practice==='try'?48:66,font:B.practice==='done'?JP:FONT,color:INK});
       return;
     }

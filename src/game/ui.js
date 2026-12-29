@@ -1,4 +1,4 @@
-import {picture} from './pictures.js';
+import {renderDrawing,splitPictures} from './vocabulary.js';
 import { W, H, FONT, JP, UIF, text, rr, shade, Btn, view } from './engine.js';
 import { panel, cardFace, slab, backdrop, icon, INK, INK2 } from './sprites.js';
 
@@ -71,9 +71,9 @@ export function drawSegments(c, segs, cx, cy, size, hotColor = '#ff5a3c', color 
 }
 export { Btn };
 
-/** A picture: emoji text, or a hand-drawn 'draw:xxx' shape (for things emoji cannot show, e.g. a mat). */
+/** Vocabulary artwork. A compound picture must fit within a single answer card. */
 export function picText(c, p, x, y, size, maxW = Infinity) {
-  if(picture(c,p,x,y,size))return;
+
   if (p === 'draw:mat') {
     const w = size * 0.95, h = size * 0.6; c.save(); c.translate(x, y);
     c.fillStyle = '#d8553f'; rr(c, -w / 2, -h / 2, w, h, size * 0.08); c.fill();
@@ -83,8 +83,9 @@ export function picText(c, p, x, y, size, maxW = Infinity) {
     c.fillStyle = '#d8553f'; for (let i = 0; i < 9; i++) { c.fillRect(-w / 2 - size * 0.05, -h / 2 + 6 + i * (h - 12) / 8 - 1, size * 0.05, 3); c.fillRect(w / 2, -h / 2 + 6 + i * (h - 12) / 8 - 1, size * 0.05, 3); }
     c.restore(); return;
   }
-  if (maxW < Infinity) { c.font = `bold ${size}px "ReadEmoji",${FONT}`; const w = c.measureText(p).width; if (w > maxW) size *= maxW / w; }   // two pictures share a card
-  text(c, p, x, y, { size, font: '"ReadEmoji",' + FONT });
+  const keys=splitPictures(p), n=keys.length;
+  size=Math.min(size,maxW/Math.max(1,n));
+  keys.forEach((key,i)=>renderDrawing(c,key,x+(i-(n-1)/2)*size,y,size));
 }
 
 /** An answer card face (use inside a customDraw): state idle|right|wrong. Returns the y offset of the face (press). */
